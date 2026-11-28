@@ -1,0 +1,46 @@
+## Faux negatifs et cas limites
+W42§482913§La Banque Postale : code 482913
+W42b§482913§La Banque Postale : votre code de sécurité est 482913
+W43§482913§Il pacco è in giacenza presso l'ufficio postale. Codice di ritiro: 482913
+W43b§482913§Ritira il pacco all'Ufficio Postale con il codice 482913
+W63§482913§Zipcar code: 482913
+W46§482913§Votre code de vérification pour accéder à votre espace personnel est : 482913
+W47§482913§Ihr Bestätigungscode für die Anmeldung im Kundenportal lautet: 482913
+W48§482913§Il codice di verifica per accedere alla tua area riservata è: 482913
+W49§482913§Ihre mobileTAN für die Überweisung lautet 482913
+W50§482913§Ihre SMS-TAN: 482913
+W50b§482913§Ihre pushTAN: 482913
+W51§482913§OTP for transaction of INR 1500.00 at AMAZON on card XX1234 is 482913. Valid for 10 mins.
+W52§482913§Votre code : 48 29 13
+W53§482913§Your code: G482913
+W54§482913§Code: 482.913
+W55§482913§Ihr Code für den Login am 28.11.2026 um 14:30 lautet 482913
+W56§1987§Code maison 1987
+W58§48291§Telegram code: 48291<NL><NL>You can also tap on this link to log in:<NL>https://t.me/login/48291
+W60§482913§Assurance Maladie : votre code de connexion à votre compte ameli est 482913. Ne le communiquez à personne. En cas de doute, appelez le 3646.
+W61§482913§LCL : votre code pour l'opération Virement de 1 500,00 EUR vers FR76 3000 2012 3400 0001 2345 678 est 482913. Ce code ne doit jamais être communiqué
+W62§482913§Votre code 482913 1/2
+W19§482913§CaixaBank: el codigo para confirmar el Bizum de 25,00 EUR a +34 612 345 678 es 482913
+W55b§482913§Votre code (valable jusqu'au 30 nov. 2026) : 482913
+W99§482913§Code : 482913<NL>2 essais restants
+## Typographie : espaces insecables (JVM contre ICU)
+W45§482913§Votre code pour le paiement de 1500<NBSP>€ : 482913
+W65§482913§Code de validation de votre prêt de 125<NBSP>000<NBSP>€ : 482913
+W66§482913§Code de validation de votre prêt de 125<NNBSP>000<NNBSP>€ : 482913
+W67§482913§Code<NBSP>: 482<NNBSP>913
+W68§482913§Code : 482<NBSP>913
+## Codes de vrais services (doivent passer)
+R01§482913§<#> 482913 est votre code Facebook. FA+8tEK3pXB
+R02§482913§Votre code: 482913. Valable jusqu'au 30 nov. 2026
+R03§482913§PayPal: Ihr Sicherheitscode lautet 482913. Der Code ist 10 Minuten gültig.
+R04§482913§Your Amazon Locker pickup code is 482913. Pick up by Dec 5 2026.
+R05§482913§Your code is 482913.<NL><NL>@example.com #482913
+R06§482913§Your code is 482913. Text STOP to 81234 to opt out
+R07§482913§BBVA: El codigo para la operacion es 482913. Si no la has solicitado llama al 900 102 801
+R08§123456§123456 is your Instagram code. Don't share it.
+R09§482913§Pour valider votre paiement de 49,90 EUR chez FNAC le 28/11/2026, saisissez le code 482913. Ne le communiquez jamais.
+R10§482913§482913 est votre code pour le paiement de 2500 EUR
+R11§482913§Code 482913 pour le paiement avec la carte *1234
+R12§482913§Santander: 482913 es tu clave de firma para la operacion de 1.250,00 EUR a ES12 0049 1500 05 1234567890
+R13§482913§Il codice per il pagamento di 1250 EUR è 482913
+R14§48291§FB-48291 is your Facebook confirmation code

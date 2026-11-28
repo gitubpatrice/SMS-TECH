@@ -849,6 +849,8 @@
     <!-- Notification actions -->
     <string name="notif_reply_label">Antworten</string>
     <string name="notif_mark_read_label">Als gelesen markieren</string>
+    <!-- 2026-11-28 — bouton de la notification d'un SMS qui annonce un code (Android 13 et plus) ; %1$s = le code. -->
+    <string name="notif_copy_code_label">%1$s kopieren</string>
     <!-- 2026-11-15 (v1.30.1) — geste de notification refusé sous verrou : la notification le dit -->
     <string name="notif_reply_refused_locked">SMS Tech ist gesperrt: Öffnen Sie die App, um zu antworten</string>
     <string name="notif_mark_read_refused_locked">Entsperren Sie das Telefon, um die Nachricht als gelesen zu markieren</string>

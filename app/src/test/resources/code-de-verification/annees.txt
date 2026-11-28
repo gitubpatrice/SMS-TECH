@@ -1,0 +1,6 @@
+## Plages d'annees
+Y01§null§Année scolaire 2025-2026 : votre code d'accès Pronote vous sera remis à la rentrée.
+Y02§null§Saison 2025-2026 : le code du vestiaire change, demande-le au coach
+Y03§null§Stagione 2025-2026: il codice della palestra cambia lunedì
+Y04§null§Saison 2025–2026 : le code du vestiaire change, demande-le au coach
+Y05§20252026§Votre code : 2025-2026

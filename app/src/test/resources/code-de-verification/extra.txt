@@ -1,0 +1,15 @@
+## Sondes supplementaires
+E01§null§Ne communiquez jamais vos codes. Contact : 3639
+E02§null§Please pay to account 12345678, sort code 20-00-00. Thanks!
+E03§null§Sort code 20-00-00, account 12345678
+E04§2019§On se retrouve au 1450 chemin des Vignes, code du portail 2019
+E05§null§Mondial Relay : votre colis n°12345678 est arrivé dans votre Point Relais. Pensez à vous munir du code de retrait.
+E06§123456§Votre colis 12345678 est disponible chez TABAC DU CENTRE jusqu'au 05/12. Présentez votre code de retrait : 123456
+E07§null§Code wifi : Livebox-1A2B, mot de passe : 3F4e5D6c7B8a
+E08§null§Votre carte ****1234 : un paiement de 1250,00 EUR a été refusé. Code PIN erroné.
+E09§null§Pour info le code promo c'est ETE2026, valable sur le site jusqu'à dimanche
+E10§null§Ihr Paket 12345678 liegt zur Abholung bereit. Bitte den Abholcode aus der App vorzeigen.
+E11§null§Tu pedido 12345678 está en camino. Te enviaremos el código de entrega por email.
+E12§null§Il tuo ordine 12345678 è stato spedito. Riceverai il codice di ritiro via email.
+E13§null§Your order 12345678 has shipped. You'll receive a pickup code by email.
+E14§null§Hermes: Ihre Sendung 12345678 wird heute zugestellt. Zustellcode folgt.

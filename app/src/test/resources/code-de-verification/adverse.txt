@@ -1,0 +1,36 @@
+## Controle negatif du banc : attendu faux expres, doit sortir ECART
+## Mauvais nombre sur un vrai code : fin de carte
+W01§482913§Your verification code for card ending in 1234 is 482913
+W02§482913§482913 is your verification code for card ending 1234
+W03§482913§482913 est votre code de validation pour la carte ...1234. Ne le communiquez jamais.
+W04§482913§Votre code de sécurité pour la carte ****1234 est le 482913
+W05§482913§Code de validation pour votre paiement de 49,90 EUR avec la carte *1234 : 482913
+W17§482913§Il codice per il pagamento con la carta che termina con 1234 è 482913
+W18§482913§Tu código para la compra con la tarjeta terminada en 1234 es 482913
+W25§482913§482913 est votre code 3D Secure pour la carte *1234
+W29§482913§Code pour le virement de 150,00 EUR vers FR76 **** 1234 : 482913
+W07§482913§Ihre TAN für die Überweisung an DE12***3000 über 150,00 EUR: 482913
+## Mauvais nombre : reference entre l'annonce et le code
+W06§482913§Ihre TAN für Auftrag 12345678: 482913
+W08§4821§Votre code de retrait pour le colis 12345678 est 4821
+W28§482913§Votre code de confirmation pour l'opération n°12345678 est : 482913
+W81§4829§Código de entrega de tu pedido 12345678: 4829
+W82§482913§Codice di ritiro della spedizione 12345678: 482913
+## Mauvais nombre : numero court apres l'annonce, code avant
+W09§482913§Orange : 482913 est votre code. En cas de doute, appelez le 3900.
+W10§482913§482913 est votre code de vérification. Ne partagez ce code avec personne, même au 3900.
+W73§482913§482913 est votre code Free. Infos au 3244
+W75§482913§482913 is your code. Text STOP to 81234
+W27§482913§482913 is your code. Ref: 87654321
+## Mauvais nombre : code alphanumerique, le repli prend un autre nombre
+W11§null§Je suis au 12 rue des Lilas, 75011 Paris, code 4521B, 3e étage
+W12§null§RDV confirmé le lundi 30 novembre à 10h30 avec Dr Martin, 12 rue de la Paix 75002 Paris. Digicode : 4521B
+W32§null§Code d'accès : 4521B. Rendez-vous 12 rue X, 75011 Paris
+W15§null§Room 1204 is ready. Wi-Fi password: hotel2024
+W16§null§Votre code de retrait : A4821. Colis 12345678
+W13§null§-20% sur tout le site avec le code NOEL20 jusqu'au 24/12 ! Stop SMS au 36111
+W14§null§Black Friday : -30% avec le code BF30. STOP au 36173
+W87§null§Use code SAVE20 for 20% off. Text STOP to 88440
+W26§null§Soldes d'hiver 2026 : -30% avec le code SOLDES30
+W20§null§Cita confirmada para el 5 de diciembre de 2026 a las 10:30. Código de cita: AB12CD
+W90§4521§Je suis au 12 rue des Lilas, 75011 Paris, code 4521, 3e étage

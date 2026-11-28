@@ -14,10 +14,13 @@ import com.filestech.sms.domain.repository.ConversationRepository
 import com.filestech.sms.domain.usecase.SendSmsUseCase
 import com.filestech.sms.domain.usecase.SimPourConversationUseCase
 import com.filestech.sms.security.AppLockManager
+import com.filestech.sms.ui.security.copyToClipboardSensitive
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import timber.log.Timber
 import javax.inject.Inject
@@ -98,7 +101,7 @@ class NotificationActionReceiver : BroadcastReceiver() {
                 if (!appOuverte) {
                     // L'état du téléphone ne compte que pour « Marquer comme lu » : les autres actions sont
                     // refusées sous verrou dans tous les cas, sans attendre.
-                    val telephoneVerrouille = intent.action == ACTION_MARK_READ && telephoneEncoreVerrouille(context)
+                    val telephoneVerrouille = intent.action in ACTIONS_SANS_ENVOI && telephoneEncoreVerrouille(context)
                     if (refuseeSousVerrou(intent.action, telephoneVerrouille)) {
                         Timber.i("NotificationActionReceiver: refused while app is locked")
                         signalerLeRefus(intent, conversationIdOuNull)
@@ -147,6 +150,7 @@ class NotificationActionReceiver : BroadcastReceiver() {
                         markReadAndCancelNotifs(adresse, conversationIdOuNull)
                     }
                     ACTION_MARK_READ -> marquerLu(conversationIdOuNull)
+                    ACTION_COPY_CODE -> copierLeCode(context, conversationIdOuNull, intent.getStringExtra(EXTRA_CODE))
                     // v1.28.3 — « Renvoyer » depuis la notification d'echec d'envoi.
                     //
                     // Le geste est celui de la bulle rouge dans le fil, et il passe par le MEME
@@ -256,6 +260,41 @@ class NotificationActionReceiver : BroadcastReceiver() {
         }.onFailure { Timber.w(it, "Marquer comme lu : echec") }
     }
 
+    /**
+     * 2026-11-28 — **« Copier 482913 »** : le code d'un SMS de vérification, dans le presse-papiers.
+     *
+     * - **Android 13 et plus seulement** (cf. `copieDuCodeProposee`, la règle de la notification) : une action d'une
+     *   autre version ne copie rien.
+     * - **Téléphone déverrouillé seulement**, que l'app soit verrouillée ou non. L'action exige le déverrouillage
+     *   (`setAuthenticationRequired`, mesuré sur Android 16 : le PIN est demandé avant toute copie) ; le receveur le
+     *   revérifie. Un téléphone tenu verrouillé par un tiers ne lui livre pas le code.
+     * - **Même règle de conversation que « Marquer comme lu »** (cf. [conversationAMarquerLue]) : rien pour une
+     *   conversation supprimée ou passée au Coffre depuis la pose de la notification.
+     * - **Presse-papiers marqué sensible** (cf. `copyToClipboardSensitive`) : pas d'aperçu en surimpression, pas
+     *   d'historique dans les claviers qui respectent la marque. Android confirme lui-même la copie.
+     * - Le code arrive par l'action, et doit être fait de 4 à 8 chiffres : rien d'autre n'est copié.
+     */
+    private suspend fun copierLeCode(context: Context, conversationId: Long?, code: String?) {
+        if (!copieDuCodeProposee()) return
+        val chiffres = code?.takeIf { it.length in LONGUEURS_DE_CODE && it.all { ch -> ch in '0'..'9' } } ?: return
+        // Borné sous les dix secondes de `goAsync` : attente du déverrouillage, base, presse-papiers (relecture GPT).
+        withTimeoutOrNull(BUDGET_COPIE_MS) { copierSiPermis(context, conversationId, chiffres) }
+            ?: Timber.w("Copier le code : abandonne (budget depasse)")
+    }
+
+    private suspend fun copierSiPermis(context: Context, conversationId: Long?, chiffres: String) {
+        val telephoneVerrouille = telephoneEncoreVerrouille(context)
+        runCatchingCancellable {
+            val conversation = conversationId?.takeIf { it > 0L }?.let { conversationRepoLazy.get().findById(it) }
+            val refus = refusDeCopie(telephoneVerrouille, appLock.state.value, conversation)
+            if (refus != null) {
+                Timber.i("Copier le code : refuse (%s), rien n'est copie", refus)
+                return@runCatchingCancellable
+            }
+            withContext(Dispatchers.Main) { context.copyToClipboardSensitive(ETIQUETTE_CODE, chiffres) }
+        }.onFailure { Timber.w(it, "Copier le code : echec") }
+    }
+
     private suspend fun markReadAndCancelNotifs(address: String, conversationId: Long?) {
         val depot = conversationRepoLazy.get()
         val id = conversationId?.takeIf { it > 0L && depot.findById(it) != null }
@@ -288,7 +327,14 @@ class NotificationActionReceiver : BroadcastReceiver() {
          * actif) ; avant, ou si l'état est illisible, elle est refusée comme avant.
          */
         internal fun refuseeSousVerrou(action: String?, appareilVerrouille: Boolean): Boolean =
-            action != ACTION_MARK_READ || appareilVerrouille
+            action !in ACTIONS_SANS_ENVOI || appareilVerrouille
+
+        /**
+         * Les actions qui n'envoient rien et ne montrent rien que la notification n'affiche déjà : « Marquer comme
+         * lu », et depuis le 2026-11-28 « Copier le code », proposée seulement quand l'aperçu du message est montré.
+         * Sous verrou de l'app, elles passent sur un téléphone déverrouillé (cf. [refuseeSousVerrou]).
+         */
+        private val ACTIONS_SANS_ENVOI = setOf(ACTION_MARK_READ, ACTION_COPY_CODE)
 
         /**
          * 2026-11-15 (v1.30.1) — la conversation que « Marquer comme lu » peut marquer : celle que la
@@ -297,6 +343,28 @@ class NotificationActionReceiver : BroadcastReceiver() {
          */
         internal fun conversationAMarquerLue(conversation: com.filestech.sms.domain.model.Conversation?): Long? =
             conversation?.takeUnless { it.inVault }?.id
+
+        /** 2026-11-28 — pourquoi « Copier le code » ne copie pas (cf. [refusDeCopie]). */
+        internal enum class RefusDeCopie { TELEPHONE_VERROUILLE, SESSION_LEURRE, CONVERSATION }
+
+        /**
+         * 2026-11-28 — **la copie d'un code est-elle permise ?** `null` si oui. Le verrou de l'app seul ne la refuse
+         * pas (elle n'envoie rien, et ne montre rien que la notification n'affiche déjà) ; la refusent :
+         * - un téléphone verrouillé ;
+         * - la session leurre : quelqu'un d'autre tient peut-être le téléphone ; le code est affiché, mais rien ne
+         *   sort de l'application pour lui (relecture GPT du 2026-11-28) ;
+         * - une conversation absente ou passée au Coffre depuis la pose (règle de « Marquer comme lu »).
+         */
+        internal fun refusDeCopie(
+            telephoneVerrouille: Boolean,
+            etat: AppLockManager.LockState,
+            conversation: com.filestech.sms.domain.model.Conversation?,
+        ): RefusDeCopie? = when {
+            telephoneVerrouille -> RefusDeCopie.TELEPHONE_VERROUILLE
+            etat is AppLockManager.LockState.PanicDecoy -> RefusDeCopie.SESSION_LEURRE
+            conversationAMarquerLue(conversation) == null -> RefusDeCopie.CONVERSATION
+            else -> null
+        }
 
         /**
          * Le TÉLÉPHONE est-il verrouillé ? Illisible : on le tient pour verrouillé.
@@ -329,6 +397,21 @@ class NotificationActionReceiver : BroadcastReceiver() {
 
         /** v1.28.3 — relance d'un envoi en echec, depuis sa notification. */
         const val ACTION_RETRY_SEND = "com.filestech.sms.action.NOTIF_RETRY_SEND"
+
+        /** 2026-11-28 — « Copier 482913 » sur la notification d'un SMS qui annonce un code (cf. [copierLeCode]). */
+        const val ACTION_COPY_CODE = "com.filestech.sms.action.NOTIF_COPY_CODE"
+
+        /** Le code à copier, chiffres seuls (cf. `CodeDeVerification`). */
+        const val EXTRA_CODE = "extra_code"
+
+        /** Étiquette technique du presse-papiers, jamais affichée. */
+        private const val ETIQUETTE_CODE = "code"
+
+        /** Les longueurs que `CodeDeVerification` peut rendre. */
+        private val LONGUEURS_DE_CODE = 4..8
+
+        /** Au plus ce temps pour copier, sous les dix secondes de `goAsync` (cf. [copierLeCode]). */
+        private const val BUDGET_COPIE_MS = 6_000L
         const val EXTRA_ADDRESS = "extra_address"
         const val EXTRA_MESSAGE_ID = "extra_message_id"
         const val EXTRA_NOTIFICATION_ID = "extra_notification_id"

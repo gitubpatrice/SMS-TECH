@@ -2,10 +2,14 @@ package com.filestech.sms.system.notifications
 
 import com.filestech.sms.domain.model.Conversation
 import com.filestech.sms.domain.model.PhoneAddress
+import com.filestech.sms.security.AppLockManager.LockState
+import com.filestech.sms.system.notifications.NotificationActionReceiver.Companion.ACTION_COPY_CODE
 import com.filestech.sms.system.notifications.NotificationActionReceiver.Companion.ACTION_MARK_READ
 import com.filestech.sms.system.notifications.NotificationActionReceiver.Companion.ACTION_REPLY
 import com.filestech.sms.system.notifications.NotificationActionReceiver.Companion.ACTION_RETRY_SEND
+import com.filestech.sms.system.notifications.NotificationActionReceiver.Companion.RefusDeCopie
 import com.filestech.sms.system.notifications.NotificationActionReceiver.Companion.conversationAMarquerLue
+import com.filestech.sms.system.notifications.NotificationActionReceiver.Companion.refusDeCopie
 import com.filestech.sms.system.notifications.NotificationActionReceiver.Companion.refuseeSousVerrou
 import com.google.common.truth.Truth.assertThat
 import org.junit.jupiter.api.Test
@@ -26,6 +30,31 @@ class ActionsSousVerrouTest {
     @Test
     fun `marquer comme lu est refuse depuis l'ecran de verrouillage du telephone`() {
         assertThat(refuseeSousVerrou(ACTION_MARK_READ, appareilVerrouille = true)).isTrue()
+    }
+
+    /** 2026-11-28 — « Copier le code » n'envoie rien : la règle de « Marquer comme lu », téléphone déverrouillé. */
+    @Test
+    fun `copier le code passe sous verrou de l'app telephone deverrouille, jamais telephone verrouille`() {
+        assertThat(refuseeSousVerrou(ACTION_COPY_CODE, appareilVerrouille = false)).isFalse()
+        assertThat(refuseeSousVerrou(ACTION_COPY_CODE, appareilVerrouille = true)).isTrue()
+    }
+
+    /** 2026-11-28 — la copie : ni téléphone verrouillé, ni session leurre, ni conversation absente ou au Coffre. */
+    @Test
+    fun `refus de copie`() {
+        val ordinaire = conversation(id = 7L, auCoffre = false)
+        for (etat in listOf(LockState.Disabled, LockState.Locked, LockState.Unlocked)) {
+            assertThat(refusDeCopie(telephoneVerrouille = false, etat, ordinaire)).isNull()
+        }
+        assertThat(refusDeCopie(telephoneVerrouille = true, LockState.Unlocked, ordinaire))
+            .isEqualTo(RefusDeCopie.TELEPHONE_VERROUILLE)
+        assertThat(refusDeCopie(telephoneVerrouille = false, LockState.PanicDecoy, ordinaire))
+            .isEqualTo(RefusDeCopie.SESSION_LEURRE)
+        val auCoffre = conversation(id = 7L, auCoffre = true)
+        assertThat(refusDeCopie(telephoneVerrouille = false, LockState.Unlocked, auCoffre))
+            .isEqualTo(RefusDeCopie.CONVERSATION)
+        assertThat(refusDeCopie(telephoneVerrouille = false, LockState.Unlocked, null))
+            .isEqualTo(RefusDeCopie.CONVERSATION)
     }
 
     @Test

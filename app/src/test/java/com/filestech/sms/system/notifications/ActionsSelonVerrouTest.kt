@@ -50,12 +50,13 @@ class ActionsSelonVerrouTest {
     private val conversations = mockk<ConversationDao>()
     private val visibilite = mockk<CorrespondentVisibilityPolicy>()
     private var verrou = LockMode.OFF
+    private var apercu = PreviewMode.ALWAYS
 
     private fun appSettings() = AppSettings(
         notifications = NotificationSettings(
             enabled = true,
             style = NotificationStyle.HEADS_UP,
-            previewMode = PreviewMode.ALWAYS,
+            previewMode = apercu,
             inlineReply = true,
         ),
         security = SecuritySettings(lockMode = verrou),
@@ -94,9 +95,13 @@ class ActionsSelonVerrouTest {
 
     private fun echecs() = OutgoingFailureNotifier(contexte, visibilite, reglages)
 
-    private fun posterMessage() = runBlocking { messages().notifyIncoming(ADRESSE, "Bonjour", MESSAGE, CONVERSATION) }
+    private fun posterMessage(texte: String = "Bonjour") =
+        runBlocking { messages().notifyIncoming(ADRESSE, texte, MESSAGE, CONVERSATION) }
 
-    private fun reappliquer(verrouApp: Boolean) = runBlocking { messages().reappliquerActions(verrouApp, true) }
+    private fun posterUnCode() = posterMessage("Votre code de vérification est 482913")
+
+    private fun reappliquer(verrouApp: Boolean, apercuMontre: Boolean = true) =
+        runBlocking { messages().reappliquerActions(verrouApp, true, apercuMontre) }
 
     private fun message(): Notification? =
         shadowOf(nm).activeNotifications.singleOrNull { it.tag == conversationTagFor(CONVERSATION) }?.notification
@@ -112,6 +117,80 @@ class ActionsSelonVerrouTest {
     private val repondre get() = contexte.getString(R.string.notif_reply_label)
     private val marquerLu get() = contexte.getString(R.string.notif_mark_read_label)
     private val renvoyer get() = contexte.getString(R.string.action_retry)
+    private val copier get() = contexte.getString(R.string.notif_copy_code_label, "482913")
+
+    /** 2026-11-28 — « Copier 482913 » en tête, déverrouillage du téléphone exigé, le code porté par l'action. */
+    @Test
+    fun `un SMS de code propose copier en tete, deverrouillage exige`() {
+        posterUnCode()
+
+        assertThat(message()!!.libelles()).containsExactly(copier, repondre, marquerLu).inOrder()
+        val action = message()!!.actions.first()
+        assertThat(action.isAuthenticationRequired).isTrue()
+        val intention = shadowOf(action.actionIntent).savedIntent
+        assertThat(intention.action).isEqualTo(NotificationActionReceiver.ACTION_COPY_CODE)
+        assertThat(intention.getStringExtra(NotificationActionReceiver.EXTRA_CODE)).isEqualTo("482913")
+        assertThat(intention.getLongExtra(NotificationActionReceiver.EXTRA_CONVERSATION_ID, -1L))
+            .isEqualTo(CONVERSATION)
+    }
+
+    @Test
+    fun `sous verrou, copier reste, et chaque action exige le deverrouillage`() {
+        verrou = LockMode.PIN
+        posterUnCode()
+
+        assertThat(message()!!.libelles()).containsExactly(copier, marquerLu).inOrder()
+        assertThat(message()!!.actions.all { it.isAuthenticationRequired }).isTrue()
+    }
+
+    /** Le code est gardé dans l'identité de la notification : la repose d'un changement de verrou le retrouve. */
+    @Test
+    fun `copier survit a l'activation puis au retrait du verrou`() {
+        posterUnCode()
+
+        reappliquer(verrouApp = true)
+        assertThat(message()!!.libelles()).containsExactly(copier, marquerLu).inOrder()
+
+        reappliquer(verrouApp = false)
+        assertThat(message()!!.libelles()).containsExactly(copier, repondre, marquerLu).inOrder()
+    }
+
+    /**
+     * 2026-11-28 (relectures Claude et GPT) — l'aperçu passé à « masqué » APRÈS la pose : la repose retire « Copier »
+     * et le code rangé dans les extras, que lirait un service d'écoute des notifications.
+     */
+    @Test
+    fun `passer l'apercu a masque retire copier et le code de la notification affichee`() {
+        posterUnCode()
+        assertThat(IdentiteNotif.depuis(message()!!.extras)?.code).isEqualTo("482913")
+
+        reappliquer(verrouApp = false, apercuMontre = false)
+
+        assertThat(message()!!.libelles()).containsExactly(repondre, marquerLu).inOrder()
+        assertThat(IdentiteNotif.depuis(message()!!.extras)?.code).isNull()
+    }
+
+    /** Décision de Patrice (2026-11-28) : à partir d'Android 13 seulement. */
+    @Test
+    @Config(sdk = [32])
+    fun `avant Android 13, pas de copier`() {
+        posterUnCode()
+
+        assertThat(message()!!.libelles()).containsExactly(repondre, marquerLu).inOrder()
+        assertThat(IdentiteNotif.depuis(message()!!.extras)?.code).isNull()
+    }
+
+    /** Aperçu masqué : la notification n'affiche pas le code, le bouton ne le donne pas non plus. */
+    @Test
+    fun `apercu masque, pas de copier`() {
+        for (mode in listOf(PreviewMode.WHEN_UNLOCKED, PreviewMode.NEVER)) {
+            apercu = mode
+            posterUnCode()
+
+            assertThat(message()!!.libelles()).containsExactly(repondre, marquerLu).inOrder()
+            nm.cancelAll()
+        }
+    }
 
     @Test
     fun `sans verrou, repondre et marquer comme lu`() {
@@ -247,6 +326,10 @@ class ActionsSelonVerrouTest {
         assertThat(verrouAppActif(null)).isTrue()
         assertThat(IdentiteNotif.depuis(IdentiteNotif("+1", 2L, 3, 4L).versExtras()))
             .isEqualTo(IdentiteNotif("+1", 2L, 3, 4L))
+        assertThat(IdentiteNotif.depuis(IdentiteNotif("+1", 2L, 3, 4L, "482913").versExtras())?.code)
+            .isEqualTo("482913")
+        assertThat(copieDuCodeProposee(version = 32)).isFalse()
+        assertThat(copieDuCodeProposee(version = 33)).isTrue()
         assertThat(IdentiteNotif.depuis(android.os.Bundle())).isNull()
         assertThat(conversationIdDuTag(conversationTagFor(123_456L))).isEqualTo(123_456L)
         assertThat(conversationIdDuTag("autre.7")).isNull()
