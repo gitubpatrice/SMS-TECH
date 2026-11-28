@@ -1,0 +1,35 @@
+## Tests existants (doivent tous etre OK)
+P01§482913§G-482913 is your Google verification code.
+P02§482913§Your WhatsApp code: 482-913. Don't share this code with others
+P03§482913§Your Apple Account code is: 482913. Don't share it with anyone.
+P04§4829137§Use 4829137 as Microsoft account security code
+P05§4829§Your Uber code: 4829. Never share this code.
+P06§482913§Your one-time passcode (OTP) is 482 913
+P07§482913§Votre code de vérification est : 482913
+P08§482913§482913 est votre code de vérification Amazon. Ne le partagez pas.
+P09§4821§Colis 12345678 : votre code de retrait est 4821.
+P10§48291374§Code de sécurité : 48291374 pour valider votre opération de 25,90 €
+P11§4829§Votre mot de passe temporaire : 4829
+P12§2019§Votre code PIN provisoire est 2019
+P13§482913§Ihr Bestätigungscode lautet 482913.
+P14§482913§Ihre TAN für die Überweisung: 482913
+P15§482913§Ihre mTAN lautet 482913, gültig bis 14:30
+P16§482913§Il tuo codice di verifica è 482913
+P17§482913§Codice OTP: 482913. Non condividerlo con nessuno.
+P18§482913§Tu código de verificación es 482913
+P19§4829§Su clave de acceso es 4829
+P20§48291374§Tu contraseña temporal: 48291374
+N01§null§Rendez-vous le 27/03/2024 à 14h30 au cabinet.
+N02§null§Votre commande 12345678 a été expédiée.
+N03§null§Le code postal est 75001, pas 75002.
+N04§null§What's the zip code? 90210 I think
+N05§null§Montant débité : 1500,00 EUR.
+N06§null§Votre code promo expire le 31 décembre 2026.
+N07§null§Your discount code expires on December 31, 2026.
+N08§null§Appelle-moi au 06 12 34 56 78 ce soir.
+N09§null§Code carte 4970 1234 5678 9012, ne le partagez pas
+N10§null§Je t'envoie le code demain, promis.
+N11§null§Spring shopping 2024 is here
+N12§null§Llego tan pronto como pueda, a las 1830 más o menos
+N13§null§Le code est le même que l'an dernier : 2500 € de caution
+N14§null§IBAN FR76 3000 6000 0112 3456 7890 189, code banque 30006 000

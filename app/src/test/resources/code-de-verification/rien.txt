@@ -1,0 +1,19 @@
+## Axes passes sans defaut (doivent rendre le code ou null)
+Z01§482913§Code : 482913. Assistance au 06 12 34 56 78
+Z02§482913§Code : 482913. Assistance au 0612345678
+Z03§482913§Code : 482913. Assistance au +33 6 12 34 56 78
+Z04§482913§Codice: 482913. Assistenza 333 123 4567
+Z05§482913§Code: 482913. Hotline 0171 1234567
+Z06§482913§Code: 482913. Call (555) 123-4567
+Z07§482913§Código: 482913. Atención al cliente 912 345 678
+Z08§null§Code de suivi 6A12345678901, livraison le 30/11
+Z09§null§Code colis 12345678901234 en cours de livraison
+Z10§null§Code de paiement : 1 250,00 € débités
+Z11§null§Código de pago: 1.250,00 EUR
+Z12§null§Il codice fiscale è RSSMRA85T10A562S
+Z13§null§Deutsche Postcode Lotterie: Ihr Los 123456 hat gewonnen
+Z14§null§Code valable du 01/12/2026 au 31/12/2026
+Z15§null§Code horaire 14:30-18:45
+Z16§null§Votre code d'accès vous sera envoyé le 28.11.2026
+Z17§null§Code client : FR-2026-ABCD
+Z18§null§Pin it: 48.8566, 2.3522

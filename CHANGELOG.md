@@ -16,6 +16,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
   notified later. Same rules as in the primary profile: vault, muted conversations, hidden previews, app lock,
   notification settings, and this profile's own blocked numbers and unknown-number setting. Nothing changes in the
   primary profile.
+- **Copy a verification code from its notification** (Android 13 and later). When an SMS announces a code ("Your
+  verification code is 482913", "Ihre TAN: 482913", "Tu código es 482913"…), its notification offers "Copy 482913"
+  first. The code goes to the clipboard marked as sensitive: no preview of it on screen, and keyboards that respect
+  the mark keep it out of their history. Only on an unlocked phone (Android asks to unlock first), only while message
+  previews are shown in notifications (switching them to hidden removes the button from notifications already
+  shown), never for a conversation moved to the vault since, and never in the decoy session. A code is 4 to 8 digits
+  in the same sentence as a word that announces it, in the five languages, and only when it is the only number
+  there: no button rather than the wrong number. Postal codes, card endings, phone numbers, dates, amounts, rates
+  and years are left out. Before Android 13 the clipboard lacks these protections, so the button is not offered.
 
 ### Fixed
 

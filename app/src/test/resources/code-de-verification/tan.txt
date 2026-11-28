@@ -1,0 +1,5 @@
+## TAN = taux annuel nominal (ES, IT, PT)
+T10§null§Préstamo de 6000 a 48 meses: TAN 6,95% TAE 7,18%. Infórmate en tu oficina.
+T11§null§Promo Natale 2026: TAN 0% TAEG 0%, rate da 49 euro
+T12§null§Financia tu compra de 1299 € en 12 meses. TAN 0% TAE 0%.
+T13§null§Plazo 2026-2030, TAN fijo 3,50%

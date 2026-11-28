@@ -181,6 +181,10 @@ class IncomingMessageNotifier @Inject constructor(
         }
         val redactedPreview = context.getString(R.string.notif_preview_hidden_content)
         val visiblePreview = if (hidePreview) redactedPreview else body
+        // 2026-11-28 — le code d'un SMS de vérification, pour « Copier 482913 » ; seulement quand l'aperçu est
+        // montré (la notification affiche alors déjà le code, le bouton ne révèle rien de plus), et à partir
+        // d'Android 13 (cf. [copieDuCodeProposee]).
+        val code = if (hidePreview || !copieDuCodeProposee()) null else CodeDeVerification.dans(body)
 
         val person = Person.Builder().setName(senderName).setKey(address).build()
         val notificationId = stableNotificationId(messageId)
@@ -249,7 +253,7 @@ class IncomingMessageNotifier @Inject constructor(
             .also { b ->
                 // 2026-11-15 (v1.30.1) — les actions dépendent du verrou de l'app (cf. [ajouterActions]),
                 // et l'identité reste dans la notification pour pouvoir les refaire quand il change.
-                val identite = IdentiteNotif(address, messageId, notificationId, conversationId)
+                val identite = IdentiteNotif(address, messageId, notificationId, conversationId, code)
                 ajouterActions(b, identite, notifSettings.inlineReply, verrouApp)
                 b.addExtras(identite.versExtras())
                 if (isActiveConversation) {
@@ -313,6 +317,9 @@ class IncomingMessageNotifier @Inject constructor(
     }
 
     private fun actionsVoulues(id: IdentiteNotif, reponseActivee: Boolean, verrouApp: Boolean) = buildList {
+        // 2026-11-28 — en tête : sur un SMS de vérification, c'est le geste attendu. Trois actions au plus, ce
+        // qu'Android affiche.
+        id.code?.let { add(buildCopyCodeAction(id, it)) }
         if (reponseProposee(reponseActivee, verrouApp)) {
             add(buildReplyAction(id.address, id.messageId, id.notificationId, id.conversationId))
         }
@@ -352,9 +359,10 @@ class IncomingMessageNotifier @Inject constructor(
      * Ne repose que ce qui change : Android jette les mises à jour d'une application au-delà de quelques par
      * seconde, sans le dire.
      */
-    suspend fun reappliquerActions(verrouApp: Boolean, reponseActivee: Boolean) = withContext(io) {
-        reposer(verrouApp, reponseActivee, motif = null) { true }
-    }
+    suspend fun reappliquerActions(verrouApp: Boolean, reponseActivee: Boolean, apercuMontre: Boolean) =
+        withContext(io) {
+            reposer(Voulu(verrouApp, reponseActivee, apercuMontre, sousTexte = null)) { true }
+        }
 
     /**
      * 2026-11-15 (v1.30.1) — un geste vient d'être refusé sous verrou ([motif]) : la notification est reposée avec
@@ -363,9 +371,15 @@ class IncomingMessageNotifier @Inject constructor(
      */
     suspend fun signalerRefus(conversationId: Long, notificationId: Int, motif: MotifRefus) = withContext(io) {
         val reglages = settings.hydratedOrNull()
-        val reponseActivee = (reglages?.notifications ?: FALLBACK_NOTIFICATIONS).inlineReply
+        val notifications = reglages?.notifications ?: FALLBACK_NOTIFICATIONS
         val tag = conversationTag(conversationId)
-        reposer(verrouAppActif(reglages), reponseActivee, motif) { it.tag == tag && it.id == notificationId }
+        val voulu = Voulu(
+            verrouApp = verrouAppActif(reglages),
+            reponseActivee = notifications.inlineReply,
+            apercuMontre = notifications.previewMode == PreviewMode.ALWAYS,
+            sousTexte = context.getString(motif.texte),
+        )
+        reposer(voulu) { it.tag == tag && it.id == notificationId }
     }
 
     /**
@@ -380,9 +394,7 @@ class IncomingMessageNotifier @Inject constructor(
      * - Une pose par [INTERVALLE_REPOSE_MS] au plus, sous le même verrou que [notifyIncoming].
      */
     private suspend fun reposer(
-        verrouApp: Boolean,
-        reponseActivee: Boolean,
-        motif: MotifRefus?,
+        voulu: Voulu,
         cible: (android.service.notification.StatusBarNotification) -> Boolean,
     ) = verrouPose.withLock {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
@@ -393,15 +405,23 @@ class IncomingMessageNotifier @Inject constructor(
         }
         val nm = context.getSystemService(NotificationManager::class.java) ?: return@withLock
         val actives = runCatching { nm.activeNotifications.toList() }.getOrDefault(emptyList())
-        val voulu = Voulu(verrouApp, reponseActivee, motif?.let { context.getString(it.texte) })
         var reposees = 0
         for (sbn in actives) {
             if (cible(sbn) && reposerUne(nm, sbn, voulu, attendre = reposees > 0)) reposees++
         }
     }
 
-    /** Ce que la reconstruction doit obtenir : l'état du verrou, le réglage de réponse, la ligne de refus. */
-    private data class Voulu(val verrouApp: Boolean, val reponseActivee: Boolean, val sousTexte: String?)
+    /**
+     * Ce que la reconstruction doit obtenir : l'état du verrou, le réglage de réponse, l'aperçu montré ou non, la
+     * ligne de refus. 2026-11-28 (relectures Claude et GPT) — [apercuMontre] : passé à « masqué » après la pose, le
+     * réglage retire « Copier » ET le code rangé dans les extras, que lirait un service d'écoute des notifications.
+     */
+    private data class Voulu(
+        val verrouApp: Boolean,
+        val reponseActivee: Boolean,
+        val apercuMontre: Boolean,
+        val sousTexte: String?,
+    )
 
     /** @return vrai si [sbn] a été reposée. Cf. [reposer]. */
     private suspend fun reposerUne(
@@ -418,6 +438,7 @@ class IncomingMessageNotifier @Inject constructor(
             return false
         }
         val id = IdentiteNotif.depuis(sbn.notification.extras)
+            ?.let { if (voulu.apercuMontre && copieDuCodeProposee()) it else it.copy(code = null) }
         val actions = if (id != null) {
             actionsVoulues(id, voulu.reponseActivee, voulu.verrouApp)
         } else {
@@ -434,6 +455,7 @@ class IncomingMessageNotifier @Inject constructor(
                 .setOnlyAlertOnce(true)
                 .setSubText(voulu.sousTexte)
             actions.forEach { b.addAction(it) }
+            if (id?.code == null) IdentiteNotif.retirerCode(b.extras)
             runCatching { nm.notify(sbn.tag, sbn.id, b.build()) }
                 .onFailure { Timber.w(it, "Notification de message non reposee") }
         }
@@ -518,6 +540,40 @@ class IncomingMessageNotifier @Inject constructor(
             context.getString(R.string.notif_reply_label),
             pi,
         ).addRemoteInput(remoteInput).setAllowGeneratedReplies(true).build()
+    }
+
+    /**
+     * 2026-11-28 — **« Copier 482913 »**, sur la notification d'un SMS qui annonce un code (cf. [CodeDeVerification]).
+     *
+     * Le code voyage dans l'`Intent` de l'action, que seule l'app peut lire (`PendingIntent` immuable, composant
+     * posé), et non dans un texte relu ensuite. L'action exige TOUJOURS le déverrouillage du téléphone, verrou de
+     * l'app ou non : depuis l'écran de verrouillage, le code ne sort pas (cf.
+     * `NotificationActionReceiver.copierLeCode`).
+     */
+    private fun buildCopyCodeAction(id: IdentiteNotif, code: String): NotificationCompat.Action {
+        val intent = Intent(context, NotificationActionReceiver::class.java).apply {
+            component = ComponentName(context, NotificationActionReceiver::class.java)
+            action = NotificationActionReceiver.ACTION_COPY_CODE
+            `package` = context.packageName
+            // Cf. [identiteAction] : distincte de celles de la réponse et du « lu ».
+            data = identiteAction("copy", id.messageId)
+            putExtra(NotificationActionReceiver.EXTRA_ADDRESS, id.address)
+            putExtra(NotificationActionReceiver.EXTRA_MESSAGE_ID, id.messageId)
+            putExtra(NotificationActionReceiver.EXTRA_NOTIFICATION_ID, id.notificationId)
+            putExtra(NotificationActionReceiver.EXTRA_CONVERSATION_ID, id.conversationId)
+            putExtra(NotificationActionReceiver.EXTRA_CODE, code)
+        }
+        val pi = PendingIntent.getBroadcast(
+            context,
+            id.notificationId.xor(COPY_CODE_REQUEST_SALT),
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        return NotificationCompat.Action.Builder(
+            R.drawable.ic_notification_copy,
+            context.getString(R.string.notif_copy_code_label, code),
+            pi,
+        ).setAuthenticationRequired(true).build()
     }
 
     private fun buildMarkReadAction(
@@ -663,6 +719,7 @@ class IncomingMessageNotifier @Inject constructor(
 
         private const val REPLY_REQUEST_SALT = 0x52455050 // 'REPL'
         private const val MARK_READ_REQUEST_SALT = 0x4D524541 // 'MREA'
+        private const val COPY_CODE_REQUEST_SALT = 0x434F5059 // 'COPY'
 
         /**
          * v1.3.9 — durée après laquelle Android cancel automatiquement la notification
@@ -729,6 +786,16 @@ private const val PREFIXE_TAG_CONVERSATION = "com.filestech.sms.conv."
 internal fun reponseProposee(reponseActivee: Boolean, verrouApp: Boolean): Boolean = reponseActivee && !verrouApp
 
 /**
+ * 2026-11-28 (décision de Patrice) — « Copier le code » à partir d'Android 13 seulement, là où les trois protections
+ * existent ensemble : le déverrouillage exigé pour l'action (Android 12), la marque « sensible » du presse-papiers,
+ * qui ôte l'aperçu du code à l'écran et le retient hors de l'historique des claviers, et l'effacement automatique du
+ * presse-papiers par le système (Android 13). Avant Android 10, toute application pouvait en outre lire le
+ * presse-papiers en arrière-plan. Le receveur applique la même règle.
+ */
+internal fun copieDuCodeProposee(version: Int = Build.VERSION.SDK_INT): Boolean =
+    version >= Build.VERSION_CODES.TIRAMISU
+
+/**
  * 2026-11-15 (v1.30.1) — le verrou de l'app est-il actif ? Lu par les notificateurs pour choisir leurs actions.
  * Réglages illisibles : on le tient pour ACTIF — un bouton en moins vaut mieux qu'un bouton refusé sans un mot,
  * et « Marquer comme lu » demande alors le code du téléphone plutôt que de s'en passer.
@@ -740,18 +807,24 @@ internal fun verrouAppActif(reglages: com.filestech.sms.domain.settings.AppSetti
  * 2026-11-15 (v1.30.1) — ce qu'il faut pour refaire les actions d'une notification de message déjà affichée,
  * rangé dans ses extras à la pose. Une notification posée avant cette version n'en porte pas : elle n'est pas
  * reposée (elle garde ses actions, comme avant).
+ *
+ * 2026-11-28 — [code] : celui que « Copier » propose, pour que l'action survive à une repose (verrou activé ou
+ * retiré). Facultatif : une notification posée par la 1.31 n'en porte pas, et reste lisible. Il n'est rangé que
+ * lorsque l'aperçu est montré, donc quand le texte de la notification l'affiche déjà.
  */
 internal data class IdentiteNotif(
     val address: String,
     val messageId: Long,
     val notificationId: Int,
     val conversationId: Long,
+    val code: String? = null,
 ) {
     fun versExtras(): android.os.Bundle = android.os.Bundle().apply {
         putString(CLE_ADRESSE, address)
         putLong(CLE_MESSAGE, messageId)
         putInt(CLE_NOTIFICATION, notificationId)
         putLong(CLE_CONVERSATION, conversationId)
+        code?.let { putString(CLE_CODE, it) }
     }
 
     companion object {
@@ -759,6 +832,10 @@ internal data class IdentiteNotif(
         private const val CLE_MESSAGE = "com.filestech.sms.notif.message"
         private const val CLE_NOTIFICATION = "com.filestech.sms.notif.notification"
         private const val CLE_CONVERSATION = "com.filestech.sms.notif.conversation"
+        private const val CLE_CODE = "com.filestech.sms.notif.code"
+
+        /** Retire le code des extras d'une notification reposée sans « Copier » (aperçu passé à « masqué »). */
+        fun retirerCode(extras: android.os.Bundle) = extras.remove(CLE_CODE)
 
         /** `null` si une clé manque : notification d'une version antérieure, ou d'un autre notificateur. */
         fun depuis(extras: android.os.Bundle?): IdentiteNotif? {
@@ -771,6 +848,7 @@ internal data class IdentiteNotif(
                 extras.getLong(CLE_MESSAGE),
                 extras.getInt(CLE_NOTIFICATION),
                 extras.getLong(CLE_CONVERSATION),
+                extras.getString(CLE_CODE),
             )
         }
     }

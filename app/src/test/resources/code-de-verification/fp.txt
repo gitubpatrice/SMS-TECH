@@ -1,0 +1,37 @@
+## Faux positifs : messages sans code
+F22§null§Your new debit card ending 1234 is on its way. Your PIN will arrive separately.
+F23§null§Votre nouvelle carte se terminant par 1234 a été expédiée. Votre code confidentiel vous parviendra séparément.
+F24§null§Opération refusée : code confidentiel erroné. Carte ****1234
+F24b§null§Paiement de 49,90 EUR refusé sur votre carte ****1234 : code incorrect.
+F30§null§Die PIN für Ihre Karte mit Endnummer 1234 wurde geändert.
+F31§null§Mon RIB : code banque 30006, code guichet 00012, compte 12345678901 clé 89
+F33§null§Hi! Address: 1450 Oak Street, Apt 3. The keypad code is the last 4 digits of your phone.
+F34§null§I'll drop a pin. We're at 1450 Oak Street
+F35§null§Dress code: cocktail. 1450 Oak Street, 7pm
+F36§null§Code de la route : examen le 30/11 à 10h30 au centre La Poste 75011
+F37§null§Mañana es el día clave, el examen es en el aula 2104
+F38§null§ASL: Prenotazione confermata per il 30/11/2026 ore 10:30. Codice prenotazione 12345678
+F39§null§Ihre Reservierung: ICE 1234, Wagen 5, Platz 61. Ihr Ticket mit QR-Code in der App.
+F40§null§Orange : votre décodeur TV sera livré le 30/11 entre 8h et 13h. Commande 12345678
+F41§null§Free : votre nouveau décodeur 4K est expédié, suivi 12345678
+F21§null§Tu código caduca el 31 de diciembre de 2026
+F21b§null§Tu código de descuento caduca el 31 de diciembre de 2026.
+F21c§null§Il tuo codice sconto scade il 31 dicembre 2026
+F21d§null§Dein Gutscheincode ist gültig bis 31. Dezember 2026
+F76§null§Code promo : -20% jusqu'à fin 2026
+F78§null§Spendenkonto DE12 3456 7890 1234 5678 90, Kennwort: Ferienlager 2024
+F83§null§Il tuo codice cliente è 1234567
+F84§null§Paiement refusé (code erreur 4012).
+F91§null§Le code de la porte a changé en 2024, demande à Julie
+F92§null§Ton code wifi est sur la box. Je rentre vers 1830
+F93§null§Votre décodeur 2019 doit être retourné avant le 15/12
+F94§null§Pour activer votre carte, saisissez votre code confidentiel. Votre carte n° 4970 **** **** 1234 arrive sous 5 jours.
+F95§null§Votre commande 12345678 est prête. Code promo pour la prochaine fois : MERCI10
+F96§null§Hermes: Ihr Paket 12345678 kommt heute. Abholcode erhalten Sie per E-Mail.
+F97§null§Votre code PIN a été bloqué. Composez le code PUK ou appelez le 3900.
+F98§null§Votre colis 12345678 est arrivé. Code de retrait envoyé par e-mail.
+## Vrais codes de la vie (attendus utiles, pas des FP)
+T01§1234§Le code de la porte c'est 1234
+T02§12345678§La clave del wifi es 12345678
+T03§4821§DHL: Ihr Paket liegt in der Packstation 145. Abholcode: 4821
+T04§12345678§Votre code PUK est 12345678. Votre code PIN par défaut est 0000.

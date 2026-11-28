@@ -1,0 +1,30 @@
+## Sondes de cout : ce que les correctifs pourraient casser
+C01§482913§Votre code de vérification :<NL>482913
+C02§4821§Code 4821 pour le colis : 12345678
+C03§482913§Votre code 3D Secure : 482913
+C04§482913§Votre code Free Mobile 5G : 482913
+C05§482913§Ihre TAN für Auftrag Nr. 12345678 lautet 482913
+C06§482913§Use this code to sign in: 482913
+C07§482913§Votre code de connexion pour le compte ID12345 est 482913
+C08§482913§Dr. Martin : votre code de confirmation est 482913
+C09§482913§Your code is *482913*
+C10§4829§Your code is *4829*
+C12§482913§Code: 482913 – carte se terminant par 1234
+C13§1234§La clave es 1234, la de siempre
+C14§4521§Code postal : 75011, code porte : 4521
+C15§482913§Code: 482913. Ne le partagez pas. Service client au 3639
+C16§1987§Le code du portail c'est 1987
+C17§4821§Votre code de retrait 4821. Colis : 12345678
+C18§482913§Votre code est le suivant. 482913
+C19§482913§Code de vérification Doctolib : 482913. Il expire dans 10 minutes.
+C20§4829§Il codice è 4829
+C21§4829§Il codice e la password sono 4829
+C22§482913§Ihr Code: 482913. Gültig bis 31. Dezember 2026
+C23§2024§Code PIN : 2024
+C24§482913§La Poste : votre code de retrait est 482913. Colis 6A12345678901 disponible jusqu'au 05/12.
+C25§482913§Your Amazon OTP for delivery is 482913. Share it only with the driver. Order 123-4567890-1234567
+C26§4821§Code de la boîte à clés : 4821. Adresse : 12 rue des Lilas 75011 Paris
+C27§482913§Tu código de Bizum es 482913. No lo compartas.
+C28§482913§Código: 482913. Válido hasta el 5 de diciembre de 2026
+C29§4821§Le code de la porte c'est 4821, au 12 rue des Lilas 75011 Paris
+C30§482913§Wero : 482913 est votre code de validation. Ne le communiquez jamais.
