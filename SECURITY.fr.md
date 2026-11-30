@@ -2,7 +2,7 @@
 
 🇬🇧 [English](SECURITY.md) · Version française
 
-Version actuelle : **v1.31.0** (2026-11-22)
+Version actuelle : **v1.32.0** (2026-11-30)
 
 Ce document décrit le modèle de menace contre lequel SMS Tech protège, les primitives
 cryptographiques qu'elle utilise, les choix d'architecture qui donnent un sens à ces primitives, et
@@ -88,6 +88,80 @@ v1.2.0 est livrée avec la classe BIOMETRIC_WEAK pour l'empreinte digitale **OU*
 ---
 
 ## Historique des audits
+
+### v1.32.0 — Copier un code de vérification depuis sa notification
+
+**Ce qui change.** Quand un SMS annonce un code à usage unique, sa notification propose d'abord « Copier 482913 ».
+Android 13 et plus seulement.
+
+**Ce qui protège le code.**
+- **Seulement tant que les aperçus des messages sont montrés** dans les notifications (le réglage par défaut). La
+  notification montre alors déjà le code : le bouton n'en révèle pas davantage. Passer les aperçus en masqué
+  repose les notifications déjà affichées sans le bouton et sans le code dans leurs extras.
+- **Android 13 et plus seulement.** Trois protections y existent ensemble : l'action exige un téléphone déverrouillé
+  (`setAuthenticationRequired` : Android demande d'abord le déverrouillage), l'entrée du presse-papiers est marquée
+  sensible (`EXTRA_IS_SENSITIVE` : pas d'aperçu à l'écran, et les claviers qui respectent la marque ne la gardent
+  pas dans leur historique), et le système vide le presse-papiers au bout d'un moment. Avant Android 13, la marque
+  sensible et le vidage manquent : le bouton n'est pas proposé et le receveur refuse.
+- **Le receveur revérifie tout** et ne se fie pas à la notification. Le code voyage dans un `PendingIntent`
+  immuable et explicite, un par message, vers un receveur non exporté. Il refuse tant que le téléphone est encore
+  verrouillé, en session leurre, et pour une conversation supprimée ou déplacée dans le coffre depuis. Il ne copie
+  que 4 à 8 chiffres ASCII, dans un budget de 6 s.
+- **Rien du code n'est journalisé**, seulement la raison d'un refus ou d'un échec.
+
+**Détection.** Un seul nombre possible dans la phrase de l'annonce, sinon rien : un bouton absent ne coûte rien
+(c'est le comportement d'avant cette version), un bouton qui copie le mauvais nombre trompe. Un texte de plus de
+480 caractères n'est pas analysé, ce qui borne le coût sous le verrou de pose. Vérifié sur un corpus adverse de 213
+messages dans les cinq langues : aucun mauvais nombre ; les manques et faux positifs connus sont listés dans le test.
+
+**Limite connue.** Une copie refusée ne dit rien : la notification reste telle quelle, et le presse-papiers n'est
+pas touché.
+
+### v1.32.0 — Notifications dans un profil secondaire (issue #98)
+
+**Ce qui change.** Dans un profil utilisateur secondaire où SMS Tech est l'application SMS par défaut, un message
+reçu par le profil principal est désormais importé et notifié. Deux signaux lancent une passe, tous deux mesurés
+sur des émulateurs Android 14 et 16 à deux utilisateurs :
+- **SMS** : `SMS_RECEIVED`, qu'Android envoie à chaque utilisateur démarré une fois le `SMS_DELIVER` du profil
+  principal traité. Un nouveau receveur du manifeste, exporté mais réservé aux émetteurs qui détiennent
+  `BROADCAST_SMS`, planifie une passe par SMS (accélérée à partir d'Android 12) et une relecture 30 s plus tard. Il
+  ne lit rien dans l'intent (seul compte le stockage partagé) et ne fait rien dans le profil principal.
+- **MMS** : aucune diffusion n'atteint un receveur du manifeste (`MMS_DOWNLOADED` n'est pas exempté des limites
+  des diffusions implicites). Une tâche WorkManager déclenchée par les changements de `content://mms-sms/`, que le
+  fournisseur notifie à chaque utilisateur, lance une passe quand le profil principal écrit sa copie. Une telle
+  tâche ne sert qu'une fois ; deux noms se relaient, et chaque passe vérifie, à son début et à sa fin, que l'un
+  d'eux attend encore un changement. La première version ne réarmait qu'au début, avec `KEEP` : deux passes qui se
+  chevauchaient trouvaient chacune l'autre en cours, et l'observation s'arrêtait pour de bon (trouvé par les
+  relectures externes).
+- **Démarrage de l'utilisateur** : un message reçu pendant que l'utilisateur secondaire était arrêté n'atteignait
+  aucun signal. Une passe a lieu au démarrage de l'utilisateur (`BootReceiver`).
+
+Une passe synchronise, puis notifie les messages reçus non lus qu'elle a apportés, par le notificateur du profil
+principal (coffre, conversations en sourdine, aperçus masqués, verrouillage de l'application, réglages des
+notifications) et sa politique de blocage, appliquée avec la liste de blocage et les réglages propres à ce profil :
+Android ne laisse pas un utilisateur secondaire lire la liste de blocage du système. Un message que le profil
+principal écarte n'est jamais écrit dans le stockage partagé. Un repère persistant, le plus grand identifiant de
+message déjà examiné, empêche de notifier deux fois un message, et rattrape quand même celui que la synchronisation
+de démarrage du processus vient d'importer juste avant la passe. Ramener l'application au premier plan avance aussi
+le repère : ce que la liste montre n'est pas notifié ensuite.
+
+**Gardes.** Rien dans le profil principal, qui notifie de lui-même (un test instrumenté, lancé dans les deux
+utilisateurs, échoue sans la garde). Rien dans un profil (travail, clone, espace privé) ni sur un appareil dont
+l'utilisateur système est sans interface, où le profil principal est un autre utilisateur qu'aucune API publique ne
+nomme : lu dans les niveaux d'API, non mesurable sur un émulateur. Chacun des points suivants a un test qui échoue
+sans lui. La première passe après la mise à jour ne regarde que dix minutes en arrière. Ensuite, un message de plus
+d'un jour n'est pas notifié, et une passe en pose au plus les vingt plus récents (restauration par une application de
+sauvegarde, utilisateur arrêté longtemps). Un repère au-dessus du plus grand identifiant (base recréée) compte comme
+absent, et une base vide ne le pose pas. La règle de réarmement de l'observation, chevauchement de deux passes
+compris.
+
+**Limites connues.**
+- En veille profonde, un MMS est notifié au réveil suivant ou à la fenêtre de maintenance suivante : JobScheduler
+  diffère la tâche, et aucun signal exempté de la veille n'atteint un profil secondaire pour un MMS. Les SMS sont
+  notifiés en quelques secondes, veille profonde comprise.
+- Une notification qu'Android refuse de poser n'est pas retentée, comme dans le profil principal.
+- Un message importé par la synchronisation de 12 heures, parce que tous les signaux l'ont manqué, est notifié à la
+  passe suivante s'il est encore non lu et date de moins d'un jour.
 
 ### v1.31.0 — Un partage ou un transfert ne va qu'à sa propre conversation
 

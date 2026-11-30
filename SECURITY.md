@@ -2,7 +2,7 @@
 
 English · 🇫🇷 [Version française](SECURITY.fr.md)
 
-Current release : **v1.31.0** (2026-11-22)
+Current release : **v1.32.0** (2026-11-30)
 
 This document describes the threat model SMS Tech protects against, the cryptographic
 primitives it uses, the architectural choices that make those primitives meaningful, and the
@@ -82,6 +82,33 @@ the BIOMETRIC_WEAK class for fingerprint **OR** face).
 ---
 
 ## Audit history
+
+### v1.32.0 — Copy a verification code from its notification
+
+**What changes.** When an SMS announces a one-time code, its notification offers "Copy 482913" first. Android 13
+and later only.
+
+**What protects the code.**
+- **Only while message previews are shown** in notifications (the default). The notification then already shows
+  the code, so the button reveals nothing more. Switching previews to hidden re-posts the notifications already
+  shown without the button and without the code in their extras.
+- **Android 13 and later only.** There, three protections exist together: the action requires an unlocked phone
+  (`setAuthenticationRequired`: Android asks to unlock first), the clipboard entry is marked sensitive
+  (`EXTRA_IS_SENSITIVE`: no preview on screen, kept out of their history by keyboards that respect the mark), and
+  the system clears the clipboard after a while. Before Android 13 the sensitive mark and the clearing are missing,
+  so the button is not offered and the receiver refuses.
+- **The receiver checks again** and does not trust the notification. The code travels in an immutable,
+  explicit `PendingIntent`, one per message, to a receiver that is not exported. It refuses while the phone is
+  still locked, in the decoy session, and for a conversation deleted or moved to the vault since. It copies only 4
+  to 8 ASCII digits, within a 6 s budget.
+- **Nothing about the code is logged**, only the reason of a refusal or a failure.
+
+**Detection.** One possible number in the announcing sentence, or nothing: a missing button costs nothing (that is
+the behaviour before this version), a button that copies the wrong number misleads. A text over 480 characters is
+not analysed, which bounds the cost under the posting lock. Checked against an adversarial corpus of 213 messages in
+the five languages: no wrong number, the known misses and false positives listed in the test.
+
+**Known limit.** A refused copy says nothing: the notification stays as it was, and the clipboard is not touched.
 
 ### v1.32.0 — Notifications in a secondary profile (issue #98)
 

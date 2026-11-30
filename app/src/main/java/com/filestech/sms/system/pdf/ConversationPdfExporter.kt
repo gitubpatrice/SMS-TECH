@@ -6,6 +6,7 @@ import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.pdf.PdfDocument
+import android.icu.text.DateFormat
 import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
@@ -21,6 +22,7 @@ import com.filestech.sms.domain.model.Message
 import com.filestech.sms.domain.model.PhoneAddress.Companion.toCsv
 import com.filestech.sms.domain.pdf.PdfExportResult
 import com.filestech.sms.domain.pdf.PdfExporter
+import com.filestech.sms.ui.util.ChatFormatters
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
@@ -121,8 +123,15 @@ class ConversationPdfExporter @Inject constructor(
             strokeWidth = 0.75f
         }
 
-        val dateFormatter = SimpleDateFormat("EEEE d MMMM yyyy", Locale.getDefault())
-        val timeFormatter = SimpleDateFormat("HH:mm", Locale.getDefault())
+        // 2026-11-30 — les mêmes formats qu'à l'écran : ordre de la langue, heure selon le réglage 12/24 h du
+        // téléphone (cf. [ChatFormatters]). Ils étaient écrits dans l'ordre français pour toutes les langues. La
+        // langue est celle de l'application, comme à l'écran et pour les textes du PDF (`context.getString`), et
+        // non `Locale.getDefault()`.
+        val langues = context.resources.configuration.locales
+        val langue = if (langues.isEmpty) Locale.getDefault() else langues[0]
+        val formats = ChatFormatters(langue, android.text.format.DateFormat.is24HourFormat(context))
+        val dateFormatter = formats.fullDay
+        val timeFormatter = formats.time
 
         // v1.28.3 (F33) — la pagination est un objet, et non six variables mutables recopiees a
         // chaque saut de page. Les trois sauts d'origine dupliquaient la meme sequence, et AUCUN
@@ -152,8 +161,8 @@ class ConversationPdfExporter @Inject constructor(
         pagination: Pagination,
         conversation: Conversation,
         messages: List<Message>,
-        dateFormatter: SimpleDateFormat,
-        timeFormatter: SimpleDateFormat,
+        dateFormatter: DateFormat,
+        timeFormatter: DateFormat,
         titlePaint: TextPaint,
         subtitlePaint: TextPaint,
         datePaint: TextPaint,

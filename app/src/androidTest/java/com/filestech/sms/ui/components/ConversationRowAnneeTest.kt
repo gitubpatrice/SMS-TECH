@@ -1,10 +1,13 @@
 package com.filestech.sms.ui.components
 
+import android.content.res.Configuration
+import android.text.format.DateFormat
 import android.util.Log
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.getOrNull
@@ -27,6 +30,7 @@ import com.google.common.truth.Truth.assertThat
 import org.junit.Rule
 import org.junit.Test
 import java.util.Calendar
+import java.util.Locale
 
 /**
  * 2026-11-27 (suggestion d'un utilisateur, par courriel) — la date d'une conversation d'une année antérieure porte
@@ -65,12 +69,17 @@ class ConversationRowAnneeTest {
         draft = null,
     )
 
-    private fun afficher(policeAndroid: Float, tailleDuTexte: Float) {
+    /** [langue] : celle de la ligne, imposée par la configuration de composition ; nulle, celle du téléphone. */
+    private fun afficher(policeAndroid: Float, tailleDuTexte: Float, langue: Locale? = null) {
         compose.setContent {
             val densite = LocalDensity.current
+            val configuration = LocalConfiguration.current
+            val configurationVoulue = langue?.let { Configuration(configuration).apply { setLocale(it) } }
+                ?: configuration
             CompositionLocalProvider(
                 LocalDensity provides Density(densite.density, fontScale = policeAndroid),
                 LocalMessageTextFactor provides tailleDuTexte,
+                LocalConfiguration provides configurationVoulue,
             ) {
                 Box(Modifier.width(LARGEUR_TELEPHONE_DP.dp)) {
                     ConversationRow(conversation = conversation(ilYADeuxAns), onClick = {})
@@ -79,9 +88,9 @@ class ConversationRowAnneeTest {
         }
     }
 
-    private fun verifier(cas: String) {
-        val locale = contexte.resources.configuration.locales[0]
-        val attendu = ChatFormatters(locale).relativeRowLabel(ilYADeuxAns)
+    private fun verifier(cas: String, langue: Locale? = null) {
+        val locale = langue ?: contexte.resources.configuration.locales[0]
+        val attendu = ChatFormatters(locale, DateFormat.is24HourFormat(contexte)).relativeRowLabel(ilYADeuxAns)
         val annee = Calendar.getInstance().apply { timeInMillis = ilYADeuxAns }.get(Calendar.YEAR).toString()
         assertThat(attendu).contains(annee)
 
@@ -127,6 +136,25 @@ class ConversationRowAnneeTest {
         val plusGrand = TextScale.entries.maxOf { it.factor() }
         afficher(policeAndroid = 2f, tailleDuTexte = plusGrand)
         verifier("police 2, texte $plusGrand")
+    }
+
+    /**
+     * 2026-11-30 — chaque date suit l'ordre de sa langue : « Mar 27, 2024 » en anglais américain, « 27. März 2024 »
+     * en allemand, plus longues d'un ou deux signes que « 27 mars 2024 ». Au plus grand des deux réglages, elles
+     * tiennent aussi sur une ligne.
+     */
+    @Test
+    fun anglaisAmericain_policeDoublee_etTexteLePlusGrand() {
+        val plusGrand = TextScale.entries.maxOf { it.factor() }
+        afficher(policeAndroid = 2f, tailleDuTexte = plusGrand, langue = Locale.US)
+        verifier("en-US, police 2, texte $plusGrand", langue = Locale.US)
+    }
+
+    @Test
+    fun allemand_policeDoublee_etTexteLePlusGrand() {
+        val plusGrand = TextScale.entries.maxOf { it.factor() }
+        afficher(policeAndroid = 2f, tailleDuTexte = plusGrand, langue = Locale.GERMANY)
+        verifier("de-DE, police 2, texte $plusGrand", langue = Locale.GERMANY)
     }
 
     private companion object {
