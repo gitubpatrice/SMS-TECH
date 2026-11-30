@@ -1,5 +1,6 @@
 package com.filestech.sms.ui.components
 
+import android.text.format.DateFormat
 import android.util.Log
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.width
@@ -81,7 +82,7 @@ class ConversationRowAnneeTest {
 
     private fun verifier(cas: String) {
         val locale = contexte.resources.configuration.locales[0]
-        val attendu = ChatFormatters(locale).relativeRowLabel(ilYADeuxAns)
+        val attendu = ChatFormatters(locale, DateFormat.is24HourFormat(contexte)).relativeRowLabel(ilYADeuxAns)
         val annee = Calendar.getInstance().apply { timeInMillis = ilYADeuxAns }.get(Calendar.YEAR).toString()
         assertThat(attendu).contains(annee)
 

@@ -1,7 +1,10 @@
 package com.filestech.sms.ui.util
 
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.common.truth.Truth.assertThat
-import org.junit.jupiter.api.Test
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
 import java.util.Calendar
 import java.util.Locale
 
@@ -12,10 +15,15 @@ import java.util.Locale
  * La date d'une ligne de la liste (et d'un résultat de recherche) : l'heure le jour même, le jour de la semaine
  * dans la semaine, le jour et le mois dans l'année, et l'année en plus avant. L'heure de référence est fixée, et
  * le calendrier suit la langue des formateurs, comme dans l'application.
+ *
+ * 2026-11-30 — sous Robolectric : le motif de chaque date vient maintenant d'Android (ICU), cf. [ChatFormatters] et
+ * [OrdreDesDatesParLangueTest]. JUnit 4, exécuté par le moteur vintage.
  */
+@RunWith(AndroidJUnit4::class)
+@Config(sdk = [33])
 class RelativeRowLabelTest {
 
-    private val formateurs = ChatFormatters(Locale.FRENCH)
+    private val formateurs = ChatFormatters(Locale.FRENCH, heureSur24 = true)
 
     /** Jeudi 26 novembre 2026, 15 h 00. */
     private val maintenant = instant(2026, Calendar.NOVEMBER, 26, 15, 0)
