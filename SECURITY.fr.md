@@ -2,7 +2,7 @@
 
 🇬🇧 [English](SECURITY.md) · Version française
 
-Version actuelle : **v1.31.0** (2026-11-22)
+Version actuelle : **v1.32.0** (2026-11-30)
 
 Ce document décrit le modèle de menace contre lequel SMS Tech protège, les primitives
 cryptographiques qu'elle utilise, les choix d'architecture qui donnent un sens à ces primitives, et
