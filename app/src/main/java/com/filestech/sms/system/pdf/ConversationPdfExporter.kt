@@ -124,8 +124,12 @@ class ConversationPdfExporter @Inject constructor(
         }
 
         // 2026-11-30 — les mêmes formats qu'à l'écran : ordre de la langue, heure selon le réglage 12/24 h du
-        // téléphone (cf. [ChatFormatters]). Ils étaient écrits dans l'ordre français pour toutes les langues.
-        val formats = ChatFormatters(Locale.getDefault(), android.text.format.DateFormat.is24HourFormat(context))
+        // téléphone (cf. [ChatFormatters]). Ils étaient écrits dans l'ordre français pour toutes les langues. La
+        // langue est celle de l'application, comme à l'écran et pour les textes du PDF (`context.getString`), et
+        // non `Locale.getDefault()`.
+        val langues = context.resources.configuration.locales
+        val langue = if (langues.isEmpty) Locale.getDefault() else langues[0]
+        val formats = ChatFormatters(langue, android.text.format.DateFormat.is24HourFormat(context))
         val dateFormatter = formats.fullDay
         val timeFormatter = formats.time
 

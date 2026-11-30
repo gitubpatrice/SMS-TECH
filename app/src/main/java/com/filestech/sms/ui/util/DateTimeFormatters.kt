@@ -1,7 +1,7 @@
 package com.filestech.sms.ui.util
 
-import android.icu.text.SimpleDateFormat
-import android.text.format.DateFormat
+import android.icu.text.DateFormat
+import android.icu.util.ULocale
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalConfiguration
@@ -9,10 +9,9 @@ import androidx.compose.ui.platform.LocalContext
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
-import java.util.concurrent.ConcurrentHashMap
 
 /**
- * Audit P5/P6: a single set of locale-aware [SimpleDateFormat] formatters scoped to a Composable
+ * Audit P5/P6: a single set of locale-aware [DateFormat] formatters scoped to a Composable
  * so we no longer pay the cost of allocating one per row / per message bubble on every
  * recomposition.
  *
@@ -25,26 +24,37 @@ import java.util.concurrent.ConcurrentHashMap
  * français (« d MMM », « HH:mm »…) quelle que soit la langue : en allemand il manquait le point après le jour
  * (« 27 März » au lieu de « 27. März »), en anglais américain le jour passait avant le mois (« 27 Mar 2024 » au
  * lieu de « Mar 27, 2024 »), et l'heure restait sur 24 h sur un téléphone réglé sur 12 h. Chaque date part
- * maintenant d'un SQUELETTE (les champs voulus, sans ordre ni ponctuation) dont Android tire le motif de la langue
- * ([motifDeLaLangue], données CLDR) ; l'heure suit le réglage 12/24 h du téléphone, que l'appelant passe dans
- * [heureSur24] ([DateFormat.is24HourFormat]). Le jour de la semaine seul (« EEE », « EEEE ») n'a pas d'ordre.
- * Les formateurs sont ceux d'ICU (`android.icu.text`) : la bibliothèque qui écrit ces motifs est aussi celle qui
- * les lit. Le portugais (« d 'de' MMM 'de' y ») et le néerlandais (« d MMM y ») en sortent déjà justes.
+ * maintenant d'un SQUELETTE (les champs voulus, sans ordre ni ponctuation) dont ICU tire le motif de la langue
+ * et le formateur qui va avec ([DateFormat.getInstanceForSkeleton], données CLDR) ; l'heure suit le réglage 12/24 h
+ * du téléphone, que l'appelant passe dans [heureSur24] (`android.text.format.DateFormat.is24HourFormat`). Le
+ * portugais (« d 'de' MMM 'de' y ») et le néerlandais (« d MMM y ») en sortent déjà justes.
+ *
+ * Le calendrier reste GRÉGORIEN dans toutes les langues ([gregorienne]). Un formateur d'ICU prend sinon celui de
+ * la langue : bouddhiste en thaï (« 2567 » pour 2024), persan, hégirien en arabe d'Arabie saoudite. Les dates
+ * changeaient alors de calendrier avec ce correctif, et la règle « l'année seulement hors de l'année en cours »
+ * ([relativeRowLabel], [daySeparatorLabel]) comparait des années grégoriennes (`java.util.Calendar`) à des années
+ * affichées dans un autre calendrier (relevé par la relecture externe).
  */
 class ChatFormatters(val locale: Locale, heureSur24: Boolean) {
-    val time: SimpleDateFormat = formateur(if (heureSur24) SQUELETTE_HEURE_24 else SQUELETTE_HEURE_12)
-    val dayLabel: SimpleDateFormat = SimpleDateFormat("EEE", locale)
-    val weekdayFull: SimpleDateFormat = SimpleDateFormat("EEEE", locale)
-    val dateMedium: SimpleDateFormat = formateur(SQUELETTE_JOUR_MOIS)
-    val dateMediumWithYear: SimpleDateFormat = formateur(SQUELETTE_JOUR_MOIS_ANNEE)
-    val fullDay: SimpleDateFormat = formateur(SQUELETTE_JOUR_COMPLET)
+    private val langueIcu: ULocale = gregorienne(locale)
 
-    private fun formateur(squelette: String) = SimpleDateFormat(motifDeLaLangue(locale, squelette), locale)
+    val time: DateFormat = formateur(if (heureSur24) SQUELETTE_HEURE_24 else SQUELETTE_HEURE_12)
+    val dayLabel: DateFormat = formateur(SQUELETTE_JOUR_ABREGE)
+    val weekdayFull: DateFormat = formateur(SQUELETTE_JOUR)
+    val dateMedium: DateFormat = formateur(SQUELETTE_JOUR_MOIS)
+    val dateMediumWithYear: DateFormat = formateur(SQUELETTE_JOUR_MOIS_ANNEE)
+    val fullDay: DateFormat = formateur(SQUELETTE_JOUR_COMPLET)
+
+    private fun formateur(squelette: String): DateFormat = DateFormat.getInstanceForSkeleton(squelette, langueIcu)
 }
 
 /** Heure et minute, sur 24 h (« 23:45 ») puis sur 12 h (« 11:45 PM ») : la forme vient de la langue. */
 internal const val SQUELETTE_HEURE_24 = "Hm"
 internal const val SQUELETTE_HEURE_12 = "hm"
+
+/** Jour de la semaine, abrégé (« mer. ») puis entier (« mercredi ») : un seul champ, sans ordre. */
+internal const val SQUELETTE_JOUR_ABREGE = "EEE"
+internal const val SQUELETTE_JOUR = "EEEE"
 
 /** Jour et mois abrégé : « 27 mars », « 27. März », « Mar 27 ». */
 internal const val SQUELETTE_JOUR_MOIS = "dMMM"
@@ -55,14 +65,8 @@ internal const val SQUELETTE_JOUR_MOIS_ANNEE = "dMMMy"
 /** Jour de la semaine, jour, mois et année : « mercredi 27 mars 2024 », « Mittwoch, 27. März 2024 ». */
 internal const val SQUELETTE_JOUR_COMPLET = "EEEEdMMMMy"
 
-private val motifsConnus = ConcurrentHashMap<Pair<Locale, String>, String>()
-
-/**
- * Le motif de [squelette] dans [locale] (CLDR, par Android). Gardé pour la durée du processus : ICU n'est
- * consulté qu'une fois par langue et par squelette, pas à chaque ligne de la liste qui se compose.
- */
-fun motifDeLaLangue(locale: Locale, squelette: String): String =
-    motifsConnus.getOrPut(locale to squelette) { DateFormat.getBestDateTimePattern(locale, squelette) }
+/** [locale] pour ICU, au calendrier grégorien quelle que soit la langue (cf. [ChatFormatters]). */
+internal fun gregorienne(locale: Locale): ULocale = ULocale.forLocale(locale).setKeywordValue("calendar", "gregorian")
 
 @Composable
 fun rememberChatFormatters(): ChatFormatters {
@@ -70,7 +74,7 @@ fun rememberChatFormatters(): ChatFormatters {
     val locale: Locale = remember(locales) { if (locales.isEmpty) Locale.getDefault() else locales.get(0) }
     // Lu à chaque composition, et non gardé : un passage du téléphone de 24 h à 12 h se voit à la composition
     // suivante. La lecture est celle d'un réglage système, mis en cache par Android dans le processus.
-    val heureSur24 = DateFormat.is24HourFormat(LocalContext.current)
+    val heureSur24 = android.text.format.DateFormat.is24HourFormat(LocalContext.current)
     return remember(locale, heureSur24) { ChatFormatters(locale, heureSur24) }
 }
 

@@ -95,6 +95,26 @@ class OrdreDesDatesParLangueTest {
         assertThat(f.time.format(instant)).isNotEqualTo("11:45")
     }
 
+    /**
+     * Le calendrier reste grégorien, celui des comparaisons d'années de la liste, même quand la langue en demande
+     * un autre par son extension (« -u-ca- ») : bouddhiste, où 2024 est l'an 2567, ou impérial japonais.
+     * Sans extension, `th-TH` donne déjà le grégorien sous Robolectric (SDK 33) : un test sans elle ne pourrait
+     * pas échouer.
+     */
+    @Test
+    fun calendrierBouddhisteDemande_laDateResteGregorienne() {
+        val f = formats(Locale.forLanguageTag("th-TH-u-ca-buddhist"))
+        assertThat(f.dateMediumWithYear.format(instant)).contains("2024")
+        assertThat(f.fullDay.format(instant)).contains("2024")
+        assertThat(f.dateMediumWithYear.format(instant)).doesNotContain("2567")
+    }
+
+    @Test
+    fun calendrierImperialJaponaisDemande_laDateResteGregorienne() {
+        val f = formats(Locale.forLanguageTag("ja-JP-u-ca-japanese"))
+        assertThat(f.dateMediumWithYear.format(instant)).contains("2024")
+    }
+
     private companion object {
         /** 23 h 45 sur 12 h. Selon la version d'ICU, l'espace avant PM est ordinaire, insécable ou fine insécable. */
         const val HEURE_DU_SOIR_SUR_12 = "11:45[ \u00a0\u202f]PM"

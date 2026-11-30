@@ -81,10 +81,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
   order whatever the language: in German the dot after the day was missing ("27 März" instead of "27. März"), in
   American English the day came before the month ("27 Mar 2024" instead of "Mar 27, 2024"), in Spanish the full
   date lacked its "de" ("miércoles 27 marzo 2024"), and times stayed on 24 hours on a phone set to 12 hours. Each
-  date now names its fields (day, month, year) and Android gives the language's own order and punctuation (CLDR),
-  formatted by ICU: in the conversation list, the vault, search results, inside a conversation, its details, the
-  settings and the PDF export. Times follow the phone's 12/24-hour setting. French and Italian dates are
-  unchanged. Since v1.2.0.
+  date now names its fields (day, month, year) and ICU gives the language's own order and punctuation (CLDR): in
+  the conversation list, the vault, search results, inside a conversation, its details, the settings and the PDF
+  export, which now takes the app's language like the screen. Times follow the phone's 12/24-hour setting. The
+  calendar stays Gregorian in every language, as before and as the year rule of the list expects. French and
+  Italian dates are unchanged. Since v1.2.0.
 - Lint cleanup: the baseline goes from 280 entries to 12 (launcher-icon artwork and the target SDK, both choices);
   the only warnings left are the "newer version available" notices, kept visible on purpose. Texts read when an
   event happens use `LocalResources`; version checks for Android older than 8 are gone; invisible characters written
