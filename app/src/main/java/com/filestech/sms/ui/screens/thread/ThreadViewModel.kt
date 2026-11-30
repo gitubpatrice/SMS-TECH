@@ -15,6 +15,7 @@ import com.filestech.sms.data.local.datastore.SettingsRepository
 import com.filestech.sms.data.sms.SmsSegmentCounter
 import com.filestech.sms.data.voice.VoicePlaybackController
 import com.filestech.sms.data.voice.VoiceRecorder
+import com.filestech.sms.domain.model.Attachment
 import com.filestech.sms.domain.model.Conversation
 import com.filestech.sms.domain.model.Message
 import com.filestech.sms.domain.model.SendReport
@@ -30,6 +31,8 @@ import com.filestech.sms.domain.usecase.SendReactionUseCase
 import com.filestech.sms.domain.usecase.SendVoiceMmsUseCase
 import com.filestech.sms.system.media.OrientationExif
 import com.filestech.sms.system.notifications.ActiveConversationTracker
+import com.filestech.sms.ui.components.copierPieceJointe
+import com.filestech.sms.ui.components.effacerDocument
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Job
@@ -1650,6 +1653,52 @@ class ThreadViewModel @Inject constructor(
      */
     fun toggleMessageStarred(messageId: Long, starred: Boolean) {
         viewModelScope.launch { repo.setMessageStarred(messageId, starred) }
+    }
+
+    /**
+     * 2026-11-30 — « Enregistrer » une pièce jointe : la copie dans le document que l'utilisateur vient de créer
+     * avec le sélecteur d'Android. `NonCancellable` : quitter la conversation pendant la copie ne doit laisser ni
+     * fichier coupé ni fichier vide dans le dossier choisi ([copierPieceJointe] efface le document s'il échoue).
+     */
+    fun enregistrerPieceJointe(piece: Attachment, destination: Uri) {
+        viewModelScope.launch {
+            val enregistree = withContext(io + NonCancellable) { copierPieceJointe(context, piece, destination) }
+            _events.tryEmit(
+                Event.ShowSnackbar(
+                    context.getString(
+                        if (enregistree) {
+                            com.filestech.sms.R.string.attachment_saved
+                        } else {
+                            com.filestech.sms.R.string.attachment_save_failed
+                        },
+                    ),
+                    isError = !enregistree,
+                ),
+            )
+        }
+    }
+
+    /**
+     * 2026-11-30 — un document créé par le sélecteur alors que la pièce jointe visée a été perdue (processus
+     * tué pendant le choix du dossier) : il est vide, on l'efface et on le dit.
+     */
+    fun abandonnerEnregistrement(destination: Uri) {
+        viewModelScope.launch {
+            withContext(io + NonCancellable) { effacerDocument(context, destination) }
+            _events.tryEmit(
+                Event.ShowSnackbar(
+                    context.getString(com.filestech.sms.R.string.attachment_save_failed),
+                    isError = true,
+                ),
+            )
+        }
+    }
+
+    /** 2026-11-30 — la pièce jointe à ouvrir, partager ou enregistrer n'est plus sur le téléphone. */
+    fun signalerPieceJointeAbsente() {
+        _events.tryEmit(
+            Event.ShowSnackbar(context.getString(com.filestech.sms.R.string.attachment_missing), isError = true),
+        )
     }
 
     /**

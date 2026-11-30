@@ -3,6 +3,18 @@
 All notable changes to SMS Tech will be documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow [SemVer](https://semver.org).
 
+## [Unreleased]
+
+### Added
+
+- **Open, share or save an attachment** (suggested by e-mail). The ⋮ menu of a message with an attachment (voice
+  message, photo, video or file) now offers "Open with another app", "Share" and "Save". A voice message could
+  only be played in the app's own player, and Forward only led to another conversation: a clip that did not play
+  could not be tried elsewhere, and no attachment could be kept as a file. Share opens Android's share menu, the
+  attachments of a message together; Save lets Android ask where to put the file, with no new permission. A
+  message with several attachments asks which one to open or save. In the vault, Share and Save ask first: the
+  copy that leaves is no longer protected by SMS Tech. A file that is no longer on the phone is said so.
+
 ## [1.32.0] — 2026-11-30
 
 ### Added

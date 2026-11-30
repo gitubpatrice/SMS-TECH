@@ -107,6 +107,8 @@ fun MediaAttachmentBubble(
     senderLabel: String? = null,
     /** 2026-11-12 (issue #87) — l'heure et l'état à la demande, par le menu ⋮ seul : le toucher ouvre la pièce. */
     actionHeure: ActionHeure? = null,
+    /** 2026-11-30 — ouvrir dans une autre application, partager, enregistrer ([attachment] et [autres]). */
+    actionsPieceJointe: ActionsPieceJointe? = null,
 ) {
     val isOut = message.isOutgoing
     val cs = MaterialTheme.colorScheme
@@ -136,6 +138,7 @@ fun MediaAttachmentBubble(
                 starred = message.starred,
                 onToggleStar = onToggleStar,
                 actionHeure = actionHeure,
+                actionsPieceJointe = actionsPieceJointe,
                 onDelete = onDelete,
             )
         }
@@ -210,6 +213,7 @@ fun MediaAttachmentBubble(
                 starred = message.starred,
                 onToggleStar = onToggleStar,
                 actionHeure = actionHeure,
+                actionsPieceJointe = actionsPieceJointe,
                 onDelete = onDelete,
             )
         }
@@ -324,21 +328,24 @@ internal fun Attachment.modeleImage(): Any =
  *       TelephonyReader → ConversationMirror.bulkImportMmsFromTelephony)
  * L'ancien code wrappait aveuglément `File(localUri)` → FileProvider throw sur (2)
  * = aucun MMS image historique ne pouvait s'ouvrir. On détecte le scheme avant.
+ *
+ * 2026-11-30 — rend `true` si une application a été proposée, `false` si le fichier n'existe plus : le geste
+ * « Ouvrir avec » du menu ⋮ ([SortieDesPiecesJointes]) le dit alors à l'utilisateur.
  */
-internal fun ouvrirPieceJointe(context: android.content.Context, cible: Attachment) {
-    runCatching {
-        val targetUri = cible.toShareableUri(context)
-        if (targetUri == null) {
-            Timber.w("ouvrirPieceJointe: cannot resolve URI for %s", cible.localUri)
-            return@runCatching
-        }
+internal fun ouvrirPieceJointe(context: android.content.Context, cible: Attachment): Boolean {
+    val targetUri = cible.toShareableUri(context)
+    if (targetUri == null) {
+        Timber.w("ouvrirPieceJointe: cannot resolve URI for %s", cible.localUri)
+        return false
+    }
+    return runCatching {
         val intent = Intent(Intent.ACTION_VIEW).apply {
             setDataAndType(targetUri, cible.mimeType)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
         context.startActivity(Intent.createChooser(intent, cible.fileName ?: ""))
-    }.onFailure { Timber.w(it, "Failed to open attachment %d", cible.id) }
+    }.onFailure { Timber.w(it, "Failed to open attachment %d", cible.id) }.isSuccess
 }
 
 /**
@@ -348,20 +355,37 @@ internal fun ouvrirPieceJointe(context: android.content.Context, cible: Attachme
  * exposer un `file://` direct (Android 7+ refuse).
  *
  * Retourne `null` si le fichier n'existe pas (cas path stale après nettoyage cache).
+ *
+ * 2026-11-30 — partagée avec « Partager » et « Enregistrer » ([SortieDesPiecesJointes]) ; le contrôle du chemin
+ * est passé dans [fichierDeLApplication], sans changement. Une adresse `content://` n'est rendue que si c'est une
+ * partie de MMS (`content://mms/part/…`), la seule que l'application écrive (`ConversationMirror`) : une autre,
+ * quelle que soit son origine, ne sortirait pas par ce chemin (relecture externe du 2026-11-30).
  */
-private fun com.filestech.sms.domain.model.Attachment.toShareableUri(
+internal fun com.filestech.sms.domain.model.Attachment.toShareableUri(
     context: android.content.Context,
-): Uri? {
-    if (localUri.isBlank()) return null
-    if (localUri.startsWith("content://")) {
-        return localUri.toUri()
+): Uri? = when {
+    localUri.isBlank() -> null
+    localUri.startsWith("content://") -> localUri.toUri().takeIf(::estUnePartieDeMms)
+    else -> fichierDeLApplication(context, localUri)?.let { fichier ->
+        runCatching {
+            FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", fichier)
+        }.getOrNull()
     }
-    // v1.6.1 (audit SEC-09) — canonicalFile + whitelist filesDir/cacheDir defense-in-depth.
-    // FileProvider.getUriForFile() throw IllegalArgumentException si le path est hors des
-    // répertoires déclarés dans file_provider_paths.xml — c'est la protection effective —
-    // mais le whitelist explicite ici garantit qu'un `localUri` traversant (`../` injecté
-    // via PDU MMS corrompu ou migration DB) est rejeté AVANT même de toucher FileProvider.
-    val canonicalFile = runCatching { File(localUri).canonicalFile }.getOrNull()
+}
+
+/** `content://mms/part/<n>` : une partie du stockage des MMS d'Android. */
+private fun estUnePartieDeMms(uri: Uri): Boolean =
+    uri.authority == "mms" && uri.pathSegments.size == 2 && uri.pathSegments[0] == "part"
+
+/**
+ * v1.6.1 (audit SEC-09) — canonicalFile + whitelist filesDir/cacheDir defense-in-depth.
+ * FileProvider.getUriForFile() throw IllegalArgumentException si le path est hors des
+ * répertoires déclarés dans file_provider_paths.xml — c'est la protection effective —
+ * mais le whitelist explicite ici garantit qu'un `localUri` traversant (`../` injecté
+ * via PDU MMS corrompu ou migration DB) est rejeté AVANT même de toucher FileProvider.
+ */
+private fun fichierDeLApplication(context: android.content.Context, chemin: String): File? {
+    val canonicalFile = runCatching { File(chemin).canonicalFile }.getOrNull()
     if (canonicalFile == null || !canonicalFile.exists()) {
         Timber.w("Attachment.toShareableUri: file not found or unresolvable")
         return null
@@ -375,9 +399,7 @@ private fun com.filestech.sms.domain.model.Attachment.toShareableUri(
         Timber.w("Attachment.toShareableUri: path outside app sandbox, refusing")
         return null
     }
-    return runCatching {
-        FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", canonicalFile)
-    }.getOrNull()
+    return canonicalFile
 }
 
 /** Icône + nom + taille pour vidéo / fichier. Tap = ACTION_VIEW. */

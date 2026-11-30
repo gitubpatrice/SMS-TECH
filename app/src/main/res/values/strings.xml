@@ -193,7 +193,7 @@
     <!-- 2026-11-15 (issue #76) — après l'export : ouvrir le PDF ou le partager -->
     <string name="pdf_ready_body">Open it to read it, or share it with another app.</string>
     <string name="pdf_action_open">Open</string>
-    <string name="pdf_action_share">Share</string>
+    <string name="action_share">Share</string>
 
     <!-- Voice MMS composer -->
     <string name="voice_action_record">Record voice message</string>
@@ -685,6 +685,14 @@
     <string name="image_viewer_open_with">Open with another app</string>
     <string name="image_viewer_error">This image cannot be displayed here.</string>
     <string name="attachment_file_label">File</string>
+    <string name="attachment_audio_label">Audio</string>
+    <string name="attachment_choose_title">Which file?</string>
+    <string name="attachment_choice_line">%1$s · %2$s</string>
+    <string name="attachment_vault_leave_title">Take this file out of the vault?</string>
+    <string name="attachment_vault_leave_body">The app you choose receives a copy. That copy is no longer protected by SMS Tech: it can stay on the phone or leave it, even after the conversation is deleted.</string>
+    <string name="attachment_saved">File saved</string>
+    <string name="attachment_save_failed">The file could not be saved.</string>
+    <string name="attachment_missing">This file is no longer on the phone.</string>
     <string name="bubble_mms_parts_missing">Attachment not restored</string>
     <string name="bubble_sender_self">You</string>
     <string name="attachment_remove_label">Remove attachment</string>
