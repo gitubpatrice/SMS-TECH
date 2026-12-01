@@ -167,6 +167,7 @@ QUANTITES_CLDR = {
     "fr": {"one", "many", "other"},
     "it": {"one", "many", "other"},
     "es": {"one", "many", "other"},
+    "nl": {"one", "other"},
 }
 
 PLAFONDS_FASTLANE = {
@@ -213,6 +214,33 @@ def verifier_fins_de_ligne(dossiers):
             echec(langue,
                   "strings.xml melange CRLF (%d) et LF (%d) : une seule convention par "
                   "fichier" % (crlf, lf - crlf))
+
+
+def verifier_guillemets(dossiers):
+    """Aucun guillemet droit NON echappe dans le texte d'une chaine, anglais compris.
+
+    aapt2 traite un `"` nu comme une marque de citation (elle sert a garder des espaces) et
+    l'ENLEVE du texte compile. Mesure le 2026-12-01 dans l'APK 1.32.0 publie :
+    `"I am OK" message sent.` s'affichait « I am OK message sent. », et l'allemand
+    « Nachricht Mir geht es gut gesendet. » - 22 chaines en anglais, allemand et francais,
+    sans qu'aucun outil le dise : lint, compilation et parite passaient. Ecrire `\\"` pour
+    un guillemet droit visible, ou un guillemet typographique (“ ”, „ “, « »).
+
+    Si un jour une chaine doit garder des espaces en tete ou en fin, l'ecrire avec `\\u0020`
+    plutot qu'entre guillemets : ce controle refuse les deux formes, sans les distinguer.
+    """
+    for dossier in ["values"] + list(dossiers):
+        chemin = os.path.join(RES, dossier, "strings.xml")
+        if not os.path.exists(chemin):
+            continue
+        langue = "en" if dossier == "values" else etiquette(dossier)
+        racine = ET.parse(chemin).getroot()
+        for e in racine:
+            nom = e.get("name")
+            textes = [texte_brut(e)] if e.tag == "string" else [texte_brut(i) for i in e]
+            if any(re.search(r'(?<!\\)"', t) for t in textes):
+                echec(langue, "guillemet droit non echappe dans %s : Android l'enleve a la "
+                              "compilation, il n'apparaitrait pas a l'ecran" % nom)
 
 
 def caracteres(chemin):
@@ -421,6 +449,7 @@ def main():
                   "le selecteur proposerait une langue vide" % lg)
 
     verifier_fins_de_ligne(dossiers)
+    verifier_guillemets(dossiers)
     verifier_fastlane()
 
     print()

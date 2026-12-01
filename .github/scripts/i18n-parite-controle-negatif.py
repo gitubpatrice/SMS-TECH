@@ -35,7 +35,7 @@ CONTROLE = os.path.join(ICI, "i18n-parite.py")
 EN = """<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">SMS Tech</string>
-    <string name="salut">Hello</string>
+    <string name="salut">Say \\"hello\\"</string>
     <string name="promesse">100% private — zero tracking</string>
     <string name="envoye">Sent to %1$s at %2$s</string>
     <plurals name="messages">
@@ -369,6 +369,16 @@ def fins_de_ligne_melangees():
     return "melange CRLF"
 
 
+def guillemet_droit_nu():
+    """Le defaut REEL de 22 chaines jusqu'a la 1.32.0 : aapt2 enleve un `"` non echappe.
+
+    Le guillemet echappe, lui, est legitime : le temoin positif le porte dans l'anglais.
+    """
+    de(DE_SAIN.replace("<string name=\"salut\">Hallo</string>",
+                       "<string name=\"salut\">\"Hallo\"</string>"))
+    return "guillemet droit non echappe dans salut"
+
+
 CAS = [
     ("cle manquante", cle_manquante),
     ("cle en trop", cle_en_trop),
@@ -395,6 +405,7 @@ CAS = [
     ("pluriel : categorie CLDR inutile", categorie_cldr_inutile),
     ("fins de ligne : un retour chariot de trop", fins_de_ligne_doublees),
     ("fins de ligne : deux conventions dans un fichier", fins_de_ligne_melangees),
+    ("guillemet droit non echappe", guillemet_droit_nu),
 ]
 
 

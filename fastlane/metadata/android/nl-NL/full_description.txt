@@ -1,0 +1,39 @@
+SMS Tech is een sms/mms-app voor Android zonder advertenties en zonder trackers. De app vervangt de standaard berichtenapp en houdt elk bericht op uw toestel: geen cloud, geen analytics, geen SDK van derden die uw gegevens ergens heen stuurt.
+
+<b>Functies</b>
+
+<ul>
+<li>Sms en MMS — volledige ondersteuning als standaard-sms-app, van Android 8 (API 26) tot 15+</li>
+<li>Spraakberichten — opnemen met ingedrukte knop, verzonden als echte MMS, begrensd op 120 s / 280 KB zodat elke provider ze accepteert</li>
+<li>Versleutelde kluis — verberg gevoelige gesprekken achter SQLCipher, met de sleutel beschermd door de Android Keystore. Zet "Kluis vergrendelen bij verlaten" aan om hem te vergrendelen zodra de app naar de achtergrond gaat</li>
+<li>Lok-PIN — een tweede PIN die de app opent in een lokweergave waarin de kluis onzichtbaar en ontoegankelijk blijft</li>
+<li>Noodmodus — houd de knop 3 s ingedrukt om een alarm-sms naar uw Safety call-contacten te sturen, met één GPS-locatie als u toegang tot uw locatie hebt gegeven; zonder die toestemming gaat de sms zonder coördinaten weg. Snelle toegang tot de noodnummers van het land van uw mobiele netwerk, en snelkoppelingen in de melding op het vergrendelscherm. De noodnummers openen in de app Telefoon, klaar om te bellen: Android laat alleen die app ze rechtstreeks bellen</li>
+<li>Biometrisch ontgrendelen — vingerafdruk of gezicht, met een PIN die u zelf instelt als terugvaloptie</li>
+<li>Antwoorden met citaat — houd een bericht ingedrukt, kies "Antwoorden" en uw invoerveld toont een klein citaat, zodat de ontvanger ziet waarop u antwoordt</li>
+<li>Vertalen via een andere app — houd een bericht ingedrukt en kies "Vertalen" om de tekst via een systeem-Intent door te geven aan de vertaalapp die u hebt geïnstalleerd (Google Translate, DeepL, Aves Translate …). Er is geen vertaalmodel ingebouwd; SMS Tech zelf stuurt niets weg</li>
+<li>Geplande berichten — schrijf een sms, kies een datum en tijd, en hij wordt op dat moment verzonden, ook als de app gesloten is</li>
+<li>Systeembrede geblokkeerde nummers — bij de eerste start neemt SMS Tech de blokkeerlijst van het systeem over (app Telefoon, Samsung Messages) en verwijdert de bijbehorende gesprekken; een gesprek dat u blokkeert, krijgt een eigen map</li>
+<li>Bijlagen — Foto, Video, Bestand, Contact. Foto's worden automatisch als JPEG gecodeerd om binnen de MMS-limieten van providers te blijven. Tik op een foto om hem in de app te bekijken (zoomen, geanimeerde GIF's)</li>
+<li>Volledige tekstzoekfunctie in alle gesprekken, met FTS4-index</li>
+<li>Een gesprek als PDF exporteren om te bewaren</li>
+<li>Versleutelde lokale back-up met een wachtwoordzin die losstaat van uw ontgrendel-PIN</li>
+<li>Thema's — Licht / Donker / AMOLED / "Dark Tech" met leisteenblauw accent</li>
+<li>Interface in het Engels, Frans, Duits, Italiaans, Spaans en Nederlands</li>
+<li>Met de optie Instellingen → Verzenden → "Bevestigen vóór verzenden" vraagt de app om bevestiging voordat een sms, MMS of bijlage wordt verzonden</li>
+</ul>
+
+<b>Privacy</b>
+
+<ul>
+<li>Geen analytics, geen crashrapportage, geen tracking-SDK van derden</li>
+<li>Geen netwerktoegang: SMS Tech heeft de internettoestemming niet; MMS gaat via de eigen MMS-dienst van Android. Alleen uw berichten verlaten de telefoon</li>
+<li>De toestemmingen voor locatie en bellen dienen alleen de noodmodus. Beide zijn optioneel, geen van beide wordt ooit op de achtergrond gebruikt, en de app werkt zonder ze toe te staan</li>
+<li>Apache License 2.0 — broncode op https://github.com/gitubpatrice/SMS-TECH</li>
+<li>Beveiligingsmodel beschreven op https://github.com/gitubpatrice/SMS-TECH/blob/main/SECURITY.md</li>
+</ul>
+
+<b>Over de Nederlandse vertaling</b>
+
+Gemaakt door de ontwikkelaar met behulp van automatische hulpmiddelen, niet nagelezen door een moedertaalspreker. Klinkt iets niet goed? https://github.com/gitubpatrice/SMS-TECH/issues
+
+Projectpagina: https://files-tech.com/sms-tech.php

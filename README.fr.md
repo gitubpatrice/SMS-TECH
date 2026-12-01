@@ -43,8 +43,8 @@ Versions : [GitHub Releases](https://github.com/gitubpatrice/SMS-TECH/releases/l
 - Recherche plein texte (FTS4), **export PDF** d'une conversation, envoi programmé (WorkManager).
 - Sauvegarde et restauration manuelles au format `.smsbk` (AES-256-GCM + PBKDF2). Les pièces jointes
   ne font pas partie de la sauvegarde.
-- Cinq langues : anglais, français, allemand, italien et espagnol — y compris chaque SMS que
-  l'application envoie pour vous. Une langue par application sous Android 13 et suivants, ou celle du
+- Six langues : anglais, français, allemand, italien, espagnol et néerlandais — y compris chaque SMS
+  que l'application envoie pour vous. Une langue par application sous Android 13 et suivants, ou celle du
   système.
 - Compatible F-Droid : aucune bibliothèque Google, aucun binaire propriétaire, build reproductible.
 

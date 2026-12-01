@@ -38,7 +38,7 @@ class SafetyMessageTextsTest {
 
     private companion object {
         /** Les langues livrées. En ajouter une ici quand `values-XX/` apparaît. */
-        val LANGUES = listOf("en", "fr", "de", "it", "es")
+        val LANGUES = listOf("en", "fr", "de", "it", "es", "nl")
 
         /** Une URL Maps réaliste : elle compte dans le budget de caractères du SMS. */
         const val URL_MAPS = "https://maps.google.com/?q=48.85661,2.35222"

@@ -1,10 +1,10 @@
 # Translating SMS Tech
 
-SMS Tech ships in **English** (the source), **French**, **German**, **Italian** and **Spanish**.
-This page is for anyone adding or correcting a language — no Android knowledge required beyond
-editing an XML file.
+SMS Tech ships in **English** (the source), **French**, **German**, **Italian**, **Spanish** and
+**Dutch**. This page is for anyone adding or correcting a language — no Android knowledge required
+beyond editing an XML file.
 
-> **Honesty first.** The German, Italian and Spanish translations were produced by the maintainer
+> **Honesty first.** The German, Italian, Spanish and Dutch translations were produced by the maintainer
 > with machine assistance and **have not been reviewed by a native speaker**. They are offered
 > because a rough translation in your language beats no translation at all — not because they are
 > professional work. If something reads wrong, **please open an issue or a pull request**. You do
@@ -20,7 +20,7 @@ editing an XML file.
 | `app/src/debug/res/values-<lang>/strings.xml` | debug-build app name only (see below) |
 | `fastlane/metadata/android/<locale>/` | the F-Droid / store listing |
 
-There are **797 keys**: 785 `<string>` and 12 `<plurals>`. No string is marked
+There are **903 keys**: 869 `<string>` and 34 `<plurals>`. No string is marked
 `translatable="false"`, and the app has no hardcoded text — everything you see on screen, **and
 every SMS it sends**, comes from these files.
 
@@ -60,7 +60,7 @@ shown 17, not 110. Adding a language must not add a country.)*
 
 ## Rules that are not style preferences
 
-**Format placeholders — 80 strings carry them.** `%1$s`, `%2$d` and friends must all survive,
+**Format placeholders — 111 strings and plurals carry them.** `%1$s`, `%2$d` and friends must all survive,
 with their numbers intact. You may **reorder** them to fit your grammar — that is what the `1$`
 and `2$` are for — but dropping one, or inventing one, **crashes the app at runtime**. It is not
 a cosmetic defect.
@@ -75,7 +75,7 @@ a cosmetic defect.
 Same for a leading/trailing space (` `) and for `"`, `\` and `@`.
 
 **Plurals are not a free choice.** Each language has a fixed set of CLDR quantity categories, and
-Android refuses the build if one is missing. English and German use `one` / `other`; French,
+Android refuses the build if one is missing. English, German and Dutch use `one` / `other`; French,
 Italian and Spanish also use `many`. If you are unsure, add the category the build asks for —
 `./gradlew :app:lintDebug` names it explicitly (`MissingQuantity`).
 
@@ -107,31 +107,34 @@ The alert triangle `⚠️` at the start of the two urgent templates is delibera
 ## Glossary — terms that must not drift
 
 A handful of words carry the app's meaning and appear in dozens of strings. Pick **one** word per
-concept in your language and use it everywhere. The two worst offenders are *vault* (69 strings)
-and *emergency* (45): a synonym used halfway through makes users think there are two features.
+concept in your language and use it everywhere. The two worst offenders are *vault* (58 strings)
+and *emergency* (56): a synonym used halfway through makes users think there are two features.
+The counts are the English strings holding the word, measured on 2026-12-01.
 
-| English | Occurrences | French | German | Italian | Spanish |
-|---|---|---|---|---|---|
-| vault | 69 | coffre | Tresor | Cassaforte | Caja fuerte |
-| emergency (mode) | 45 | mode urgence | Notfallmodus | modalità emergenza | modo emergencia |
-| **EMERGENCY** (the big button) | — | URGENCE | NOTFALL | EMERGENZA | EMERGENCIA |
-| Safety call | 22 | *Safety call* (kept) | *Safety call* (kept) | *Safety call* (kept) | *Safety call* (kept) |
-| app lock | 23 | verrouillage | App-Sperre | blocco dell'app | bloqueo de la app |
-| decoy mode | 6 | mode leurre | Tarnmodus | modalità esca | modo señuelo |
-| panic code | 8 | code panique | Panikcode | codice di panico | código de pánico |
-| passphrase | 14 | phrase de passe | Passphrase | passphrase | frase de contraseña |
-| conversation | 47 | conversation | Unterhaltung | conversazione | conversación |
-| attachment | — | pièce jointe | Anhang | allegato | archivo adjunto |
-| backup | 14 | sauvegarde | Sicherung | backup | copia de seguridad |
+| English | Strings | French | German | Italian | Spanish | Dutch |
+|---|---|---|---|---|---|---|
+| vault | 58 | coffre | Tresor | Cassaforte | Caja fuerte | kluis |
+| emergency (mode) | 56 | mode urgence | Notfallmodus | modalità emergenza | modo emergencia | noodmodus |
+| **EMERGENCY** (the big button) | — | URGENCE | NOTFALL | EMERGENZA | EMERGENCIA | NOODGEVAL |
+| alert (sent to the contacts) | — | alerte | Alarm | allarme | alerta | alarm |
+| Safety call | 24 | *Safety call* (kept) | *Safety call* (kept) | *Safety call* (kept) | *Safety call* (kept) | *Safety call* (kept) |
+| app lock | 26 | verrouillage | App-Sperre | blocco dell'app | bloqueo de la app | app-vergrendeling |
+| decoy mode | 11 | mode leurre | Tarnmodus | modalità esca | modo señuelo | lokmodus |
+| decoy PIN (formerly *panic code*) | 2 | code panique | Panikcode | codice di panico | código de pánico | lok-PIN |
+| passphrase | 14 | phrase de passe | Passphrase | passphrase | frase de contraseña | wachtwoordzin |
+| conversation | 84 | conversation | Unterhaltung | conversazione | conversación | gesprek |
+| attachment | 10 | pièce jointe | Anhang | allegato | archivo adjunto | bijlage |
+| backup | 15 | sauvegarde | Sicherung | backup | copia de seguridad | back-up |
+| I am OK (the button) | — | Je vais bien | Mir geht es gut | Sto bene | Estoy bien | Het gaat goed |
 
 **Register: the interface is formal, the SMS are not.** French uses *vous*, German *Sie*, Italian
-*Lei*, Spanish *usted*. The app talks about emergencies, coercion and legal terms, and a casual
-register reads wrong there. Match the formality of your language's serious-software convention
-rather than copying English, which has no choice to make.
+*Lei*, Spanish *usted*, Dutch *u*. The app talks about emergencies, coercion and legal terms, and a
+casual register reads wrong there. Match the formality of your language's serious-software
+convention rather than copying English, which has no choice to make.
 
 The `safety_sms_*` bodies are the exception, and it is not an inconsistency: **the speaker there is
-the user, writing to their own family**. All four languages use the familiar form in them — *tu*,
-*du*, *tu*, *tú*. Keep that split.
+the user, writing to their own family**. All five languages use the familiar form in them — *tu*,
+*du*, *tu*, *tú*, *je*. Keep that split.
 
 **Strings that do not forgive an approximation.** Translate these slowly, and prefer a plain,
 unambiguous wording over an elegant one — someone may read them in a situation that matters:
@@ -141,7 +144,7 @@ rather than inventing a term.
 
 ## Screen space
 
-German runs about 30 % longer than English, and the app has **159 labels of ten characters or
+German runs about 30 % longer than English, and the app has **171 labels of ten characters or
 less** — tabs, buttons, chips — where that margin does not exist. `Settings` becomes
 *Einstellungen* (+62 %). Where a short label will not fit, a shorter accurate synonym is better
 than a truncated correct one. Please check your language on a device or emulator before opening
@@ -187,5 +190,5 @@ pushing:
 
 ## Thank you
 
-Translating 797 strings is real work, and it is the difference between an app someone can use and
+Translating 903 strings is real work, and it is the difference between an app someone can use and
 one they close. It is appreciated.

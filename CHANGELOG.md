@@ -14,6 +14,25 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
   attachments of a message together; Save lets Android ask where to put the file, with no new permission. A
   message with several attachments asks which one to open or save. In the vault, Share and Save ask first: the
   copy that leaves is no longer protected by SMS Tech. A file that is no longer on the phone is said so.
+- **Dutch.** A sixth language, written by the maintainer with machine assistance and not yet reviewed by a
+  native speaker (the store listing and TRANSLATING.md say so). Formal "u" on screen, "je" in the safety SMS the
+  user sends to their own contacts, as the other languages do. The scam detector learns Dutch scam wording
+  (blocked account, expiring DigiD or bank card, suspicious transaction, undelivered parcel) and the official
+  domains of the Dutch tax office, DigiD, CJIB, PostNL, Rabobank and ABN AMRO. The privacy policy and the terms
+  open in English for Dutch readers. New store listing `nl-NL`.
+
+### Fixed
+
+- **Quotation marks that never showed.** Straight quotes left unescaped in Android strings are removed when the
+  app is built: "I am OK" message sent read I am OK message sent, and the same in 21 other strings in English,
+  German and French. They are now typographic quotes.
+- **Scam warnings on ordinary messages.** An adversarial review of the Dutch scam wording found legitimate messages
+  that showed the red banner, through two rules that were already there. Numbers starting with 088 were read as
+  French premium-rate numbers: ARCEP does not class 088 as premium-rate, and in the Netherlands it is the range of
+  company numbers, so a real Rabobank or DigiD alert giving its own phone number was flagged. A postal code from
+  3200 to 3699 followed by its town ("3572 BD Utrecht", "3500 Hasselt", "3600 Thun") was read as a French premium
+  short code, so an ordinary parcel notice from the Netherlands, Belgium or Switzerland could be flagged. Both are
+  closed, and thirteen such messages are now tests.
 
 ## [1.32.0] — 2026-11-30
 
