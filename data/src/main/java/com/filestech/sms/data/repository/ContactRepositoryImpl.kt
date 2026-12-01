@@ -20,4 +20,6 @@ class ContactRepositoryImpl @Inject constructor(
     }
 
     override suspend fun listAll(): List<Contact> = withContext(io) { reader.listAll() }
+
+    override suspend fun oublier(rawPhone: String) = reader.oublier(rawPhone)
 }

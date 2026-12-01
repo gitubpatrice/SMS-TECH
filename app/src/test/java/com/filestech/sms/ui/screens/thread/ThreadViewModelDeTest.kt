@@ -7,6 +7,7 @@ import com.filestech.sms.domain.model.Message
 import com.filestech.sms.domain.model.MessageWindow
 import com.filestech.sms.domain.model.PhoneAddress
 import com.filestech.sms.domain.model.SimActive
+import com.filestech.sms.domain.repository.ContactRepository
 import com.filestech.sms.domain.repository.ConversationRepository
 import com.filestech.sms.domain.sender.SimsActives
 import com.filestech.sms.domain.settings.AppSettings
@@ -41,6 +42,17 @@ internal fun threadViewModelDeTest(
         com.filestech.sms.system.signalement.SignalementsAu33700(),
     verrou: AppLockManager.LockState = AppLockManager.LockState.Unlocked,
     auCoffre: Boolean = false,
+    /** 2026-12-01 — les contacts, pour l'avertissement « nouveau numéro » (relâché : l'expéditeur y est trouvé). */
+    contacts: ContactRepository = mockk(relaxed = true),
+    /**
+     * 2026-12-01 — les réglages, modifiables pendant la visite (détection des arnaques active par défaut, comme dans
+     * l'application ; confirmation d'envoi coupée, cf. plus haut).
+     */
+    reglages: MutableStateFlow<AppSettings> = MutableStateFlow(
+        AppSettings(sending = SendingSettings(confirmBeforeBroadcast = false)),
+    ),
+    /** 2026-12-01 — la date du premier message de TOUTE la conversation, que la fenêtre chargée ne montre pas. */
+    debutDuFil: Long? = null,
     repo: ConversationRepository.() -> Unit = {},
 ): ThreadViewModel {
     val conversation = Conversation(
@@ -60,11 +72,12 @@ internal fun threadViewModelDeTest(
     val depot: ConversationRepository = mockk(relaxed = true) {
         every { observeOne(any()) } returns flowOf(conversation)
         every { observeVaultHidden(any()) } returns flowOf(false)
-        every { observeMessagesWindow(any(), any()) } returns flowOf(MessageWindow(messages = historique))
+        every { observeMessagesWindow(any(), any()) } returns
+            flowOf(MessageWindow(messages = historique, firstMessageAt = debutDuFil))
         repo()
     }
     val settings: SettingsRepository = mockk(relaxed = true) {
-        every { state } returns MutableStateFlow(AppSettings(sending = SendingSettings(confirmBeforeBroadcast = false)))
+        every { state } returns reglages
     }
     val appLock: AppLockManager = mockk(relaxed = true) {
         every { state } returns MutableStateFlow(verrou)
@@ -89,7 +102,7 @@ internal fun threadViewModelDeTest(
         settings = settings,
         blockNumber = mockk(relaxed = true),
         toggleConvState = mockk(relaxed = true),
-        contactRepo = mockk(relaxed = true),
+        contactRepo = contacts,
         sendReaction = mockk(relaxed = true),
         scheduleMessage = scheduleMessage,
         incomingShare = mockk(relaxed = true),

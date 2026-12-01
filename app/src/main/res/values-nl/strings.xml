@@ -343,7 +343,7 @@
     <string name="appearance_saved">Uiterlijk bijgewerkt</string>
     <!-- v1.11.0 — Sujet 3 anti-smishing -->
     <string name="settings_smishing_detection">Detectie van oplichting (offline)</string>
-    <string name="settings_smishing_detection_desc">Markeert verdachte binnenkomende sms\'jes (verkorte URL\'s, dwingende bewoordingen, betaalnummers, nagemaakte domeinnamen). Werkt voor Nederland, Frankrijk, Duitsland, Italië, Spanje, het Verenigd Koninkrijk en Ierland. 100% lokaal, geen cloud. Kan vals alarm geven. Met een Franse simkaart kunt u een ontvangen sms via het menu ⋮ melden bij 33700.</string>
+    <string name="settings_smishing_detection_desc">Markeert verdachte binnenkomende sms\'jes (verkorte URL\'s, dwingende bewoordingen, betaalnummers, nagemaakte domeinnamen). Werkt voor Nederland, Frankrijk, Duitsland, Italië, Spanje, het Verenigd Koninkrijk en Ierland. 100% lokaal, geen cloud. Kan vals alarm geven. Waarschuwt ook als een onbekend nummer zegt een dierbare met een nieuw nummer te zijn (met de machtiging Contacten). Met een Franse simkaart kunt u een ontvangen sms via het menu ⋮ melden bij 33700.</string>
     <string name="smishing_banner_title">⚠️ Mogelijk frauduleus</string>
     <string name="smishing_banner_subtitle">Tik om te zien waarom</string>
     <string name="smishing_dialog_title">Waarom deze waarschuwing?</string>
@@ -819,7 +819,7 @@
          names themselves stay untranslated: they are the Android identifiers, verbatim. -->
     <string name="about_perm_sms">Vereist voor elke sms-app.</string>
     <string name="about_perm_mms">Inkomende MMS-berichten ontvangen.</string>
-    <string name="about_perm_contacts">Contactnamen tonen in plaats van alleen nummers.</string>
+    <string name="about_perm_contacts">Contactnamen tonen in plaats van alleen nummers, en een onbekend nummer van een contact onderscheiden.</string>
     <string name="about_perm_phone_state">Ondersteuning voor meerdere simkaarten (verzenden vanaf de juiste SIM).</string>
     <string name="about_perm_notifications">Meldingen voor nieuwe berichten tonen.</string>
     <string name="about_perm_biometric">Optionele ontgrendeling met biometrie.</string>
@@ -883,6 +883,11 @@
     <string name="report_33700_answer_date">Datum: %1$s</string>
     <string name="report_33700_answer_time">Tijd: %1$s</string>
     <string name="report_33700_done">Klaar</string>
+    <string name="new_number_banner_title">Een dierbare met een nieuw nummer?</string>
+    <string name="new_number_banner_subtitle">Controleer dit voordat u geld of een code stuurt</string>
+    <string name="new_number_banner_open">Advies lezen</string>
+    <string name="new_number_dialog_title">Een dierbare met een nieuw nummer?</string>
+    <string name="new_number_dialog_body">Een veelvoorkomende oplichtingstruc begint zo: een onbekend nummer doet zich voor als een dierbare, schrijft ‘Hoi mam, dit is mijn nieuwe nummer’ en vraagt dan snel om geld, een overboeking of een code die u per sms hebt gekregen.\n\nDit bericht komt van een nummer dat niet in uw contacten staat en u voor het eerst schrijft, en gaat over een nieuw nummer of een kapotte of verloren telefoon. Misschien is het echt de persoon die het zegt te zijn: bel deze persoon op het vertrouwde nummer voordat u geld of een code stuurt, of stel een vraag die alleen die persoon kan beantwoorden.</string>
     <string name="send_failure_refused_locked">SMS Tech is vergrendeld: open de app om het opnieuw te proberen</string>
     <string name="notif_preview_hidden_content">Nieuw bericht</string>
 

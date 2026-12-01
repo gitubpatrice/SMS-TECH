@@ -115,6 +115,9 @@ object Signalement33700 {
     /** Une réponse prête n'est plus proposée au-delà : le signalement est terminé ou abandonné. */
     const val DUREE_DES_REPONSES_MS: Long = 24L * 60 * 60 * 1000
 
-    /** Espace, espace insécable, fine insécable, et la ponctuation d'un numéro écrit à la main. */
-    private const val SEPARATEURS = " +-.()/\u00A0\u202F"
+    /**
+     * Espace, espace insécable, fine insécable, et la ponctuation d'un numéro écrit à la main. Lu aussi par
+     * [NouveauNumero.estUnNumeroDeTelephone] : un numéro s'écrit de la même façon pour les deux.
+     */
+    internal const val SEPARATEURS = " +-.()/\u00A0\u202F"
 }

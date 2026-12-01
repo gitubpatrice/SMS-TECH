@@ -346,7 +346,7 @@
     <string name="appearance_saved">Apariencia actualizada</string>
     <!-- v1.11.0 — Sujet 3 anti-smishing -->
     <string name="settings_smishing_detection">Detección de estafas (sin conexión)</string>
-    <string name="settings_smishing_detection_desc">Señala los SMS entrantes sospechosos (enlaces acortados, expresiones de urgencia, números de tarificación adicional, dominios que imitan a los verdaderos). Cubre Francia, Alemania, Italia, España, los Países Bajos, el Reino Unido e Irlanda. 100% local, sin nube. Puede producir falsos positivos. Con una SIM francesa, un SMS recibido se puede denunciar al 33700 desde su menú ⋮.</string>
+    <string name="settings_smishing_detection_desc">Señala los SMS entrantes sospechosos (enlaces acortados, expresiones de urgencia, números de tarificación adicional, dominios que imitan a los verdaderos). Cubre Francia, Alemania, Italia, España, los Países Bajos, el Reino Unido e Irlanda. 100% local, sin nube. Puede producir falsos positivos. También avisa cuando un número desconocido dice ser un familiar con un número nuevo (con el permiso de Contactos). Con una SIM francesa, un SMS recibido se puede denunciar al 33700 desde su menú ⋮.</string>
     <string name="smishing_banner_title">⚠️ Posiblemente fraudulento</string>
     <string name="smishing_banner_subtitle">Toque para ver por qué</string>
     <string name="smishing_dialog_title">¿Por qué este aviso?</string>
@@ -829,7 +829,7 @@
          names themselves stay untranslated: they are the Android identifiers, verbatim. -->
     <string name="about_perm_sms">Necesario para cualquier app de SMS.</string>
     <string name="about_perm_mms">Recibir los MMS entrantes.</string>
-    <string name="about_perm_contacts">Mostrar los nombres de los contactos en lugar de los números a secas.</string>
+    <string name="about_perm_contacts">Mostrar los nombres de los contactos en lugar de los números a secas, y distinguir un número desconocido de un contacto.</string>
     <string name="about_perm_phone_state">Compatibilidad multi-SIM (enviar desde la SIM correcta).</string>
     <string name="about_perm_notifications">Mostrar las notificaciones de mensajes nuevos.</string>
     <string name="about_perm_biometric">Desbloqueo biométrico opcional.</string>
@@ -891,6 +891,11 @@
     <string name="report_33700_answer_date">Fecha: %1$s</string>
     <string name="report_33700_answer_time">Hora: %1$s</string>
     <string name="report_33700_done">Hecho</string>
+    <string name="new_number_banner_title">¿Un familiar con un número nuevo?</string>
+    <string name="new_number_banner_subtitle">Compruébelo antes de enviar dinero o un código</string>
+    <string name="new_number_banner_open">Leer el consejo</string>
+    <string name="new_number_dialog_title">¿Un familiar con un número nuevo?</string>
+    <string name="new_number_dialog_body">Una estafa muy extendida empieza así: un número desconocido se hace pasar por un familiar, escribe «Hola mamá, soy yo, este es mi nuevo número» y luego pide rápidamente dinero, una transferencia o un código recibido por SMS.\n\nEste mensaje viene de un número que no está en sus contactos y que le escribe por primera vez, y habla de un número nuevo o de un móvil roto o perdido. Quizá sea de verdad la persona que dice ser: antes de enviar dinero o un código, llámela a su número de siempre, o hágale una pregunta que solo ella sepa responder.</string>
     <string name="send_failure_refused_locked">SMS Tech está bloqueada: ábrala para reintentar</string>
     <string name="notif_preview_hidden_content">Mensaje nuevo</string>
 

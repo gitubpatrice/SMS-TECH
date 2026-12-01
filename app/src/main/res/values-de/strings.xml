@@ -339,7 +339,7 @@
     <string name="appearance_saved">Darstellung aktualisiert</string>
     <!-- v1.11.0 — Sujet 3 anti-smishing -->
     <string name="settings_smishing_detection">Betrugserkennung (offline)</string>
-    <string name="settings_smishing_detection_desc">Markiert verdächtige eingehende SMS (gekürzte Links, Dringlichkeitsformeln, Mehrwertnummern, täuschend ähnliche Domains). Abgedeckt sind Frankreich, Deutschland, Italien, Spanien, die Niederlande, das Vereinigte Königreich und Irland. 100 % lokal, keine Cloud. Fehlalarme sind möglich. Mit einer französischen SIM lässt sich eine empfangene SMS über ihr Menü ⋮ an 33700 melden.</string>
+    <string name="settings_smishing_detection_desc">Markiert verdächtige eingehende SMS (gekürzte Links, Dringlichkeitsformeln, Mehrwertnummern, täuschend ähnliche Domains). Abgedeckt sind Frankreich, Deutschland, Italien, Spanien, die Niederlande, das Vereinigte Königreich und Irland. 100 % lokal, keine Cloud. Fehlalarme sind möglich. Warnt auch, wenn eine unbekannte Nummer behauptet, eine nahestehende Person mit neuer Nummer zu sein (mit der Berechtigung Kontakte). Mit einer französischen SIM lässt sich eine empfangene SMS über ihr Menü ⋮ an 33700 melden.</string>
     <string name="smishing_banner_title">⚠️ Möglicherweise betrügerisch</string>
     <string name="smishing_banner_subtitle">Tippen, um den Grund zu sehen</string>
     <string name="smishing_dialog_title">Warum diese Warnung?</string>
@@ -813,7 +813,7 @@
          names themselves stay untranslated: they are the Android identifiers, verbatim. -->
     <string name="about_perm_sms">Für jede SMS-App erforderlich.</string>
     <string name="about_perm_mms">Eingehende MMS empfangen.</string>
-    <string name="about_perm_contacts">Kontaktnamen statt nackter Nummern anzeigen.</string>
+    <string name="about_perm_contacts">Kontaktnamen statt nackter Nummern anzeigen und unbekannte Nummern von Kontakten unterscheiden.</string>
     <string name="about_perm_phone_state">Unterstützung mehrerer SIM-Karten (Senden über die richtige SIM).</string>
     <string name="about_perm_notifications">Benachrichtigungen über neue Nachrichten anzeigen.</string>
     <string name="about_perm_biometric">Optionales Entsperren per Biometrie.</string>
@@ -876,6 +876,11 @@
     <string name="report_33700_answer_date">Datum: %1$s</string>
     <string name="report_33700_answer_time">Uhrzeit: %1$s</string>
     <string name="report_33700_done">Fertig</string>
+    <string name="new_number_banner_title">Angehörige mit neuer Nummer?</string>
+    <string name="new_number_banner_subtitle">Prüfen Sie, bevor Sie Geld oder einen Code senden</string>
+    <string name="new_number_banner_open">Hinweis lesen</string>
+    <string name="new_number_dialog_title">Angehörige mit neuer Nummer?</string>
+    <string name="new_number_dialog_body">Ein verbreiteter Betrug beginnt so: Eine unbekannte Nummer gibt sich als nahestehende Person aus, schreibt „Hallo Mama, das ist meine neue Nummer“ und bittet dann schnell um Geld, eine Überweisung oder einen per SMS erhaltenen Code.\n\nDiese Nachricht kommt von einer Nummer, die nicht in Ihren Kontakten steht und Ihnen zum ersten Mal schreibt, und spricht von einer neuen Nummer oder einem kaputten oder verlorenen Handy. Vielleicht ist es wirklich die Person, die sie zu sein behauptet: Bevor Sie Geld oder einen Code senden, rufen Sie sie unter ihrer gewohnten Nummer an oder stellen Sie eine Frage, die nur sie beantworten kann.</string>
     <string name="send_failure_refused_locked">SMS Tech ist gesperrt: Öffnen Sie die App, um es erneut zu versuchen</string>
     <string name="notif_preview_hidden_content">Neue Nachricht</string>
 

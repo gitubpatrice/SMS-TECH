@@ -30,6 +30,26 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
   33700 conversation and the answers are no longer offered. Not offered in the vault, in the decoy session, nor for
   an MMS or a sent message. The answers are kept in memory only, never shown in the decoy session, and gone after
   "Done" or 24 hours. The scam detection setting says where to find the report.
+- **"Hi Mum, I've got a new number."** The scam still runs in 2026 in France, Switzerland, the Netherlands,
+  Italy, Spain, Brazil and the United Kingdom: an unknown number poses as a child or a relative, then quickly asks
+  for money or a code. Its first message has no link, no urgency word and no premium number, so the scam detector
+  could not see it. An orange banner now appears under a received text message when all of this holds: the sender
+  is a real phone number (not a name such as a bank's, not a short number), it is not in the contacts, the
+  conversation is one-to-one, the sender wrote first (a conversation the user opened, such as an answer to a
+  classified ad, is not the scam) and at most 7 days earlier, and the text says in the first person that the
+  number changed or the phone broke or was lost, or speaks of a new number to a parent it addresses ("Hi Mum",
+  "Oi mãe"...), in English, French, German, Dutch, Italian, Spanish and Brazilian Portuguese. What does not count,
+  each case measured in the tests: "your new number" (an operator), "my new customer number", "I changed my account
+  number", a negation ("no, I haven't changed my number"), a parent who is only mentioned ("your mum changed rooms,
+  new number: 214"), and a phone that merely died or fell ("sorry, my phone died, is the sofa still available?")
+  unless the message also addresses a parent or speaks of a number. It is advice, never an accusation: someone who
+  really changes number (a child, a nurse, a craftsman) meets the same conditions, so the banner, "A relative with a
+  new number?", says to call the person's usual number before sending money or a code. Tapping it explains the
+  scam, with "Report to 33700" when the SMS can be reported. Same setting as the scam detection. It needs the
+  Contacts permission: when the contacts cannot be read, nothing is shown, and a contact hidden from the app (work
+  profile, GrapheneOS contact scopes) counts as unknown. The contact is read again when the app comes back to the
+  foreground, so a number just saved from "Add to contacts" loses the banner; before, a number not found stayed
+  "not found" until the app's process ended. Not shown under an MMS with a picture (neither is the scam banner).
 - **Dutch.** A sixth language, written by the maintainer with machine assistance and not yet reviewed by a
   native speaker (the store listing and TRANSLATING.md say so). Formal "u" on screen, "je" in the safety SMS the
   user sends to their own contacts, as the other languages do. The scam detector learns Dutch scam wording
