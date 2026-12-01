@@ -861,6 +861,9 @@ enum class MotifRefus(val texte: Int) {
 
     /** « Marquer comme lu » touché téléphone verrouillé, sans que le code ait été demandé. */
     LECTURE(R.string.notif_mark_read_refused_locked),
+
+    /** 2026-12-01 — « Copier le code » touché téléphone verrouillé : rien n'a été copié. */
+    COPIE(R.string.notif_copy_code_refused_locked),
 }
 
 /**

@@ -1,14 +1,24 @@
 package com.filestech.sms.ui.util
 
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.icu.text.DateFormat
 import android.icu.util.ULocale
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
+import java.util.TimeZone
 
 /**
  * Audit P5/P6: a single set of locale-aware [DateFormat] formatters scoped to a Composable
@@ -34,9 +44,21 @@ import java.util.Locale
  * changeaient alors de calendrier avec ce correctif, et la règle « l'année seulement hors de l'année en cours »
  * ([relativeRowLabel], [daySeparatorLabel]) comparait des années grégoriennes (`java.util.Calendar`) à des années
  * affichées dans un autre calendrier (relevé par la relecture externe).
+ *
+ * 2026-12-01 (relecture externe du correctif des dates, laissée pour plus tard à la 1.32.0) — le FUSEAU est porté
+ * explicitement ([fuseau]), par les formateurs comme par les calendriers de [relativeRowLabel] et
+ * [daySeparatorLabel]. Gardés par `remember` sur la langue et le réglage 12/24 h seulement, les formateurs restaient
+ * sur l'ancien fuseau après un changement d'heure locale (un voyage) tant que le processus vivait : les heures et
+ * les « aujourd'hui / hier » d'un écran ouvert étaient calculés dans le fuseau de départ. [rememberChatFormatters]
+ * écoute désormais le changement de fuseau.
  */
-class ChatFormatters(val locale: Locale, heureSur24: Boolean) {
+class ChatFormatters(
+    val locale: Locale,
+    heureSur24: Boolean,
+    val fuseau: TimeZone = TimeZone.getDefault(),
+) {
     private val langueIcu: ULocale = gregorienne(locale)
+    private val fuseauIcu: android.icu.util.TimeZone = android.icu.util.TimeZone.getTimeZone(fuseau.id)
 
     val time: DateFormat = formateur(if (heureSur24) SQUELETTE_HEURE_24 else SQUELETTE_HEURE_12)
     val dayLabel: DateFormat = formateur(SQUELETTE_JOUR_ABREGE)
@@ -45,7 +67,11 @@ class ChatFormatters(val locale: Locale, heureSur24: Boolean) {
     val dateMediumWithYear: DateFormat = formateur(SQUELETTE_JOUR_MOIS_ANNEE)
     val fullDay: DateFormat = formateur(SQUELETTE_JOUR_COMPLET)
 
-    private fun formateur(squelette: String): DateFormat = DateFormat.getInstanceForSkeleton(squelette, langueIcu)
+    /** Un calendrier dans la langue ET le fuseau de ces formateurs : c'est lui que comparent les libellés relatifs. */
+    fun calendrier(): Calendar = Calendar.getInstance(fuseau, locale)
+
+    private fun formateur(squelette: String): DateFormat =
+        DateFormat.getInstanceForSkeleton(squelette, langueIcu).apply { timeZone = fuseauIcu }
 }
 
 /** Heure et minute, sur 24 h (« 23:45 ») puis sur 12 h (« 11:45 PM ») : la forme vient de la langue. */
@@ -75,8 +101,44 @@ fun rememberChatFormatters(): ChatFormatters {
     // Lu à chaque composition, et non gardé : un passage du téléphone de 24 h à 12 h se voit à la composition
     // suivante. La lecture est celle d'un réglage système, mis en cache par Android dans le processus.
     val heureSur24 = android.text.format.DateFormat.is24HourFormat(LocalContext.current)
-    return remember(locale, heureSur24) { ChatFormatters(locale, heureSur24) }
+    val fuseau = fuseauHoraireCourant()
+    return remember(locale, heureSur24, fuseau) { ChatFormatters(locale, heureSur24, TimeZone.getTimeZone(fuseau)) }
 }
+
+/**
+ * 2026-12-01 — l'identifiant du fuseau horaire, tenu à jour par `ACTION_TIMEZONE_CHANGED` tant que l'écran est composé.
+ * Rien ne recomposait un écran ouvert au changement de fuseau : la clé de `remember` n'y suffisait pas seule.
+ */
+@Composable
+private fun fuseauHoraireCourant(): String {
+    val context = LocalContext.current
+    var fuseau by remember { mutableStateOf(TimeZone.getDefault().id) }
+    DisposableEffect(context) {
+        val recepteur = object : BroadcastReceiver() {
+            override fun onReceive(c: Context, intent: Intent) {
+                fuseau = fuseauDuSignal(intent)
+            }
+        }
+        ContextCompat.registerReceiver(
+            context,
+            recepteur,
+            IntentFilter(Intent.ACTION_TIMEZONE_CHANGED),
+            ContextCompat.RECEIVER_NOT_EXPORTED,
+        )
+        // Un changement survenu pendant que l'écran n'était pas composé.
+        fuseau = TimeZone.getDefault().id
+        onDispose { runCatching { context.unregisterReceiver(recepteur) } }
+    }
+    return fuseau
+}
+
+/**
+ * Le nouveau fuseau, lu dans le signal lui-même (`Intent.EXTRA_TIMEZONE`) : Android met à jour le fuseau par défaut du
+ * processus par un autre chemin que cette diffusion, et rien ne garantit qu'il l'ait déjà fait quand elle arrive. Le
+ * fuseau par défaut sert de repli quand l'extra manque.
+ */
+internal fun fuseauDuSignal(intent: Intent): String =
+    intent.getStringExtra(Intent.EXTRA_TIMEZONE)?.takeIf { it.isNotBlank() } ?: TimeZone.getDefault().id
 
 /**
  * Returns a label suitable for the conversation row:
@@ -99,9 +161,9 @@ fun ChatFormatters.relativeRowLabel(
     // fait sur `WEEK_OF_YEAR` : samedi et dimanche tombent dans la même semaine en
     // fr/de/it/es et dans DEUX semaines en `en`. Une Italienne voyait « sab » ; en basculant
     // l'application en anglais, la même ligne affichait « 12 Sept ». Relevé le 2026-09-17.
-    now: Calendar = Calendar.getInstance(locale),
+    now: Calendar = calendrier(),
 ): String {
-    val then = Calendar.getInstance(locale).apply { timeInMillis = timestampMillis }
+    val then = calendrier().apply { timeInMillis = timestampMillis }
     val sameYear = now.get(Calendar.YEAR) == then.get(Calendar.YEAR)
     return when {
         sameYear &&
@@ -134,9 +196,9 @@ fun ChatFormatters.daySeparatorLabel(
     // [relativeRowLabel] : `WEEK_OF_YEAR` dépend de `firstDayOfWeek`, qui vient du
     // `Calendar`. Le correctif est posé sur les DEUX fonctions jumelles à la fois : c'est
     // de les avoir corrigées une à une que sont nés plusieurs défauts de ce dépôt.
-    now: Calendar = Calendar.getInstance(locale),
+    now: Calendar = calendrier(),
 ): String {
-    val then = Calendar.getInstance(locale).apply { timeInMillis = timestampMillis }
+    val then = calendrier().apply { timeInMillis = timestampMillis }
     val sameYear = now.get(Calendar.YEAR) == then.get(Calendar.YEAR)
     val sameMonth = sameYear && now.get(Calendar.MONTH) == then.get(Calendar.MONTH)
     val sameDay = sameMonth && now.get(Calendar.DATE) == then.get(Calendar.DATE)

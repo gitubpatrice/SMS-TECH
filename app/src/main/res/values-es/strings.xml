@@ -877,6 +877,7 @@
     <!-- 2026-11-15 (v1.30.1) — geste de notification refusé sous verrou : la notification le dit -->
     <string name="notif_reply_refused_locked">SMS Tech está bloqueada: ábrala para responder</string>
     <string name="notif_mark_read_refused_locked">Desbloquee el teléfono para marcar como leído</string>
+    <string name="notif_copy_code_refused_locked">Desbloquee el teléfono para copiar el código</string>
     <string name="send_failure_refused_locked">SMS Tech está bloqueada: ábrala para reintentar</string>
     <string name="notif_preview_hidden_content">Mensaje nuevo</string>
 
