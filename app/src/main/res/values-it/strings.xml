@@ -647,7 +647,7 @@
     <string name="emergency_status_no_contacts">Nessun contatto di emergenza configurato. Ne aggiunga nelle impostazioni di Safety call.</string>
     <string name="emergency_status_cooldown">Appena inviato. Di nuovo disponibile tra un minuto.</string>
     <!-- 2026-11-16 (v1.31.0) - alert sent again through the other SIM. -->
-    <string name="emergency_status_sending">Invio dell’avviso…</string>
+    <string name="emergency_status_sending">Invio dell’allarme…</string>
     <plurals name="emergency_triggered_other_sim">
         <item quantity="one">Per %d di loro è partita dall’altra SIM: la SIM scelta non ha potuto inviarla.</item>
         <item quantity="many">Per %d di loro è partita dall’altra SIM: la SIM scelta non ha potuto inviarla.</item>
@@ -771,7 +771,7 @@
     <string name="settings_notif_open_system_desc">Verifichi o corregga autorizzazioni, canali e suono a livello di sistema.</string>
     <string name="notifications_off_title">Notifiche disattivate</string>
     <string name="notifications_off_fix">Consenti nelle impostazioni Android</string>
-    <string name="notifications_off_safety_call">Il Safety call non potrà avvisarla prima di inviare l\'allerta, né permetterle di fermarlo da una notifica.</string>
+    <string name="notifications_off_safety_call">Il Safety call non potrà avvisarla prima di inviare l\'allarme, né permetterle di fermarlo da una notifica.</string>
     <string name="notifications_off_emergency_shortcut">La scorciatoia di emergenza non può comparire sulla schermata di blocco.</string>
     <string name="notifications_off_messages">I nuovi messaggi arrivano senza notifica.</string>
 
@@ -835,7 +835,7 @@
     <string name="about_perm_biometric">Sblocco biometrico facoltativo.</string>
     <string name="about_perm_record_audio">Registrare messaggi audio allegati agli MMS in uscita.</string>
     <string name="about_perm_foreground_service">Migrazione o backup di lunga durata.</string>
-    <string name="about_perm_location">Solo modalità emergenza, se la attiva: una posizione al momento dell\'allerta, precisa o approssimativa.</string>
+    <string name="about_perm_location">Solo modalità emergenza, se la attiva: una posizione al momento dell\'allarme, precisa o approssimativa.</string>
     <string name="about_perm_call_phone">Pagina Emergenza, «Chiamare una persona cara»: chiamata diretta. Se negata, si apre l\'app Telefono. I numeri di emergenza aprono sempre l\'app Telefono: Android riserva la loro chiamata diretta all\'app Telefono.</string>
     <string name="about_permissions_title">Autorizzazioni che usiamo</string>
     <string name="about_security_title">Sicurezza e limiti</string>

@@ -178,7 +178,7 @@ object SmishingDetector {
         // instantané légitime, les frais de port figurent dans toute confirmation de
         // commande. Relecture externe du 2026-09-17. Ce fichier préfère rater une
         // arnaque à teinter de rouge la confirmation de commande de tout le monde.
-        "dringend", "sofort handeln", "umgehend", "läuft ab", "lauft ab",
+        "dringend", "sofort handeln", "umgehend",
         "letzte chance", "innerhalb von 24",
         "konto gesperrt", "konto wurde gesperrt", "karte gesperrt",
         "verdächtige transaktion", "verdachtige transaktion", "betrugsversuch",
@@ -189,14 +189,14 @@ object SmishingDetector {
         "scade oggi", "scadrà", "scadra",
         "ultima possibilità", "ultima possibilita",
         "conto bloccato", "conto sospeso", "carta bloccata",
-        "azione richiesta", "confermi i suoi", "verifichi i suoi",
+        "confermi i suoi", "verifichi i suoi",
         "transazione sospetta", "tentativo di frode", "accesso anomalo",
         "pacco in attesa", "pacco in giacenza", "pacco bloccato",
         // ──────────────────────────────── ESPAGNOL ───────────────────────────────
         "caduca hoy", "caducará", "caducara",
         "última oportunidad", "ultima oportunidad",
         "cuenta bloqueada", "cuenta suspendida", "tarjeta bloqueada",
-        "acción requerida", "accion requerida", "confirme sus", "verifique sus",
+        "confirme sus", "verifique sus",
         "transacción sospechosa", "transaccion sospechosa", "intento de fraude",
         "paquete retenido", "paquete bloqueado",
         "multa no pagada", "pago pendiente", "actualizar sus datos",
@@ -250,7 +250,7 @@ object SmishingDetector {
         // `rib` le même jour, alors que le mécanisme qui le sauvait était écrit dans le
         // même commit — relevé par un audit de sécurité le 2026-09-17.
         "carte bloquée", "carte bloquee",
-        "action requise", "action immédiate", "action immediate",
+        // `action requise` et `action immédiate` : voir [MOTS_URGENCE_EN_CONTEXTE].
         "confirmez", "confirmer votre", "vérifier votre", "verifier votre",
         // FR — anti-fraude (l'arnaque se déguise en alerte anti-fraude)
         "tentative de fraude", "tentative suspecte", "transaction suspecte",
@@ -288,8 +288,27 @@ object SmishingDetector {
         Regex("""\b${Regex.escape(mot)}s?\b""")
     }
 
+    /**
+     * Les formules d'urgence qui ne disent l'urgence que dans un CONTEXTE, mesurées le
+     * 2026-12-01 (audit adverse du néerlandais, défauts déjà présents) :
+     *  - `action requise`, `azione richiesta`, `acción requerida`, `action immédiate` vivent dans
+     *    « trans**action requise** », « trans**azione richiesta** », « trans**acción requerida** »,
+     *    « trans**action immédiate** » — un virement instantané. D'où « pas de lettre devant » ;
+     *  - la négation les retournait : « Paiement reçu, aucune action requise », « nessuna azione
+     *    richiesta », « ninguna acción requerida » sont les phrases d'un vrai reçu ;
+     *  - `läuft ab` veut dire « expire » en FIN de proposition (« Ihr Konto läuft ab! ») mais
+     *    « court à partir de » devant un mot : « Die Abholfrist läuft ab morgen 7 Tage ».
+     */
+    private val MOTS_URGENCE_EN_CONTEXTE = listOf(
+        Regex("""(?<!aucune )(?<!\p{L})action (?:requise|imm[ée]diate)"""),
+        Regex("""(?<!nessuna )(?<!\p{L})azione richiesta"""),
+        Regex("""(?<!ninguna )(?<!\p{L})acci[óo]n requerida"""),
+        Regex("""l[äa]uft ab(?=\p{Zs}*(?:[.!?,;:]|$))"""),
+    )
+
     private fun containsUrgencyKeyword(lowerBody: String): Boolean {
         if (URGENCY_KEYWORDS.any { kw -> lowerBody.contains(kw) }) return true
+        if (MOTS_URGENCE_EN_CONTEXTE.any { it.containsMatchIn(lowerBody) }) return true
         return MOTS_URGENCE_A_FRONTIERE.any { it.containsMatchIn(lowerBody) }
     }
 
@@ -299,7 +318,7 @@ object SmishingDetector {
      * Numéros surtaxés / premium FR repérables dans le corps d'un SMS de
      * phishing qui invite à rappeler. Politique conservatrice :
      *  - 32xx, 36xx (4 chiffres) — numéros courts surtaxés
-     *  - 08 1x, 08 8x, 08 9x — numéros à 0,80 €/min et +
+     *  - 08 1x, 08 9x — numéros surtaxés (le 08 8x en a été retiré le 2026-12-01)
      *  - 0899 xxx xxx — toujours surtaxé (le plus cher catégorie 8)
      *
      * **NE matche PAS** un numéro 06/07 (mobile standard), 09 (VoIP),
@@ -503,8 +522,24 @@ object SmishingDetector {
      * lire sur le texte brut ne perd donc rien et ferme la classe entière. Les numéros longs,
      * eux, sont couramment écrits « 08 99 12 34 56 » et ont besoin du compactage.
      */
+    /**
+     * Un numéro GÉOGRAPHIQUE allemand écrit à l'allemande : indicatif, séparateur, puis l'abonné
+     * d'un seul bloc — « 089 1234567 » (Munich), « 0811 123456 » (Hallbergmoos). Compacté, il a
+     * exactement la forme d'un surtaxé français 089x / 081x, et « Dringend: Bitte rufen Sie uns
+     * an unter 089 1234567 », le message d'une régie munichoise, affichait un bandeau. Relevé par
+     * l'audit adverse du néerlandais le 2026-12-01 ; le défaut était là avant lui.
+     *
+     * Le français n'écrit jamais ainsi un 08 : il groupe par deux (« 08 99 12 34 56 ») ou par
+     * trois (« 0899 123 456 »), et ne coupe jamais après « 089 ». Ces numéros sont donc retirés
+     * AVANT le compactage, sans rien perdre des écritures françaises. Restent lus comme
+     * surtaxés, faute de quoi les distinguer : un numéro de Munich écrit d'un seul bloc
+     * (`0891234567`).
+     */
+    private val ECRITURE_GEOGRAPHIQUE_ALLEMANDE =
+        Regex("""(?<![\p{L}\p{N}])0(?:89|81\d{1,2})[\p{Zs}\-]\d{5,8}(?!\p{N})""")
+
     private fun containsPremiumNumber(body: String): Boolean {
-        val compact = body.replace(SEPARATEUR_DE_NUMERO, "")
+        val compact = body.replace(ECRITURE_GEOGRAPHIQUE_ALLEMANDE, " ").replace(SEPARATEUR_DE_NUMERO, "")
         return MOTIFS_COURTS.any { it.containsMatchIn(body) } ||
             PREMIUM_PATTERNS.any { it.containsMatchIn(compact) }
     }
@@ -584,6 +619,14 @@ object SmishingDetector {
         // (DigiD, première cible du pays), le recouvrement des amendes, la poste, les deux
         // grandes banques. `ing.nl` est absent : trois lettres, à distance 1 de trop de mots.
         "belastingdienst.nl", "digid.nl", "cjib.nl", "postnl.nl", "rabobank.nl", "abnamro.nl",
+        // ───────────────────────────────── BRÉSIL ─────────────────────────────────
+        // 2026-12-01 — d'abord pour FERMER un faux positif : la poste brésilienne (`correios`) est à
+        // une lettre de `correos`, la sécurité sociale (`inss`) à une lettre d'`inps`, et
+        // « URGENTE: sua encomenda aguarda retirada. Acompanhe em rastreamento.correios.com.br »
+        // — `urgente` est aussi portugais — affichait un bandeau sur un vrai suivi de colis.
+        // Un nom officiel n'est jamais lu comme l'usurpation d'un autre. Les deux noms sont
+        // aussi dans [LABELS_TROP_COMMUNS] : `correio` (le courrier) et `insa` en sont trop près.
+        "correios.com.br", "inss.gov.br",
         // ────────────────────────── ROYAUME-UNI ET IRLANDE ────────────────────────
         // L'anglais est la langue SOURCE de l'application et n'avait aucune liste.
         //
@@ -645,6 +688,9 @@ object SmishingDetector {
         // assumé : `post-nl.com`, `postnll.nl`, `digld.nl`.
         "postnl",
         "digid",
+        // 2026-12-01 — voir le bloc BRÉSIL de [DOMAINES_OFFICIELS]. `c0rreios` et `1nss` restent vus.
+        "correios",
+        "inss",
     )
 
     /**
@@ -720,7 +766,14 @@ object SmishingDetector {
             // exact ne peut par construction pas créer de faux positif. Relevé par un audit
             // de sécurité le 2026-09-17 : même motif qu'ailleurs dans ce fichier, une garde
             // écrite pour une règle et laissée devant sa voisine.
+            //
+            // ⚠️ Sauf sous `app.link` (2026-12-01) : c'est le domaine PARTAGÉ des liens
+            // d'application Branch, où chaque marque reçoit `<marque>.app.link`. « ABN AMRO:
+            // download de app via abnamro.app.link » y lisait le nom exact d'une banque sur un
+            // domaine de tête jetable. Le nom n'y est pas acheté par l'expéditeur : Branch
+            // l'attribue à l'application.
             if (host.substringAfterLast(".") in TLD_A_RISQUE &&
+                !host.endsWith(".app.link") &&
                 tousLesLabels.any { it in LABELS_OFFICIELS }
             ) {
                 return true
