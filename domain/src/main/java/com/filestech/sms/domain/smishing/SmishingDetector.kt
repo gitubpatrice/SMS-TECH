@@ -225,6 +225,29 @@ object SmishingDetector {
         "verifieer je identiteit", "bevestig uw gegevens", "bevestig je gegevens",
         "laatste kans",
         "pakket kon niet", "pakket wordt geretourneerd",
+        // ─────────────────────────── PORTUGAIS DU BRÉSIL ───────────────────────────
+        // 2026-12-01 — ajoutés avec la livraison du portugais du Brésil. `urgente` est déjà là
+        // (espagnol, italien, portugais : la même forme).
+        //
+        // ⚠️ Volontairement ABSENTS, parce que de vrais expéditeurs les écrivent tous les jours :
+        // `compra aprovada` (chaque alerte de carte), `não reconhece` (la formule des VRAIES alertes
+        // de fraude : « Não reconhece? Ligue para a central »), `regularize` (Serasa Limpa Nome),
+        // `taxa de importação` (les vrais avis des Correios), `fatura vence`, `pendência`, `token`
+        // seul (« seu token foi ativado »).
+        "conta bloqueada", "conta foi bloqueada", "conta suspensa",
+        "conta será bloqueada", "conta sera bloqueada",
+        "cartão bloqueado", "cartao bloqueado", "cartão foi bloqueado", "cartao foi bloqueado",
+        "compra suspeita", "transação suspeita", "transacao suspeita", "tentativa de fraude",
+        "cpf irregular", "cpf suspenso", "cpf bloqueado", "cpf será cancelado", "cpf sera cancelado",
+        "benefício suspenso", "beneficio suspenso", "benefício bloqueado", "beneficio bloqueado",
+        // ⚠️ `último aviso` a été écrit puis RETIRÉ après l'audit adverse du 2026-12-01 : c'est la formule
+        // ordinaire des relances de facture (« Último aviso: sua fatura venceu… », avec le lien raccourci
+        // de l'opérateur), et la même en espagnol (« Último aviso: tu factura vence mañana »).
+        "última chance", "ultima chance",
+        "pontos expiram", "pontos vão expirar", "pontos vao expirar",
+        "encomenda taxada", "encomenda foi taxada", "encomenda retida", "objeto retido", "objeto taxado",
+        "atualize seus dados", "confirme seus dados", "verifique seus dados",
+        // `token expira` / `token expirado` : voir [MOTS_URGENCE_A_FRONTIERE] (sous-chaîne d'« expiration »).
         // FR — urgence / pression temporelle
         //
         // ⚠️ `immédiat` / `immediat` isolés ont été RETIRÉS le 2026-09-17. Deux raisons,
@@ -236,7 +259,9 @@ object SmishingDetector {
         //    n'y changeait rien : c'est le français qui mordait.
         // `action immédiate` reste : la formule complète n'est employée que par l'arnaque.
         "urgent", "urgente",
-        "expire", "expirera", "expirent", "dernière chance", "derniere chance",
+        // `expire` : voir [MOTS_URGENCE_A_FRONTIERE] — en sous-chaîne, il vivait dans le subjonctif
+        // portugais « (antes que) expirem », un rappel de points ordinaire (2026-12-01).
+        "expirera", "expirent", "dernière chance", "derniere chance",
         "avant minuit", "dans 24h", "dans 24 h",
         // FR — compte / blocage / suspension
         "compte bloqué", "compte bloque", "compte suspendu", "compte gelé", "compte gele",
@@ -284,7 +309,17 @@ object SmishingDetector {
     // parfaitement banal recevait un bandeau rouge. Trouvé par deux relectures externes
     // indépendantes. Une frontière de mot protège d'une SOUS-CHAÎNE, pas d'un HOMOGRAPHE
     // dans une autre langue — et c'est précisément ce que ce chantier doit apprendre à voir.
-    private val MOTS_URGENCE_A_FRONTIERE = listOf("amende", "act now").map { mot ->
+    // 2026-12-01 (portugais du Brésil) : `expire` (et `expired`, que la sous-chaîne couvrait), `token expira`,
+    // `token expirado` — en sous-chaîne, « expire » vivait dans « expirem » et « token expira » dans « token
+    // expiration ».
+    private val MOTS_URGENCE_A_FRONTIERE = listOf(
+        "amende",
+        "act now",
+        "expire",
+        "expired",
+        "token expira",
+        "token expirado",
+    ).map { mot ->
         Regex("""\b${Regex.escape(mot)}s?\b""")
     }
 
@@ -395,8 +430,11 @@ object SmishingDetector {
      * l'était déjà avant le néerlandais. Relevé par l'audit adverse du néerlandais. Ce que cela
      * coûte : un vrai numéro court suivi d'un mot à majuscule (« au 3211 Merci »).
      */
-    private const val BORD_GAUCHE_COURT = """(?<![\p{L}\p{N}\-])(?<!\d\p{Zs})"""
-    private const val BORD_DROIT_COURT = """(?![\p{L}\p{N}\-])(?!\p{Zs}\d)(?!\p{Zs}\p{Lu})"""
+    // 2026-12-01 (audit adverse du portugais du Brésil) — le POINT sépare lui aussi deux groupes d'un numéro :
+    // « Ligue 4004.3535 », « (11) 3535.1234 » ne sont pas le numéro court surtaxé `3535`. Un numéro court
+    // français ne s'écrit jamais collé à un autre groupe par un point.
+    private const val BORD_GAUCHE_COURT = """(?<![\p{L}\p{N}\-])(?<!\d\p{Zs})(?<!\d[.])"""
+    private const val BORD_DROIT_COURT = """(?![\p{L}\p{N}\-])(?!\p{Zs}\d)(?!\p{Zs}\p{Lu})(?![.]\d)"""
 
     private val MOTIFS_COURTS = listOf(
         Regex(BORD_GAUCHE_COURT + """3[2-6]\d{2}""" + BORD_DROIT_COURT),
@@ -627,6 +665,17 @@ object SmishingDetector {
         // Un nom officiel n'est jamais lu comme l'usurpation d'un autre. Les deux noms sont
         // aussi dans [LABELS_TROP_COMMUNS] : `correio` (le courrier) et `insa` en sont trop près.
         "correios.com.br", "inss.gov.br",
+        // Puis, avec la livraison du portugais du Brésil : les banques et services les plus usurpés.
+        // `mercadolibre.com` (l'Amérique latine hispanophone) est là parce qu'il est à UNE lettre de
+        // `mercadolivre` : sans lui, le vrai site argentin ou mexicain passait pour une usurpation.
+        // `detran` n'a pas de domaine national : un DETRAN par État (`detran.<uf>.gov.br`), et un
+        // label égal à un nom officiel n'est jamais lu comme usurpation, donc un seul suffit.
+        // `bb.com.br` est absent : deux lettres, à distance 1 de tout.
+        "bradesco.com.br", "itau.com.br", "nubank.com.br", "caixa.gov.br", "serasa.com.br",
+        // Portugal, que l'application sert en portugais du Brésil : la banque Crédito Agrícola est à DEUX
+        // lettres de `credit-agricole` (tolérance 2) — sa propre alerte de fraude était lue comme une usurpation.
+        "creditoagricola.pt",
+        "mercadolivre.com.br", "mercadolibre.com", "santander.com.br", "detran.sp.gov.br",
         // ────────────────────────── ROYAUME-UNI ET IRLANDE ────────────────────────
         // L'anglais est la langue SOURCE de l'application et n'avait aucune liste.
         //
@@ -691,6 +740,13 @@ object SmishingDetector {
         // 2026-12-01 — voir le bloc BRÉSIL de [DOMAINES_OFFICIELS]. `c0rreios` et `1nss` restent vus.
         "correios",
         "inss",
+        // 2026-12-01, portugais du Brésil : `caixa` est « la boîte, la caisse » et `baixa` (« basse
+        // saison ») en est à une lettre ; `itau` est à une lettre d'`ital` ; `serasa` à deux de
+        // `sereia` ; `detran` à deux de `veteran`. `c4ixa`, `1tau`, `s3rasa`, `d3tran` restent vus.
+        "caixa",
+        "itau",
+        "serasa",
+        "detran",
     )
 
     /**
@@ -721,6 +777,11 @@ object SmishingDetector {
         "correos",
         "hmrc",
         "dvla",
+        // 2026-12-01 — la poste et la sécurité sociale brésiliennes : un domaine chacune, aucun à
+        // tiret (`correios.com.br`, `inss.gov.br` et leurs sous-domaines). `correios-rastreio.com`
+        // et `inss-beneficio.com` sont la forme même des campagnes.
+        "correios",
+        "inss",
     )
 
     /**
@@ -747,6 +808,13 @@ object SmishingDetector {
         // (audit S4) pour borner le pire cas Levenshtein × matches sur low-end.
         DOMAIN_LIKE_REGEX.findAll(lowerBody).take(MAX_DOMAIN_MATCHES).forEach { match ->
             val host = match.groupValues[1].lowercase()
+            // 2026-12-01 (audit adverse du portugais du Brésil) — un jeton qui suit un `/` (et pas `//`) est un
+            // morceau du CHEMIN d'un lien, pas un hôte : le titre d'un article de presse
+            // (« g1.globo.com/…/correios-alertam-para-golpe-do-falso-rastreio.ghtml »), un nom de fichier. Lu
+            // comme un hôte, il réunissait la concaténation `correios-…` et le mot d'arnaque que l'article
+            // CITE — un bandeau rouge sur une mise en garde contre l'arnaque. Ce qui est perdu, et c'est
+            // assumé : un nom officiel caché dans le seul chemin d'un hôte quelconque.
+            if (estDansLeChemin(lowerBody, match.range.first)) return@forEach
             if (DOMAINES_OFFICIELS.contains(host)) return@forEach // domaine exact = légitime
             // Skip tokens qui ne ressemblent pas à un host plausible (au moins
             // 1 point, donc DOMAIN_LIKE_REGEX déjà filtre, mais on cap les
@@ -877,8 +945,15 @@ object SmishingDetector {
     // Publique comme `levenshteinAtMost` ci-dessous, et pour la meme raison : les
     // tests vivent dans le module `app`, ou `internal` du module `domain` n'est pas
     // visible. Une propriete de securite qu'on ne peut pas tester n'en est pas une.
+    //
+    // ⚠️ 2026-12-01 (audit adverse du portugais du Brésil) — le suffixe générique `bank` ne compte PAS dans la
+    // longueur : `nubank` (six lettres, donc tolérance 2) attrapait toute banque en « deux caractères + bank »
+    // — c6bank, webank, inbank, snsbank, pibank, et le sous-domaine `bank.` de Barclays —, y compris sur leurs
+    // propres alertes de fraude. Ce qui distingue une banque est ce qui PRÉCÈDE « bank ». `nubamk` reste vu
+    // (distance 1) ; `nubnak` (une transposition, distance 2) ne l'est plus, ni les fautes à distance 2 de
+    // `rabobank`, `caixabank`, `postbank`, `volksbank`.
     fun distanceToleree(nomOfficiel: String): Int =
-        if (nomOfficiel.length <= 5) 1 else 2
+        if (nomOfficiel.removeSuffix("bank").length <= 5) 1 else 2
 
     /**
      * L'autre forme d'usurpation, que la distance de Levenshtein ne voit PAS.
@@ -942,6 +1017,13 @@ object SmishingDetector {
      * distance. La relation singulier/pluriel est étroite et vérifiable ; « mot trop commun »
      * était une approximation qui emportait les deux.
      */
+    /** Le jeton qui commence en [debut] suit un `/` simple (pas le `//` d'un schéma) : il est dans le chemin. */
+    private fun estDansLeChemin(texte: String, debut: Int): Boolean {
+        val apresUneBarre = debut > 0 && texte[debut - 1] == '/'
+        val apresDeuxBarres = debut > 1 && texte[debut - 2] == '/'
+        return apresUneBarre && !apresDeuxBarres
+    }
+
     fun estLeSingulierOuLePluriel(label: String, nomOfficiel: String): Boolean =
         label + "s" == nomOfficiel || label == nomOfficiel + "s"
 

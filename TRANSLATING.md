@@ -1,10 +1,10 @@
 # Translating SMS Tech
 
-SMS Tech ships in **English** (the source), **French**, **German**, **Italian**, **Spanish** and
-**Dutch**. This page is for anyone adding or correcting a language — no Android knowledge required
+SMS Tech ships in **English** (the source), **French**, **German**, **Italian**, **Spanish**,
+**Dutch** and **Brazilian Portuguese**. This page is for anyone adding or correcting a language — no Android knowledge required
 beyond editing an XML file.
 
-> **Honesty first.** The German, Italian, Spanish and Dutch translations were produced by the maintainer
+> **Honesty first.** The German, Italian, Spanish, Dutch and Brazilian Portuguese translations were produced by the maintainer
 > with machine assistance and **have not been reviewed by a native speaker**. They are offered
 > because a rough translation in your language beats no translation at all — not because they are
 > professional work. If something reads wrong, **please open an issue or a pull request**. You do
@@ -20,7 +20,7 @@ beyond editing an XML file.
 | `app/src/debug/res/values-<lang>/strings.xml` | debug-build app name only (see below) |
 | `fastlane/metadata/android/<locale>/` | the F-Droid / store listing |
 
-There are **903 keys**: 869 `<string>` and 34 `<plurals>`. No string is marked
+There are **920 keys**: 886 `<string>` and 34 `<plurals>`. No string is marked
 `translatable="false"`, and the app has no hardcoded text — everything you see on screen, **and
 every SMS it sends**, comes from these files.
 
@@ -37,8 +37,13 @@ written down here.
    app silently falls back to English.
 3. **Add the locale** to `app/src/main/res/xml/locales_config.xml`. This is what puts your
    language in *Settings → Apps → SMS Tech → Language* on Android 13 and later.
+   **A language with a region is written two ways**, and the check enforces both: the folder and
+   `localeFilters` say `pt-rBR` (Android's resource form); `locales_config.xml` and the `LANGUES`
+   list of gesture 5 say `pt-BR` (BCP-47). Written `pt-rBR` there, Android and
+   `Locale.forLanguageTag` read a language *without* its region — the picker offers the wrong one,
+   and the test of gesture 5 quietly measures a fallback.
 4. **Create** `app/src/debug/res/values-<lang>/strings.xml` with just `app_name`, set to
-   `SMS Tech (debug)` — the exact spelling the four existing twins use. Without it, a debug
+   `SMS Tech (debug)` — the exact spelling the existing twins use. Without it, a debug
    build installed on a device in your language is named exactly like the release build, and
    the two become impossible to tell apart.
 5. **Add your language code** to `LANGUES` in
@@ -76,7 +81,8 @@ Same for a leading/trailing space (` `) and for `"`, `\` and `@`.
 
 **Plurals are not a free choice.** Each language has a fixed set of CLDR quantity categories, and
 Android refuses the build if one is missing. English, German and Dutch use `one` / `other`; French,
-Italian and Spanish also use `many`. If you are unsure, add the category the build asks for —
+Italian, Spanish and Brazilian Portuguese also use `many`. In Brazilian Portuguese, `one` covers
+**0 as well as 1** (« 0 mensagem »): that is the CLDR rule, and Android follows it. If you are unsure, add the category the build asks for —
 `./gradlew :app:lintDebug` names it explicitly (`MissingQuantity`).
 
 **Emoji, and the `&#8230;` / `&amp;` entities, are content.** Keep them as they are.
@@ -111,30 +117,32 @@ concept in your language and use it everywhere. The two worst offenders are *vau
 and *emergency* (56): a synonym used halfway through makes users think there are two features.
 The counts are the English strings holding the word, measured on 2026-12-01.
 
-| English | Strings | French | German | Italian | Spanish | Dutch |
-|---|---|---|---|---|---|---|
-| vault | 58 | coffre | Tresor | Cassaforte | Caja fuerte | kluis |
-| emergency (mode) | 56 | mode urgence | Notfallmodus | modalità emergenza | modo emergencia | noodmodus |
-| **EMERGENCY** (the big button) | — | URGENCE | NOTFALL | EMERGENZA | EMERGENCIA | NOODGEVAL |
-| alert (sent to the contacts) | — | alerte | Alarm | allarme | alerta | alarm |
-| Safety call | 24 | *Safety call* (kept) | *Safety call* (kept) | *Safety call* (kept) | *Safety call* (kept) | *Safety call* (kept) |
-| app lock | 26 | verrouillage | App-Sperre | blocco dell'app | bloqueo de la app | app-vergrendeling |
-| decoy mode | 11 | mode leurre | Tarnmodus | modalità esca | modo señuelo | lokmodus |
-| decoy PIN (formerly *panic code*) | 2 | code panique | Panikcode | codice di panico | código de pánico | lok-PIN |
-| passphrase | 14 | phrase de passe | Passphrase | passphrase | frase de contraseña | wachtwoordzin |
-| conversation | 84 | conversation | Unterhaltung | conversazione | conversación | gesprek |
-| attachment | 10 | pièce jointe | Anhang | allegato | archivo adjunto | bijlage |
-| backup | 15 | sauvegarde | Sicherung | backup | copia de seguridad | back-up |
-| I am OK (the button) | — | Je vais bien | Mir geht es gut | Sto bene | Estoy bien | Het gaat goed |
+| English | Strings | French | German | Italian | Spanish | Dutch | Brazilian Portuguese |
+|---|---|---|---|---|---|---|---|
+| vault | 58 | coffre | Tresor | Cassaforte | Caja fuerte | kluis | Cofre |
+| emergency (mode) | 56 | mode urgence | Notfallmodus | modalità emergenza | modo emergencia | noodmodus | modo de emergência |
+| **EMERGENCY** (the big button) | — | URGENCE | NOTFALL | EMERGENZA | EMERGENCIA | NOODGEVAL | EMERGÊNCIA |
+| alert (sent to the contacts) | — | alerte | Alarm | allarme | alerta | alarm | alerta |
+| Safety call | 24 | *Safety call* (kept) | *Safety call* (kept) | *Safety call* (kept) | *Safety call* (kept) | *Safety call* (kept) | *Safety call* (kept) |
+| app lock | 26 | verrouillage | App-Sperre | blocco dell'app | bloqueo de la app | app-vergrendeling | bloqueio do app |
+| decoy mode | 11 | mode leurre | Tarnmodus | modalità esca | modo señuelo | lokmodus | modo disfarce |
+| decoy PIN (formerly *panic code*) | 2 | code panique | Panikcode | codice di panico | código de pánico | lok-PIN | PIN de disfarce |
+| passphrase | 14 | phrase de passe | Passphrase | passphrase | frase de contraseña | wachtwoordzin | frase-senha |
+| conversation | 84 | conversation | Unterhaltung | conversazione | conversación | gesprek | conversa |
+| attachment | 10 | pièce jointe | Anhang | allegato | archivo adjunto | bijlage | anexo |
+| backup | 15 | sauvegarde | Sicherung | backup | copia de seguridad | back-up | backup |
+| I am OK (the button) | — | Je vais bien | Mir geht es gut | Sto bene | Estoy bien | Het gaat goed | Estou bem |
 
 **Register: the interface is formal, the SMS are not.** French uses *vous*, German *Sie*, Italian
-*Lei*, Spanish *usted*, Dutch *u*. The app talks about emergencies, coercion and legal terms, and a
+*Lei*, Spanish *usted*, Dutch *u*. Brazilian Portuguese uses *você*: it is the register of serious
+Brazilian software, and *o senhor* would read as stiff, not as respectful. The app talks about emergencies, coercion and legal terms, and a
 casual register reads wrong there. Match the formality of your language's serious-software
 convention rather than copying English, which has no choice to make.
 
 The `safety_sms_*` bodies are the exception, and it is not an inconsistency: **the speaker there is
-the user, writing to their own family**. All five languages use the familiar form in them — *tu*,
-*du*, *tu*, *tú*, *je*. Keep that split.
+the user, writing to their own family**. The other languages use the familiar form in them — *tu*,
+*du*, *tu*, *tú*, *je*; Brazilian Portuguese keeps *você*, which is also how one writes to one's
+family there. Keep that split.
 
 **Strings that do not forgive an approximation.** Translate these slowly, and prefer a plain,
 unambiguous wording over an elegant one — someone may read them in a situation that matters:
@@ -190,5 +198,5 @@ pushing:
 
 ## Thank you
 
-Translating 903 strings is real work, and it is the difference between an app someone can use and
+Translating 920 strings is real work, and it is the difference between an app someone can use and
 one they close. It is appreciated.

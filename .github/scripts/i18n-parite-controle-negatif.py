@@ -78,9 +78,26 @@ DE_SAIN = """<?xml version="1.0" encoding="utf-8"?>
 </resources>
 """
 
+# 2026-12-01 — une langue A REGION dans l'arbre sain : le portugais du Bresil, ecrit `pt-rBR` dans
+# localeFilters et dans le nom du dossier, mais `pt-BR` (BCP-47) dans locales_config et dans la
+# liste du test. Le temoin positif prouve ainsi que le controle sait rapprocher les deux formes.
+PT_SAIN = """<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SMS Tech</string>
+    <string name="salut">Ola</string>
+    <string name="promesse">100% privado — zero rastreamento</string>
+    <string name="envoye">Enviado para %1$s em %2$s</string>
+    <plurals name="messages">
+        <item quantity="one">%1$d mensagem</item>
+        <item quantity="many">%1$d de mensagens</item>
+        <item quantity="other">%1$d mensagens</item>
+    </plurals>
+</resources>
+"""
+
 GRADLE = """android {
     androidResources {
-        localeFilters += listOf("en", "fr", "de")
+        localeFilters += listOf("en", "fr", "de", "pt-rBR")
     }
 }
 """
@@ -90,6 +107,7 @@ LOCALES_CONFIG = """<?xml version="1.0" encoding="utf-8"?>
     <locale android:name="en" />
     <locale android:name="fr" />
     <locale android:name="de" />
+    <locale android:name="pt-BR" />
 </locale-config>
 """
 
@@ -105,7 +123,7 @@ TEST_SMS = """package com.filestech.sms.system.safety
 
 class SafetyMessageTextsTest {
     private companion object {
-        val LANGUES = listOf("en", "fr", "de")
+        val LANGUES = listOf("en", "fr", "de", "pt-BR")
     }
 }
 """
@@ -147,7 +165,7 @@ def batir():
     ecrire(chemin("app", "build.gradle.kts"), GRADLE)
     ecrire(os.path.join(res(), "values", "strings.xml"), EN)
     ecrire(os.path.join(res(), "xml", "locales_config.xml"), LOCALES_CONFIG)
-    for langue, contenu in (("de", DE_SAIN), ("fr", FR_SAIN)):
+    for langue, contenu in (("de", DE_SAIN), ("fr", FR_SAIN), ("pt-rBR", PT_SAIN)):
         # Le francais est present pour que la RECIPROQUE (langue annoncee sans traduction) ne
         # se declenche pas toute seule et ne masque pas le defaut que chaque cas vise.
         ecrire(os.path.join(res(), "values-" + langue, "strings.xml"), contenu)
@@ -262,6 +280,21 @@ def absente_de_locales_config():
     ecrire(os.path.join(res(), "xml", "locales_config.xml"),
            LOCALES_CONFIG.replace('    <locale android:name="de" />\n', ""))
     return "absente de res/xml/locales_config.xml"
+
+
+def locales_config_en_forme_de_dossier():
+    # `pt-rBR` dans locales_config : Android y lit du portugais SANS region.
+    ecrire(os.path.join(res(), "xml", "locales_config.xml"),
+           LOCALES_CONFIG.replace('android:name="pt-BR"', 'android:name="pt-rBR"'))
+    return "pt-rBR est la forme d'un dossier values-"
+
+
+def test_des_sms_en_forme_de_dossier():
+    # `pt-rBR` dans LANGUES : `Locale.forLanguageTag` le lit SANS region, le test mesure un repli.
+    ecrire(chemin("app", "src", "test", "java", "com", "filestech", "sms", "system", "safety",
+                  "SafetyMessageTextsTest.kt"),
+           TEST_SMS.replace('"pt-BR"', '"pt-rBR"'))
+    return "pt-rBR dans LANGUES"
 
 
 def jumeau_debug_absent():
@@ -393,6 +426,8 @@ CAS = [
     ("quantite de pluriel manquante", quantite_manquante),
     ("geste 2 : absente de localeFilters", absente_de_localefilters),
     ("geste 3 : absente de locales_config", absente_de_locales_config),
+    ("geste 3 : forme de dossier dans locales_config", locales_config_en_forme_de_dossier),
+    ("corps de SMS : forme de dossier dans LANGUES", test_des_sms_en_forme_de_dossier),
     ("geste 4 : jumeau debug absent", jumeau_debug_absent),
     ("geste 4 : jumeau debug sans app_name", jumeau_debug_sans_app_name),
     ("reciproque : langue annoncee sans traduction", langue_annoncee_sans_traduction),

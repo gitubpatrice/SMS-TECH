@@ -38,7 +38,7 @@ class SafetyMessageTextsTest {
 
     private companion object {
         /** Les langues livrées. En ajouter une ici quand `values-XX/` apparaît. */
-        val LANGUES = listOf("en", "fr", "de", "it", "es", "nl")
+        val LANGUES = listOf("en", "fr", "de", "it", "es", "nl", "pt-BR")
 
         /** Une URL Maps réaliste : elle compte dans le budget de caractères du SMS. */
         const val URL_MAPS = "https://maps.google.com/?q=48.85661,2.35222"
@@ -79,6 +79,18 @@ class SafetyMessageTextsTest {
          * caractères avec « reçois » et « être », partait en TROIS segments (v1.28.12).
          */
         const val SEGMENTS_MAX = 2
+
+        /**
+         * 2026-12-01 — les délais réglables qui donnent les libellés de durée les plus longs : le
+         * minimum (« 1 heure »), le plus grand nombre d'heures (« 23 heures »), le défaut (« 2 jours »)
+         * et le maximum (« 30 jours »).
+         */
+        val DUREES_REGLABLES = listOf(
+            SafetyCallConfig.TIMEOUT_MIN_MS,
+            23 * 60 * 60 * 1000L,
+            SafetyCallConfig.TIMEOUT_48H_MS,
+            SafetyCallConfig.TIMEOUT_MAX_MS,
+        )
     }
 
     /**
@@ -162,12 +174,16 @@ class SafetyMessageTextsTest {
         pourChaqueLangue { l ->
             val tous = buildList {
                 EmergencyTemplate.entries.forEach { add(l.textes.emergencyBody(it, URL_MAPS)) }
+                // 2026-12-01 — TOUTES les formes de durée qu'un délai réglable peut produire, pas
+                // seulement 48 h (« 2 jours ») : « 1 heure », « 23 heures », « 30 jours » sont plus
+                // longues, et la durée entre dans le corps du SMS. Le délai minimal vaut une heure :
+                // « moins d'une heure » ne part jamais (relevé en traduisant le portugais du Brésil).
                 listOf(
                     SafetyCallTemplate.CHECK_IN,
                     SafetyCallTemplate.URGENT,
                     SafetyCallTemplate.FOLLOW_UP,
-                ).forEach {
-                    add(l.textes.safetyCallBody(it, SafetyCallConfig.TIMEOUT_48H_MS, ""))
+                ).forEach { modele ->
+                    DUREES_REGLABLES.forEach { add(l.textes.safetyCallBody(modele, it, "")) }
                 }
                 for (index in 1..SafetyCallConfig.RELANCE_COUNT) {
                     add(l.textes.safetyCallRelance(index))

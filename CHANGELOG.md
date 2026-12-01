@@ -56,9 +56,33 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
   (blocked account, expiring DigiD or bank card, suspicious transaction, undelivered parcel) and the official
   domains of the Dutch tax office, DigiD, CJIB, PostNL, Rabobank and ABN AMRO. The privacy policy and the terms
   open in English for Dutch readers. New store listing `nl-NL`.
+- **Brazilian Portuguese.** A seventh language, and the last one planned: written by the maintainer with
+  machine assistance, not yet reviewed by a native speaker (the store listing and TRANSLATING.md say so). "Você"
+  on screen and in the safety SMS, the register of Brazilian software. A phone set to Portuguese from Portugal
+  gets it too (Android 7 and later serve the closest Portuguese). The safety SMS stay within two SMS segments,
+  now measured for every delay the Safety call can be set to (1 hour, 23 hours, 30 days), not only the default.
+  The scam detector learns Brazilian scam wording (blocked account or card, irregular CPF, suspended benefit,
+  taxed parcel, expiring points or token) and the official domains of Bradesco, Itaú, Nubank, Caixa, Serasa,
+  Mercado Livre, Santander and the DETRAN; `correios-…` and `inss-…` domains count as impersonation, as
+  `ameli-…` does. Brazil's 0900 premium numbers were already caught. An adversarial audit of this widening built
+  32 legitimate SMS that it turned red; 21 are fixed and kept as tests: a bank's name is compared without its
+  generic "bank" (C6 Bank, Webank, SNS Bank or Pibank no longer pass for Nubank on their own fraud alerts), the
+  path of a link is no longer read as a domain (a news article about the Correios scam), "último aviso" stays out
+  (the ordinary wording of a bill reminder, in Portuguese and Spanish). The eleven that remain are the same trade-off
+  as "dernière chance" or "last chance" with a shortened link in the other languages. The privacy policy and the
+  terms open in English for Brazilian readers. New store listing `pt-BR`.
 
 ### Fixed
 
+- **Help and backup texts named menu entries that do not exist**, in every language. The help told to long-press a
+  conversation and choose "Vault", then go to Settings → Security; the entries are "Move to vault" and "Security &
+  privacy". The backup's message about a biometrics-only vault said the same. The English store listing quoted
+  Settings → Send → "Confirm before send"; it is Sending → "Confirm before sending". The Spanish character counter
+  wrote "seg." for SMS segments, which reads as seconds in Spanish; it now says "SMS".
+- **Scam warnings on ordinary SMS, made visible by Portuguese.** "expire" was looked for inside words, so the
+  Portuguese "antes que expirem" (before they expire) counted as urgency; it is now a whole word ("expired"
+  included). A phone number written with a dot ("Ligue 4004.3535") was read as the French premium short number
+  3535. The Portuguese bank Crédito Agrícola was two letters from Crédit Agricole and passed for an impersonation.
 - **"Copy the code" refused in silence.** Tapped from the lock screen while the phone stayed locked, it copied
   nothing and said nothing, where Reply and Mark as read already repost their notification with a line saying why.
   It now says "Unlock your phone to copy the code". Its other refusals stay silent on purpose: in the decoy session,

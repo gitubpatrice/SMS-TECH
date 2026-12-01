@@ -337,15 +337,15 @@
     <string name="appearance_saved">Apparence mise à jour</string>
     <!-- v1.11.0 — Sujet 3 anti-smishing -->
     <string name="settings_smishing_detection">Détection d\'arnaque (hors-ligne)</string>
-    <string name="settings_smishing_detection_desc">Signale les SMS entrants suspects (URL raccourcies, mots d\'urgence, numéros surtaxés, domaines usurpés). Couvre la France, l\'Allemagne, l\'Italie, l\'Espagne, les Pays-Bas, le Royaume-Uni et l\'Irlande. 100 % local, aucun cloud. Peut produire des faux positifs. Prévient aussi quand un numéro inconnu dit être un proche qui a changé de numéro (avec la permission Contacts). Avec une SIM française, un SMS reçu peut être signalé au 33700 depuis son menu ⋮.</string>
+    <string name="settings_smishing_detection_desc">Signale les SMS entrants suspects (URL raccourcies, mots d\'urgence, numéros surtaxés, domaines usurpés). Couvre la France, l\'Allemagne, l\'Italie, l\'Espagne, les Pays-Bas, le Brésil, le Royaume-Uni et l\'Irlande. 100 % local, aucun cloud. Peut produire des faux positifs. Prévient aussi quand un numéro inconnu dit être un proche qui a changé de numéro (avec la permission Contacts). Avec une SIM française, un SMS reçu peut être signalé au 33700 depuis son menu ⋮.</string>
     <string name="smishing_banner_title">⚠️ Possiblement frauduleux</string>
     <string name="smishing_banner_subtitle">Toucher pour voir pourquoi</string>
     <string name="smishing_dialog_title">Pourquoi cet avertissement ?</string>
     <string name="smishing_dialog_intro">SMS Tech a détecté les signaux suspects ci-dessous dans ce message. Aucun contenu n\'a été envoyé ailleurs — tout est calculé localement.</string>
     <string name="smishing_reason_url_shortener">URL raccourcie (bit.ly, t.co, tinyurl…). Les raccourcisseurs peuvent masquer la vraie destination — vérifiez avant de cliquer.</string>
     <string name="smishing_reason_urgency">Mots d\'urgence ou de pression (urgent, expire, cliquez ici…). Tactique classique d\'ingénierie sociale pour pousser à la panique.</string>
-    <string name="smishing_reason_premium">Numéro surtaxé (3xxx ou 0899 en France, 0900 en Allemagne et aux Pays-Bas, 899 en Italie, 806 en Espagne…). Rappeler ces numéros coûte cher et fait souvent partie d\'une arnaque.</string>
-    <string name="smishing_reason_typosquatting">Domaine ressemblant à un officiel (ex. « 1mpots.gouv.fr » au lieu de « impots.gouv.fr »). Les sites surveillés sont les sites officiels de la France, de l\'Allemagne, de l\'Italie, de l\'Espagne, des Pays-Bas, du Royaume-Uni et de l\'Irlande. Saisissez toujours les adresses officielles à la main.</string>
+    <string name="smishing_reason_premium">Numéro surtaxé (3xxx ou 0899 en France, 0900 en Allemagne, aux Pays-Bas et au Brésil, 899 en Italie, 806 en Espagne…). Rappeler ces numéros coûte cher et fait souvent partie d\'une arnaque.</string>
+    <string name="smishing_reason_typosquatting">Domaine ressemblant à un officiel (ex. « 1mpots.gouv.fr » au lieu de « impots.gouv.fr »). Les sites surveillés sont les sites officiels de la France, de l\'Allemagne, de l\'Italie, de l\'Espagne, des Pays-Bas, du Brésil, du Royaume-Uni et de l\'Irlande. Saisissez toujours les adresses officielles à la main.</string>
     <string name="smishing_dialog_dismiss">OK</string>
     <!-- v1.11.0 — Noms de couleurs de la palette d'apparence (a11y TalkBack) -->
     <string name="appearance_color_brand_blue">Bleu marque (par défaut)</string>
@@ -395,7 +395,7 @@
     <string name="backup_vault_pin_title">PIN du coffre requis</string>
     <string name="backup_vault_pin_body">Une sauvegarde inclut votre coffre : elle demande donc son PIN avant d\'être créée.</string>
     <string name="backup_vault_biometric_title">PIN du coffre requis pour la sauvegarde</string>
-    <string name="backup_vault_biometric_body">Votre coffre est protégé par la seule biométrie, qui ne peut pas être demandée depuis cet écran. Définissez un PIN de coffre dans Réglages — Sécurité, et la sauvegarde vous le demandera ici.</string>
+    <string name="backup_vault_biometric_body">Votre coffre est protégé par la seule biométrie, qui ne peut pas être demandée depuis cet écran. Définissez un PIN de coffre dans Réglages → Sécurité &amp; confidentialité, et la sauvegarde vous le demandera ici.</string>
 
     <!-- Migration -->
     <string name="migration_title">Importer les SMS existants</string>
@@ -1045,9 +1045,9 @@
     <string name="about_help_voice_step2">Parlez, puis relâchez pour envoyer (glissez à gauche = annuler)</string>
     <string name="about_help_voice_step3">Cap 120 s — au-delà l\'enregistrement s\'arrête automatiquement</string>
     <string name="about_help_vault_title">Mettre une conversation au coffre</string>
-    <string name="about_help_vault_step1">Appui long sur la conversation dans la liste → \"Coffre\"</string>
+    <string name="about_help_vault_step1">Appui long sur la conversation dans la liste → \"Déplacer dans le coffre\"</string>
     <string name="about_help_vault_step2">Déverrouillage : PIN, passphrase ou biométrie selon votre réglage</string>
-    <string name="about_help_vault_step3">Réglages → Sécurité pour configurer le coffre</string>
+    <string name="about_help_vault_step3">Réglages → Sécurité &amp; confidentialité pour configurer le coffre</string>
     <string name="about_help_block_title">Bloquer un numéro</string>
     <string name="about_help_block_step1">Dans une conversation : menu ⋮ → Bloquer (= bloque tous les numéros ; la conversation est conservée, dans le dossier des conversations bloquées)</string>
     <string name="about_help_block_step2">Appui long sur une conversation dans la liste → Bloquer (conserve l\'historique)</string>

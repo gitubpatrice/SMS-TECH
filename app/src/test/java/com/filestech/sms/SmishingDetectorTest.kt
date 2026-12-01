@@ -382,6 +382,97 @@ class SmishingDetectorTest {
         assertWithMessage("arnaques manquées").that(manquees).isEmpty()
     }
 
+    // ──────────────── Portugais du Brésil (2026-12-01) ────────────────
+
+    /** Les campagnes brésiliennes courantes : banque, Receita, Correios, points, token, INSS. */
+    @Test fun `bresil - les arnaques courantes sont vues`() {
+        val arnaques = listOf(
+            "Bradesco: sua conta foi bloqueada. Regularize em https://bit.ly/3xYz",
+            "Nubank: compra suspeita de R$ 1.890,00. Confirme em nubamk.com",
+            "Correios: sua encomenda foi taxada. Pague a taxa em correios-rastreio.com",
+            "Receita Federal: CPF irregular. Regularize em https://bit.ly/3xYz",
+            "Seus pontos expiram hoje! Resgate em https://tinyurl.com/abc12",
+            "Caixa: seu token expira hoje. Atualize em c4ixa.com",
+            "INSS: benefício suspenso. Atualize seus dados em inss-beneficio.com",
+            "Mercado Livre: última chance! Confirme em mercad0livre.com",
+            "URGENTE: ligue 0900 123 4567 para desbloquear seu cartão",
+        )
+        val manquees = arnaques.filterNot { SmishingDetector.analyze(it).shouldWarn }
+        assertWithMessage("arnaques manquées").that(manquees).isEmpty()
+    }
+
+    /** Les vrais SMS de banques, de la poste et des services brésiliens restent sans bandeau. */
+    @Test fun `bresil - les SMS legitimes ne rougissent pas`() {
+        val legitimes = listOf(
+            "Bradesco: compra aprovada no cartão final 1234, R$ 89,90, PADARIA. Não reconhece? Ligue 4002-0022.",
+            "Nubank: identificamos uma compra suspeita no seu cartão. Responda SIM se foi você. nubank.com.br",
+            "Correios: seu objeto está aguardando retirada. rastreamento.correios.com.br",
+            "CAIXA: seu código de acesso é 123456. Não compartilhe.",
+            "Serasa: Limpa Nome com até 99% de desconto, última chance! Acesse serasa.com.br",
+            "Itaú: seu token foi ativado com sucesso. itau.com.br",
+            "Mercado Livre: seu pacote chega hoje. Acompanhe em mercadolivre.com.br",
+            // À UNE lettre de `mercadolivre`, avec un vrai mot d'urgence espagnol : sans `mercadolibre.com` dans la
+            // liste, le site argentin ou mexicain réunissait deux indices.
+            "Mercado Libre: última oportunidad, envío gratis solo hoy en mercadolibre.com",
+            "DETRAN-SP: seu licenciamento está disponível em detran.sp.gov.br",
+            "DETRAN-RJ: agende sua vistoria, última chance em detran.rj.gov.br",
+            "Promoção de baixa temporada, última chance: baixa.com.br/ofertas",
+            "Santander: sua fatura fecha amanhã. Última chance de pagar sem juros em santander.com.br",
+        )
+        val rougis = legitimes.filter { SmishingDetector.analyze(it).shouldWarn }
+        assertWithMessage("SMS légitimes signalés").that(rougis).isEmpty()
+    }
+
+    /**
+     * Audit adverse du 2026-12-01 sur l'élargissement brésilien : ces SMS légitimes rougissaient (mesuré sur une copie
+     * Python ET un portage `java.util.regex`, puis ici sur le Kotlin).
+     */
+    @Test fun `bresil - audit adverse - les SMS legitimes qui rougissaient`() {
+        val legitimes = listOf(
+            // `nubank` à tolérance 2 attrapait toute banque en « xxbank » — sur ses propres alertes.
+            "C6 Bank: compra suspeita de R$ 249,90 no cartão final 4321. Não reconhece? Acesse o app ou c6bank.com.br",
+            "C6 Bank: seu cartão foi bloqueado conforme solicitado no app. Dúvidas: c6bank.com.br/ajuda",
+            "Webank: abbiamo bloccato una transazione sospetta sulla tua carta. Verifica nell'app o su webank.it",
+            "SNS: we zien een verdachte transactie op uw rekening. Was u dit niet? Log in via snsbank.nl",
+            "Pibank: hemos detectado un intento de fraude con tu tarjeta. Revisa tus movimientos en pibank.es",
+            "Barclays: we have blocked a payment. Verify your identity in the app or at bank.barclays.co.uk",
+            // Le nom d'un organisme dans le CHEMIN d'un lien (un article de presse), pas dans son hôte.
+            "Mãe, cuidado com o golpe da encomenda taxada! Leia: " +
+                "https://g1.globo.com/economia/noticia/2026/12/01/correios-alertam-para-golpe-do-falso-rastreio.ghtml",
+            "Pai, última chance pra prova de vida: " +
+                "https://g1.globo.com/economia/noticia/2026/11/28/inss-prova-de-vida-prazo-final.ghtml",
+            // « último aviso » : la formule ordinaire des relances, et un homographe espagnol.
+            "Último aviso: sua fatura de novembro venceu. Evite a suspensão da linha, pague pelo app: https://bit.ly/2viaFatura",
+            "Último aviso: tu factura vence mañana. Descárgala aquí: https://bit.ly/FacturaDic",
+            // « token expira » est une sous-chaîne d'« expiration ».
+            "Your token expiration is set to 30 days. Manage it at https://bit.ly/tok-settings",
+            // Un téléphone écrit avec un point : « 3535 » n'est pas un numéro court surtaxé français.
+            "Santander: transação suspeita no cartão final 1234. Não reconhece? Ligue 4004.3535",
+            "Itaú: compra suspeita no cartão final 9876. Ligue para (11) 3535.1234 se não reconhecer.",
+            // Défauts antérieurs que le portugais rend visibles : « expire » dans « expirem », et la banque
+            // portugaise Crédito Agrícola à deux lettres de `credit-agricole`.
+            "Use seus pontos antes que expirem: https://bit.ly/MeusPontos",
+            "Crédito Agrícola: tentativa de fraude bloqueada. Detalhes em creditoagricola.pt",
+        )
+        val rougis = legitimes.filter { SmishingDetector.analyze(it).shouldWarn }
+        assertWithMessage("SMS légitimes signalés").that(rougis).isEmpty()
+    }
+
+    /** Ce que ces correctifs ne doivent pas perdre. */
+    @Test fun `bresil - audit adverse - les arnaques restent vues`() {
+        val arnaques = listOf(
+            "Nubank: compra suspeita de R$ 1.890,00. Confirme em nubamk.com",
+            "Seu token expirado: reative em https://bit.ly/3xYz",
+            "Your password will expire today: https://bit.ly/3xYz",
+            "Your account expired. Renew now: https://bit.ly/3xYz",
+            "Votre abonnement expire ce soir : https://bit.ly/3xYz",
+            "URGENTE: taxa pendente, pague em https://correios-taxa.com/pagar",
+            "Appelez le 3655 : dernière chance.",
+        )
+        val manquees = arnaques.filterNot { SmishingDetector.analyze(it).shouldWarn }
+        assertWithMessage("arnaques manquées").that(manquees).isEmpty()
+    }
+
     // ──────────────── Les contrôles négatifs : rien de légitime ne doit rougir ────────────────
     //
     // C'est ici que ce genre d'élargissement fait des dégâts. Trois listes de plus, c'est
