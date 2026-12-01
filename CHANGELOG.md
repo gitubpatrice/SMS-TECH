@@ -47,9 +47,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
   new number?", says to call the person's usual number before sending money or a code. Tapping it explains the
   scam, with "Report to 33700" when the SMS can be reported. Same setting as the scam detection. It needs the
   Contacts permission: when the contacts cannot be read, nothing is shown, and a contact hidden from the app (work
-  profile, GrapheneOS contact scopes) counts as unknown. The contact is read again when the app comes back to the
-  foreground, so a number just saved from "Add to contacts" loses the banner; before, a number not found stayed
-  "not found" until the app's process ended. Not shown under an MMS with a picture (neither is the scam banner).
+  profile, GrapheneOS contact scopes) counts as unknown. The contact is read again when the conversation opens and
+  when the app comes back to the foreground, so a number just saved from "Add to contacts" loses the banner; before,
+  a number not found stayed "not found" until the app's process ended. Not shown under an MMS with a picture (neither is the scam banner).
 - **Dutch.** A sixth language, written by the maintainer with machine assistance and not yet reviewed by a
   native speaker (the store listing and TRANSLATING.md say so). Formal "u" on screen, "je" in the safety SMS the
   user sends to their own contacts, as the other languages do. The scam detector learns Dutch scam wording
@@ -69,9 +69,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
   generic "bank" (C6 Bank, Webank, SNS Bank or Pibank no longer pass for Nubank on their own fraud alerts), the
   path of a link is no longer read as a domain (a news article about the Correios scam), "último aviso" stays out
   (the ordinary wording of a bill reminder, in Portuguese and Spanish). Five more go with the fixes below (short
-  numbers, "penúltima chance", the Google Maps link). The six that remain, a promotion or expiring points with a
-  shortened link, are the same trade-off as "dernière chance" or "last chance" with a shortened link in the other
-  languages. The privacy policy and the terms open in English for Brazilian readers. New store listing `pt-BR`.
+  numbers, "penúltima chance", the Google Maps link), and five with the sender rule below (a discounted last
+  chance or expiring points with a shortened link, from a shop). The one that remains, an operator asking to
+  "update your details" through a shortened link, is the very wording of phishing and stays flagged. The privacy
+  policy and the terms open in English for Brazilian readers. New store listing `pt-BR`.
 
 ### Fixed
 
@@ -92,6 +93,30 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
   dernière chance" written with a space. "Allerletzte Chance" and "allerlaatste kans" still count: they strengthen the
   last chance. A Google Maps location link (`maps.app.goo.gl`, and the older `goo.gl/maps/…`) no longer counts as a
   shortened link: it leads only to Google Maps.
+- **Shop promotions shown as scams.** A "last chance" ("dernière chance", "letzte Chance", "laatste kans",
+  "ultima possibilità", "última oportunidad", "última chance"), Brazilian loyalty points about to expire ("pontos
+  expiram") and "limited time" counted as urgency wording, so a shop's sale or a loyalty programme's reminder with
+  a shortened link got the red banner (five such SMS in the Brazilian Portuguese review). The detector now takes
+  the sender into account, read from the sender's address, never from a displayed name. A last chance is a
+  promotion only next to a discount (a percentage, an amount off, a sale, free delivery): without one, "DHL: Letzte
+  Chance, Ihr Paket abzuholen" is the wording of a fake delivery notice and counts as before, whoever sends. From
+  a short number (six digits at most, no country code) or a sender name (eleven characters at most, the size of a
+  text message's alphanumeric sender: "LIVELO", "CLARO"), a promotion counts as urgency only alongside a
+  premium-rate number or a lookalike domain. From a contact, a promotion never counts, but two other clues (threat
+  wording among them) still raise the banner. From an ordinary phone number, the form scam campaigns use, or from
+  an address that is neither (seven digits, an e-mail address, the address of an imported MMS), nothing changes.
+  Threat wording ("account blocked", "parcel held"), lookalike domains and premium-rate numbers count whoever
+  sends: a sender name can be spoofed. Points wording in the other languages ("vos points expirent", "your points
+  expire") still counts as urgency, since "expire" is also threat wording ("your subscription expires tonight").
+  What is lost: a scam whose only clues are a promotion and a shortened link, sent under a spoofed sender name,
+  from a rented short number, from a contact's spoofed number or from a contact's infected phone. An adversarial
+  review measured that no legitimate SMS turns red with this change (343 messages), and found the fake-notice gap
+  and the e-mail sender before release. A sender is a contact when their own number is found in the contacts,
+  in a group as in a one-to-one conversation. The contacts are read again when a conversation opens and each time
+  the app comes back to the foreground, for every sender, and the warnings follow. Before, a number saved or deleted
+  while the app was running kept its old status until the app's process ended, and a group member's status was
+  never read again. The banner never cites an urgency that did not count, and the scam detection setting says
+  what the sender changes.
 - **Help and backup texts named menu entries that do not exist**, in every language. The help told to long-press a
   conversation and choose "Vault", then go to Settings → Security; the entries are "Move to vault" and "Security &
   privacy". The backup's message about a biometrics-only vault said the same. The English store listing quoted

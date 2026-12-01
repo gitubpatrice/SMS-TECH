@@ -58,7 +58,8 @@ class NouveauNumeroViewModelTest {
         recu(2L, "Tu peux me rendre un service ?"),
     )
 
-    private fun contacts(trouve: Contact?): ContactRepository = mockk {
+    /** `relaxUnitFun` : le fil oublie le cache avant chaque lecture (`oublier`, sans valeur rendue). */
+    private fun contacts(trouve: Contact?): ContactRepository = mockk(relaxUnitFun = true) {
         coEvery { lookupByPhone(any()) } returns trouve
     }
 
@@ -100,7 +101,7 @@ class NouveauNumeroViewModelTest {
     }
 
     @Test fun `contacts illisibles - on ne sait pas, donc rien`() = runTest(dispatcher) {
-        val refuse: ContactRepository = mockk {
+        val refuse: ContactRepository = mockk(relaxUnitFun = true) {
             coEvery { lookupByPhone(any()) } throws SecurityException("READ_CONTACTS")
         }
         val etat = vm(contacts = refuse).state.value
@@ -112,7 +113,7 @@ class NouveauNumeroViewModelTest {
 
     @Test fun `contacts lus APRES les messages - l avertissement suit`() = runTest(dispatcher) {
         val reponse = CompletableDeferred<Contact?>()
-        val lents: ContactRepository = mockk {
+        val lents: ContactRepository = mockk(relaxUnitFun = true) {
             coEvery { lookupByPhone(any()) } coAnswers { reponse.await() }
         }
         val modele = vm(contacts = lents)

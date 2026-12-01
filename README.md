@@ -33,8 +33,8 @@ Releases: [GitHub Releases](https://github.com/gitubpatrice/SMS-TECH/releases/la
 - Photos open in the app (zoom, animated GIFs); every photo and video of a conversation in one place.
 - Named groups and group MMS — a message sent to several people shows its recipients — contextual
   replies with quotes, inline reply from notifications.
-- Offline **scam detection** (shortened links, urgency wording, premium numbers, spoofed domains), on
-  rules: it can be wrong both ways. An unknown number that says "Hi Mum, I've got a new number" gets an
+- Offline **scam detection** (shortened links, urgency wording, premium numbers, spoofed domains) that
+  weighs who sends (a shop's "last chance, -30%" is not a threat), on rules: it can be wrong both ways. An unknown number that says "Hi Mum, I've got a new number" gets an
   advice banner: check by calling the person's usual number before sending money or a code. With a French
   SIM (overseas departments included), a scam SMS is **reported to 33700** in one gesture, the answers
   33700 then asks for ready to send.

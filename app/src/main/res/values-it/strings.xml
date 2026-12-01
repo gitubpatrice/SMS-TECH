@@ -346,7 +346,7 @@
     <string name="appearance_saved">Aspetto aggiornato</string>
     <!-- v1.11.0 — Sujet 3 anti-smishing -->
     <string name="settings_smishing_detection">Rilevamento truffe (offline)</string>
-    <string name="settings_smishing_detection_desc">Segnala gli SMS in arrivo sospetti (link accorciati, toni di urgenza, numeri a sovrapprezzo, domini che imitano quelli veri). Copre Francia, Germania, Italia, Spagna, Paesi Bassi, Brasile, Regno Unito e Irlanda. 100% locale, nessun cloud. Può produrre falsi positivi. Avvisa anche quando un numero sconosciuto dice di essere un familiare con un nuovo numero (con il permesso Contatti). Con una SIM francese, un SMS ricevuto si può segnalare al 33700 dal suo menu ⋮.</string>
+    <string name="settings_smishing_detection_desc">Segnala gli SMS in arrivo sospetti (link accorciati, toni di urgenza, numeri a sovrapprezzo, domini che imitano quelli veri). Copre Francia, Germania, Italia, Spagna, Paesi Bassi, Brasile, Regno Unito e Irlanda. 100% locale, nessun cloud. Può produrre falsi positivi. Da un numero breve o da un nome di mittente, un\'offerta «ultima possibilità» con sconto conta come urgenza solo insieme a un numero a sovrapprezzo o a un dominio che imita quello vero; da un contatto, mai. Avvisa anche quando un numero sconosciuto dice di essere un familiare con un nuovo numero (con il permesso Contatti). Con una SIM francese, un SMS ricevuto si può segnalare al 33700 dal suo menu ⋮.</string>
     <string name="smishing_banner_title">⚠️ Forse fraudolento</string>
     <string name="smishing_banner_subtitle">Tocchi per sapere perché</string>
     <string name="smishing_dialog_title">Perché questo avviso?</string>
