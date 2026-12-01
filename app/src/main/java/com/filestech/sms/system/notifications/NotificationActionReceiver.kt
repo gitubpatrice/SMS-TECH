@@ -98,10 +98,14 @@ class NotificationActionReceiver : BroadcastReceiver() {
                 // once per process and the main thread is freed entirely.
                 appLock.ensureResolved()
                 val appOuverte = appLock.isOpenForUi(appLock.state.value)
+                // 2026-12-01 (audit 3 axes de la 1.32.0, L2) — l'état du téléphone, mesuré ici, est transmis à la
+                // copie du code au lieu d'être attendu une seconde fois.
+                var telephoneVerrouilleMesure: Boolean? = null
                 if (!appOuverte) {
                     // L'état du téléphone ne compte que pour « Marquer comme lu » : les autres actions sont
                     // refusées sous verrou dans tous les cas, sans attendre.
                     val telephoneVerrouille = intent.action in ACTIONS_SANS_ENVOI && telephoneEncoreVerrouille(context)
+                    if (intent.action in ACTIONS_SANS_ENVOI) telephoneVerrouilleMesure = telephoneVerrouille
                     if (refuseeSousVerrou(intent.action, telephoneVerrouille)) {
                         Timber.i("NotificationActionReceiver: refused while app is locked")
                         signalerLeRefus(intent, conversationIdOuNull)
@@ -150,7 +154,7 @@ class NotificationActionReceiver : BroadcastReceiver() {
                         markReadAndCancelNotifs(adresse, conversationIdOuNull)
                     }
                     ACTION_MARK_READ -> marquerLu(conversationIdOuNull)
-                    ACTION_COPY_CODE -> copierLeCode(context, conversationIdOuNull, intent.getStringExtra(EXTRA_CODE))
+                    ACTION_COPY_CODE -> copierLeCode(context, intent, conversationIdOuNull, telephoneVerrouilleMesure)
                     // v1.28.3 — « Renvoyer » depuis la notification d'echec d'envoi.
                     //
                     // Le geste est celui de la bulle rouge dans le fil, et il passe par le MEME
@@ -242,6 +246,11 @@ class NotificationActionReceiver : BroadcastReceiver() {
                     notificateurMessagesLazy.get().signalerRefus(it, idNotification, MotifRefus.LECTURE)
                 }
                 ACTION_RETRY_SEND -> notificateurEchecsLazy.get().signalerRefus(idNotification)
+                // 2026-12-01 (audit 3 axes de la 1.32.0, L1) — il était muet ici. On n'y arrive que téléphone
+                // verrouillé (cf. [refuseeSousVerrou]) : c'est le seul refus de copie qui se dit (cf. [refusASignaler]).
+                ACTION_COPY_CODE -> conversationId?.let {
+                    notificateurMessagesLazy.get().signalerRefus(it, idNotification, MotifRefus.COPIE)
+                }
                 else -> Unit
             }
         }.onFailure { Timber.w(it, "Refus sous verrou non signale") }
@@ -273,25 +282,50 @@ class NotificationActionReceiver : BroadcastReceiver() {
      * - **Presse-papiers marqué sensible** (cf. `copyToClipboardSensitive`) : pas d'aperçu en surimpression, pas
      *   d'historique dans les claviers qui respectent la marque. Android confirme lui-même la copie.
      * - Le code arrive par l'action, et doit être fait de 4 à 8 chiffres : rien d'autre n'est copié.
+     * - 2026-12-01 (audit 3 axes de la 1.32.0, L1) — **un refus pour téléphone verrouillé se dit**, comme celui de
+     *   « Marquer comme lu » ; les autres restent muets, cf. [refusASignaler]. [telephoneVerrouilleMesure] : l'état
+     *   que [onReceive] a déjà attendu, app verrouillée (L2) ; `null` s'il ne l'a pas mesuré.
      */
-    private suspend fun copierLeCode(context: Context, conversationId: Long?, code: String?) {
+    private suspend fun copierLeCode(
+        context: Context,
+        intent: Intent,
+        conversationId: Long?,
+        telephoneVerrouilleMesure: Boolean?,
+    ) {
         if (!copieDuCodeProposee()) return
-        val chiffres = code?.takeIf { it.length in LONGUEURS_DE_CODE && it.all { ch -> ch in '0'..'9' } } ?: return
+        val chiffres = intent.getStringExtra(EXTRA_CODE)
+            ?.takeIf { it.length in LONGUEURS_DE_CODE && it.all { ch -> ch in '0'..'9' } }
+            ?: return
         // Borné sous les dix secondes de `goAsync` : attente du déverrouillage, base, presse-papiers (relecture GPT).
-        withTimeoutOrNull(BUDGET_COPIE_MS) { copierSiPermis(context, conversationId, chiffres) }
-            ?: Timber.w("Copier le code : abandonne (budget depasse)")
+        // Le signalement d'un refus a son propre budget, hors de celui-ci : une copie qui a attendu le déverrouillage
+        // jusqu'au bout ne doit pas lui retirer le temps de se dire.
+        val refus = withTimeoutOrNull(BUDGET_COPIE_MS) {
+            copierSiPermis(context, conversationId, chiffres, telephoneVerrouilleMesure)
+        }
+        if (refus == null) {
+            Timber.w("Copier le code : abandonne (budget depasse)")
+        } else if (refusASignaler(refus.getOrNull()) != null) {
+            signalerLeRefus(intent, conversationId)
+        }
     }
 
-    private suspend fun copierSiPermis(context: Context, conversationId: Long?, chiffres: String) {
-        val telephoneVerrouille = telephoneEncoreVerrouille(context)
-        runCatchingCancellable {
+    /** @return le refus, ou `Result.success(null)` si le code a été copié ; un échec se journalise. */
+    private suspend fun copierSiPermis(
+        context: Context,
+        conversationId: Long?,
+        chiffres: String,
+        telephoneVerrouilleMesure: Boolean?,
+    ): Result<RefusDeCopie?> {
+        val telephoneVerrouille = telephoneVerrouilleMesure ?: telephoneEncoreVerrouille(context)
+        return runCatchingCancellable {
             val conversation = conversationId?.takeIf { it > 0L }?.let { conversationRepoLazy.get().findById(it) }
             val refus = refusDeCopie(telephoneVerrouille, appLock.state.value, conversation)
             if (refus != null) {
                 Timber.i("Copier le code : refuse (%s), rien n'est copie", refus)
-                return@runCatchingCancellable
+                return@runCatchingCancellable refus
             }
             withContext(Dispatchers.Main) { context.copyToClipboardSensitive(ETIQUETTE_CODE, chiffres) }
+            null
         }.onFailure { Timber.w(it, "Copier le code : echec") }
     }
 
@@ -364,6 +398,20 @@ class NotificationActionReceiver : BroadcastReceiver() {
             etat is AppLockManager.LockState.PanicDecoy -> RefusDeCopie.SESSION_LEURRE
             conversationAMarquerLue(conversation) == null -> RefusDeCopie.CONVERSATION
             else -> null
+        }
+
+        /**
+         * 2026-12-01 (audit 3 axes de la 1.32.0, L1) — **quel refus de copie se dit**, et par quelle ligne.
+         *
+         * Seul le téléphone verrouillé : « Déverrouillez le téléphone pour copier le code », comme « Marquer comme
+         * lu ». Les deux autres restent muets, et c'est voulu :
+         * - la session leurre : dire pourquoi rien n'a été copié révélerait la session à qui tient le téléphone ;
+         * - la conversation supprimée ou passée au Coffre : la notification n'a plus lieu d'être (celle d'une
+         *   conversation du Coffre est retirée à toute repose, cf. `IncomingMessageNotifier.reposer`).
+         */
+        internal fun refusASignaler(refus: RefusDeCopie?): MotifRefus? = when (refus) {
+            RefusDeCopie.TELEPHONE_VERROUILLE -> MotifRefus.COPIE
+            RefusDeCopie.SESSION_LEURRE, RefusDeCopie.CONVERSATION, null -> null
         }
 
         /**

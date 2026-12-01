@@ -9,6 +9,7 @@ import com.filestech.sms.system.notifications.NotificationActionReceiver.Compani
 import com.filestech.sms.system.notifications.NotificationActionReceiver.Companion.ACTION_RETRY_SEND
 import com.filestech.sms.system.notifications.NotificationActionReceiver.Companion.RefusDeCopie
 import com.filestech.sms.system.notifications.NotificationActionReceiver.Companion.conversationAMarquerLue
+import com.filestech.sms.system.notifications.NotificationActionReceiver.Companion.refusASignaler
 import com.filestech.sms.system.notifications.NotificationActionReceiver.Companion.refusDeCopie
 import com.filestech.sms.system.notifications.NotificationActionReceiver.Companion.refuseeSousVerrou
 import com.google.common.truth.Truth.assertThat
@@ -55,6 +56,19 @@ class ActionsSousVerrouTest {
             .isEqualTo(RefusDeCopie.CONVERSATION)
         assertThat(refusDeCopie(telephoneVerrouille = false, LockState.Unlocked, null))
             .isEqualTo(RefusDeCopie.CONVERSATION)
+    }
+
+    /**
+     * 2026-12-01 (audit 3 axes de la 1.32.0, L1) — seul le téléphone verrouillé se dit. Dire le refus de la session
+     * leurre la révélerait à qui tient le téléphone ; celui d'une conversation partie n'a plus de notification à qui
+     * parler.
+     */
+    @Test
+    fun `seul le refus de copie pour telephone verrouille se dit`() {
+        assertThat(refusASignaler(RefusDeCopie.TELEPHONE_VERROUILLE)).isEqualTo(MotifRefus.COPIE)
+        assertThat(refusASignaler(RefusDeCopie.SESSION_LEURRE)).isNull()
+        assertThat(refusASignaler(RefusDeCopie.CONVERSATION)).isNull()
+        assertThat(refusASignaler(null)).isNull()
     }
 
     @Test

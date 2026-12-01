@@ -23,6 +23,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ### Fixed
 
+- **"Copy the code" refused in silence.** Tapped from the lock screen while the phone stayed locked, it copied
+  nothing and said nothing, where Reply and Mark as read already repost their notification with a line saying why.
+  It now says "Unlock your phone to copy the code". Its other refusals stay silent on purpose: in the decoy session,
+  saying why would reveal the session; a conversation deleted or moved to the vault has no notification left. The
+  phone's lock state is also no longer awaited twice in a row.
+- **Times after a change of time zone.** The date and time formatters were kept for the language and the 12/24-hour
+  setting only: after travelling, an open screen kept showing times, "today" and "yesterday" in the time zone of
+  departure until the app was restarted. They now follow the phone's time zone as soon as it changes.
+- **Secondary profiles: no system call on the main thread per SMS.** Deciding whether to import an SMS received by
+  the primary profile asked the system for the SMS role on the main thread, for every SMS. The primary profile now
+  stops on a local check, and the rest runs in the background.
+
 - **Quotation marks that never showed.** Straight quotes left unescaped in Android strings are removed when the
   app is built: "I am OK" message sent read I am OK message sent, and the same in 21 other strings in English,
   German and French. They are now typographic quotes.
