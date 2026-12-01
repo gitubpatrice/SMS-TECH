@@ -106,6 +106,8 @@ fun MessageBubble(
     actionHeure: ActionHeure? = null,
     /** 2026-12-01 — signaler au 33700, depuis le menu ⋮ et le bandeau d'arnaque ; `null` si non signalable. */
     onSignaler33700: (() -> Unit)? = null,
+    /** 2026-12-01 — avertir de l'arnaque « j'ai changé de numéro » ([NouveauNumeroBanner]) sous ce message reçu. */
+    nouveauNumero: Boolean = false,
 ) {
     val isOut = message.isOutgoing
     val cs = MaterialTheme.colorScheme
@@ -301,6 +303,9 @@ fun MessageBubble(
     // qu'il écrit). Full-width pour maximiser la visibilité.
     if (!isOut && smishingReasons.isNotEmpty()) {
         SmishingBanner(reasons = smishingReasons, onSignaler33700 = onSignaler33700)
+    }
+    if (!isOut && nouveauNumero) {
+        NouveauNumeroBanner(onSignaler33700 = onSignaler33700)
     }
     // 2026-10-29 (issue #53) — ligne commune aux trois bulles, cf. [MessageStatusLine].
     MessageStatusLine(

@@ -42,6 +42,7 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
@@ -311,6 +312,16 @@ class ThreadViewModel @Inject constructor(
          * heure), `null` ailleurs, sans signalement, ou passé [Signalement33700.DUREE_DES_REPONSES_MS].
          */
         val reponses33700: com.filestech.sms.domain.smishing.Signalement33700.Reponses? = null,
+        /**
+         * 2026-12-01 — l'expéditeur est ABSENT des contacts, lus avec succès. Différent de `!hasContact` : contacts
+         * illisibles (permission refusée), on ne sait pas, et l'avertissement « nouveau numéro » se tait.
+         */
+        val expediteurHorsContacts: Boolean = false,
+        /**
+         * 2026-12-01 — les messages reçus sous lesquels avertir de l'arnaque « j'ai changé de numéro », cf.
+         * [com.filestech.sms.domain.smishing.NouveauNumero]. Vide quand la détection des arnaques est coupée.
+         */
+        val nouveauNumero: Set<Long> = emptySet(),
     )
 
     /** 2026-11-14 — le chemin d'envoi qu'une confirmation [EnvoiSansBloques] tient en suspens. */
@@ -637,6 +648,82 @@ class ThreadViewModel @Inject constructor(
         }
     }
 
+    /** 2026-12-01 — ce dont dépend [UiState.nouveauNumero], et rien d'autre : une frappe dans le brouillon n'y change rien. */
+    private data class EntreesNouveauNumero(
+        val actif: Boolean,
+        val messages: List<Message>,
+        /** Conversation pas encore chargée : traitée en groupe, donc muette. */
+        val groupe: Boolean,
+        val horsContacts: Boolean,
+        val debutDuFil: Long?,
+        /** Le plus ancien message est reçu ET c'est le premier du fil (toute la conversation tient dans la fenêtre). */
+        val ouverteParLExpediteur: Boolean,
+    )
+
+    private fun UiState.entreesNouveauNumero() = EntreesNouveauNumero(
+        actif = smishingDetectionEnabled,
+        messages = messages,
+        groupe = conversation?.isGroup != false,
+        horsContacts = expediteurHorsContacts,
+        debutDuFil = firstMessageAt,
+        ouverteParLExpediteur = !hasMoreMessages && messages.minByOrNull { it.date }?.isIncoming == true,
+    )
+
+    private var nouveauNumeroJob: Job? = null
+
+    /** Les entrées du dernier calcul lancé ; lues et écrites sur le fil principal seulement (tous les appelants y sont). */
+    private var entreesCalculees: EntreesNouveauNumero? = null
+
+    /**
+     * 2026-12-01 — recalcule [UiState.nouveauNumero] quand une de ses entrées change : messages, début du fil,
+     * conversation (groupe ou non), contact de l'expéditeur, réglage. Sur IO, comme [recomputeSmishingVerdicts]. Les
+     * conditions bon marché passent avant les expressions régulières : dans la conversation d'un contact, aucune n'est
+     * évaluée.
+     *
+     * Le résultat n'est écrit que si les entrées n'ont pas changé pendant le calcul (relecture du 2026-12-01) : un
+     * calcul sans point de suspension va au bout malgré `cancel()`, et son résultat périmé écraserait celui du suivant.
+     */
+    private fun recalculerNouveauNumero() {
+        val entrees = _state.value.entreesNouveauNumero()
+        if (entrees == entreesCalculees) return
+        entreesCalculees = entrees
+        nouveauNumeroJob?.cancel()
+        nouveauNumeroJob = viewModelScope.launch(io) {
+            val ids = if (!entrees.actif) {
+                emptySet()
+            } else {
+                entrees.messages.asSequence()
+                    .filter { msg ->
+                        com.filestech.sms.domain.smishing.NouveauNumero.avertir(
+                            message = msg,
+                            groupe = entrees.groupe,
+                            expediteurHorsContacts = entrees.horsContacts,
+                            debutDuFil = entrees.debutDuFil,
+                            ouverteParLExpediteur = entrees.ouverteParLExpediteur,
+                        )
+                    }
+                    .map { it.id }
+                    .toSet()
+            }
+            _state.update { if (it.entreesNouveauNumero() == entrees) it.copy(nouveauNumero = ids) else it }
+        }
+    }
+
+    /**
+     * 2026-12-01 — relit le contact de l'expéditeur au retour au premier plan (`ThreadScreen`, `ON_RESUME`). Le conseil
+     * du bandeau « nouveau numéro » mène à l'application Contacts (« Ajouter aux contacts ») ; sans cette relecture, le
+     * numéro enregistré restait « absent des contacts », et la réponse « introuvable » en cache le gardait ainsi jusqu'à
+     * la mort du processus.
+     */
+    fun relireContact() {
+        if (contactLu) relecturesDuContact.update { it + 1 }
+    }
+
+    private val relecturesDuContact = MutableStateFlow(0)
+
+    /** Une première recherche a abouti : avant, relire ne servirait à rien. */
+    private var contactLu = false
+
     init {
         // v1.12.0 — propage `isPanicDecoy` dans le state pour gater
         // l'overflow item "Déplacer vers le coffre" côté UI.
@@ -665,6 +752,7 @@ class ThreadViewModel @Inject constructor(
                 } else {
                     _state.update { it.copy(smishingVerdicts = emptyMap()) }
                 }
+                recalculerNouveauNumero()
             }
         }
 
@@ -694,22 +782,35 @@ class ThreadViewModel @Inject constructor(
             }
             // 2026-11-06 (issue #76) — la fenêtre des détails d'un groupe nomme ses membres.
             if (conv?.isGroup == true) resoudreNoms(conv.addresses.map { it.raw })
+            // 2026-12-01 — un fil à deux devenu groupe (ou chargé après ses messages) change l'avertissement. Une
+            // frappe dans le brouillon, qui fait aussi émettre la conversation, ne relance rien (entrées identiques).
+            recalculerNouveauNumero()
         }.launchIn(viewModelScope)
         convFlow
             .map { conv -> conv?.addresses?.firstOrNull()?.raw }
             .distinctUntilChanged()
-            .onEach { firstNumber ->
+            // 2026-12-01 — et à chaque retour au premier plan, cf. [relireContact].
+            .combine(relecturesDuContact) { numero, relecture -> numero to relecture }
+            .onEach { (firstNumber, relecture) ->
                 // v1.28.13 (MR F-Droid !38458) — sans `READ_CONTACTS`, la recherche lève
                 // `SecurityException` ; non rattrapée dans `viewModelScope`, ouvrir n'importe quelle
                 // conversation faisait planter l'app (jumeau de `ComposeViewModel.chargerContacts`).
                 // « Contact introuvable » est le bon repli ICI : il ne fait que proposer « Ajouter
                 // aux contacts », que l'appli Contacts du système traite sans notre permission.
-                val has = firstNumber?.let { numero ->
-                    com.filestech.sms.core.result
-                        .runCatchingCancellable { contactRepo.lookupByPhone(numero) != null }
-                        .getOrDefault(false)
-                } ?: false
-                _state.update { it.copy(hasContact = has) }
+                //
+                // 2026-12-01 — une seule recherche pour les deux usages : « Ajouter aux contacts » (`hasContact`) et
+                // l'avertissement « nouveau numéro », qui exige d'avoir LU les contacts (`expediteurHorsContacts`).
+                val recherche = firstNumber?.let { numero ->
+                    com.filestech.sms.core.result.runCatchingCancellable {
+                        if (relecture > 0) contactRepo.oublier(numero)
+                        contactRepo.lookupByPhone(numero)
+                    }
+                }
+                val has = recherche?.getOrNull() != null
+                val horsContacts = recherche?.isSuccess == true && recherche.getOrNull() == null
+                _state.update { it.copy(hasContact = has, expediteurHorsContacts = horsContacts) }
+                contactLu = contactLu || recherche != null
+                recalculerNouveauNumero()
             }
             .launchIn(viewModelScope)
 
@@ -747,6 +848,7 @@ class ThreadViewModel @Inject constructor(
             if (_state.value.smishingDetectionEnabled) {
                 recomputeSmishingVerdicts(msgs)
             }
+            recalculerNouveauNumero()
             if (msgs.isNotEmpty() && !markedReadAtLeastOnce) {
                 markedReadAtLeastOnce = true
                 markRead.invoke(conversationId)

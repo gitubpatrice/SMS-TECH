@@ -343,7 +343,7 @@
     <string name="appearance_saved">Appearance updated</string>
     <!-- v1.11.0 — Sujet 3 anti-smishing -->
     <string name="settings_smishing_detection">Scam detection (offline)</string>
-    <string name="settings_smishing_detection_desc">Flags suspicious incoming SMS (shortened URLs, urgency wording, premium-rate numbers, lookalike domains). It covers France, Germany, Italy, Spain, the Netherlands, the United Kingdom and Ireland. 100% local, no cloud. May produce false positives. With a French SIM, a received SMS can be reported to 33700 from its ⋮ menu.</string>
+    <string name="settings_smishing_detection_desc">Flags suspicious incoming SMS (shortened URLs, urgency wording, premium-rate numbers, lookalike domains). It covers France, Germany, Italy, Spain, the Netherlands, the United Kingdom and Ireland. 100% local, no cloud. May produce false positives. Also warns when an unknown number says it is a relative with a new number (needs the Contacts permission). With a French SIM, a received SMS can be reported to 33700 from its ⋮ menu.</string>
     <string name="smishing_banner_title">⚠️ Possibly fraudulent</string>
     <string name="smishing_banner_subtitle">Tap to see why</string>
     <string name="smishing_dialog_title">Why this warning?</string>
@@ -817,7 +817,7 @@
          names themselves stay untranslated: they are the Android identifiers, verbatim. -->
     <string name="about_perm_sms">Required for any SMS app.</string>
     <string name="about_perm_mms">Receive incoming MMS.</string>
-    <string name="about_perm_contacts">Show contact names instead of bare numbers.</string>
+    <string name="about_perm_contacts">Show contact names instead of bare numbers, and tell an unknown number from a contact.</string>
     <string name="about_perm_phone_state">Multi-SIM support (sending from the correct SIM).</string>
     <string name="about_perm_notifications">Show new-message notifications.</string>
     <string name="about_perm_biometric">Optional biometric unlock.</string>
@@ -881,6 +881,12 @@
     <string name="report_33700_answer_date">Date: %1$s</string>
     <string name="report_33700_answer_time">Time: %1$s</string>
     <string name="report_33700_done">Done</string>
+    <!-- 2026-12-01 — the “Hi Mum, I’ve got a new number” scam: advice, never an accusation (a real relative triggers it too). -->
+    <string name="new_number_banner_title">Someone with a new number?</string>
+    <string name="new_number_banner_subtitle">Check before sending money or a code</string>
+    <string name="new_number_banner_open">Read the advice</string>
+    <string name="new_number_dialog_title">Someone with a new number?</string>
+    <string name="new_number_dialog_body">A common scam starts like this: an unknown number poses as a relative, writes “Hi Mum, it’s me, I’ve got a new number”, then quickly asks for money, a transfer or a code received by text.\n\nThis message comes from a number that is not in your contacts, that is writing to you for the first time, and it mentions a new number or a broken or lost phone. It may really be the person it claims to be: before sending money or a code, call them on their usual number, or ask a question only they can answer.</string>
     <string name="send_failure_refused_locked">SMS Tech is locked: open it to retry</string>
     <string name="notif_preview_hidden_content">New message</string>
 

@@ -337,7 +337,7 @@
     <string name="appearance_saved">Apparence mise à jour</string>
     <!-- v1.11.0 — Sujet 3 anti-smishing -->
     <string name="settings_smishing_detection">Détection d\'arnaque (hors-ligne)</string>
-    <string name="settings_smishing_detection_desc">Signale les SMS entrants suspects (URL raccourcies, mots d\'urgence, numéros surtaxés, domaines usurpés). Couvre la France, l\'Allemagne, l\'Italie, l\'Espagne, les Pays-Bas, le Royaume-Uni et l\'Irlande. 100 % local, aucun cloud. Peut produire des faux positifs. Avec une SIM française, un SMS reçu peut être signalé au 33700 depuis son menu ⋮.</string>
+    <string name="settings_smishing_detection_desc">Signale les SMS entrants suspects (URL raccourcies, mots d\'urgence, numéros surtaxés, domaines usurpés). Couvre la France, l\'Allemagne, l\'Italie, l\'Espagne, les Pays-Bas, le Royaume-Uni et l\'Irlande. 100 % local, aucun cloud. Peut produire des faux positifs. Prévient aussi quand un numéro inconnu dit être un proche qui a changé de numéro (avec la permission Contacts). Avec une SIM française, un SMS reçu peut être signalé au 33700 depuis son menu ⋮.</string>
     <string name="smishing_banner_title">⚠️ Possiblement frauduleux</string>
     <string name="smishing_banner_subtitle">Toucher pour voir pourquoi</string>
     <string name="smishing_dialog_title">Pourquoi cet avertissement ?</string>
@@ -818,7 +818,7 @@
          permissions restent non traduits : ce sont les identifiants Android, verbatim. -->
     <string name="about_perm_sms">Indispensable à toute application SMS.</string>
     <string name="about_perm_mms">Recevoir les MMS entrants.</string>
-    <string name="about_perm_contacts">Afficher les noms de contacts plutôt que les numéros bruts.</string>
+    <string name="about_perm_contacts">Afficher les noms de contacts plutôt que les numéros bruts, et distinguer un numéro inconnu d\'un contact.</string>
     <string name="about_perm_phone_state">Prise en charge du double SIM (envoi depuis la bonne carte).</string>
     <string name="about_perm_notifications">Afficher les notifications de nouveaux messages.</string>
     <string name="about_perm_biometric">Déverrouillage biométrique facultatif.</string>
@@ -878,6 +878,11 @@
     <string name="report_33700_answer_date">Date : %1$s</string>
     <string name="report_33700_answer_time">Heure : %1$s</string>
     <string name="report_33700_done">Terminé</string>
+    <string name="new_number_banner_title">Quelqu\'un qui change de numéro ?</string>
+    <string name="new_number_banner_subtitle">Vérifiez avant d\'envoyer de l\'argent ou un code</string>
+    <string name="new_number_banner_open">Lire le conseil</string>
+    <string name="new_number_dialog_title">Quelqu\'un qui change de numéro ?</string>
+    <string name="new_number_dialog_body">Une arnaque répandue commence ainsi : un numéro inconnu se fait passer pour un proche, écrit « Coucou maman, c\'est moi, j\'ai changé de numéro », puis demande vite de l\'argent, un virement ou un code reçu par SMS.\n\nCe message vient d\'un numéro absent de vos contacts, qui vous écrit pour la première fois, et parle d\'un nouveau numéro ou d\'un téléphone cassé ou perdu. C\'est peut-être vraiment la personne qu\'il dit être : avant d\'envoyer de l\'argent ou un code, appelez-la sur son numéro habituel, ou posez-lui une question dont elle seule connaît la réponse.</string>
     <string name="send_failure_refused_locked">SMS Tech est verrouillée : ouvrez-la pour réessayer</string>
     <string name="notif_preview_hidden_content">Nouveau message</string>
 

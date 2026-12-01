@@ -37,7 +37,9 @@ Versions : [GitHub Releases](https://github.com/gitubpatrice/SMS-TECH/releases/l
 - Groupes nommés et MMS de groupe — un message envoyé à plusieurs personnes montre ses destinataires —,
   réponses contextuelles avec citation, réponse directe depuis les notifications.
 - **Détection d'arnaque** hors ligne (liens raccourcis, formules d'urgence, numéros surtaxés, domaines
-  usurpés), fondée sur des règles : elle peut se tromper dans les deux sens. Avec une SIM française
+  usurpés), fondée sur des règles : elle peut se tromper dans les deux sens. Un numéro inconnu qui écrit
+  « Coucou maman, j'ai changé de numéro » reçoit un bandeau de conseil : vérifier par un appel au numéro
+  habituel de la personne avant d'envoyer de l'argent ou un code. Avec une SIM française
   (outre-mer compris), un SMS d'arnaque se **signale au 33700** en un geste, les réponses que le 33700
   demande ensuite prêtes à envoyer.
 - Blocage synchronisé avec la liste de blocage de Téléphone / Samsung Messages, conversations bloquées

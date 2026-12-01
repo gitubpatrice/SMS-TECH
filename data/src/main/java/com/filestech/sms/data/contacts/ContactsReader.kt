@@ -110,6 +110,18 @@ class ContactsReader @Inject constructor(
         negativeCache.evictAll()
     }
 
+    /**
+     * 2026-12-01 — oublie [rawPhone], trouvé ou introuvable : la recherche suivante relit le fournisseur. Le fil de
+     * conversation l'appelle au retour au premier plan, où l'on revient souvent de « Ajouter aux contacts » ; seul ce
+     * numéro est oublié, pas les noms de toute la liste. (Le ContentObserver qu'annonce l'en-tête de cette classe
+     * n'existe pas : rien n'appelle [invalidate].)
+     */
+    fun oublier(rawPhone: String) {
+        val key = rawPhone.normalizePhone()
+        cache.remove(key)
+        negativeCache.remove(key)
+    }
+
     private companion object {
         /** Max positive entries kept in RAM ; ~500 × 250 B = 125 KB ceiling. */
         const val CONTACT_CACHE_MAX = 500

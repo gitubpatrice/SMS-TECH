@@ -114,6 +114,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -219,6 +220,14 @@ fun ThreadScreen(
     LifecycleStartEffect(viewModel) {
         viewModel.onVisibilityChanged(true)
         onStopOrDispose { viewModel.onVisibilityChanged(false) }
+    }
+    // 2026-12-01 — au RETOUR au premier plan (pas à la première apparition, où la recherche vient d'avoir lieu), le
+    // contact de l'expéditeur est relu : on revient souvent de « Ajouter aux contacts », et l'avertissement « nouveau
+    // numéro » ne doit pas survivre à l'enregistrement du numéro.
+    val dejaAffiche = remember { java.util.concurrent.atomic.AtomicBoolean(false) }
+    LifecycleResumeEffect(viewModel) {
+        if (dejaAffiche.getAndSet(true)) viewModel.relireContact()
+        onPauseOrDispose { }
     }
     val snackbarHost = remember { SnackbarHostState() }
     val context = LocalContext.current
@@ -412,6 +421,14 @@ fun ThreadScreen(
             listState.animateScrollToItem(bottomItemIndex)
             lastSeenMessageId = newestMessageId
         }
+    }
+    // 2026-12-01 — un bandeau (arnaque, « nouveau numéro ») calculé APRÈS l'affichage allonge la bulle la plus récente
+    // vers le bas, et restait sous le bord de l'écran (mesuré sur l'émulateur : fil plus haut que l'écran, dernier
+    // message signalé). En bas du fil, on y reste.
+    val bandeauSousLePlusRecent = newestMessageId != null &&
+        (newestMessageId in state.nouveauNumero || state.smishingVerdicts.containsKey(newestMessageId))
+    LaunchedEffect(bandeauSousLePlusRecent) {
+        if (bandeauSousLePlusRecent && initialScrollDone && isAtBottom) listState.animateScrollToItem(bottomItemIndex)
     }
 
     // v1.24.0 — ré-ancrage explicite au « charger plus ancien ».
@@ -900,6 +917,7 @@ fun ThreadScreen(
                     montrerEnvoiGroupe = state.conversation?.isGroup == false,
                     heuresRevelees = heuresRevelees,
                     signalableAu33700 = viewModel.signalableAu33700(msg, state),
+                    nouveauNumero = msg.id in state.nouveauNumero,
                     actions = itemActions,
                 )
             }
@@ -2345,6 +2363,8 @@ private fun ThreadMessageItem(
     heuresRevelees: HeuresRevelees,
     /** 2026-12-01 — le message peut-il être signalé au 33700 (cf. `ThreadViewModel.signalableAu33700`) ? */
     signalableAu33700: Boolean = false,
+    /** 2026-12-01 — avertir de l'arnaque « j'ai changé de numéro » sous ce message (`UiState.nouveauNumero`). */
+    nouveauNumero: Boolean = false,
     actions: ThreadMessageItemActions,
 ) {
     // Taille du texte des messages : tout l'élément (séparateur, bulle, citation, horodatage).
@@ -2479,6 +2499,7 @@ private fun ThreadMessageItem(
                     smishingReasons = smishingReasons,
                     actionHeure = actionHeure,
                     onSignaler33700 = if (signalableAu33700) { { actions.onSignaler33700(msg) } } else null,
+                    nouveauNumero = nouveauNumero,
                 )
             }
         }
