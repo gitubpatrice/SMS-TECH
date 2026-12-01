@@ -164,6 +164,10 @@ import kotlin.math.max
 // deux conventions décimales pour la même taille, sur deux écrans voisins. Les deux passent
 // désormais par le formateur de la plateforme, qui suit la langue de l'application.
 
+// 2026-12-01 — longueur et complexité au-delà des seuils depuis longtemps (entrées de la baseline detekt). Le paramètre
+// `onOpenConversation` (signalement au 33700) en change la signature : la dérogation est écrite ici plutôt que la
+// baseline régénérée.
+@Suppress("LongMethod", "CyclomaticComplexMethod")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ThreadScreen(
@@ -182,6 +186,8 @@ fun ThreadScreen(
      * .ComposeScreen] which then funnels back into a thread once a contact is picked.
      */
     onForwardToNewContact: () -> Unit = {},
+    /** 2026-12-01 — ouvrir une conversation par-dessus celle-ci, sans la retirer (fil du 33700 après un signalement). */
+    onOpenConversation: (Long) -> Unit = {},
     onOpenMedia: () -> Unit = {},
     /** 2026-11-06 (issue #76) — depuis la liste des destinataires : régler « MMS de groupe » et « Mon numéro ». */
     onOpenSettings: () -> Unit = {},
@@ -280,6 +286,9 @@ fun ThreadScreen(
     // open through `consumeIncomingShareIfAny`.
     var forwardingMessage by remember { mutableStateOf<Message?>(null) }
 
+    // 2026-12-01 — le message dont le signalement au 33700 attend sa confirmation.
+    var signalement33700Cible by remember { mutableStateOf<Message?>(null) }
+
     var menuOpen by remember { mutableStateOf(false) }
     // 2026-11-06 (issue #76) — la visionneuse des photos est tenue par l'ÉCRAN : une bulle sort de la
     // composition dès que la liste défile, et la visionneuse se serait fermée avec elle.
@@ -296,7 +305,17 @@ fun ThreadScreen(
     // Un enregistrement DÉJÀ confirmé, dont le sélecteur de documents est ouvert, va à son terme : c'est ce
     // sélecteur qui fait passer l'application en arrière-plan, et l'utilisateur a confirmé coffre ouvert.
     LaunchedEffect(vaultHidden) {
-        if (vaultHidden) sortie.annuler()
+        if (vaultHidden) {
+            sortie.annuler()
+            // 2026-12-01 — une confirmation de signalement au 33700 ne survit pas à la fermeture du Coffre.
+            signalement33700Cible = null
+        }
+    }
+    // 2026-12-01 — ni à l'entrée en session leurre, où rien ne sort de l'application, ni au passage de la conversation
+    // au Coffre : la confirmation n'aurait plus rien à faire, et « Signaler » ne ferait rien sans le dire.
+    val auCoffre = state.conversation?.inVault == true
+    LaunchedEffect(state.isPanicDecoy, auCoffre) {
+        if (state.isPanicDecoy || auCoffre) signalement33700Cible = null
     }
     var detailsOpen by remember { mutableStateOf(false) }
     // v1.11.0 — Sujet 5 apparence : dialog ouvert depuis l'overflow menu.
@@ -462,6 +481,11 @@ fun ThreadScreen(
                 // 2026-11-14 — le message est parti dans la conversation des membres non bloqués : même geste que
                 // le transfert vers une conversation existante, ce fil est remplacé par celle-là.
                 is ThreadViewModel.Event.OuvrirConversation -> onForwardToConversation(e.conversationId)
+                // 2026-12-01 — le fil du 33700 PAR-DESSUS celui-ci, qui reste derrière (Retour ramène au SMS signalé).
+                // Seulement au premier plan : pendant une transition vers un autre écran, la navigation viserait le
+                // mauvais écran (même garde que la fermeture du Coffre, plus haut).
+                is ThreadViewModel.Event.OuvrirParDessus ->
+                    threadNavOwner.lifecycle.withResumed { onOpenConversation(e.conversationId) }
                 is ThreadViewModel.Event.OpenAddContact -> {
                     val intent = Intent(Intent.ACTION_INSERT_OR_EDIT).apply {
                         type = ContactsContract.Contacts.CONTENT_ITEM_TYPE
@@ -680,6 +704,15 @@ fun ThreadScreen(
                         onRemove = { id -> viewModel.removePendingAttachment(id) },
                     )
                 }
+                // 2026-12-01 — dans le fil du 33700, les réponses prêtes du signalement en cours (jamais en session
+                // leurre : cf. ThreadViewModel).
+                state.reponses33700?.let { reponses ->
+                    com.filestech.sms.ui.components.ReponsesAu33700(
+                        reponses = reponses,
+                        onUtiliser = viewModel::utiliserReponse33700,
+                        onTerminer = viewModel::terminerSignalement33700,
+                    )
+                }
                 // 2026-11-10 (v1.30.1) — la SIM d'envoi, juste au-dessus du composeur : le texte, les pièces
                 // jointes et le vocal partent tous par elle. Rien du tout avec une seule SIM. Placée ici, comme
                 // la bande des pièces jointes, elle monte avec le clavier (`imePadding` du composeur).
@@ -792,6 +825,7 @@ fun ThreadScreen(
                 onToggleStar = { msg -> viewModel.toggleMessageStarred(msg.id, !msg.starred) },
                 onPhoneClick = onPhoneClick,
                 onShowRecipients = { msg -> viewModel.ouvrirDestinataires(msg) },
+                onSignaler33700 = { msg -> signalement33700Cible = msg },
             )
         }
         // v1.22.0 (double SIM) — résolveur SIM (subId → libellé) calculé une fois pour tout le
@@ -865,6 +899,7 @@ fun ThreadScreen(
                     simLabel = if (msg.isIncoming) simLabeler(msg.subId) else null,
                     montrerEnvoiGroupe = state.conversation?.isGroup == false,
                     heuresRevelees = heuresRevelees,
+                    signalableAu33700 = viewModel.signalableAu33700(msg, state),
                     actions = itemActions,
                 )
             }
@@ -1019,6 +1054,17 @@ fun ThreadScreen(
     //      new thread on top of the source thread (cleaner back behaviour).
     // 2026-11-30 — choisir la pièce jointe d'un message qui en a plusieurs ; confirmer une sortie du coffre.
     FenetresDeSortie(sortie)
+
+    // 2026-12-01 — rien ne part au 33700 sans cette confirmation.
+    signalement33700Cible?.let { msg ->
+        com.filestech.sms.ui.components.ConfirmationSignalement33700(
+            onConfirmer = {
+                signalement33700Cible = null
+                viewModel.signalerAu33700(msg)
+            },
+            onAnnuler = { signalement33700Cible = null },
+        )
+    }
 
     forwardingMessage?.let { msg ->
         com.filestech.sms.ui.components.ForwardMessageSheet(
@@ -2249,6 +2295,8 @@ private class ThreadMessageItemActions(
     val onPhoneClick: (String) -> Unit,
     /** 2026-11-06 (issue #76) — la liste des destinataires d'un message adressé à plusieurs. */
     val onShowRecipients: (Message) -> Unit,
+    /** 2026-12-01 — demander la confirmation du signalement au 33700. */
+    val onSignaler33700: (Message) -> Unit,
 )
 
 /**
@@ -2295,6 +2343,8 @@ private fun ThreadMessageItem(
     montrerEnvoiGroupe: Boolean = false,
     /** 2026-11-12 (issue #87) — l'heure et l'état demandés, tenus au niveau de l'écran, cf. [HeuresRevelees]. */
     heuresRevelees: HeuresRevelees,
+    /** 2026-12-01 — le message peut-il être signalé au 33700 (cf. `ThreadViewModel.signalableAu33700`) ? */
+    signalableAu33700: Boolean = false,
     actions: ThreadMessageItemActions,
 ) {
     // Taille du texte des messages : tout l'élément (séparateur, bulle, citation, horodatage).
@@ -2428,6 +2478,7 @@ private fun ThreadMessageItem(
                     customBubbleColorArgb = bubbleColorArgb,
                     smishingReasons = smishingReasons,
                     actionHeure = actionHeure,
+                    onSignaler33700 = if (signalableAu33700) { { actions.onSignaler33700(msg) } } else null,
                 )
             }
         }

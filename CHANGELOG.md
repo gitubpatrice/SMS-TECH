@@ -14,6 +14,22 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
   attachments of a message together; Save lets Android ask where to put the file, with no new permission. A
   message with several attachments asks which one to open or save. In the vault, Share and Save ask first: the
   copy that leaves is no longer protected by SMS Tech. A file that is no longer on the phone is said so.
+- **Report a scam SMS to 33700** (France, overseas departments included). 33700 is the service of the French
+  operators against unwanted SMS; the CNIL says it is free with Bouygues Telecom, Orange and SFR, and costs an
+  ordinary SMS elsewhere, so the app does not call it free. On an SMS received on a French SIM, the ⋮ menu offers
+  "Report to 33700", and so does the "Why this warning?" window of the scam banner. After a confirmation that says
+  what leaves, the text of the SMS is sent to 33700, without the user's signature, by the SIM that received it, and
+  the 33700 conversation opens on top of the reported one (Back returns to it, to delete or block the sender).
+  33700 then asks for the sender's number, the date and the time of reception: the three answers are ready above
+  the message box, in the formats it expects (0612345678, 2604, 1210, overseas numbers in their national form too);
+  tapping one puts it in the box, and the user sends it, also without signature. The criterion is the SIM, not the
+  network: the short number works abroad with a French SIM, and not in France with a foreign one. Overseas SIMs
+  (Antilles, Guyane, La Réunion, Mayotte, Saint-Pierre-et-Miquelon) count as French; whether their operators carry
+  33700 could not be checked anywhere. Outside mainland France (overseas, or roaming), Android may first ask itself
+  whether to send to a short number that may cost money; if the network refuses the SMS, it shows as failed in the
+  33700 conversation and the answers are no longer offered. Not offered in the vault, in the decoy session, nor for
+  an MMS or a sent message. The answers are kept in memory only, never shown in the decoy session, and gone after
+  "Done" or 24 hours. The scam detection setting says where to find the report.
 - **Dutch.** A sixth language, written by the maintainer with machine assistance and not yet reviewed by a
   native speaker (the store listing and TRANSLATING.md say so). Formal "u" on screen, "je" in the safety SMS the
   user sends to their own contacts, as the other languages do. The scam detector learns Dutch scam wording

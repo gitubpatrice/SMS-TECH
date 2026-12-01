@@ -56,6 +56,8 @@ import com.filestech.sms.ui.theme.BrandDanger
 fun SmishingBanner(
     reasons: List<SmishingReason>,
     modifier: Modifier = Modifier,
+    /** 2026-12-01 — « Signaler au 33700 » dans la fenêtre d'explication ; `null` quand le SMS n'est pas signalable. */
+    onSignaler33700: (() -> Unit)? = null,
 ) {
     if (reasons.isEmpty()) return
     var explainOpen by remember { mutableStateOf(false) }
@@ -98,7 +100,16 @@ fun SmishingBanner(
     }
 
     if (explainOpen) {
-        SmishingExplainDialog(reasons = reasons, onDismiss = { explainOpen = false })
+        SmishingExplainDialog(
+            reasons = reasons,
+            onDismiss = { explainOpen = false },
+            onSignaler33700 = onSignaler33700?.let { signaler ->
+                {
+                    explainOpen = false
+                    signaler()
+                }
+            },
+        )
     }
 }
 
@@ -112,6 +123,7 @@ fun SmishingBanner(
 private fun SmishingExplainDialog(
     reasons: List<SmishingReason>,
     onDismiss: () -> Unit,
+    onSignaler33700: (() -> Unit)?,
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -136,6 +148,13 @@ private fun SmishingExplainDialog(
         confirmButton = {
             TextButton(onClick = onDismiss) {
                 Text(stringResource(R.string.smishing_dialog_dismiss))
+            }
+        },
+        dismissButton = onSignaler33700?.let { signaler ->
+            {
+                TextButton(onClick = signaler) {
+                    Text(stringResource(R.string.report_33700_action))
+                }
             }
         },
     )

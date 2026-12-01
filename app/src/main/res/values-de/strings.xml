@@ -339,7 +339,7 @@
     <string name="appearance_saved">Darstellung aktualisiert</string>
     <!-- v1.11.0 — Sujet 3 anti-smishing -->
     <string name="settings_smishing_detection">Betrugserkennung (offline)</string>
-    <string name="settings_smishing_detection_desc">Markiert verdächtige eingehende SMS (gekürzte Links, Dringlichkeitsformeln, Mehrwertnummern, täuschend ähnliche Domains). Abgedeckt sind Frankreich, Deutschland, Italien, Spanien, die Niederlande, das Vereinigte Königreich und Irland. 100 % lokal, keine Cloud. Fehlalarme sind möglich.</string>
+    <string name="settings_smishing_detection_desc">Markiert verdächtige eingehende SMS (gekürzte Links, Dringlichkeitsformeln, Mehrwertnummern, täuschend ähnliche Domains). Abgedeckt sind Frankreich, Deutschland, Italien, Spanien, die Niederlande, das Vereinigte Königreich und Irland. 100 % lokal, keine Cloud. Fehlalarme sind möglich. Mit einer französischen SIM lässt sich eine empfangene SMS über ihr Menü ⋮ an 33700 melden.</string>
     <string name="smishing_banner_title">⚠️ Möglicherweise betrügerisch</string>
     <string name="smishing_banner_subtitle">Tippen, um den Grund zu sehen</string>
     <string name="smishing_dialog_title">Warum diese Warnung?</string>
@@ -863,6 +863,19 @@
     <string name="notif_reply_refused_locked">SMS Tech ist gesperrt: Öffnen Sie die App, um zu antworten</string>
     <string name="notif_mark_read_refused_locked">Entsperren Sie das Telefon, um die Nachricht als gelesen zu markieren</string>
     <string name="notif_copy_code_refused_locked">Entsperren Sie das Telefon, um den Code zu kopieren</string>
+
+    <!-- 2026-12-01 - signaler un SMS indesirable au 33700 (service des operateurs francais) -->
+    <string name="report_33700_action">An 33700 melden</string>
+    <string name="report_33700_confirm_title">Diese SMS an 33700 melden?</string>
+    <string name="report_33700_confirm_body">Ihr Text wird an 33700 gesendet, den Dienst der französischen Netzbetreiber gegen unerwünschte SMS. Danach fragt 33700 nach der Nummer des Absenders, dem Datum und der Uhrzeit: Die Antworten stehen zum Senden bereit.</string>
+    <string name="report_33700_confirm">Melden</string>
+    <string name="report_33700_failed">Die Meldung wurde nicht gesendet.</string>
+    <string name="report_33700_answers_title">Antworten für 33700</string>
+    <string name="report_33700_answers_hint">Tippen Sie auf die Antwort, die 33700 verlangt, und senden Sie sie.</string>
+    <string name="report_33700_answer_number">Nummer: %1$s</string>
+    <string name="report_33700_answer_date">Datum: %1$s</string>
+    <string name="report_33700_answer_time">Uhrzeit: %1$s</string>
+    <string name="report_33700_done">Fertig</string>
     <string name="send_failure_refused_locked">SMS Tech ist gesperrt: Öffnen Sie die App, um es erneut zu versuchen</string>
     <string name="notif_preview_hidden_content">Neue Nachricht</string>
 

@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.telephony.SubscriptionInfo
 import android.telephony.SubscriptionManager
+import android.telephony.TelephonyManager
 import com.filestech.sms.domain.model.SimActive
 import com.filestech.sms.domain.sender.SimsActives
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -51,6 +52,18 @@ class SimsActivesAndroid @Inject constructor(
         runCatching { SubscriptionManager.getDefaultSmsSubscriptionId() }
             .getOrNull()
             ?.takeIf { it != SubscriptionManager.INVALID_SUBSCRIPTION_ID }
+
+    override fun paysDeLaSim(subId: Int?): String? {
+        val telephonie = context.getSystemService(TelephonyManager::class.java) ?: return null
+        val sim = subId ?: simSmsDAndroid()
+        val cible = if (sim != null) runCatching { telephonie.createForSubscriptionId(sim) }.getOrNull() else telephonie
+        return runCatching { cible?.simCountryIso }
+            .onFailure { Timber.w(it, "SimsActives: pays de la SIM illisible") }
+            .getOrNull()
+            ?.trim()
+            ?.lowercase()
+            ?.takeIf { it.isNotEmpty() }
+    }
 
     /** Le nom saisi dans les réglages d'Android, sinon l'opérateur ; `null` si aucun. */
     private fun nomDe(info: SubscriptionInfo): String? =

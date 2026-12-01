@@ -343,7 +343,7 @@
     <string name="appearance_saved">Uiterlijk bijgewerkt</string>
     <!-- v1.11.0 — Sujet 3 anti-smishing -->
     <string name="settings_smishing_detection">Detectie van oplichting (offline)</string>
-    <string name="settings_smishing_detection_desc">Markeert verdachte binnenkomende sms\'jes (verkorte URL\'s, dwingende bewoordingen, betaalnummers, nagemaakte domeinnamen). Werkt voor Nederland, Frankrijk, Duitsland, Italië, Spanje, het Verenigd Koninkrijk en Ierland. 100% lokaal, geen cloud. Kan vals alarm geven.</string>
+    <string name="settings_smishing_detection_desc">Markeert verdachte binnenkomende sms\'jes (verkorte URL\'s, dwingende bewoordingen, betaalnummers, nagemaakte domeinnamen). Werkt voor Nederland, Frankrijk, Duitsland, Italië, Spanje, het Verenigd Koninkrijk en Ierland. 100% lokaal, geen cloud. Kan vals alarm geven. Met een Franse simkaart kunt u een ontvangen sms via het menu ⋮ melden bij 33700.</string>
     <string name="smishing_banner_title">⚠️ Mogelijk frauduleus</string>
     <string name="smishing_banner_subtitle">Tik om te zien waarom</string>
     <string name="smishing_dialog_title">Waarom deze waarschuwing?</string>
@@ -870,6 +870,19 @@
     <string name="notif_reply_refused_locked">SMS Tech is vergrendeld: open de app om te antwoorden</string>
     <string name="notif_mark_read_refused_locked">Ontgrendel uw telefoon om als gelezen te markeren</string>
     <string name="notif_copy_code_refused_locked">Ontgrendel uw telefoon om de code te kopiëren</string>
+
+    <!-- 2026-12-01 - signaler un SMS indesirable au 33700 (service des operateurs francais) -->
+    <string name="report_33700_action">Melden bij 33700</string>
+    <string name="report_33700_confirm_title">Deze sms melden bij 33700?</string>
+    <string name="report_33700_confirm_body">De tekst wordt naar 33700 gestuurd, de dienst van de Franse providers tegen ongewenste sms\'jes. 33700 vraagt daarna het nummer van de afzender, de datum en het tijdstip: die staan klaar om te verzenden.</string>
+    <string name="report_33700_confirm">Melden</string>
+    <string name="report_33700_failed">De melding is niet verzonden.</string>
+    <string name="report_33700_answers_title">Antwoorden voor 33700</string>
+    <string name="report_33700_answers_hint">Tik op het antwoord dat 33700 vraagt en verzend het.</string>
+    <string name="report_33700_answer_number">Nummer: %1$s</string>
+    <string name="report_33700_answer_date">Datum: %1$s</string>
+    <string name="report_33700_answer_time">Tijd: %1$s</string>
+    <string name="report_33700_done">Klaar</string>
     <string name="send_failure_refused_locked">SMS Tech is vergrendeld: open de app om het opnieuw te proberen</string>
     <string name="notif_preview_hidden_content">Nieuw bericht</string>
 

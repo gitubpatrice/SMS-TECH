@@ -346,7 +346,7 @@
     <string name="appearance_saved">Aspetto aggiornato</string>
     <!-- v1.11.0 — Sujet 3 anti-smishing -->
     <string name="settings_smishing_detection">Rilevamento truffe (offline)</string>
-    <string name="settings_smishing_detection_desc">Segnala gli SMS in arrivo sospetti (link accorciati, toni di urgenza, numeri a sovrapprezzo, domini che imitano quelli veri). Copre Francia, Germania, Italia, Spagna, Paesi Bassi, Regno Unito e Irlanda. 100% locale, nessun cloud. Può produrre falsi positivi.</string>
+    <string name="settings_smishing_detection_desc">Segnala gli SMS in arrivo sospetti (link accorciati, toni di urgenza, numeri a sovrapprezzo, domini che imitano quelli veri). Copre Francia, Germania, Italia, Spagna, Paesi Bassi, Regno Unito e Irlanda. 100% locale, nessun cloud. Può produrre falsi positivi. Con una SIM francese, un SMS ricevuto si può segnalare al 33700 dal suo menu ⋮.</string>
     <string name="smishing_banner_title">⚠️ Forse fraudolento</string>
     <string name="smishing_banner_subtitle">Tocchi per sapere perché</string>
     <string name="smishing_dialog_title">Perché questo avviso?</string>
@@ -878,6 +878,19 @@
     <string name="notif_reply_refused_locked">SMS Tech è bloccata: la apra per rispondere</string>
     <string name="notif_mark_read_refused_locked">Sblocchi il telefono per segnare come letto</string>
     <string name="notif_copy_code_refused_locked">Sblocchi il telefono per copiare il codice</string>
+
+    <!-- 2026-12-01 - signaler un SMS indesirable au 33700 (service des operateurs francais) -->
+    <string name="report_33700_action">Segnala al 33700</string>
+    <string name="report_33700_confirm_title">Segnalare questo SMS al 33700?</string>
+    <string name="report_33700_confirm_body">Il suo testo sarà inviato al 33700, il servizio degli operatori francesi contro gli SMS indesiderati. Il 33700 chiede poi il numero del mittente, la data e l\'ora: saranno pronti da inviare.</string>
+    <string name="report_33700_confirm">Segnala</string>
+    <string name="report_33700_failed">La segnalazione non è partita.</string>
+    <string name="report_33700_answers_title">Risposte per il 33700</string>
+    <string name="report_33700_answers_hint">Tocchi la risposta che il 33700 chiede, poi la invii.</string>
+    <string name="report_33700_answer_number">Numero: %1$s</string>
+    <string name="report_33700_answer_date">Data: %1$s</string>
+    <string name="report_33700_answer_time">Ora: %1$s</string>
+    <string name="report_33700_done">Fatto</string>
     <string name="send_failure_refused_locked">SMS Tech è bloccata: la apra per riprovare</string>
     <string name="notif_preview_hidden_content">Nuovo messaggio</string>
 

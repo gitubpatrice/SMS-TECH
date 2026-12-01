@@ -10,6 +10,7 @@ import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.EmojiEmotions
 import androidx.compose.material.icons.outlined.MoreVert
+import androidx.compose.material.icons.outlined.Report
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.SelectAll
 import androidx.compose.material.icons.outlined.Share
@@ -88,6 +89,11 @@ fun BubbleMenuTrigger(
      * bulle sans pièce jointe.
      */
     actionsPieceJointe: ActionsPieceJointe? = null,
+    /**
+     * 2026-12-01 — signaler le SMS au 33700 (`Signalement33700`) ; `null` quand il n'est pas signalable (SIM non
+     * française, message envoyé, Coffre, session leurre…).
+     */
+    onSignaler33700: (() -> Unit)? = null,
 ) {
     var expanded by remember { mutableStateOf(false) }
     androidx.compose.foundation.layout.Box(modifier = modifier) {
@@ -291,6 +297,22 @@ fun BubbleMenuTrigger(
                     onClick = {
                         expanded = false
                         onToggleStar()
+                    },
+                )
+            }
+            // 2026-12-01 — juste au-dessus de Supprimer : signaler, puis supprimer, comme le conseille le 33700.
+            if (onSignaler33700 != null) {
+                DropdownMenuItem(
+                    leadingIcon = {
+                        Icon(
+                            imageVector = Icons.Outlined.Report,
+                            contentDescription = null,
+                        )
+                    },
+                    text = { Text(stringResource(R.string.report_33700_action)) },
+                    onClick = {
+                        expanded = false
+                        onSignaler33700()
                     },
                 )
             }

@@ -18,4 +18,11 @@ interface SimsActives {
 
     /** La SIM qu'Android utilise pour les SMS, ou `null` (« toujours demander », ou inconnue). */
     fun simSmsDAndroid(): Int?
+
+    /**
+     * 2026-12-01 — le pays de l'OPÉRATEUR de la SIM [subId] (`simCountryIso`, en minuscules), celle des SMS d'Android
+     * quand [subId] est `null` ; `null` quand on ne peut pas savoir. Sert au signalement au 33700, que seule une SIM
+     * française joint. Sans permission : `simCountryIso` n'en demande pas.
+     */
+    fun paysDeLaSim(subId: Int?): String? = null
 }
