@@ -346,7 +346,7 @@
     <string name="appearance_saved">Aspetto aggiornato</string>
     <!-- v1.11.0 — Sujet 3 anti-smishing -->
     <string name="settings_smishing_detection">Rilevamento truffe (offline)</string>
-    <string name="settings_smishing_detection_desc">Segnala gli SMS in arrivo sospetti (link accorciati, toni di urgenza, numeri a sovrapprezzo, domini che imitano quelli veri). Copre Francia, Germania, Italia, Spagna, Paesi Bassi, Brasile, Regno Unito e Irlanda. 100% locale, nessun cloud. Può produrre falsi positivi. Da un numero breve o da un nome di mittente, un\'offerta «ultima possibilità» con sconto conta come urgenza solo insieme a un numero a sovrapprezzo o a un dominio che imita quello vero; da un contatto, mai. Avvisa anche quando un numero sconosciuto dice di essere un familiare con un nuovo numero (con il permesso Contatti). Con una SIM francese, un SMS ricevuto si può segnalare al 33700 dal suo menu ⋮.</string>
+    <string name="settings_smishing_detection_desc">Segnala gli SMS in arrivo sospetti (link accorciati, toni di urgenza, numeri a sovrapprezzo, domini che imitano quelli veri). Copre Francia, Germania, Italia, Spagna, Paesi Bassi, Brasile, Regno Unito e Irlanda. 100% locale, nessun cloud. Può produrre falsi positivi. Da un numero breve o da un nome di mittente, un\'offerta «ultima possibilità» con sconto conta come urgenza solo insieme a un numero a sovrapprezzo o a un dominio che imita quello vero; da un contatto, mai. Avvisa anche quando un numero sconosciuto dice di essere un familiare con un nuovo numero (con il permesso Contatti). Trattiene inoltre l\'invio di un codice di verifica appena ricevuto finché non lo conferma. Con una SIM francese, un SMS ricevuto si può segnalare al 33700 dal suo menu ⋮.</string>
     <string name="smishing_banner_title">⚠️ Forse fraudolento</string>
     <string name="smishing_banner_subtitle">Tocchi per sapere perché</string>
     <string name="smishing_dialog_title">Perché questo avviso?</string>
@@ -878,6 +878,11 @@
     <string name="notif_reply_refused_locked">SMS Tech è bloccata: la apra per rispondere</string>
     <string name="notif_mark_read_refused_locked">Sblocchi il telefono per segnare come letto</string>
     <string name="notif_copy_code_refused_locked">Sblocchi il telefono per copiare il codice</string>
+    <!-- 2026-12-01 — garde-fou « code reçu ailleurs » (ThreadScreen, NotificationActionReceiver). -->
+    <string name="thread_code_repris_title">Sta inviando un codice ricevuto</string>
+    <string name="thread_code_repris_body">%1$s le ha appena inviato il codice %2$s. Un codice ricevuto via SMS dimostra che è proprio lei: chi lo ottiene può impadronirsi del suo account (WhatsApp, posta, banca) o autorizzare un pagamento. Non lo dia a nessuno, nemmeno a un familiare che glielo chiede per messaggio: il suo telefono può essere in altre mani. Un codice di ritiro pacco affidato a una persona vicina può essere inviato.</string>
+    <string name="thread_code_repris_send">Invia comunque</string>
+    <string name="notif_reply_refused_code">Non inviata: contiene un codice ricevuto</string>
 
     <!-- 2026-12-01 - signaler un SMS indesirable au 33700 (service des operateurs francais) -->
     <string name="report_33700_action">Segnala al 33700</string>

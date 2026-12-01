@@ -875,6 +875,24 @@ interface MessageDao {
     )
     suspend fun recusNonLusEntre(apres: Long, jusqua: Long, depuis: Long, limite: Int): List<MessageEntity>
 
+    /**
+     * 2026-12-01 — les messages REÇUS depuis [depuis] ailleurs que dans la conversation [sauf], les [limite] plus
+     * récents : là où chercher un code de vérification qu'un envoi reprendrait (garde-fou « code reçu ailleurs »).
+     * Jamais le Coffre, en session normale comme en session leurre (même règle que [observeSearch]) : un
+     * avertissement ne doit rien révéler de ce qu'il contient. Ni les sentinelles de réaction (`hidden = 1`).
+     * `direction = 0` = reçu (`MessageEnumConverters`).
+     */
+    @Query(
+        """
+        SELECT * FROM messages
+         WHERE direction = 0 AND hidden = 0 AND date >= :depuis AND conversation_id != :sauf
+           AND conversation_id IN (SELECT id FROM conversations WHERE in_vault = 0)
+         ORDER BY date DESC, id DESC
+         LIMIT :limite
+        """,
+    )
+    suspend fun recusAilleursDepuis(depuis: Long, sauf: Long, limite: Int): List<MessageEntity>
+
     /** 2026-11-19 (issue #98) — parmi [uris], celles qu'un message d'ici porte déjà en `telephony_uri`. */
     @Query("SELECT telephony_uri FROM messages WHERE telephony_uri IN (:uris)")
     suspend fun telephonyUrisParmi(uris: List<String>): List<String>

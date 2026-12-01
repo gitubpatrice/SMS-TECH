@@ -20,6 +20,7 @@ import com.filestech.sms.ui.components.AttachmentKind
 import com.filestech.sms.ui.screens.compose.ComposeViewModel
 import com.filestech.sms.ui.screens.thread.ThreadViewModel
 import com.google.common.truth.Truth.assertThat
+import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
@@ -262,6 +263,9 @@ class ContactsRefusesTest {
             phoneIdentity = mockk(relaxed = true),
             simsActives = mockk(relaxed = true),
             signalements33700 = com.filestech.sms.system.signalement.SignalementsAu33700(),
+            messagesRecus = mockk {
+                coEvery { recusAilleursDepuis(any(), any(), any()) } returns emptyList()
+            },
         )
     }
 }

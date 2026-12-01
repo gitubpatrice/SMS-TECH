@@ -15,6 +15,7 @@ import com.filestech.sms.domain.settings.SendingSettings
 import com.filestech.sms.domain.usecase.EnvoyerMessageUseCase
 import com.filestech.sms.domain.usecase.ScheduleMessageUseCase
 import com.filestech.sms.security.AppLockManager
+import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.CoroutineDispatcher
@@ -53,6 +54,10 @@ internal fun threadViewModelDeTest(
     ),
     /** 2026-12-01 — la date du premier message de TOUTE la conversation, que la fenêtre chargée ne montre pas. */
     debutDuFil: Long? = null,
+    /** 2026-12-01 — les messages reçus ailleurs il y a peu, pour le garde-fou « code reçu ailleurs » (aucun). */
+    recusAilleurs: com.filestech.sms.domain.repository.MessagesRecusRepository = mockk {
+        coEvery { recusAilleursDepuis(any(), any(), any()) } returns emptyList()
+    },
     repo: ConversationRepository.() -> Unit = {},
 ): ThreadViewModel {
     val conversation = Conversation(
@@ -113,5 +118,6 @@ internal fun threadViewModelDeTest(
         phoneIdentity = mockk(relaxed = true),
         simsActives = simsActives,
         signalements33700 = signalements33700,
+        messagesRecus = recusAilleurs,
     )
 }
