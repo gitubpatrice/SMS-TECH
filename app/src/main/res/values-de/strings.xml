@@ -240,13 +240,13 @@
     <string name="emergency_i_am_ok_body">Fehlalarm. Mir geht es gut. Keine Sorge, es ist nichts zu tun.</string>
     <string name="emergency_i_am_ok_chip_title">Notruf kürzlich ausgelöst</string>
     <string name="emergency_i_am_ok_chip_action">Mir geht es gut</string>
-    <string name="emergency_i_am_ok_confirm_title">Nachricht "Mir geht es gut" senden?</string>
+    <string name="emergency_i_am_ok_confirm_title">Nachricht „Mir geht es gut“ senden?</string>
     <string name="emergency_i_am_ok_confirm_body">Dies setzt die Notruf-Sperrzeit zurück und sendet (optional) eine kurze SMS an Ihre Safety-Call-Kontakte, damit sie wissen, dass es ein Fehlalarm war. Die SMS lässt sich in den Einstellungen abschalten.</string>
-    <string name="emergency_i_am_ok_done">Nachricht "Mir geht es gut" gesendet.</string>
+    <string name="emergency_i_am_ok_done">Nachricht „Mir geht es gut“ gesendet.</string>
     <string name="emergency_i_am_ok_reset_only">Sperrzeit zurückgesetzt. Keine SMS gesendet.</string>
     <string name="emergency_i_am_ok_send_failed">Sperrzeit zurückgesetzt, aber kein Kontakt hat die SMS erhalten. Versuchen Sie es erneut oder melden Sie sich selbst bei ihnen.</string>
-    <string name="settings_send_i_am_ok_sms_title">SMS "Mir geht es gut" beim Zurücksetzen senden</string>
-    <string name="settings_send_i_am_ok_sms_desc">Wenn Sie nach einem Fehlalarm auf "Mir geht es gut" tippen, wird zusätzlich eine kurze SMS an Ihre Safety-Call-Kontakte gesendet, die mitteilt, dass es ein Fehlalarm war.</string>
+    <string name="settings_send_i_am_ok_sms_title">SMS „Mir geht es gut“ beim Zurücksetzen senden</string>
+    <string name="settings_send_i_am_ok_sms_desc">Wenn Sie nach einem Fehlalarm auf „Mir geht es gut“ tippen, wird zusätzlich eine kurze SMS an Ihre Safety-Call-Kontakte gesendet, die mitteilt, dass es ein Fehlalarm war.</string>
     <!-- v1.14.5 — strings emergency_dry_run_* removed (button "Test without sending" deleted). -->
     <!-- v1.14.5 — Settings → Mode urgence : ToggleRow direct accès GPS opt-in -->
     <string name="settings_emergency_include_location_title">GPS in die Notfall-SMS aufnehmen</string>
@@ -496,17 +496,17 @@
          Title kept (was already pointing to "reaction format"). Desc legacy kept for downgrade. -->
     <string name="settings_reaction_format_title">Format der Reaktionen</string>
     <string name="settings_reaction_format_fr">Lesbares Französisch</string>
-    <string name="settings_reaction_format_fr_hint">"Réagi par ❤️ à votre message : «preview»". Natürlich und verständlich für jeden französischsprachigen Android-Empfänger. Wird von SMS Tech als native Reaktion erkannt.</string>
+    <string name="settings_reaction_format_fr_hint">„Réagi par ❤️ à votre message : «preview»“. Natürlich und verständlich für jeden französischsprachigen Android-Empfänger. Wird von SMS Tech als native Reaktion erkannt.</string>
     <string name="settings_reaction_format_en">Tapback (iMessage-kompatibel)</string>
-    <string name="settings_reaction_format_en_hint">"Reacted ❤️ to «preview»". Wird von iMessage (iPhone) und neueren Versionen von Google Messages automatisch als native Reaktionsblase erkannt. Für französischsprachige Empfänger weniger natürlich.</string>
+    <string name="settings_reaction_format_en_hint">„Reacted ❤️ to «preview»“. Wird von iMessage (iPhone) und neueren Versionen von Google Messages automatisch als native Reaktionsblase erkannt. Für französischsprachige Empfänger weniger natürlich.</string>
     <string name="settings_reaction_format_emoji">Nur Emoji</string>
-    <string name="settings_reaction_format_emoji_hint">"❤️" allein. Sauberer auf älteren SMS-Apps, aber der Empfänger verliert jeden Zusammenhang — er kann nicht erkennen, auf welche Nachricht Sie reagiert haben.</string>
+    <string name="settings_reaction_format_emoji_hint">„❤️“ allein. Sauberer auf älteren SMS-Apps, aber der Empfänger verliert jeden Zusammenhang — er kann nicht erkennen, auf welche Nachricht Sie reagiert haben.</string>
     <!-- v1.9.0 — compact emoji + quote -->
     <string name="settings_reaction_format_emoji_quote">Emoji + Zitat (Standard)</string>
-    <string name="settings_reaction_format_emoji_quote_hint">"❤️ «Ihre Nachricht»". Kompakt und erhält den Zusammenhang. Der Empfänger sieht das Emoji, gefolgt von der zitierten ursprünglichen Nachricht.</string>
+    <string name="settings_reaction_format_emoji_quote_hint">„❤️ «Ihre Nachricht»“. Kompakt und erhält den Zusammenhang. Der Empfänger sieht das Emoji, gefolgt von der zitierten ursprünglichen Nachricht.</string>
     <!-- v1.8.1 — sender display name -->
     <string name="settings_sender_name_title">Ihr Anzeigename</string>
-    <string name="settings_sender_name_desc">Wird in ausgehende Reaktions-SMS aufgenommen, damit der Empfänger den Urheber erkennt. Leer lassen, um den Namen Ihres Android-Profils zu verwenden (oder auf das anonyme "Réagi par ❤️…" zurückzufallen).</string>
+    <string name="settings_sender_name_desc">Wird in ausgehende Reaktions-SMS aufgenommen, damit der Empfänger den Urheber erkennt. Leer lassen, um den Namen Ihres Android-Profils zu verwenden (oder auf das anonyme „Réagi par ❤️…“ zurückzufallen).</string>
     <string name="settings_sender_name_label">Anzeigename (max. 40)</string>
     <string name="settings_sender_name_auto">Automatisch aus dem Android-Profil</string>
 

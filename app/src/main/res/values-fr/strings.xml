@@ -944,7 +944,7 @@
     <string name="scheduled_empty">Aucun message programmé</string>
     <!-- v1.15.1 — Mode d'emploi inline affiché à côté de l'empty state, pour que l'user
          découvre le point d'entrée même sans avoir lu AboutScreen. -->
-    <string name="scheduled_empty_explainer">Pour programmer un SMS : ouvrez une conversation, tapez votre message, puis ⋮ → "Programmer…" → choisissez une date et une heure. Le SMS sera envoyé automatiquement à l\'heure prévue, même si l\'app est fermée.</string>
+    <string name="scheduled_empty_explainer">Pour programmer un SMS : ouvrez une conversation, tapez votre message, puis ⋮ → « Programmer… » → choisissez une date et une heure. Le SMS sera envoyé automatiquement à l\'heure prévue, même si l\'app est fermée.</string>
     <string name="scheduled_to">À : %1$s</string>
     <string name="scheduled_when">Programmé pour : %1$s</string>
     <string name="scheduled_cancel_confirm_title">Annuler ce message programmé ?</string>

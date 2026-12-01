@@ -15,6 +15,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
   message with several attachments asks which one to open or save. In the vault, Share and Save ask first: the
   copy that leaves is no longer protected by SMS Tech. A file that is no longer on the phone is said so.
 
+### Fixed
+
+- **Quotation marks that never showed.** Straight quotes left unescaped in Android strings are removed when the
+  app is built: "I am OK" message sent read I am OK message sent, and the same in 21 other strings in English,
+  German and French. They are now typographic quotes.
+
 ## [1.32.0] — 2026-11-30
 
 ### Added
