@@ -332,6 +332,56 @@ class SmishingDetectorTest {
         assertWithMessage("arnaques manquées").that(manquees).isEmpty()
     }
 
+    /**
+     * Les défauts que l'audit du néerlandais a vus AILLEURS, déjà présents avant lui, et corrigés
+     * le 2026-12-01 :
+     *  - un numéro de Munich (089) ou de l'indicatif allemand 081x, écrit indicatif + abonné,
+     *    était lu comme un surtaxé français ;
+     *  - « action requise », « azione richiesta », « acción requerida », « action immédiate »
+     *    vivent dans « trans**action requise** », et la négation (« aucune action requise »)
+     *    les déclenchait aussi ;
+     *  - « läuft ab » est aussi « court à partir de » : « Die Abholfrist läuft ab morgen » ;
+     *  - les vrais domaines de la poste brésilienne (`correios`) et de la sécurité sociale
+     *    brésilienne (`inss`) étaient à une lettre de `correos` et d'`inps` ;
+     *  - `abnamro.app.link`, un lien d'application (Branch), était lu comme le nom exact d'une
+     *    banque sur un domaine de tête jetable.
+     */
+    @Test fun `defauts preexistants - SMS legitimes qui rougissaient`() {
+        val legitimes = listOf(
+            "Dringend: Bitte rufen Sie uns an unter 089 1234567. Ihre Hausverwaltung",
+            "Dringend! Rückruf erbeten unter 0811 123456.",
+            "Paiement reçu, aucune action requise. Détails : https://bit.ly/3xYz",
+            "Virement : transaction immédiate effectuée. Suivi : https://bit.ly/3xYz",
+            "Votre transaction requise par le notaire est validée : https://bit.ly/3xYz",
+            "Pagamento ricevuto, nessuna azione richiesta. Dettagli: https://bit.ly/3xYz",
+            "La transazione richiesta è stata completata: https://bit.ly/3xYz",
+            "Pago recibido, ninguna acción requerida. Detalles: https://bit.ly/3xYz",
+            "Die Abholfrist läuft ab morgen 7 Tage. Details: https://bit.ly/3xYz",
+            "URGENTE: sua encomenda aguarda retirada. Acompanhe em rastreamento.correios.com.br",
+            "INSS: urgente, seu extrato está disponível em meu.inss.gov.br",
+            "ABN AMRO: laatste kans! Download de app via abnamro.app.link/kerst",
+        )
+        val rougis = legitimes.filter { SmishingDetector.analyze(it).shouldWarn }
+        assertWithMessage("SMS légitimes signalés").that(rougis).isEmpty()
+    }
+
+    /** Ce que ces correctifs ne doivent PAS perdre. */
+    @Test fun `defauts preexistants - les vraies arnaques restent vues`() {
+        val arnaques = listOf(
+            "Action requise sur votre compte : https://bit.ly/3xYz",
+            "Azione richiesta sul suo conto: https://bit.ly/3xYz",
+            "Acción requerida en su cuenta: https://bit.ly/3xYz",
+            "Ihr Konto läuft ab! Jetzt verlängern: https://bit.ly/3xYz",
+            "Appelez vite le 08 99 12 34 56, action immédiate requise.",
+            "Dernière chance : rappelez le 0899 123 456.",
+            "Dringend! Rufen Sie 0900 1234567 an.",
+            "URGENTE: taxa pendente, pague em c0rreios.com.br",
+            "Ihr Paket konnte nicht zugestellt werden: paypal.top",
+        )
+        val manquees = arnaques.filterNot { SmishingDetector.analyze(it).shouldWarn }
+        assertWithMessage("arnaques manquées").that(manquees).isEmpty()
+    }
+
     // ──────────────── Les contrôles négatifs : rien de légitime ne doit rougir ────────────────
     //
     // C'est ici que ce genre d'élargissement fait des dégâts. Trois listes de plus, c'est

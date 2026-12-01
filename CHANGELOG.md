@@ -45,6 +45,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
   3200 to 3699 followed by its town ("3572 BD Utrecht", "3500 Hasselt", "3600 Thun") was read as a French premium
   short code, so an ordinary parcel notice from the Netherlands, Belgium or Switzerland could be flagged. Both are
   closed, and thirteen such messages are now tests.
+- **More scam warnings on ordinary messages**, found by the same review, all older than this version. A Munich
+  (089) or other 081x German number written the German way ("089 1234567") was read as a French premium-rate
+  number. "Action requise", "azione richiesta" and "acción requerida" fired inside "transaction requise" and in a
+  receipt's "aucune action requise"; "action immédiate" inside "transaction immédiate", an instant transfer. The
+  German "läuft ab" fired in "Die Abholfrist läuft ab morgen" (runs from tomorrow); it now counts only at the
+  end of a clause ("Ihr Konto läuft ab!"). A real tracking link of the Brazilian post (correios.com.br) or of the
+  Brazilian social security (inss.gov.br) was read as an imitation of the Spanish post or of the Italian INPS, and a
+  brand's app link (`abnamro.app.link`) as a bank name on a throwaway domain. Twelve such messages are now tests,
+  next to nine real scams that must still be caught.
+- **Italian: one word for the alert.** Three Italian strings called the alert sent to the contacts *avviso* or
+  *allerta*, where every other one says *allarme*.
 
 ## [1.32.0] — 2026-11-30
 
