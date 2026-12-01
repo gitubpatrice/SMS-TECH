@@ -891,10 +891,10 @@
     <string name="report_33700_answer_date">Fecha: %1$s</string>
     <string name="report_33700_answer_time">Hora: %1$s</string>
     <string name="report_33700_done">Hecho</string>
-    <string name="new_number_banner_title">¿Alguien con un número nuevo?</string>
+    <string name="new_number_banner_title">¿Un familiar con un número nuevo?</string>
     <string name="new_number_banner_subtitle">Compruébelo antes de enviar dinero o un código</string>
     <string name="new_number_banner_open">Leer el consejo</string>
-    <string name="new_number_dialog_title">¿Alguien con un número nuevo?</string>
+    <string name="new_number_dialog_title">¿Un familiar con un número nuevo?</string>
     <string name="new_number_dialog_body">Una estafa muy extendida empieza así: un número desconocido se hace pasar por un familiar, escribe «Hola mamá, soy yo, este es mi nuevo número» y luego pide rápidamente dinero, una transferencia o un código recibido por SMS.\n\nEste mensaje viene de un número que no está en sus contactos y que le escribe por primera vez, y habla de un número nuevo o de un móvil roto o perdido. Quizá sea de verdad la persona que dice ser: antes de enviar dinero o un código, llámela a su número de siempre, o hágale una pregunta que solo ella sepa responder.</string>
     <string name="send_failure_refused_locked">SMS Tech está bloqueada: ábrala para reintentar</string>
     <string name="notif_preview_hidden_content">Mensaje nuevo</string>

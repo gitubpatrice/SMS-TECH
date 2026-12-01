@@ -878,10 +878,10 @@
     <string name="report_33700_answer_date">Date : %1$s</string>
     <string name="report_33700_answer_time">Heure : %1$s</string>
     <string name="report_33700_done">Terminé</string>
-    <string name="new_number_banner_title">Quelqu\'un qui change de numéro ?</string>
+    <string name="new_number_banner_title">Un proche qui change de numéro ?</string>
     <string name="new_number_banner_subtitle">Vérifiez avant d\'envoyer de l\'argent ou un code</string>
     <string name="new_number_banner_open">Lire le conseil</string>
-    <string name="new_number_dialog_title">Quelqu\'un qui change de numéro ?</string>
+    <string name="new_number_dialog_title">Un proche qui change de numéro ?</string>
     <string name="new_number_dialog_body">Une arnaque répandue commence ainsi : un numéro inconnu se fait passer pour un proche, écrit « Coucou maman, c\'est moi, j\'ai changé de numéro », puis demande vite de l\'argent, un virement ou un code reçu par SMS.\n\nCe message vient d\'un numéro absent de vos contacts, qui vous écrit pour la première fois, et parle d\'un nouveau numéro ou d\'un téléphone cassé ou perdu. C\'est peut-être vraiment la personne qu\'il dit être : avant d\'envoyer de l\'argent ou un code, appelez-la sur son numéro habituel, ou posez-lui une question dont elle seule connaît la réponse.</string>
     <string name="send_failure_refused_locked">SMS Tech est verrouillée : ouvrez-la pour réessayer</string>
     <string name="notif_preview_hidden_content">Nouveau message</string>

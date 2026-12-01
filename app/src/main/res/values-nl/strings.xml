@@ -883,10 +883,10 @@
     <string name="report_33700_answer_date">Datum: %1$s</string>
     <string name="report_33700_answer_time">Tijd: %1$s</string>
     <string name="report_33700_done">Klaar</string>
-    <string name="new_number_banner_title">Iemand met een nieuw nummer?</string>
+    <string name="new_number_banner_title">Een dierbare met een nieuw nummer?</string>
     <string name="new_number_banner_subtitle">Controleer dit voordat u geld of een code stuurt</string>
     <string name="new_number_banner_open">Advies lezen</string>
-    <string name="new_number_dialog_title">Iemand met een nieuw nummer?</string>
+    <string name="new_number_dialog_title">Een dierbare met een nieuw nummer?</string>
     <string name="new_number_dialog_body">Een veelvoorkomende oplichtingstruc begint zo: een onbekend nummer doet zich voor als een dierbare, schrijft ‘Hoi mam, dit is mijn nieuwe nummer’ en vraagt dan snel om geld, een overboeking of een code die u per sms hebt gekregen.\n\nDit bericht komt van een nummer dat niet in uw contacten staat en u voor het eerst schrijft, en gaat over een nieuw nummer of een kapotte of verloren telefoon. Misschien is het echt de persoon die het zegt te zijn: bel deze persoon op het vertrouwde nummer voordat u geld of een code stuurt, of stel een vraag die alleen die persoon kan beantwoorden.</string>
     <string name="send_failure_refused_locked">SMS Tech is vergrendeld: open de app om het opnieuw te proberen</string>
     <string name="notif_preview_hidden_content">Nieuw bericht</string>

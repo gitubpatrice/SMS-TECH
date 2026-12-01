@@ -43,8 +43,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
   number", a negation ("no, I haven't changed my number"), a parent who is only mentioned ("your mum changed rooms,
   new number: 214"), and a phone that merely died or fell ("sorry, my phone died, is the sofa still available?")
   unless the message also addresses a parent or speaks of a number. It is advice, never an accusation: someone who
-  really changes number (a child, a nurse, a craftsman) meets the same conditions, so the banner asks "Someone with
-  a new number?" and says to call the person's usual number before sending money or a code. Tapping it explains the
+  really changes number (a child, a nurse, a craftsman) meets the same conditions, so the banner, "A relative with a
+  new number?", says to call the person's usual number before sending money or a code. Tapping it explains the
   scam, with "Report to 33700" when the SMS can be reported. Same setting as the scam detection. It needs the
   Contacts permission: when the contacts cannot be read, nothing is shown, and a contact hidden from the app (work
   profile, GrapheneOS contact scopes) counts as unknown. The contact is read again when the app comes back to the

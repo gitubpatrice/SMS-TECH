@@ -876,10 +876,10 @@
     <string name="report_33700_answer_date">Datum: %1$s</string>
     <string name="report_33700_answer_time">Uhrzeit: %1$s</string>
     <string name="report_33700_done">Fertig</string>
-    <string name="new_number_banner_title">Jemand mit neuer Nummer?</string>
+    <string name="new_number_banner_title">Angehörige mit neuer Nummer?</string>
     <string name="new_number_banner_subtitle">Prüfen Sie, bevor Sie Geld oder einen Code senden</string>
     <string name="new_number_banner_open">Hinweis lesen</string>
-    <string name="new_number_dialog_title">Jemand mit neuer Nummer?</string>
+    <string name="new_number_dialog_title">Angehörige mit neuer Nummer?</string>
     <string name="new_number_dialog_body">Ein verbreiteter Betrug beginnt so: Eine unbekannte Nummer gibt sich als nahestehende Person aus, schreibt „Hallo Mama, das ist meine neue Nummer“ und bittet dann schnell um Geld, eine Überweisung oder einen per SMS erhaltenen Code.\n\nDiese Nachricht kommt von einer Nummer, die nicht in Ihren Kontakten steht und Ihnen zum ersten Mal schreibt, und spricht von einer neuen Nummer oder einem kaputten oder verlorenen Handy. Vielleicht ist es wirklich die Person, die sie zu sein behauptet: Bevor Sie Geld oder einen Code senden, rufen Sie sie unter ihrer gewohnten Nummer an oder stellen Sie eine Frage, die nur sie beantworten kann.</string>
     <string name="send_failure_refused_locked">SMS Tech ist gesperrt: Öffnen Sie die App, um es erneut zu versuchen</string>
     <string name="notif_preview_hidden_content">Neue Nachricht</string>

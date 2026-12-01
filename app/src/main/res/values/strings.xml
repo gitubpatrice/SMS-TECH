@@ -882,10 +882,10 @@
     <string name="report_33700_answer_time">Time: %1$s</string>
     <string name="report_33700_done">Done</string>
     <!-- 2026-12-01 — the “Hi Mum, I’ve got a new number” scam: advice, never an accusation (a real relative triggers it too). -->
-    <string name="new_number_banner_title">Someone with a new number?</string>
+    <string name="new_number_banner_title">A relative with a new number?</string>
     <string name="new_number_banner_subtitle">Check before sending money or a code</string>
     <string name="new_number_banner_open">Read the advice</string>
-    <string name="new_number_dialog_title">Someone with a new number?</string>
+    <string name="new_number_dialog_title">A relative with a new number?</string>
     <string name="new_number_dialog_body">A common scam starts like this: an unknown number poses as a relative, writes “Hi Mum, it’s me, I’ve got a new number”, then quickly asks for money, a transfer or a code received by text.\n\nThis message comes from a number that is not in your contacts, that is writing to you for the first time, and it mentions a new number or a broken or lost phone. It may really be the person it claims to be: before sending money or a code, call them on their usual number, or ask a question only they can answer.</string>
     <string name="send_failure_refused_locked">SMS Tech is locked: open it to retry</string>
     <string name="notif_preview_hidden_content">New message</string>
