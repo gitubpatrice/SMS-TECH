@@ -356,7 +356,7 @@
     <string name="smishing_dialog_intro">O SMS Tech detectou os sinais suspeitos abaixo nesta mensagem. Nenhum conteúdo de SMS foi enviado a lugar algum — tudo é calculado localmente.</string>
     <string name="smishing_reason_url_shortener">Link encurtado (bit.ly, t.co, tinyurl…). Encurtadores podem esconder o destino real — verifique antes de tocar.</string>
     <string name="smishing_reason_urgency">Linguagem de urgência ou pressão (urgente, expira, clique aqui…). Uma tática comum de engenharia social para provocar pânico.</string>
-    <string name="smishing_reason_premium">Número de tarifa premium (3xxx ou 0899 na França, 0900 no Brasil, na Alemanha e nos Países Baixos, 899 na Itália, 806 na Espanha…). Ligar para esses números é caro e muitas vezes faz parte de um golpe.</string>
+    <string name="smishing_reason_premium">Número de tarifa premium (0899 na França, 0900 no Brasil, na Alemanha e nos Países Baixos, 899 na Itália, 806 na Espanha…). Ligar para esses números é caro e muitas vezes faz parte de um golpe.</string>
     <string name="smishing_reason_typosquatting">Domínio parecido com um oficial (ex.: “c0rreios.com.br” em vez de “correios.com.br”). Os sites monitorados são os oficiais do Brasil, França, Alemanha, Itália, Espanha, Países Baixos, Reino Unido e Irlanda. Sempre digite os endereços oficiais à mão.</string>
     <string name="smishing_dialog_dismiss">OK</string>
     <!-- v1.11.0 — Noms de couleurs de la palette d'apparence (a11y TalkBack) -->

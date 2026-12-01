@@ -68,12 +68,30 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
   32 legitimate SMS that it turned red; 21 are fixed and kept as tests: a bank's name is compared without its
   generic "bank" (C6 Bank, Webank, SNS Bank or Pibank no longer pass for Nubank on their own fraud alerts), the
   path of a link is no longer read as a domain (a news article about the Correios scam), "último aviso" stays out
-  (the ordinary wording of a bill reminder, in Portuguese and Spanish). The eleven that remain are the same trade-off
-  as "dernière chance" or "last chance" with a shortened link in the other languages. The privacy policy and the
-  terms open in English for Brazilian readers. New store listing `pt-BR`.
+  (the ordinary wording of a bill reminder, in Portuguese and Spanish). Five more go with the fixes below (short
+  numbers, "penúltima chance", the Google Maps link). The six that remain, a promotion or expiring points with a
+  shortened link, are the same trade-off as "dernière chance" or "last chance" with a shortened link in the other
+  languages. The privacy policy and the terms open in English for Brazilian readers. New store listing `pt-BR`.
 
 ### Fixed
 
+- **Real SMS from public services and verification codes shown as scams.** Any number from 3200 to 3699 counted as a
+  French premium-rate short number. These four-digit numbers are, per ARCEP decision 2021-0532, general-purpose
+  short numbers: ordinary call rate, a service surcharge capped at €0.667 a minute and often none. Public services
+  live there (3646 Assurance Maladie, 3230 Caf, 3631 La Poste, 3639 La Banque Postale, 3635 SNCF, 3624 SOS
+  Médecins), and their real SMS got the red banner ("… expires on 31/12, call 3646"). So did verification codes —
+  one four-digit code in twenty falls in that range, and "it expires in 10 minutes" supplied the second clue, in
+  French, English, German and Dutch —, addresses ("au 3450, rue Drummond"), extensions and postcodes (all
+  measured). Requiring a word such as "call" before the number did not close the public services, so the rule is
+  removed. The premium ranges where call-back fraud concentrates stay: 0899, 081x, 082x, 089x in France, 0900 in
+  Germany, the Netherlands and Brazil, 899 in Italy, 80x and 90x in Spain. What is lost: a scam asking to call
+  back a surcharged 3xxx number, which pays little since the surcharge is capped. The question was put to GPT and
+  Gemini, checked against the ARCEP decision, and measured here.
+- **"Second-to-last chance" counted as "last chance"**, in every language: "avant-dernière chance", "vorletzte
+  Chance", "voorlaatste kans", "penultima possibilità", "penúltima oportunidad", "penúltima chance", and "avant
+  dernière chance" written with a space. "Allerletzte Chance" and "allerlaatste kans" still count: they strengthen the
+  last chance. A Google Maps location link (`maps.app.goo.gl`, and the older `goo.gl/maps/…`) no longer counts as a
+  shortened link: it leads only to Google Maps.
 - **Help and backup texts named menu entries that do not exist**, in every language. The help told to long-press a
   conversation and choose "Vault", then go to Settings → Security; the entries are "Move to vault" and "Security &
   privacy". The backup's message about a biometrics-only vault said the same. The English store listing quoted

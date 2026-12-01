@@ -147,9 +147,19 @@ object SmishingDetector {
         RegexOption.IGNORE_CASE,
     )
 
+    private const val PARTAGE_GOOGLE_MAPS = "maps.app.goo.gl"
+
+    /** L'ancien format de partage de Google Maps, `goo.gl/maps/…` : il ne mène lui aussi qu'à Google Maps. */
+    private fun estLAncienPartageGoogleMaps(host: String, url: String): Boolean =
+        host == "goo.gl" && url.substringAfter("goo.gl").startsWith("/maps/")
+
     private fun containsUrlShortener(lowerBody: String): Boolean {
         URL_REGEX.findAll(lowerBody).take(MAX_URL_MATCHES).forEach { match ->
             val host = match.groupValues[1].lowercase()
+            // 2026-12-01 — `maps.app.goo.gl` est le lien de partage de Google Maps : il ne mène qu'à Google Maps et
+            // ne cache donc aucune destination. « Como chegar: https://maps.app.goo.gl/… » sous une promotion
+            // prenait la place d'un lien raccourci. `goo.gl` lui-même reste un raccourcisseur.
+            if (host == PARTAGE_GOOGLE_MAPS || estLAncienPartageGoogleMaps(host, match.value)) return@forEach
             // host exact OU host à suffixe court suspect (ex: foo.bit.ly).
             if (URL_SHORTENER_HOSTS.contains(host)) return true
             val maybeRoot = host.split(".").takeLast(2).joinToString(".")
@@ -179,7 +189,7 @@ object SmishingDetector {
         // commande. Relecture externe du 2026-09-17. Ce fichier préfère rater une
         // arnaque à teinter de rouge la confirmation de commande de tout le monde.
         "dringend", "sofort handeln", "umgehend",
-        "letzte chance", "innerhalb von 24",
+        "innerhalb von 24", // `letzte chance` : voir [DERNIERES_CHANCES].
         "konto gesperrt", "konto wurde gesperrt", "karte gesperrt",
         "verdächtige transaktion", "verdachtige transaktion", "betrugsversuch",
         "jetzt handeln", "bestätigen sie ihre", "bestatigen sie ihre",
@@ -187,14 +197,14 @@ object SmishingDetector {
         "paket konnte nicht", "mahnschreiben", "inkasso",
         // ──────────────────────────────── ITALIEN ────────────────────────────────
         "scade oggi", "scadrà", "scadra",
-        "ultima possibilità", "ultima possibilita",
+        // `ultima possibilità` : voir [DERNIERES_CHANCES].
         "conto bloccato", "conto sospeso", "carta bloccata",
         "confermi i suoi", "verifichi i suoi",
         "transazione sospetta", "tentativo di frode", "accesso anomalo",
         "pacco in attesa", "pacco in giacenza", "pacco bloccato",
         // ──────────────────────────────── ESPAGNOL ───────────────────────────────
         "caduca hoy", "caducará", "caducara",
-        "última oportunidad", "ultima oportunidad",
+        // `última oportunidad` : voir [DERNIERES_CHANCES].
         "cuenta bloqueada", "cuenta suspendida", "tarjeta bloqueada",
         "confirme sus", "verifique sus",
         "transacción sospechosa", "transaccion sospechosa", "intento de fraude",
@@ -223,7 +233,7 @@ object SmishingDetector {
         "verdachte transactie", "verdachte activiteit", "verdachte inlogpoging",
         "verifieer uw gegevens", "verifieer je gegevens", "verifieer uw identiteit",
         "verifieer je identiteit", "bevestig uw gegevens", "bevestig je gegevens",
-        "laatste kans",
+        // `laatste kans` : voir [DERNIERES_CHANCES].
         "pakket kon niet", "pakket wordt geretourneerd",
         // ─────────────────────────── PORTUGAIS DU BRÉSIL ───────────────────────────
         // 2026-12-01 — ajoutés avec la livraison du portugais du Brésil. `urgente` est déjà là
@@ -243,7 +253,7 @@ object SmishingDetector {
         // ⚠️ `último aviso` a été écrit puis RETIRÉ après l'audit adverse du 2026-12-01 : c'est la formule
         // ordinaire des relances de facture (« Último aviso: sua fatura venceu… », avec le lien raccourci
         // de l'opérateur), et la même en espagnol (« Último aviso: tu factura vence mañana »).
-        "última chance", "ultima chance",
+        // `última chance` : voir [DERNIERES_CHANCES].
         "pontos expiram", "pontos vão expirar", "pontos vao expirar",
         "encomenda taxada", "encomenda foi taxada", "encomenda retida", "objeto retido", "objeto taxado",
         "atualize seus dados", "confirme seus dados", "verifique seus dados",
@@ -261,7 +271,7 @@ object SmishingDetector {
         "urgent", "urgente",
         // `expire` : voir [MOTS_URGENCE_A_FRONTIERE] — en sous-chaîne, il vivait dans le subjonctif
         // portugais « (antes que) expirem », un rappel de points ordinaire (2026-12-01).
-        "expirera", "expirent", "dernière chance", "derniere chance",
+        "expirera", "expirent", // `dernière chance` : voir [DERNIERES_CHANCES].
         "avant minuit", "dans 24h", "dans 24 h",
         // FR — compte / blocage / suspension
         "compte bloqué", "compte bloque", "compte suspendu", "compte gelé", "compte gele",
@@ -341,9 +351,30 @@ object SmishingDetector {
         Regex("""l[äa]uft ab(?=\p{Zs}*(?:[.!?,;:]|$))"""),
     )
 
+    /**
+     * 2026-12-01 (question posée à GPT et Gemini, puis mesurée) — la DERNIÈRE chance, jamais l'avant-dernière.
+     * Cherchées en sous-chaîne, ces formules vivaient dans « avant-dernière chance », « vorletzte Chance »,
+     * « voorlaatste kans », « penultima possibilità », « penúltima oportunidad », « penúltima chance » — des
+     * promotions ordinaires, qu'un lien raccourci suffisait alors à teinter de rouge. Une lettre ou un tiret juste
+     * devant les écarte (y compris les tirets Unicode U+2010 et U+2011), ainsi que « avant » suivi d'une espace —
+     * « avant dernière chance », la faute courante. Sauf « aller- » en allemand et en néerlandais : « allerletzte
+     * Chance », « allerlaatste kans » RENFORCENT la dernière chance (audit adverse du 2026-12-01).
+     * `\b` n'est pas employé : la JVM 19+ le lit en ASCII, Android (ICU) en Unicode, et la lettre accentuée de
+     * « penúltima » les ferait diverger.
+     */
+    private val DERNIERES_CHANCES = listOf(
+        "dernière chance", "derniere chance",
+        "letzte chance",
+        "laatste kans",
+        "ultima possibilità", "ultima possibilita",
+        "última oportunidad", "ultima oportunidad",
+        "última chance", "ultima chance",
+    ).map { Regex("""(?:(?<![\p{L}\-‐‑])(?<!avant\p{Zs})|(?<=aller))""" + Regex.escape(it)) }
+
     private fun containsUrgencyKeyword(lowerBody: String): Boolean {
         if (URGENCY_KEYWORDS.any { kw -> lowerBody.contains(kw) }) return true
         if (MOTS_URGENCE_EN_CONTEXTE.any { it.containsMatchIn(lowerBody) }) return true
+        if (DERNIERES_CHANCES.any { it.containsMatchIn(lowerBody) }) return true
         return MOTS_URGENCE_A_FRONTIERE.any { it.containsMatchIn(lowerBody) }
     }
 
@@ -352,7 +383,7 @@ object SmishingDetector {
     /**
      * Numéros surtaxés / premium FR repérables dans le corps d'un SMS de
      * phishing qui invite à rappeler. Politique conservatrice :
-     *  - 32xx, 36xx (4 chiffres) — numéros courts surtaxés
+     *  - plus AUCUN numéro court 3BPQ (32xx-36xx) depuis le 2026-12-01 : voir ci-dessous
      *  - 08 1x, 08 9x — numéros surtaxés (le 08 8x en a été retiré le 2026-12-01)
      *  - 0899 xxx xxx — toujours surtaxé (le plus cher catégorie 8)
      *
@@ -363,6 +394,18 @@ object SmishingDetector {
      * Le numéro peut être présent avec des espaces, tirets, ou points
      * comme séparateurs visuels (le regex normalise via `replace` avant
      * le match).
+     *
+     * ⚠️ **Les numéros courts 3200-3699 ont été RETIRÉS le 2026-12-01**, après trois corrections qui ne faisaient que
+     * déplacer le problème. La décision ARCEP n° 2021-0532 les range parmi les numéros courts GÉNÉRALISTES : appel au
+     * tarif normal, supplément de service plafonné à 0,667 €/min et souvent nul (3646 Assurance Maladie, 3230 Caf,
+     * 3631 La Poste, 3639 La Banque Postale, 3635 SNCF, 3624 SOS Médecins). Ce ne sont pas les numéros MAJORÉS où se
+     * concentre la fraude au rappel (081, 082, 089, ci-dessous). Lus comme surtaxés, ils mettaient le bandeau rouge sur
+     * les vrais SMS de ces services (« … expire le 31/12, appelez le 3646 »), sur les codes de vérification à quatre
+     * chiffres (« Votre code est 3456, il expire dans 10 minutes » : un code sur vingt tombe dans la plage), sur des
+     * adresses (« au 3450, rue Drummond »), des postes et des codes postaux — tout mesuré. Exiger un indice d'appel
+     * (« appelez le ») ne fermait ni les services publics ni les adresses, et exclure les vrais numéros un à un aurait
+     * laissé exposés ceux de toutes les entreprises. Ce qui est perdu, et c'est assumé : une arnaque qui demanderait de
+     * rappeler un 3BPQ à supplément — peu rentable, puisque le supplément est plafonné.
      */
     /**
      * La frontière des numéros LONGS : ni chiffre, ni LETTRE de part et d'autre.
@@ -388,57 +431,11 @@ object SmishingDetector {
      * La règle exacte est donc : **ni lettre, ni chiffre collé ; ni tiret PRÉCÉDÉ d'une lettre
      * ou d'un chiffre.** « Réf-0899… » est fermé, « le -0899… » et un numéro en tête de
      * message restent ouverts. Symétrique à droite, pour ne pas laisser de jumeau.
-     *
-     * Les numéros COURTS, eux, se lisent sur le corps BRUT et gardent la garde SIMPLE : un tiret
-     * y sépare vraiment les groupes d'une référence (« 12-3456-78 »). Cf. [BORD_GAUCHE_COURT].
      */
     private const val BORD_GAUCHE =
         """(?<![\p{L}\p{N}])(?<![\p{L}\p{N}]-)"""
     private const val BORD_DROIT =
         """(?![\p{L}\p{N}])(?!-[\p{L}\p{N}])"""
-
-    /**
-     * Les numéros COURTS, cherchés sur le texte BRUT — voir [containsPremiumNumber].
-     * Numéros courts surtaxés français, 3200-3699, quatre chiffres.
-     */
-    /**
-     * ⚠️ Les numéros courts refusent en plus d'être **flanqués d'un autre groupe de chiffres**,
-     * et c'est une régression de ce même fichier qu'ils ferment.
-     *
-     * Lire le code court sur le corps BRUT a bien fermé « Paiement reçu : 3 211 € ». Mais le
-     * corps brut expose ce que le compactage masquait : dans une suite de groupes séparés par
-     * des espaces, chaque groupe devient un candidat isolé avec des bornes valides. Un IBAN
-     * français s'écrit en six ou sept groupes de quatre — environ une chance sur quatre qu'un
-     * tombe dans `[3200, 3699]`. Mesuré :
-     *
-     *   « Votre virement vers FR76 3000 4000 0312 **3456** 7890 143. Confirmez. » → bandeau.
-     *   « carte 4970 **3312** 8899 1234 » → bandeau. « commande 2024 **3311** 8890 » → bandeau.
-     *
-     * Avec n'importe quel mot des listes d'urgence — `confirmez`, `bestätigen sie ihre`,
-     * `verifique sus` — c'était le bandeau rouge sur un vrai SMS bancaire. Relevé par un audit
-     * de sécurité le 2026-09-17 ; le KDoc affirmait alors « ferme la classe entière ».
-     *
-     * Un vrai code court est isolé dans la phrase (« Envoyez STOP au 3211 »), jamais au milieu
-     * d'une suite de groupes. Mesuré : les trois faux positifs tombent, et « STOP au 3211 »,
-     * « Code court 3611 », « votre code est 3456. » passent toujours.
-     *
-     * ⚠️ **Ni suivis d'une espace puis d'une MAJUSCULE** (2026-12-01) : c'est la forme d'un
-     * CODE POSTAL suivi de sa ville. Les Pays-Bas, la Belgique et la Suisse écrivent leurs codes
-     * de 3200 à 3699 dans les adresses que les transporteurs envoient chaque jour : « 3572 BD
-     * Utrecht », « 3500 Hasselt », « 3600 Thun ». Avec « pakket kon niet » ou « Paket konnte
-     * nicht », c'était le bandeau rouge sur l'avis de passage le plus banal — le cas suisse
-     * l'était déjà avant le néerlandais. Relevé par l'audit adverse du néerlandais. Ce que cela
-     * coûte : un vrai numéro court suivi d'un mot à majuscule (« au 3211 Merci »).
-     */
-    // 2026-12-01 (audit adverse du portugais du Brésil) — le POINT sépare lui aussi deux groupes d'un numéro :
-    // « Ligue 4004.3535 », « (11) 3535.1234 » ne sont pas le numéro court surtaxé `3535`. Un numéro court
-    // français ne s'écrit jamais collé à un autre groupe par un point.
-    private const val BORD_GAUCHE_COURT = """(?<![\p{L}\p{N}\-])(?<!\d\p{Zs})(?<!\d[.])"""
-    private const val BORD_DROIT_COURT = """(?![\p{L}\p{N}\-])(?!\p{Zs}\d)(?!\p{Zs}\p{Lu})(?![.]\d)"""
-
-    private val MOTIFS_COURTS = listOf(
-        Regex(BORD_GAUCHE_COURT + """3[2-6]\d{2}""" + BORD_DROIT_COURT),
-    )
 
     private val PREMIUM_PATTERNS = listOf(
         // ───────────────────────────────── FRANCE ─────────────────────────────────
@@ -534,7 +531,8 @@ object SmishingDetector {
      * (espace + tiret + espace), le retour à la ligne au milieu d'un numéro, et la
      * tabulation. Un attaquant qui connaît la règle neutralise l'heuristique 3 en écrivant
      * son numéro avec `" - "`. Les réintroduire ramènerait mécaniquement le faux positif
-     * « résultat du match, 32 - 11 » → `3211`, un numéro court surtaxé français : la même
+     * « résultat du match, 32 - 11 » → `3211`, un numéro court surtaxé français tant que ces numéros étaient lus
+     * (jusqu'au 2026-12-01), et, toujours, la fusion de nombres voisins en faux 08 9x : la même
      * forme, au caractère près, sert les deux cas. Arbitré le 2026-09-17 selon la doctrine
      * de l'en-tête — mieux vaut rater une arnaque que coller un bandeau rouge sur un SMS
      * légitime. L'heuristique 3 n'est pas la seule, et il en faut deux pour afficher quoi
@@ -542,24 +540,6 @@ object SmishingDetector {
      */
     private val SEPARATEUR_DE_NUMERO = Regex("""(?<=\d)[\p{Zs}.\-](?=\d)""")
 
-    /**
-     * ⚠️ **Les numéros COURTS se lisent sur le corps BRUT, les longs sur le corps compacté.**
-     * Ce n'est pas une subtilité, c'est ce qui sépare un bandeau juste d'un bandeau sur la
-     * facture de quelqu'un.
-     *
-     * Le numéro court français fait QUATRE chiffres (`3[2-6]\d{2}`). Or le français,
-     * l'allemand, l'italien et l'espagnol séparent les milliers — par une espace insécable,
-     * une fine insécable ou un point. Compacter avant de chercher transformait donc
-     * « Paiement reçu : 3 211 € » en `3211`, et « usa tus 3.211 puntos » de même : un
-     * numéro court surtaxé, sur un SMS de banque ou de programme de fidélité. Pire encore,
-     * « Reste à payer : 35.50 euros » donnait `3550` — **tout prix entre 32,00 et 36,99**
-     * affichait un bandeau. Relevé par deux relectures externes le 2026-09-17, et le défaut
-     * existait déjà avec le point avant que l'espace insécable ne soit ajoutée.
-     *
-     * Un code court ne s'écrit jamais avec des séparateurs : « Envoyez STOP au 3211 ». Le
-     * lire sur le texte brut ne perd donc rien et ferme la classe entière. Les numéros longs,
-     * eux, sont couramment écrits « 08 99 12 34 56 » et ont besoin du compactage.
-     */
     /**
      * Un numéro GÉOGRAPHIQUE allemand écrit à l'allemande : indicatif, séparateur, puis l'abonné
      * d'un seul bloc — « 089 1234567 » (Munich), « 0811 123456 » (Hallbergmoos). Compacté, il a
@@ -578,8 +558,7 @@ object SmishingDetector {
 
     private fun containsPremiumNumber(body: String): Boolean {
         val compact = body.replace(ECRITURE_GEOGRAPHIQUE_ALLEMANDE, " ").replace(SEPARATEUR_DE_NUMERO, "")
-        return MOTIFS_COURTS.any { it.containsMatchIn(body) } ||
-            PREMIUM_PATTERNS.any { it.containsMatchIn(compact) }
+        return PREMIUM_PATTERNS.any { it.containsMatchIn(compact) }
     }
 
     // ──────────────── Heuristique 4 : typosquatting de domaines officiels ────────────────

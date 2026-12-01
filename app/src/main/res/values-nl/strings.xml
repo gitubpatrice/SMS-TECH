@@ -350,7 +350,7 @@
     <string name="smishing_dialog_intro">SMS Tech heeft de volgende verdachte signalen in dit bericht gevonden. Er is geen sms-inhoud ergens naartoe verzonden — alles wordt lokaal berekend.</string>
     <string name="smishing_reason_url_shortener">Verkorte URL (bit.ly, t.co, tinyurl…). Linkverkorters kunnen de echte bestemming verbergen — controleer dit voordat u tikt.</string>
     <string name="smishing_reason_urgency">Urgente of dwingende bewoordingen (dringend, verloopt, klik hier…). Een veelgebruikte truc van social engineering om paniek te veroorzaken.</string>
-    <string name="smishing_reason_premium">Betaalnummer (3xxx of 0899 in Frankrijk, 0900 in Nederland, Duitsland en Brazilië, 899 in Italië, 806 in Spanje…). Bellen naar deze nummers is duur en maakt vaak deel uit van oplichting.</string>
+    <string name="smishing_reason_premium">Betaalnummer (0899 in Frankrijk, 0900 in Nederland, Duitsland en Brazilië, 899 in Italië, 806 in Spanje…). Bellen naar deze nummers is duur en maakt vaak deel uit van oplichting.</string>
     <string name="smishing_reason_typosquatting">Nagemaakte domeinnaam (bijv. “paypa1.com” in plaats van “paypal.com”). De bewaakte sites zijn de officiële sites van Nederland, Frankrijk, Duitsland, Italië, Spanje, Brazilië, het Verenigd Koninkrijk en Ierland. Typ officiële adressen altijd zelf in.</string>
     <string name="smishing_dialog_dismiss">OK</string>
     <!-- v1.11.0 — Noms de couleurs de la palette d'apparence (a11y TalkBack) -->

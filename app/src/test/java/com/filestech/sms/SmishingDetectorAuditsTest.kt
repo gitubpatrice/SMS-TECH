@@ -3,6 +3,7 @@ package com.filestech.sms
 import com.filestech.sms.domain.smishing.SmishingDetector
 import com.filestech.sms.domain.smishing.SmishingReason
 import com.google.common.truth.Truth.assertThat
+import com.google.common.truth.Truth.assertWithMessage
 import org.junit.jupiter.api.Test
 
 /**
@@ -301,11 +302,12 @@ class SmishingDetectorAuditsTest {
         }
     }
 
-    @Test fun `un vrai numero surtaxe reste reconnu, court ou long`() {
+    @Test fun `un vrai numero surtaxe reste reconnu`() {
         // Le temoin positif des deux tests precedents : sans lui, un detecteur qui aurait
         // simplement cesse de regarder les numeros les passerait tous les deux.
+        // 2026-12-01 — le numéro court « 3211 » n'en fait plus partie : voir le test des numéros courts 3BPQ.
         val arnaques = listOf(
-            "URGENT : envoyez STOP au 3211 pour arreter le prelevement",
+            "URGENT : rappelez le 08 12 34 56 78 immédiatement",
             "URGENT : rappelez le 0899 12 34 56 immédiatement",
         )
         for (body in arnaques) {
@@ -406,17 +408,97 @@ class SmishingDetectorAuditsTest {
         }
     }
 
-    @Test fun `un code court isole dans la phrase reste reconnu`() {
-        // Le temoin positif du test precedent : un vrai code court n'est jamais au milieu d'une
-        // suite de groupes.
-        val arnaques = listOf(
+    /**
+     * 2026-12-01 (audit adverse, puis décision ARCEP n° 2021-0532 lue à la source) — les numéros courts 3BPQ de 3200 à
+     * 3699 sont des numéros GÉNÉRALISTES : appel au tarif normal, supplément de service plafonné à 0,667 €/min, souvent
+     * nul. Les services publics y vivent. Leurs vrais SMS, qui portent naturellement une formule d'urgence, recevaient
+     * le bandeau rouge.
+     */
+    @Test fun `les numeros courts des services publics ne sont pas des numeros surtaxes`() {
+        val legitimes = listOf(
+            "La Banque Postale : transaction suspecte sur votre carte se terminant par 4821. " +
+                "Si vous n'êtes pas à l'origine de cette opération, appelez le 3639.",
+            "La Banque Postale : votre carte bloquée après 3 codes erronés. Pour la débloquer, contactez le 3639.",
+            "Assurance Maladie : votre Complémentaire santé solidaire expire le 31/12/2026. " +
+                "Renouvelez-la sur ameli.fr ou appelez le 3646.",
+            "Caf : pensez à vérifier votre situation avant le 15/12 dans votre Espace Mon Compte sur caf.fr. " +
+                "Une question ? Appelez le 3230.",
+            "SNCF : votre TGV INOUI 6201 du 03/12 est supprimé. Confirmez votre échange gratuit avant minuit " +
+                "dans l'appli SNCF Connect ou au 3635.",
+            "Colissimo : colis en attente de retrait dans votre bureau de poste jusqu'au 12/12. Infos au 3631.",
+            "Le cabinet est fermé du 24/12 au 02/01. Pour un avis médical urgent, appelez SOS Médecins au 3624.",
+            "Mairie : pharmacie de garde ce dimanche. Pour un besoin urgent la nuit, composez le 3237.",
+            // Et ce que la règle prenait aussi pour un numéro court : une adresse, un code, un digicode.
+            "Rappel : rendez-vous chez le dentiste le 12 décembre à 14 h au 3450, rue Drummond. " +
+                "Confirmez votre présence en répondant OUI.",
+            "Clinique Santé Plus : confirmez votre rendez-vous du 12/12 à 9 h au 3550 Chemin de la " +
+                "Côte-des-Neiges, Montréal. Répondez OUI ou NON.",
+            "Votre code de vérification est le 3456. Il expire dans 10 minutes.",
+            "Bonjour ! Le digicode est le 3456, porte B au 2e. Confirmez-moi votre heure d'arrivée svp.",
+        )
+        for (body in legitimes) {
+            val verdict = SmishingDetector.analyze(body)
+            assertWithMessage(body).that(verdict.reasons).doesNotContain(SmishingReason.PremiumNumber)
+            assertWithMessage(body).that(verdict.shouldWarn).isFalse()
+        }
+    }
+
+    /**
+     * 2026-12-01 — ce test exigeait l'inverse (« un code court isolé dans la phrase reste reconnu »). Les numéros
+     * courts 3BPQ de 3200 à 3699 sont des numéros GÉNÉRALISTES (décision ARCEP n° 2021-0532 : tarif normal, supplément
+     * plafonné à 0,667 €/min) où vivent l'Assurance Maladie, la Caf, La Poste, la SNCF : ils ne sont plus lus comme
+     * surtaxés, quelle que soit la façon de les citer. Voir `SmishingDetector`, heuristique 3.
+     */
+    @Test fun `un numero court 3BPQ n est plus lu comme un numero surtaxe`() {
+        val citations = listOf(
             "URGENT : envoyez STOP au 3211 pour arreter le prelevement",
             "Code court 3611 pour desabonnement immediat",
-            "Urgent, votre code est 3456.",
+            "Appelez le 3655 avant minuit.",
+            "Composez 3617 pour debloquer votre ligne.",
+            "ENVOYEZ STOP AU 3211 POUR ARRETER LE PRELEVEMENT",
+            "Contactez le numéro court 3699 sans attendre.",
+            "Rappelez le 3656 rapidement.",
+            "Contactez-nous au 3655.",
+            "Service client, Tél. : 3617",
+            "Téléphone : 3633",
         )
-        for (body in arnaques) {
-            assertThat(SmishingDetector.analyze(body).reasons)
-                .contains(SmishingReason.PremiumNumber)
+        for (body in citations) {
+            assertWithMessage(body).that(SmishingDetector.analyze(body).reasons)
+                .doesNotContain(SmishingReason.PremiumNumber)
+        }
+    }
+
+    /**
+     * 2026-12-01 (question posée à GPT et Gemini, mesurée ici) — un nombre de 3200 à 3699 était lu comme numéro court
+     * surtaxé où qu'il soit : il prenait les codes de vérification à quatre chiffres (un sur vingt tombe dans la
+     * plage), et « Il expire dans 10 minutes » fournissait le second indice — un bandeau rouge sur le SMS le plus banal
+     * qui soit, en français, anglais, allemand et néerlandais. Puis les adresses, les postes téléphoniques et les points
+     * des SMS brésiliens. La règle a été retirée (voir le test des numéros courts 3BPQ) ; ce corpus reste, pour
+     * qu'aucune règle future ne le rouvre.
+     */
+    @Test fun `un code de verification, une adresse ou des points ne sont pas un numero court`() {
+        val legitimes = listOf(
+            "Votre code de connexion est 3456. Il expire dans 10 minutes.",
+            "Your verification code is 3456. It expires in 10 minutes.",
+            "Ihr Bestätigungscode lautet 3456. Er ist 10 Minuten gültig. Dringend nicht weitergeben.",
+            "Uw code is 3456. Deze verloopt over 10 minuten. Laatste kans om in te loggen.",
+            "Votre code est 3456. Ne le communiquez à personne, urgent.",
+            "Votre code SMS : 3456. Il expire dans 5 minutes.",
+            "Tapez 3456 dans l'application pour confirmer. Expire dans 5 minutes.",
+            "VOTRE CODE EST 3456. IL EXPIRE DANS 10 MINUTES.",
+            "Commande n° 3456 expédiée. Dernière chance d'ajouter un article.",
+            "Votre dossier numéro 3456 expire demain.",
+            // Un téléphone fixe après « Tél. » : le premier groupe n'est pas un numéro court (bord droit).
+            "Tel.: 3233.4455 - fale com a nossa loja. Última chance!",
+            "Tél. : 3233 4455, dernière chance pour les soldes.",
+            "Código 3456: confirme seus dados no app.",
+            "Última chance! Liquidação até sábado na Av. Brasil, 3500 - Centro. Te esperamos!",
+            "Seus 3500 pontos expiram em 31/12. Troque no app.",
+            "Bradesco: tentativa de fraude bloqueada. Ligue 4002-0022, ramal 3500.",
+        )
+        for (body in legitimes) {
+            assertWithMessage(body).that(SmishingDetector.analyze(body).reasons)
+                .doesNotContain(SmishingReason.PremiumNumber)
         }
     }
 

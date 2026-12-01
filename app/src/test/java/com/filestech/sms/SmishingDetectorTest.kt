@@ -326,7 +326,7 @@ class SmishingDetectorTest {
             "PostNL: uw pakket kon niet worden bezorgd. Betaal de verzendkosten op p0stnl.nl",
             "PostNL: uw pakket kon niet worden bezorgd. Ga naar postnl.top",
             "Uw DigiD verloopt vandaag. Verifieer uw gegevens via https://d1gid.nl/verlengen",
-            "Action immédiate requise : envoyez STOP au 3211 pour éviter la facturation.",
+            "Action immédiate requise : rappelez le 0899 12 34 56 pour éviter la facturation.",
         )
         val manquees = arnaques.filterNot { SmishingDetector.analyze(it).shouldWarn }
         assertWithMessage("arnaques manquées").that(manquees).isEmpty()
@@ -453,6 +453,19 @@ class SmishingDetectorTest {
             // portugaise Crédito Agrícola à deux lettres de `credit-agricole`.
             "Use seus pontos antes que expirem: https://bit.ly/MeusPontos",
             "Crédito Agrícola: tentativa de fraude bloqueada. Detalhes em creditoagricola.pt",
+            // Question posée à GPT et Gemini (2026-12-01) : l'AVANT-dernière chance n'est pas la dernière — et le
+            // défaut existait dans les six langues, pas seulement en portugais.
+            "Penúltima chance para garantir seu ingresso: https://bit.ly/IngressoRock",
+            "Avant-dernière chance : -20 % sur tout le site, https://bit.ly/soldes",
+            "Vorletzte Chance: 20 % auf alles, https://bit.ly/sale",
+            "Voorlaatste kans: 20% korting, https://bit.ly/sale",
+            "Penultima possibilità: -20% su tutto, https://bit.ly/saldi",
+            "Penúltima oportunidad: 20% en todo, https://bit.ly/rebajas",
+            "Avant dernière chance : -20 % sur tout le site, https://bit.ly/soldes",
+            "Avant‑dernière chance : -20 % sur tout le site, https://bit.ly/soldes",
+            "Dernière chance de voir l'expo ce dimanche ! Plan : https://goo.gl/maps/AbCd12",
+            // `maps.app.goo.gl` est le partage de position de Google Maps : il ne cache aucune destination.
+            "Última chance: liquidação de fim de ano só até sábado! Como chegar: https://maps.app.goo.gl/AbCd1234",
         )
         val rougis = legitimes.filter { SmishingDetector.analyze(it).shouldWarn }
         assertWithMessage("SMS légitimes signalés").that(rougis).isEmpty()
@@ -467,7 +480,20 @@ class SmishingDetectorTest {
             "Your account expired. Renew now: https://bit.ly/3xYz",
             "Votre abonnement expire ce soir : https://bit.ly/3xYz",
             "URGENTE: taxa pendente, pague em https://correios-taxa.com/pagar",
-            "Appelez le 3655 : dernière chance.",
+            "Appelez le 0899 12 34 56 : dernière chance.",
+            // « aller- » RENFORCE la dernière chance (allemand, néerlandais).
+            "Allerletzte Chance: Ihre Prämie verfällt heute. https://bit.ly/3xYz",
+            "Allerlaatste kans: claim uw cadeau via https://bit.ly/3xYz",
+            // La dernière chance elle-même reste un mot d'urgence, dans chaque langue.
+            "Dernière chance : confirmez sur https://bit.ly/3xYz",
+            "Letzte Chance: bestätigen Sie unter https://bit.ly/3xYz",
+            "Laatste kans: bevestig via https://bit.ly/3xYz",
+            "Ultima possibilità: confermi su https://bit.ly/3xYz",
+            "Última oportunidad: confirme en https://bit.ly/3xYz",
+            "Última chance: confirme em https://bit.ly/3xYz",
+            "Ultima chance: confirme em https://bit.ly/3xYz",
+            // Un vrai raccourcisseur Google reste un raccourcisseur.
+            "URGENT : votre compte est suspendu, https://goo.gl/abc12",
         )
         val manquees = arnaques.filterNot { SmishingDetector.analyze(it).shouldWarn }
         assertWithMessage("arnaques manquées").that(manquees).isEmpty()

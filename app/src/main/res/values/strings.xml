@@ -350,7 +350,7 @@
     <string name="smishing_dialog_intro">SMS Tech detected the following suspicious signals in this message. No SMS content was sent anywhere — everything is computed locally.</string>
     <string name="smishing_reason_url_shortener">Shortened URL (bit.ly, t.co, tinyurl…). Shorteners can hide the real destination — verify before tapping.</string>
     <string name="smishing_reason_urgency">Urgency or pressure wording (urgent, expires, click here…). A common social-engineering tactic to trigger panic.</string>
-    <string name="smishing_reason_premium">Premium-rate phone number (3xxx or 0899 in France, 0900 in Germany, the Netherlands and Brazil, 899 in Italy, 806 in Spain…). Calling these numbers is expensive and often part of a scam.</string>
+    <string name="smishing_reason_premium">Premium-rate phone number (0899 in France, 0900 in Germany, the Netherlands and Brazil, 899 in Italy, 806 in Spain…). Calling these numbers is expensive and often part of a scam.</string>
     <string name="smishing_reason_typosquatting">Look-alike domain (e.g. “paypa1.com” instead of “paypal.com”). The watched sites are the official ones of France, Germany, Italy, Spain, the Netherlands, Brazil, the United Kingdom and Ireland. Always type official addresses by hand.</string>
     <string name="smishing_dialog_dismiss">OK</string>
     <!-- v1.11.0 — Noms de couleurs de la palette d'apparence (a11y TalkBack) -->
