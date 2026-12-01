@@ -136,7 +136,11 @@ private fun fuseauHoraireCourant(): String {
  * Le nouveau fuseau, lu dans le signal lui-même (`Intent.EXTRA_TIMEZONE`) : Android met à jour le fuseau par défaut du
  * processus par un autre chemin que cette diffusion, et rien ne garantit qu'il l'ait déjà fait quand elle arrive. Le
  * fuseau par défaut sert de repli quand l'extra manque.
+ *
+ * `InlinedApi` : la constante n'est publique que depuis Android 11, mais sa valeur (`"time-zone"`) est copiée à la
+ * compilation, et Android met cet extra dans `ACTION_TIMEZONE_CHANGED` depuis toujours (documenté dès l'API 1).
  */
+@android.annotation.SuppressLint("InlinedApi")
 internal fun fuseauDuSignal(intent: Intent): String =
     intent.getStringExtra(Intent.EXTRA_TIMEZONE)?.takeIf { it.isNotBlank() } ?: TimeZone.getDefault().id
 

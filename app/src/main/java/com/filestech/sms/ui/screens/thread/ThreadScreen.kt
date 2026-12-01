@@ -280,6 +280,9 @@ fun ThreadScreen(
     // open through `consumeIncomingShareIfAny`.
     var forwardingMessage by remember { mutableStateOf<Message?>(null) }
 
+    // 2026-12-01 — le message dont le signalement au 33700 attend sa confirmation.
+    var signalement33700Cible by remember { mutableStateOf<Message?>(null) }
+
     var menuOpen by remember { mutableStateOf(false) }
     // 2026-11-06 (issue #76) — la visionneuse des photos est tenue par l'ÉCRAN : une bulle sort de la
     // composition dès que la liste défile, et la visionneuse se serait fermée avec elle.
@@ -683,6 +686,14 @@ fun ThreadScreen(
                 // 2026-11-10 (v1.30.1) — la SIM d'envoi, juste au-dessus du composeur : le texte, les pièces
                 // jointes et le vocal partent tous par elle. Rien du tout avec une seule SIM. Placée ici, comme
                 // la bande des pièces jointes, elle monte avec le clavier (`imePadding` du composeur).
+                // 2026-12-01 — dans le fil du 33700, les réponses prêtes du signalement en cours.
+                state.reponses33700?.let { reponses ->
+                    com.filestech.sms.ui.components.ReponsesAu33700(
+                        reponses = reponses,
+                        onUtiliser = viewModel::utiliserReponse33700,
+                        onTerminer = viewModel::terminerSignalement33700,
+                    )
+                }
                 ChoixDeSimComposeur(sims = state.sims, simEnvoi = state.simEnvoi, onChoisir = viewModel::choisirSim)
                 ComposerBar(
                     voice = state.voice,
@@ -792,6 +803,7 @@ fun ThreadScreen(
                 onToggleStar = { msg -> viewModel.toggleMessageStarred(msg.id, !msg.starred) },
                 onPhoneClick = onPhoneClick,
                 onShowRecipients = { msg -> viewModel.ouvrirDestinataires(msg) },
+                onSignaler33700 = { msg -> signalement33700Cible = msg },
             )
         }
         // v1.22.0 (double SIM) — résolveur SIM (subId → libellé) calculé une fois pour tout le
@@ -865,6 +877,7 @@ fun ThreadScreen(
                     simLabel = if (msg.isIncoming) simLabeler(msg.subId) else null,
                     montrerEnvoiGroupe = state.conversation?.isGroup == false,
                     heuresRevelees = heuresRevelees,
+                    signalableAu33700 = viewModel.signalableAu33700(msg, state),
                     actions = itemActions,
                 )
             }
@@ -1019,6 +1032,17 @@ fun ThreadScreen(
     //      new thread on top of the source thread (cleaner back behaviour).
     // 2026-11-30 — choisir la pièce jointe d'un message qui en a plusieurs ; confirmer une sortie du coffre.
     FenetresDeSortie(sortie)
+
+    // 2026-12-01 — rien ne part au 33700 sans cette confirmation.
+    signalement33700Cible?.let { msg ->
+        com.filestech.sms.ui.components.ConfirmationSignalement33700(
+            onConfirmer = {
+                signalement33700Cible = null
+                viewModel.signalerAu33700(msg)
+            },
+            onAnnuler = { signalement33700Cible = null },
+        )
+    }
 
     forwardingMessage?.let { msg ->
         com.filestech.sms.ui.components.ForwardMessageSheet(
@@ -2249,6 +2273,8 @@ private class ThreadMessageItemActions(
     val onPhoneClick: (String) -> Unit,
     /** 2026-11-06 (issue #76) — la liste des destinataires d'un message adressé à plusieurs. */
     val onShowRecipients: (Message) -> Unit,
+    /** 2026-12-01 — demander la confirmation du signalement au 33700. */
+    val onSignaler33700: (Message) -> Unit,
 )
 
 /**
@@ -2295,6 +2321,8 @@ private fun ThreadMessageItem(
     montrerEnvoiGroupe: Boolean = false,
     /** 2026-11-12 (issue #87) — l'heure et l'état demandés, tenus au niveau de l'écran, cf. [HeuresRevelees]. */
     heuresRevelees: HeuresRevelees,
+    /** 2026-12-01 — le message peut-il être signalé au 33700 (cf. `ThreadViewModel.signalableAu33700`) ? */
+    signalableAu33700: Boolean = false,
     actions: ThreadMessageItemActions,
 ) {
     // Taille du texte des messages : tout l'élément (séparateur, bulle, citation, horodatage).
@@ -2428,6 +2456,7 @@ private fun ThreadMessageItem(
                     customBubbleColorArgb = bubbleColorArgb,
                     smishingReasons = smishingReasons,
                     actionHeure = actionHeure,
+                    onSignaler33700 = if (signalableAu33700) { { actions.onSignaler33700(msg) } } else null,
                 )
             }
         }

@@ -35,6 +35,12 @@ internal fun threadViewModelDeTest(
     sims: List<SimActive> = emptyList(),
     etat: SavedStateHandle = SavedStateHandle(mapOf("conversationId" to 7L)),
     scheduleMessage: ScheduleMessageUseCase = mockk(relaxed = true),
+    /** 2026-12-01 — le pays de chaque SIM (`null` = celle des SMS d'Android), pour le signalement au 33700. */
+    paysDesSims: (Int?) -> String? = { null },
+    signalements33700: com.filestech.sms.system.signalement.SignalementsAu33700 =
+        com.filestech.sms.system.signalement.SignalementsAu33700(),
+    verrou: AppLockManager.LockState = AppLockManager.LockState.Unlocked,
+    auCoffre: Boolean = false,
     repo: ConversationRepository.() -> Unit = {},
 ): ThreadViewModel {
     val conversation = Conversation(
@@ -48,7 +54,7 @@ internal fun threadViewModelDeTest(
         pinned = false,
         archived = false,
         muted = false,
-        inVault = false,
+        inVault = auCoffre,
         draft = null,
     )
     val depot: ConversationRepository = mockk(relaxed = true) {
@@ -61,12 +67,13 @@ internal fun threadViewModelDeTest(
         every { state } returns MutableStateFlow(AppSettings(sending = SendingSettings(confirmBeforeBroadcast = false)))
     }
     val appLock: AppLockManager = mockk(relaxed = true) {
-        every { state } returns MutableStateFlow(AppLockManager.LockState.Unlocked)
+        every { state } returns MutableStateFlow(verrou)
     }
     val simsActives: SimsActives = mockk {
         every { lister() } returns sims
         // Android enverrait par la SIM 1 (subId 11), cf. `ThreadSimEnvoiTest`.
         every { simSmsDAndroid() } returns 11
+        every { paysDeLaSim(any()) } answers { paysDesSims(firstArg()) }
     }
     return ThreadViewModel(
         savedStateHandle = etat,
@@ -92,5 +99,6 @@ internal fun threadViewModelDeTest(
         appLock = appLock,
         phoneIdentity = mockk(relaxed = true),
         simsActives = simsActives,
+        signalements33700 = signalements33700,
     )
 }

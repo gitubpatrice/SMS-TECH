@@ -55,6 +55,9 @@ import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
 import javax.inject.Inject
 
+// 2026-12-01 — le constructeur dépasse le seuil depuis longtemps (entrée de la baseline detekt). Le registre du
+// signalement au 33700 en change la signature : la dérogation est écrite ici plutôt que la baseline régénérée.
+@Suppress("LongParameterList")
 @HiltViewModel
 class ThreadViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
@@ -87,6 +90,8 @@ class ThreadViewModel @Inject constructor(
     private val phoneIdentity: com.filestech.sms.data.sms.PhoneIdentity,
     // 2026-11-10 (v1.30.1) — les SIM du téléphone, pour le choix de la SIM d'envoi.
     private val simsActives: com.filestech.sms.domain.sender.SimsActives,
+    // 2026-12-01 — le signalement au 33700 en cours, partagé entre le fil signalé et celui du 33700.
+    private val signalements33700: com.filestech.sms.system.signalement.SignalementsAu33700,
 ) : ViewModel() {
 
     /** Live playback state, surfaced for the composer's preview UI. */
@@ -294,6 +299,18 @@ class ThreadViewModel @Inject constructor(
          * cf. [EnvoiSansBloques]. Accepter VAUT confirmation : la confirmation d'envoi habituelle ne suit pas.
          */
         val envoiSansBloques: EnvoiSansBloques? = null,
+        /**
+         * 2026-12-01 — pour chaque SIM qui a reçu un message de ce fil (`null` = celle des SMS d'Android), est-elle
+         * française ? Seule une SIM française joint le 33700 (cf. `Signalement33700`). Absente = pas encore lue.
+         */
+        val simFrancaise: Map<Int?, Boolean> = emptyMap(),
+        /** 2026-12-01 — un signalement au 33700 part : le menu ne le relance pas une seconde fois. */
+        val signalement33700EnVol: Boolean = false,
+        /**
+         * 2026-12-01 — dans le fil du 33700, les réponses prêtes du dernier signalement (numéro de l'expéditeur, date,
+         * heure), `null` ailleurs, sans signalement, ou passé [Signalement33700.DUREE_DES_REPONSES_MS].
+         */
+        val reponses33700: com.filestech.sms.domain.smishing.Signalement33700.Reponses? = null,
     )
 
     /** 2026-11-14 — le chemin d'envoi qu'une confirmation [EnvoiSansBloques] tient en suspens. */
@@ -480,6 +497,72 @@ class ThreadViewModel @Inject constructor(
     }
 
     /**
+     * 2026-12-01 — le pays des SIM qui ont reçu les messages de ce fil, lu une fois par SIM et hors du fil principal.
+     * Un message sans SIM connue (`subId` nul) compte pour la SIM des SMS d'Android.
+     */
+    private fun lirePaysDesSims(messages: List<Message>) {
+        val connues = _state.value.simFrancaise.keys
+        val aLire = messages.asSequence().filter { it.isIncoming }.map { it.subId }.distinct()
+            .filter { it !in connues }.toList()
+        if (aLire.isEmpty()) return
+        viewModelScope.launch {
+            val lus = withContext(io) {
+                aLire.associateWith { subId ->
+                    com.filestech.sms.core.result.runCatchingCancellable { simsActives.paysDeLaSim(subId) }
+                        .getOrNull() == com.filestech.sms.domain.smishing.Signalement33700.PAYS
+                }
+            }
+            _state.update { it.copy(simFrancaise = it.simFrancaise + lus) }
+        }
+    }
+
+    /** 2026-12-01 — ce message peut-il être signalé au 33700 ? Cf. `Signalement33700.proposable`. */
+    fun signalableAu33700(message: Message, etat: UiState = _state.value): Boolean =
+        com.filestech.sms.domain.smishing.Signalement33700.proposable(
+            message = message,
+            simFrancaise = etat.simFrancaise[message.subId] == true,
+            auCoffre = etat.conversation?.inVault == true,
+            sessionLeurre = etat.isPanicDecoy,
+        )
+
+    /**
+     * 2026-12-01 — **signaler [message] au 33700**, après la confirmation de l'écran : son texte part au 33700 par la
+     * SIM qui l'a reçu, le signalement en cours est retenu ([SignalementsAu33700]) et le fil du 33700 s'ouvre, avec
+     * les réponses prêtes que le robot demandera. Rien ne part si le message n'est plus signalable (session leurre
+     * engagée, conversation passée au Coffre entre-temps).
+     */
+    fun signalerAu33700(message: Message) {
+        val etat = _state.value
+        if (etat.signalement33700EnVol || !signalableAu33700(message, etat)) return
+        _state.update { it.copy(signalement33700EnVol = true) }
+        viewModelScope.launch {
+            try {
+                val numero = com.filestech.sms.domain.model.PhoneAddress.of(
+                    com.filestech.sms.domain.smishing.Signalement33700.NUMERO,
+                )
+                val issue = envoyer(recipients = listOf(numero), body = message.body, subId = message.subId)
+                val parti = issue is Outcome.Success && issue.value.dispatched.isNotEmpty()
+                if (!parti) {
+                    val texte = context.getString(com.filestech.sms.R.string.report_33700_failed)
+                    _events.tryEmit(Event.ShowSnackbar(texte, isError = true))
+                    return@launch
+                }
+                signalements33700.commencer(message.address, message.date, System.currentTimeMillis())
+                val fil = (repo.findOrCreate(listOf(numero)) as? Outcome.Success)?.value?.id
+                if (fil != null && fil != conversationId) _events.tryEmit(Event.OuvrirConversation(fil))
+            } finally {
+                _state.update { it.copy(signalement33700EnVol = false) }
+            }
+        }
+    }
+
+    /** 2026-12-01 — une réponse prête au 33700 va dans le champ de saisie ; l'utilisateur l'envoie lui-même. */
+    fun utiliserReponse33700(texte: String) = updateDraft(texte)
+
+    /** 2026-12-01 — « Terminé » : les réponses prêtes ne sont plus proposées. */
+    fun terminerSignalement33700() = signalements33700.terminer()
+
+    /**
      * v1.11.0 audit P1 — recompute smishing verdicts sur IO dispatcher. Le
      * calcul des regex + Levenshtein peut prendre 3-15 ms par message sur
      * low-end ; sur thread 200 messages cela bloquerait le main thread
@@ -620,6 +703,8 @@ class ThreadViewModel @Inject constructor(
             // 2026-11-10 (v1.30.1) — un message reçu sur l'autre SIM change la SIM de réponse, sauf si une SIM a
             // été choisie au composeur pendant la visite : ce choix l'emporte.
             recalculerSim()
+            // 2026-12-01 — le pays des SIM qui ont reçu ces messages, pour le signalement au 33700.
+            lirePaysDesSims(msgs)
             // v1.11.0 audit P1 — recompute les verdicts smishing sur IO
             // dispatcher quand la liste de messages change (ajout, suppression,
             // edit). Le calcul reste limité aux INCOMING messages qui n'ont
@@ -645,6 +730,23 @@ class ThreadViewModel @Inject constructor(
             _state.update { it.copy(sims = sims) }
             recalculerSim()
         }
+
+        // 2026-12-01 — dans le fil du 33700, les réponses prêtes du signalement en cours.
+        kotlinx.coroutines.flow.combine(convFlow, signalements33700.enCours) { conv, enCours ->
+            val estLe33700 = conv?.addresses?.singleOrNull()
+                ?.let { com.filestech.sms.domain.smishing.Signalement33700.estLe33700(it.raw) } == true
+            enCours?.takeIf {
+                estLe33700 && System.currentTimeMillis() - it.signaleA <
+                    com.filestech.sms.domain.smishing.Signalement33700.DUREE_DES_REPONSES_MS
+            }?.let {
+                com.filestech.sms.domain.smishing.Signalement33700.reponses(
+                    it.adresse,
+                    it.dateReception,
+                    java.util.TimeZone.getDefault(),
+                )
+            }
+        }.onEach { reponses -> _state.update { it.copy(reponses33700 = reponses) } }
+            .launchIn(viewModelScope)
 
         // Best-effort: drop yesterday's orphan recordings from the cache on screen open.
         voiceRecorder.pruneOld()

@@ -868,6 +868,19 @@
     <string name="notif_reply_refused_locked">SMS Tech is locked: open it to reply</string>
     <string name="notif_mark_read_refused_locked">Unlock your phone to mark as read</string>
     <string name="notif_copy_code_refused_locked">Unlock your phone to copy the code</string>
+
+    <!-- 2026-12-01 - signaler un SMS indesirable au 33700 (service des operateurs francais) -->
+    <string name="report_33700_action">Report to 33700</string>
+    <string name="report_33700_confirm_title">Report this SMS to 33700?</string>
+    <string name="report_33700_confirm_body">Its text will be sent to 33700, the free service of the French operators against unwanted SMS. 33700 then asks for the sender\'s number, the date and the time: they will be ready to send.</string>
+    <string name="report_33700_confirm">Report</string>
+    <string name="report_33700_failed">The report was not sent.</string>
+    <string name="report_33700_answers_title">Answers for 33700</string>
+    <string name="report_33700_answers_hint">Tap the answer 33700 asks for, then send it.</string>
+    <string name="report_33700_answer_number">Number: %1$s</string>
+    <string name="report_33700_answer_date">Date: %1$s</string>
+    <string name="report_33700_answer_time">Time: %1$s</string>
+    <string name="report_33700_done">Done</string>
     <string name="send_failure_refused_locked">SMS Tech is locked: open it to retry</string>
     <string name="notif_preview_hidden_content">New message</string>
 

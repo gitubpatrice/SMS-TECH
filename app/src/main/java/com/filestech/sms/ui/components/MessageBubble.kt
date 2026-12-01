@@ -37,6 +37,8 @@ import com.filestech.sms.ui.theme.BrandBlue
  */
 enum class BurstPosition { Solo, First, Middle, Last }
 
+// 2026-12-01 — vingt paramètres avec le signalement au 33700 : un par geste de la bulle, presque tous optionnels.
+@Suppress("LongParameterList")
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun MessageBubble(
@@ -102,6 +104,8 @@ fun MessageBubble(
      * de l'action d'accessibilité du toucher, que l'appelant route vers elle hors échec ([onTap]).
      */
     actionHeure: ActionHeure? = null,
+    /** 2026-12-01 — signaler au 33700, depuis le menu ⋮ et le bandeau d'arnaque ; `null` si non signalable. */
+    onSignaler33700: (() -> Unit)? = null,
 ) {
     val isOut = message.isOutgoing
     val cs = MaterialTheme.colorScheme
@@ -147,6 +151,7 @@ fun MessageBubble(
                 onCopy = onCopy,
                 onSelectText = onSelectText,
                 onForward = onForward,
+                onSignaler33700 = onSignaler33700,
                 onReply = onReply,
                 onTranslate = onTranslate,
                 onReact = onReact,
@@ -279,6 +284,7 @@ fun MessageBubble(
                 onCopy = onCopy,
                 onSelectText = onSelectText,
                 onForward = onForward,
+                onSignaler33700 = onSignaler33700,
                 onReply = onReply,
                 onTranslate = onTranslate,
                 onReact = onReact,
@@ -294,7 +300,7 @@ fun MessageBubble(
     // N'affecte JAMAIS les bulles sortantes (l'user fait confiance à ce
     // qu'il écrit). Full-width pour maximiser la visibilité.
     if (!isOut && smishingReasons.isNotEmpty()) {
-        SmishingBanner(reasons = smishingReasons)
+        SmishingBanner(reasons = smishingReasons, onSignaler33700 = onSignaler33700)
     }
     // 2026-10-29 (issue #53) — ligne commune aux trois bulles, cf. [MessageStatusLine].
     MessageStatusLine(

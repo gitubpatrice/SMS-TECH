@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
   attachments of a message together; Save lets Android ask where to put the file, with no new permission. A
   message with several attachments asks which one to open or save. In the vault, Share and Save ask first: the
   copy that leaves is no longer protected by SMS Tech. A file that is no longer on the phone is said so.
+- **Report a scam SMS to 33700** (France). 33700 is the free service of the French operators against unwanted SMS.
+  On an SMS received on a French SIM, the ⋮ menu offers "Report to 33700", and so does the "Why this warning?"
+  window of the scam banner. After a confirmation that says what leaves, the text of the SMS is sent to 33700 by
+  the SIM that received it, and the 33700 conversation opens. 33700 then asks for the sender's number, the date
+  and the time of reception: the three answers are ready above the message box, in the formats it expects
+  (0612345678, 2604, 1210); tapping one puts it in the box, and the user sends it. The criterion is the SIM, not
+  the network: the short number works abroad with a French SIM, and not in France with a foreign one. Not offered
+  in the vault, in the decoy session, nor for an MMS or a sent message. The answers are kept in memory only.
 - **Dutch.** A sixth language, written by the maintainer with machine assistance and not yet reviewed by a
   native speaker (the store listing and TRANSLATING.md say so). Formal "u" on screen, "je" in the safety SMS the
   user sends to their own contacts, as the other languages do. The scam detector learns Dutch scam wording

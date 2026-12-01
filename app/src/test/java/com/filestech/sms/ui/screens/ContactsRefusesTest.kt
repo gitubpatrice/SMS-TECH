@@ -261,6 +261,7 @@ class ContactsRefusesTest {
             appLock = appLock,
             phoneIdentity = mockk(relaxed = true),
             simsActives = mockk(relaxed = true),
+            signalements33700 = com.filestech.sms.system.signalement.SignalementsAu33700(),
         )
     }
 }
