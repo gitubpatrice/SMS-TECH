@@ -33,13 +33,25 @@ class EnvoyerMessageUseCase @Inject constructor(
         subId: Int? = null,
         /** Cible d'une réponse citée — portée par le SMS seulement, comme avant. */
         replyToMessageId: Long? = null,
+        /**
+         * 2026-12-01 — `false` : pas de signature de l'utilisateur au bas du SMS. Pour le 33700, dont le robot attend
+         * le SMS signalé tel quel, puis un numéro, une date ou une heure seuls (cf. `Signalement33700`).
+         */
+        appendSignature: Boolean = true,
     ): Outcome<SendReport> {
         val groupe = recipients.size > 1
         val mmsDeGroupe = enMmsDeGroupe(recipients)
         return when {
             mmsDeGroupe -> sendMediaMms.invoke(recipients, attachments, body, subId, groupMms = true)
             attachments.isNotEmpty() -> sendMediaMms.invoke(recipients, attachments, body, subId, echoInGroup = groupe)
-            else -> sendSms.invoke(recipients, body, subId, replyToMessageId = replyToMessageId, echoInGroup = groupe)
+            else -> sendSms.invoke(
+                recipients,
+                body,
+                subId,
+                replyToMessageId = replyToMessageId,
+                appendSignature = appendSignature,
+                echoInGroup = groupe,
+            )
         }
     }
 

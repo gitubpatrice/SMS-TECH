@@ -49,6 +49,22 @@ class Signalement33700Test {
         assertThat(proposable(message(adresse = "AMELI"))).isTrue()
     }
 
+    /**
+     * Le pays d'une SIM vient de son indicatif mobile (`MccTable` d'Android) : 340 → `gp` (Antilles et Guyane), 647 →
+     * `re` (La Réunion et Mayotte), 742 → `gf`, 308 → `pm`. Les autres codes de l'outre-mer sont acceptés si un
+     * téléphone les déduit plus finement. La Nouvelle-Calédonie, la Polynésie, Wallis-et-Futuna et Monaco ont leurs
+     * propres opérateurs.
+     */
+    @Test
+    fun `les SIM de metropole et d outre-mer joignent le 33700, pas les autres`() {
+        for (pays in listOf("fr", "FR", " fr ", "gp", "mq", "gf", "mf", "bl", "re", "yt", "pm")) {
+            assertThat(Signalement33700.simFrancaise(pays)).isTrue()
+        }
+        for (pays in listOf("be", "ch", "mc", "nc", "pf", "wf", "us", "", null)) {
+            assertThat(Signalement33700.simFrancaise(pays)).isFalse()
+        }
+    }
+
     @Test
     fun `rien hors d une SIM francaise, au Coffre ou en session leurre`() {
         assertThat(proposable(simFrancaise = false)).isFalse()
@@ -73,6 +89,11 @@ class Signalement33700Test {
         assertThat(Signalement33700.numeroDeLExpediteur("0033612345678")).isEqualTo("0612345678")
         assertThat(Signalement33700.numeroDeLExpediteur("06 12 34 56 78")).isEqualTo("0612345678")
         assertThat(Signalement33700.numeroDeLExpediteur("38015")).isEqualTo("38015")
+        // L'outre-mer aussi prend sa forme nationale à dix chiffres.
+        assertThat(Signalement33700.numeroDeLExpediteur("+262 692 12 34 56")).isEqualTo("0692123456")
+        assertThat(Signalement33700.numeroDeLExpediteur("+590690123456")).isEqualTo("0690123456")
+        assertThat(Signalement33700.numeroDeLExpediteur("+594 694 12 34 56")).isEqualTo("0694123456")
+        assertThat(Signalement33700.numeroDeLExpediteur("00596696123456")).isEqualTo("0696123456")
         // Un numéro étranger garde son indicatif ; un expéditeur alphanumérique n'a pas de numéro.
         assertThat(Signalement33700.numeroDeLExpediteur("+44 7700 900123")).isEqualTo("+447700900123")
         assertThat(Signalement33700.numeroDeLExpediteur("AMELI")).isEqualTo("AMELI")

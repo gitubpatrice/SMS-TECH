@@ -457,6 +457,8 @@ fun AppRoot() {
                     nav.popBackStack()
                     nav.navigate(Compose())
                 },
+                // 2026-12-01 — le fil du 33700 après un signalement, par-dessus le fil signalé : Retour y ramène.
+                onOpenConversation = { destId -> nav.navigate(Thread(destId)) },
                 onOpenMedia = { nav.navigate(MediaGallery(args.conversationId)) },
                 onOpenSettings = { nav.navigate(Settings) },
             )

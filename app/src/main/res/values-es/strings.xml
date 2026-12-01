@@ -346,7 +346,7 @@
     <string name="appearance_saved">Apariencia actualizada</string>
     <!-- v1.11.0 — Sujet 3 anti-smishing -->
     <string name="settings_smishing_detection">Detección de estafas (sin conexión)</string>
-    <string name="settings_smishing_detection_desc">Señala los SMS entrantes sospechosos (enlaces acortados, expresiones de urgencia, números de tarificación adicional, dominios que imitan a los verdaderos). Cubre Francia, Alemania, Italia, España, los Países Bajos, el Reino Unido e Irlanda. 100% local, sin nube. Puede producir falsos positivos.</string>
+    <string name="settings_smishing_detection_desc">Señala los SMS entrantes sospechosos (enlaces acortados, expresiones de urgencia, números de tarificación adicional, dominios que imitan a los verdaderos). Cubre Francia, Alemania, Italia, España, los Países Bajos, el Reino Unido e Irlanda. 100% local, sin nube. Puede producir falsos positivos. Con una SIM francesa, un SMS recibido se puede denunciar al 33700 desde su menú ⋮.</string>
     <string name="smishing_banner_title">⚠️ Posiblemente fraudulento</string>
     <string name="smishing_banner_subtitle">Toque para ver por qué</string>
     <string name="smishing_dialog_title">¿Por qué este aviso?</string>
@@ -882,7 +882,7 @@
     <!-- 2026-12-01 - signaler un SMS indesirable au 33700 (service des operateurs francais) -->
     <string name="report_33700_action">Denunciar al 33700</string>
     <string name="report_33700_confirm_title">¿Denunciar este SMS al 33700?</string>
-    <string name="report_33700_confirm_body">Su texto se enviará al 33700, el servicio gratuito de los operadores franceses contra los SMS no deseados. Después, el 33700 pide el número del remitente, la fecha y la hora: estarán listos para enviar.</string>
+    <string name="report_33700_confirm_body">Su texto se enviará al 33700, el servicio de los operadores franceses contra los SMS no deseados. Después, el 33700 pide el número del remitente, la fecha y la hora: estarán listos para enviar.</string>
     <string name="report_33700_confirm">Denunciar</string>
     <string name="report_33700_failed">La denuncia no se ha enviado.</string>
     <string name="report_33700_answers_title">Respuestas para el 33700</string>

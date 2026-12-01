@@ -18,15 +18,18 @@ import javax.inject.Singleton
 @Singleton
 class SignalementsAu33700 @Inject constructor() {
 
-    /** L'expéditeur signalé, la date de réception de son SMS, et le moment du signalement (millisecondes). */
-    data class EnCours(val adresse: String, val dateReception: Long, val signaleA: Long)
+    /**
+     * L'expéditeur signalé, la date de réception de son SMS, le moment du signalement (millisecondes), et la ligne du
+     * SMS parti au 33700 ([idDuSignalement], `null` si inconnue) : s'il échoue, les réponses ne sont plus proposées.
+     */
+    data class EnCours(val adresse: String, val dateReception: Long, val signaleA: Long, val idDuSignalement: Long?)
 
     private val courant = MutableStateFlow<EnCours?>(null)
 
     val enCours: StateFlow<EnCours?> = courant.asStateFlow()
 
-    fun commencer(adresse: String, dateReception: Long, maintenant: Long) {
-        courant.value = EnCours(adresse, dateReception, maintenant)
+    fun commencer(adresse: String, dateReception: Long, maintenant: Long, idDuSignalement: Long? = null) {
+        courant.value = EnCours(adresse, dateReception, maintenant, idDuSignalement)
     }
 
     fun terminer() {

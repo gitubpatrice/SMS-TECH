@@ -337,7 +337,7 @@
     <string name="appearance_saved">Apparence mise à jour</string>
     <!-- v1.11.0 — Sujet 3 anti-smishing -->
     <string name="settings_smishing_detection">Détection d\'arnaque (hors-ligne)</string>
-    <string name="settings_smishing_detection_desc">Signale les SMS entrants suspects (URL raccourcies, mots d\'urgence, numéros surtaxés, domaines usurpés). Couvre la France, l\'Allemagne, l\'Italie, l\'Espagne, les Pays-Bas, le Royaume-Uni et l\'Irlande. 100 % local, aucun cloud. Peut produire des faux positifs.</string>
+    <string name="settings_smishing_detection_desc">Signale les SMS entrants suspects (URL raccourcies, mots d\'urgence, numéros surtaxés, domaines usurpés). Couvre la France, l\'Allemagne, l\'Italie, l\'Espagne, les Pays-Bas, le Royaume-Uni et l\'Irlande. 100 % local, aucun cloud. Peut produire des faux positifs. Avec une SIM française, un SMS reçu peut être signalé au 33700 depuis son menu ⋮.</string>
     <string name="smishing_banner_title">⚠️ Possiblement frauduleux</string>
     <string name="smishing_banner_subtitle">Toucher pour voir pourquoi</string>
     <string name="smishing_dialog_title">Pourquoi cet avertissement ?</string>
@@ -869,7 +869,7 @@
     <!-- 2026-12-01 - signaler un SMS indesirable au 33700 (service des operateurs francais) -->
     <string name="report_33700_action">Signaler au 33700</string>
     <string name="report_33700_confirm_title">Signaler ce SMS au 33700 ?</string>
-    <string name="report_33700_confirm_body">Son texte sera envoyé au 33700, le service gratuit des opérateurs français contre les SMS indésirables. Le 33700 demande ensuite le numéro de l\'expéditeur, la date et l\'heure : ils seront prêts à envoyer.</string>
+    <string name="report_33700_confirm_body">Son texte sera envoyé au 33700, le service des opérateurs français contre les SMS indésirables. Le 33700 demande ensuite le numéro de l\'expéditeur, la date et l\'heure : ils seront prêts à envoyer.</string>
     <string name="report_33700_confirm">Signaler</string>
     <string name="report_33700_failed">Le signalement n\'est pas parti.</string>
     <string name="report_33700_answers_title">Réponses pour le 33700</string>

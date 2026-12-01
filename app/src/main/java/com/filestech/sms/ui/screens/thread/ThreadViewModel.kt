@@ -396,6 +396,13 @@ class ThreadViewModel @Inject constructor(
          * groupe, cf. [EnvoiSansBloques]. L'écran la remplace par elle.
          */
         data class OuvrirConversation(val conversationId: Long) : Event
+
+        /**
+         * 2026-12-01 — ouvrir une autre conversation PAR-DESSUS celle-ci, qui reste derrière : le fil du 33700 après
+         * un signalement. Retour ramène au SMS signalé, qu'on peut alors supprimer ou bloquer, comme le 33700 le
+         * conseille.
+         */
+        data class OuvrirParDessus(val conversationId: Long) : Event
     }
 
     private val _state = MutableStateFlow(UiState())
@@ -508,22 +515,28 @@ class ThreadViewModel @Inject constructor(
         viewModelScope.launch {
             val lus = withContext(io) {
                 aLire.associateWith { subId ->
-                    com.filestech.sms.core.result.runCatchingCancellable { simsActives.paysDeLaSim(subId) }
-                        .getOrNull() == com.filestech.sms.domain.smishing.Signalement33700.PAYS
+                    val pays = com.filestech.sms.core.result.runCatchingCancellable { simsActives.paysDeLaSim(subId) }
+                        .getOrNull()
+                    com.filestech.sms.domain.smishing.Signalement33700.simFrancaise(pays)
                 }
             }
             _state.update { it.copy(simFrancaise = it.simFrancaise + lus) }
         }
     }
 
-    /** 2026-12-01 — ce message peut-il être signalé au 33700 ? Cf. `Signalement33700.proposable`. */
+    /**
+     * 2026-12-01 — ce message peut-il être signalé au 33700 ? Cf. `Signalement33700.proposable`. Pas pendant qu'un
+     * signalement part : le menu ne le propose pas une seconde fois.
+     */
     fun signalableAu33700(message: Message, etat: UiState = _state.value): Boolean =
-        com.filestech.sms.domain.smishing.Signalement33700.proposable(
-            message = message,
-            simFrancaise = etat.simFrancaise[message.subId] == true,
-            auCoffre = etat.conversation?.inVault == true,
-            sessionLeurre = etat.isPanicDecoy,
-        )
+        !etat.signalement33700EnVol &&
+            com.filestech.sms.domain.smishing.Signalement33700.proposable(
+                message = message,
+                simFrancaise = etat.simFrancaise[message.subId] == true,
+                // Conversation pas encore chargée : comptée au Coffre, donc rien n'est proposé (refus par défaut).
+                auCoffre = etat.conversation?.inVault != false,
+                sessionLeurre = etat.isPanicDecoy,
+            )
 
     /**
      * 2026-12-01 — **signaler [message] au 33700**, après la confirmation de l'écran : son texte part au 33700 par la
@@ -533,28 +546,50 @@ class ThreadViewModel @Inject constructor(
      */
     fun signalerAu33700(message: Message) {
         val etat = _state.value
-        if (etat.signalement33700EnVol || !signalableAu33700(message, etat)) return
+        if (!signalableAu33700(message, etat)) return
         _state.update { it.copy(signalement33700EnVol = true) }
         viewModelScope.launch {
             try {
-                val numero = com.filestech.sms.domain.model.PhoneAddress.of(
-                    com.filestech.sms.domain.smishing.Signalement33700.NUMERO,
-                )
-                val issue = envoyer(recipients = listOf(numero), body = message.body, subId = message.subId)
-                val parti = issue is Outcome.Success && issue.value.dispatched.isNotEmpty()
-                if (!parti) {
+                // Non annulable, comme `doSend` (audit H8) : quitter l'écran pendant l'envoi ne doit pas laisser une
+                // ligne « envoyée » chez le système et aucun SMS parti.
+                val ouvrir = withContext(NonCancellable) { envoyerLeSignalement(message) }
+                if (ouvrir == null) {
                     val texte = context.getString(com.filestech.sms.R.string.report_33700_failed)
                     _events.tryEmit(Event.ShowSnackbar(texte, isError = true))
-                    return@launch
+                } else if (ouvrir != conversationId) {
+                    _events.tryEmit(Event.OuvrirParDessus(ouvrir))
                 }
-                signalements33700.commencer(message.address, message.date, System.currentTimeMillis())
-                val fil = (repo.findOrCreate(listOf(numero)) as? Outcome.Success)?.value?.id
-                if (fil != null && fil != conversationId) _events.tryEmit(Event.OuvrirConversation(fil))
             } finally {
                 _state.update { it.copy(signalement33700EnVol = false) }
             }
         }
     }
+
+    /**
+     * Le SMS au 33700, puis le signalement retenu. @return la conversation du 33700 à ouvrir, `null` si rien n'est parti.
+     *
+     * - **Sans signature** : le robot attend le SMS signalé tel quel.
+     * - **Par la SIM vérifiée** : celle qui a reçu le SMS ; sans SIM connue, celle des SMS d'Android — la même que
+     *   lit `paysDeLaSim(null)`. Le réglage « SIM par défaut » de l'application n'y entre pas : il aurait pu désigner une
+     *   SIM étrangère, que le signalement n'a pas vérifiée.
+     */
+    private suspend fun envoyerLeSignalement(message: Message): Long? {
+        val numero = com.filestech.sms.domain.model.PhoneAddress.of(
+            com.filestech.sms.domain.smishing.Signalement33700.NUMERO,
+        )
+        val sim = message.subId ?: withContext(io) {
+            com.filestech.sms.core.result.runCatchingCancellable { simsActives.simSmsDAndroid() }.getOrNull()
+        }
+        val issue = envoyer(recipients = listOf(numero), body = message.body, subId = sim, appendSignature = false)
+        val envoi = (issue as? Outcome.Success)?.value?.dispatched?.firstOrNull() ?: return null
+        signalements33700.commencer(message.address, message.date, System.currentTimeMillis(), envoi)
+        return (repo.findOrCreate(listOf(numero)) as? Outcome.Success)?.value?.id
+    }
+
+    /** 2026-12-01 — la conversation est-elle celle du 33700 (une seule adresse, le numéro court) ? */
+    private fun estLeFilDu33700(conversation: com.filestech.sms.domain.model.Conversation?): Boolean =
+        conversation?.addresses?.singleOrNull()
+            ?.let { com.filestech.sms.domain.smishing.Signalement33700.estLe33700(it.raw) } == true
 
     /** 2026-12-01 — une réponse prête au 33700 va dans le champ de saisie ; l'utilisateur l'envoie lui-même. */
     fun utiliserReponse33700(texte: String) = updateDraft(texte)
@@ -732,11 +767,20 @@ class ThreadViewModel @Inject constructor(
         }
 
         // 2026-12-01 — dans le fil du 33700, les réponses prêtes du signalement en cours.
-        kotlinx.coroutines.flow.combine(convFlow, signalements33700.enCours) { conv, enCours ->
-            val estLe33700 = conv?.addresses?.singleOrNull()
-                ?.let { com.filestech.sms.domain.smishing.Signalement33700.estLe33700(it.raw) } == true
+        // Jamais en session leurre : l'expéditeur signalé n'a pas à y apparaître. Plus du tout si le SMS de signalement
+        // a échoué (refus du réseau, arrivé après l'envoi : une bulle rouge dans ce fil) — les réponses n'auraient
+        // aucune question à suivre ; un nouvel essai réussi les fait revenir.
+        kotlinx.coroutines.flow.combine(
+            convFlow,
+            signalements33700.enCours,
+            appLock.state,
+            _state.map { it.messages }.distinctUntilChanged(),
+        ) { conv, enCours, verrou, messages ->
+            val leurre = verrou is com.filestech.sms.security.AppLockManager.LockState.PanicDecoy
+            val echoue = enCours?.idDuSignalement
+                ?.let { id -> messages.firstOrNull { it.id == id }?.status == Message.Status.FAILED } == true
             enCours?.takeIf {
-                estLe33700 && System.currentTimeMillis() - it.signaleA <
+                estLeFilDu33700(conv) && !leurre && !echoue && System.currentTimeMillis() - it.signaleA <
                     com.filestech.sms.domain.smishing.Signalement33700.DUREE_DES_REPONSES_MS
             }?.let {
                 com.filestech.sms.domain.smishing.Signalement33700.reponses(
@@ -1073,7 +1117,15 @@ class ThreadViewModel @Inject constructor(
                 // v1.28.4 — le routeur decide : MMS de groupe si le reglage est actif et que
                 // la conversation est un groupe, SMS sinon (cf. [EnvoyerMessageUseCase]).
                 // 2026-11-10 (v1.30.1) — par la SIM qu'affiche le composeur.
-                envoyer.invoke(conv.addresses, body, subId = simPourEnvoi(), replyToMessageId = replyTargetId)
+                // 2026-12-01 — sans signature dans le fil du 33700 : son robot attend un numéro, une date ou une
+                // heure seuls (cf. `Signalement33700`).
+                envoyer.invoke(
+                    conv.addresses,
+                    body,
+                    subId = simPourEnvoi(),
+                    replyToMessageId = replyTargetId,
+                    appendSignature = !estLeFilDu33700(conv),
+                )
             }
             when (res) {
                 is Outcome.Success -> {
