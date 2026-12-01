@@ -124,11 +124,14 @@ import com.filestech.sms.core.result.AppError
 import com.filestech.sms.data.voice.VoicePlaybackController
 import com.filestech.sms.domain.model.Message
 import com.filestech.sms.domain.model.SendErrorCode
+import com.filestech.sms.ui.components.ActionsPieceJointe
 import com.filestech.sms.ui.components.AttachmentPickerSheet
 import com.filestech.sms.ui.components.AudioMessageBubble
 import com.filestech.sms.ui.components.BurstPosition
 import com.filestech.sms.ui.components.ComposerReplyChip
 import com.filestech.sms.ui.components.ContactIntents
+import com.filestech.sms.ui.components.FenetresDeSortie
+import com.filestech.sms.ui.components.GesteDeSortie
 import com.filestech.sms.ui.components.MAX_REACTION_EMOJIS
 import com.filestech.sms.ui.components.MessageBubble
 import com.filestech.sms.ui.components.ReplyQuotePreview
@@ -136,6 +139,7 @@ import com.filestech.sms.ui.components.SmsTechSnackbarHost
 import com.filestech.sms.ui.components.SmsTechSnackbarVisuals
 import com.filestech.sms.ui.components.VisionneuseDesPiecesJointes
 import com.filestech.sms.ui.components.rememberOuvertureDesPiecesJointes
+import com.filestech.sms.ui.components.rememberSortieDesPiecesJointes
 import com.filestech.sms.ui.components.showError
 import com.filestech.sms.ui.components.toPlaybackUri
 import com.filestech.sms.ui.security.copyToClipboardSensitive
@@ -280,6 +284,20 @@ fun ThreadScreen(
     // 2026-11-06 (issue #76) — la visionneuse des photos est tenue par l'ÉCRAN : une bulle sort de la
     // composition dès que la liste défile, et la visionneuse se serait fermée avec elle.
     val ouverture = rememberOuvertureDesPiecesJointes()
+    // 2026-11-30 (courriel d'un utilisateur) — ouvrir, partager ou enregistrer une pièce jointe hors de SMS Tech,
+    // par le menu ⋮ de sa bulle ; confirmation dans le coffre. Cf. `SortieDesPiecesJointes`.
+    val sortie = rememberSortieDesPiecesJointes(
+        dansLeCoffre = state.conversation?.inVault == true,
+        onEnregistrer = viewModel::enregistrerPieceJointe,
+        onEnregistrementOrphelin = viewModel::abandonnerEnregistrement,
+        onFichierAbsent = viewModel::signalerPieceJointeAbsente,
+    )
+    // Le coffre se referme (en `onStop`, cf. plus haut) : une demande encore à choisir ou à confirmer est annulée.
+    // Un enregistrement DÉJÀ confirmé, dont le sélecteur de documents est ouvert, va à son terme : c'est ce
+    // sélecteur qui fait passer l'application en arrière-plan, et l'utilisateur a confirmé coffre ouvert.
+    LaunchedEffect(vaultHidden) {
+        if (vaultHidden) sortie.annuler()
+    }
     var detailsOpen by remember { mutableStateOf(false) }
     // v1.11.0 — Sujet 5 apparence : dialog ouvert depuis l'overflow menu.
     var appearanceOpen by remember { mutableStateOf(false) }
@@ -766,6 +784,7 @@ fun ThreadScreen(
                 // l'autre — convention iMessage).
                 onRemoveReaction = { msg -> if (msg.isIncoming) viewModel.setReaction(msg.id, null) },
                 onForward = { msg -> forwardingMessage = msg },
+                onSortirPieceJointe = { msg, geste -> sortie.demander(geste, msg.attachments, msg.date) },
                 onTranslate = { msg -> translateMessageExternal(msg) },
                 onCopy = { msg -> copyMessageBody(msg) },
                 onSelectText = { msg -> textSelectionTarget = msg },
@@ -998,6 +1017,9 @@ fun ThreadScreen(
     //      cleanly even if the user backs out of the dest screen.
     //   3. The caller's onForwardToConversation does pop+navigate so we don't stack a
     //      new thread on top of the source thread (cleaner back behaviour).
+    // 2026-11-30 — choisir la pièce jointe d'un message qui en a plusieurs ; confirmer une sortie du coffre.
+    FenetresDeSortie(sortie)
+
     forwardingMessage?.let { msg ->
         com.filestech.sms.ui.components.ForwardMessageSheet(
             currentConversationId = conversationId,
@@ -2216,6 +2238,8 @@ private class ThreadMessageItemActions(
     val onReact: (Long) -> Unit,
     val onRemoveReaction: (Message) -> Unit,
     val onForward: (Message) -> Unit,
+    /** 2026-11-30 — ouvrir, partager ou enregistrer les pièces jointes d'un message hors de SMS Tech. */
+    val onSortirPieceJointe: (Message, GesteDeSortie) -> Unit,
     val onTranslate: (Message) -> Unit,
     val onCopy: (Message) -> Unit,
     /** v1.28.6 — sélection libre d'un extrait (appui long sur la bulle, ou menu ⋮). */
@@ -2297,6 +2321,19 @@ private fun ThreadMessageItem(
         // toutes les parties d'un MMS, l'écran n'en montrait qu'une.
         val mediaAttachments = msg.attachments.filter { !it.isAudio }
         val mediaAttachment = mediaAttachments.firstOrNull()
+        // 2026-11-30 — le menu ⋮ d'une bulle à pièce jointe : ouvrir avec, partager, enregistrer. Gardé tant que le
+        // message ne change pas, pour ne pas recomposer le menu à chaque passage.
+        val actionsPieceJointe = remember(msg, actions) {
+            if (msg.attachments.isEmpty()) {
+                null
+            } else {
+                ActionsPieceJointe(
+                    onOuvrirAvec = { actions.onSortirPieceJointe(msg, GesteDeSortie.OUVRIR_AVEC) },
+                    onPartager = { actions.onSortirPieceJointe(msg, GesteDeSortie.PARTAGER) },
+                    onEnregistrer = { actions.onSortirPieceJointe(msg, GesteDeSortie.ENREGISTRER) },
+                )
+            }
+        }
         // v1.3.3 #7 — étiquette d'expéditeur uniquement sur la 1ʳᵉ bulle d'un burst (Solo ou First)
         // pour ne pas surcharger visuellement les suites consécutives du même expéditeur.
         val baseSenderLabel: String? = if (
@@ -2339,6 +2376,7 @@ private fun ThreadMessageItem(
                     showTimestamp = showTimestamp,
                     senderLabel = senderLabel,
                     actionHeure = actionHeure,
+                    actionsPieceJointe = actionsPieceJointe,
                 )
             }
             mediaAttachment != null -> {
@@ -2362,6 +2400,7 @@ private fun ThreadMessageItem(
                     repliedToPreview = repliedToPreview,
                     senderLabel = senderLabel,
                     actionHeure = actionHeure,
+                    actionsPieceJointe = actionsPieceJointe,
                 )
             }
             else -> {

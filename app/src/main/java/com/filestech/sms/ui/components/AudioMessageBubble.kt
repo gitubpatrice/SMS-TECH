@@ -89,6 +89,8 @@ fun AudioMessageBubble(
     senderLabel: String? = null,
     /** 2026-11-12 (issue #87) — l'heure et l'état à la demande, par le menu ⋮ seul : le toucher lance la lecture. */
     actionHeure: ActionHeure? = null,
+    /** 2026-11-30 — ouvrir le message vocal dans une autre application, le partager, l'enregistrer. */
+    actionsPieceJointe: ActionsPieceJointe? = null,
 ) {
     val isOut = message.isOutgoing
     val cs = MaterialTheme.colorScheme
@@ -155,6 +157,7 @@ fun AudioMessageBubble(
                 starred = message.starred,
                 onToggleStar = onToggleStar,
                 actionHeure = actionHeure,
+                actionsPieceJointe = actionsPieceJointe,
                 onDelete = onDelete,
             )
         }
@@ -320,6 +323,7 @@ fun AudioMessageBubble(
                 starred = message.starred,
                 onToggleStar = onToggleStar,
                 actionHeure = actionHeure,
+                actionsPieceJointe = actionsPieceJointe,
                 onDelete = onDelete,
             )
         }

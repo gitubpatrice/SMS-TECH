@@ -39,7 +39,7 @@ internal fun FenetrePdfPret(uri: Uri, pages: Int, onFermer: () -> Unit) {
             TextButton(onClick = {
                 onFermer()
                 lancer(context, intentionPartagerPdf(uri))
-            }) { Text(stringResource(R.string.pdf_action_share)) }
+            }) { Text(stringResource(R.string.action_share)) }
         },
     )
 }

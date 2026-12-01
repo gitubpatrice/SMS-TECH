@@ -2,14 +2,17 @@ package com.filestech.sms.ui.components
 
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.automirrored.outlined.Reply
 import androidx.compose.material.icons.automirrored.outlined.Send
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.EmojiEmotions
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.SelectAll
+import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material.icons.outlined.Translate
@@ -80,6 +83,11 @@ fun BubbleMenuTrigger(
     onToggleStar: (() -> Unit)? = null,
     /** 2026-11-12 (issue #87) — afficher ou masquer l'heure et l'état ; `null` quand ils s'affichent d'office. */
     actionHeure: ActionHeure? = null,
+    /**
+     * 2026-11-30 — ouvrir, partager ou enregistrer la pièce jointe ([SortieDesPiecesJointes]) ; `null` pour une
+     * bulle sans pièce jointe.
+     */
+    actionsPieceJointe: ActionsPieceJointe? = null,
 ) {
     var expanded by remember { mutableStateOf(false) }
     androidx.compose.foundation.layout.Box(modifier = modifier) {
@@ -150,6 +158,40 @@ fun BubbleMenuTrigger(
                     onClick = {
                         expanded = false
                         onForward()
+                    },
+                )
+            }
+            // 2026-11-30 — la pièce jointe hors de SMS Tech, dans le même groupe que Transférer : faire quelque
+            // chose de ce contenu, avant les actions propres au message.
+            if (actionsPieceJointe != null) {
+                DropdownMenuItem(
+                    leadingIcon = {
+                        Icon(imageVector = Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = null)
+                    },
+                    text = { Text(stringResource(R.string.image_viewer_open_with)) },
+                    onClick = {
+                        expanded = false
+                        actionsPieceJointe.onOuvrirAvec()
+                    },
+                )
+                DropdownMenuItem(
+                    leadingIcon = {
+                        Icon(imageVector = Icons.Outlined.Share, contentDescription = null)
+                    },
+                    text = { Text(stringResource(R.string.action_share)) },
+                    onClick = {
+                        expanded = false
+                        actionsPieceJointe.onPartager()
+                    },
+                )
+                DropdownMenuItem(
+                    leadingIcon = {
+                        Icon(imageVector = Icons.Outlined.Download, contentDescription = null)
+                    },
+                    text = { Text(stringResource(R.string.action_save)) },
+                    onClick = {
+                        expanded = false
+                        actionsPieceJointe.onEnregistrer()
                     },
                 )
             }
