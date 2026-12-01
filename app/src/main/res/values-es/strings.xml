@@ -179,7 +179,7 @@
 
     <!-- Thread -->
     <string name="thread_compose_placeholder">Escriba un mensaje…</string>
-    <string name="thread_segments_indicator">%1$d / %2$d • %3$d seg.</string>
+    <string name="thread_segments_indicator">%1$d / %2$d • %3$d SMS</string>
     <string name="thread_status_pending">Enviando…</string>
     <string name="thread_status_sent">Enviado</string>
     <string name="thread_status_delivered">Entregado</string>
@@ -346,15 +346,15 @@
     <string name="appearance_saved">Apariencia actualizada</string>
     <!-- v1.11.0 — Sujet 3 anti-smishing -->
     <string name="settings_smishing_detection">Detección de estafas (sin conexión)</string>
-    <string name="settings_smishing_detection_desc">Señala los SMS entrantes sospechosos (enlaces acortados, expresiones de urgencia, números de tarificación adicional, dominios que imitan a los verdaderos). Cubre Francia, Alemania, Italia, España, los Países Bajos, el Reino Unido e Irlanda. 100% local, sin nube. Puede producir falsos positivos. También avisa cuando un número desconocido dice ser un familiar con un número nuevo (con el permiso de Contactos). Con una SIM francesa, un SMS recibido se puede denunciar al 33700 desde su menú ⋮.</string>
+    <string name="settings_smishing_detection_desc">Señala los SMS entrantes sospechosos (enlaces acortados, expresiones de urgencia, números de tarificación adicional, dominios que imitan a los verdaderos). Cubre Francia, Alemania, Italia, España, los Países Bajos, Brasil, el Reino Unido e Irlanda. 100% local, sin nube. Puede producir falsos positivos. También avisa cuando un número desconocido dice ser un familiar con un número nuevo (con el permiso de Contactos). Con una SIM francesa, un SMS recibido se puede denunciar al 33700 desde su menú ⋮.</string>
     <string name="smishing_banner_title">⚠️ Posiblemente fraudulento</string>
     <string name="smishing_banner_subtitle">Toque para ver por qué</string>
     <string name="smishing_dialog_title">¿Por qué este aviso?</string>
     <string name="smishing_dialog_intro">SMS Tech ha detectado en este mensaje las siguientes señales sospechosas. No se ha enviado ningún contenido de SMS a ninguna parte — todo se calcula localmente.</string>
     <string name="smishing_reason_url_shortener">Enlace acortado (bit.ly, t.co, tinyurl…). Los acortadores pueden ocultar el destino real: compruébelo antes de tocar.</string>
     <string name="smishing_reason_urgency">Expresiones de urgencia o de presión (urgente, caduca, haga clic aquí…). Una táctica clásica de ingeniería social para provocar pánico.</string>
-    <string name="smishing_reason_premium">Número de tarificación adicional (3xxx o 0899 en Francia, 0900 en Alemania y los Países Bajos, 899 en Italia, 806 en España…). Llamar a estos números es caro y suele formar parte de una estafa.</string>
-    <string name="smishing_reason_typosquatting">Dominio que imita a uno verdadero (p. ej. «correros.es» en lugar de «correos.es»). Los sitios vigilados son los oficiales de Francia, Alemania, Italia, España, los Países Bajos, el Reino Unido e Irlanda. Escriba siempre a mano las direcciones oficiales.</string>
+    <string name="smishing_reason_premium">Número de tarificación adicional (0899 en Francia, 0900 en Alemania, los Países Bajos y Brasil, 899 en Italia, 806 en España…). Llamar a estos números es caro y suele formar parte de una estafa.</string>
+    <string name="smishing_reason_typosquatting">Dominio que imita a uno verdadero (p. ej. «correros.es» en lugar de «correos.es»). Los sitios vigilados son los oficiales de Francia, Alemania, Italia, España, los Países Bajos, Brasil, el Reino Unido e Irlanda. Escriba siempre a mano las direcciones oficiales.</string>
     <string name="smishing_dialog_dismiss">OK</string>
     <!-- v1.11.0 — Noms de couleurs de la palette d'apparence (a11y TalkBack) -->
     <string name="appearance_color_brand_blue">Azul de la marca (predeterminado)</string>
@@ -404,7 +404,7 @@
     <string name="backup_vault_pin_title">Se necesita el PIN de la caja fuerte</string>
     <string name="backup_vault_pin_body">Una copia de seguridad incluye su caja fuerte, por eso pide su PIN antes de crearse.</string>
     <string name="backup_vault_biometric_title">Para la copia se necesita el PIN de la caja fuerte</string>
-    <string name="backup_vault_biometric_body">Su caja fuerte está protegida solo con biometría, que no se puede solicitar desde esta pantalla. Establezca un PIN de la caja fuerte en Ajustes — Seguridad: la copia se lo pedirá aquí.</string>
+    <string name="backup_vault_biometric_body">Su caja fuerte está protegida solo con biometría, que no se puede solicitar desde esta pantalla. Establezca un PIN de la caja fuerte en Ajustes → Seguridad y privacidad: la copia se lo pedirá aquí.</string>
 
     <!-- Migration -->
     <string name="migration_title">Importar los SMS existentes</string>
@@ -1060,9 +1060,9 @@
     <string name="about_help_voice_step2">Hable y luego suelte para enviar (deslice a la izquierda para cancelar)</string>
     <string name="about_help_voice_step3">Límite de 120 s — más allá, la grabación se detiene sola</string>
     <string name="about_help_vault_title">Mover una conversación a la caja fuerte</string>
-    <string name="about_help_vault_step1">Mantenga pulsada la conversación en la lista → «Caja fuerte»</string>
+    <string name="about_help_vault_step1">Mantenga pulsada la conversación en la lista → «Mover a la caja fuerte»</string>
     <string name="about_help_vault_step2">Desbloqueo: PIN, frase de contraseña o biometría según su ajuste</string>
-    <string name="about_help_vault_step3">Ajustes → Seguridad para configurar la caja fuerte</string>
+    <string name="about_help_vault_step3">Ajustes → Seguridad y privacidad para configurar la caja fuerte</string>
     <string name="about_help_block_title">Bloquear un número</string>
     <string name="about_help_block_step1">En una conversación: menú ⋮ → Bloquear (= bloquea todos los números; la conversación se conserva, en la carpeta de conversaciones bloqueadas)</string>
     <string name="about_help_block_step2">Mantenga pulsada una conversación en la lista → Bloquear (conserva el historial)</string>

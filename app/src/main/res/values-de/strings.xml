@@ -339,15 +339,15 @@
     <string name="appearance_saved">Darstellung aktualisiert</string>
     <!-- v1.11.0 — Sujet 3 anti-smishing -->
     <string name="settings_smishing_detection">Betrugserkennung (offline)</string>
-    <string name="settings_smishing_detection_desc">Markiert verdächtige eingehende SMS (gekürzte Links, Dringlichkeitsformeln, Mehrwertnummern, täuschend ähnliche Domains). Abgedeckt sind Frankreich, Deutschland, Italien, Spanien, die Niederlande, das Vereinigte Königreich und Irland. 100 % lokal, keine Cloud. Fehlalarme sind möglich. Warnt auch, wenn eine unbekannte Nummer behauptet, eine nahestehende Person mit neuer Nummer zu sein (mit der Berechtigung Kontakte). Mit einer französischen SIM lässt sich eine empfangene SMS über ihr Menü ⋮ an 33700 melden.</string>
+    <string name="settings_smishing_detection_desc">Markiert verdächtige eingehende SMS (gekürzte Links, Dringlichkeitsformeln, Mehrwertnummern, täuschend ähnliche Domains). Abgedeckt sind Frankreich, Deutschland, Italien, Spanien, die Niederlande, Brasilien, das Vereinigte Königreich und Irland. 100 % lokal, keine Cloud. Fehlalarme sind möglich. Warnt auch, wenn eine unbekannte Nummer behauptet, eine nahestehende Person mit neuer Nummer zu sein (mit der Berechtigung Kontakte). Mit einer französischen SIM lässt sich eine empfangene SMS über ihr Menü ⋮ an 33700 melden.</string>
     <string name="smishing_banner_title">⚠️ Möglicherweise betrügerisch</string>
     <string name="smishing_banner_subtitle">Tippen, um den Grund zu sehen</string>
     <string name="smishing_dialog_title">Warum diese Warnung?</string>
     <string name="smishing_dialog_intro">SMS Tech hat in dieser Nachricht die folgenden verdächtigen Signale erkannt. Kein SMS-Inhalt wurde irgendwohin gesendet — alles wird lokal berechnet.</string>
     <string name="smishing_reason_url_shortener">Gekürzter Link (bit.ly, t.co, tinyurl…). Kurzlinks können das wahre Ziel verbergen — prüfen Sie es, bevor Sie tippen.</string>
     <string name="smishing_reason_urgency">Dringlichkeits- oder Druckformeln (dringend, läuft ab, hier klicken…). Eine gängige Social-Engineering-Taktik, um Panik auszulösen.</string>
-    <string name="smishing_reason_premium">Mehrwertdienst-Rufnummer (0900 in Deutschland und den Niederlanden, 3xxx oder 0899 in Frankreich, 899 in Italien, 806 in Spanien…). Anrufe bei diesen Nummern sind teuer und oft Teil eines Betrugs.</string>
-    <string name="smishing_reason_typosquatting">Täuschend ähnliche Domain (z. B. „e1ster.de“ statt „elster.de“). Überwacht werden die offiziellen Seiten Frankreichs, Deutschlands, Italiens, Spaniens, der Niederlande, des Vereinigten Königreichs und Irlands. Geben Sie offizielle Adressen immer von Hand ein.</string>
+    <string name="smishing_reason_premium">Mehrwertdienst-Rufnummer (0900 in Deutschland, den Niederlanden und Brasilien, 0899 in Frankreich, 899 in Italien, 806 in Spanien…). Anrufe bei diesen Nummern sind teuer und oft Teil eines Betrugs.</string>
+    <string name="smishing_reason_typosquatting">Täuschend ähnliche Domain (z. B. „e1ster.de“ statt „elster.de“). Überwacht werden die offiziellen Seiten Frankreichs, Deutschlands, Italiens, Spaniens, der Niederlande, Brasiliens, des Vereinigten Königreichs und Irlands. Geben Sie offizielle Adressen immer von Hand ein.</string>
     <string name="smishing_dialog_dismiss">OK</string>
     <!-- v1.11.0 — Noms de couleurs de la palette d'apparence (a11y TalkBack) -->
     <string name="appearance_color_brand_blue">Markenblau (Standard)</string>
@@ -398,7 +398,7 @@
     <string name="backup_vault_pin_title">Tresor-PIN erforderlich</string>
     <string name="backup_vault_pin_body">Eine Sicherung schließt Ihren Tresor ein und fragt deshalb vor dem Erstellen nach der Tresor-PIN.</string>
     <string name="backup_vault_biometric_title">Tresor-PIN für die Sicherung erforderlich</string>
-    <string name="backup_vault_biometric_body">Ihr Tresor ist nur durch Biometrie geschützt, die von diesem Bildschirm aus nicht angefordert werden kann. Legen Sie unter Einstellungen — Sicherheit eine Tresor-PIN fest, dann fragt die Sicherung hier danach.</string>
+    <string name="backup_vault_biometric_body">Ihr Tresor ist nur durch Biometrie geschützt, die von diesem Bildschirm aus nicht angefordert werden kann. Legen Sie unter Einstellungen → Sicherheit &amp; Privatsphäre eine Tresor-PIN fest, dann fragt die Sicherung hier danach.</string>
 
     <!-- Migration -->
     <string name="migration_title">Vorhandene SMS importieren</string>
@@ -1044,9 +1044,9 @@
     <string name="about_help_voice_step2">Sprechen, dann loslassen zum Senden (nach links ziehen = abbrechen)</string>
     <string name="about_help_voice_step3">Grenze 120 s — die Aufnahme stoppt darüber hinaus automatisch</string>
     <string name="about_help_vault_title">Eine Unterhaltung in den Tresor verschieben</string>
-    <string name="about_help_vault_step1">Die Unterhaltung in der Liste lange drücken → \"Tresor\"</string>
+    <string name="about_help_vault_step1">Die Unterhaltung in der Liste lange drücken → \"In den Tresor verschieben\"</string>
     <string name="about_help_vault_step2">Entsperren: PIN, Passwort oder Biometrie, je nach Ihrer Einstellung</string>
-    <string name="about_help_vault_step3">Einstellungen → Sicherheit, um den Tresor einzurichten</string>
+    <string name="about_help_vault_step3">Einstellungen → Sicherheit &amp; Privatsphäre, um den Tresor einzurichten</string>
     <string name="about_help_block_title">Eine Nummer blockieren</string>
     <string name="about_help_block_step1">In einer Unterhaltung: Menü ⋮ → Blockieren (= blockiert alle Nummern; die Unterhaltung bleibt erhalten, im Ordner der blockierten Unterhaltungen)</string>
     <string name="about_help_block_step2">Eine Unterhaltung in der Liste lange drücken → Blockieren (behält den Verlauf)</string>

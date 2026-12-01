@@ -15,11 +15,11 @@ SMS Tech is an ad-free, tracker-free SMS / MMS app for Android. It replaces the 
 <li>OS-wide blocked numbers — at first launch, SMS Tech mirrors the system blocklist (Phone app, Samsung Messages) and retroactively deletes the conversations that match; a conversation you block moves to its own folder</li>
 <li>Attachment picker — Photo, Video, File, Contact card. Photos are automatically re-encoded as JPEG to fit MMS carrier caps. Tap a photo to view it in the app (zoom, animated GIFs)</li>
 <li>Full-text search across every conversation, with FTS4 indexing</li>
-<li>Export a conversation as a PDF for archival</li>
+<li>Export a conversation as a PDF</li>
 <li>Encrypted local backup using a passphrase distinct from your unlock PIN</li>
-<li>Themes — Light / Dark / AMOLED / "Dark Tech" slate-blue accent</li>
-<li>English, French, German, Italian, Spanish and Dutch UI</li>
-<li>Confirmation toggle in Settings → Send → "Confirm before send" requires a confirmation dialog before any SMS, MMS or attachment is dispatched</li>
+<li>Themes — Light / Dark / AMOLED / "Dark Tech"</li>
+<li>English, French, German, Italian, Spanish, Dutch and Brazilian Portuguese UI</li>
+<li>Confirmation toggle in Settings → Sending → "Confirm before sending" requires a confirmation dialog before any SMS, MMS or attachment is dispatched</li>
 </ul>
 
 <b>Privacy</b>

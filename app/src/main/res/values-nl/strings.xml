@@ -343,15 +343,15 @@
     <string name="appearance_saved">Uiterlijk bijgewerkt</string>
     <!-- v1.11.0 — Sujet 3 anti-smishing -->
     <string name="settings_smishing_detection">Detectie van oplichting (offline)</string>
-    <string name="settings_smishing_detection_desc">Markeert verdachte binnenkomende sms\'jes (verkorte URL\'s, dwingende bewoordingen, betaalnummers, nagemaakte domeinnamen). Werkt voor Nederland, Frankrijk, Duitsland, Italië, Spanje, het Verenigd Koninkrijk en Ierland. 100% lokaal, geen cloud. Kan vals alarm geven. Waarschuwt ook als een onbekend nummer zegt een dierbare met een nieuw nummer te zijn (met de machtiging Contacten). Met een Franse simkaart kunt u een ontvangen sms via het menu ⋮ melden bij 33700.</string>
+    <string name="settings_smishing_detection_desc">Markeert verdachte binnenkomende sms\'jes (verkorte URL\'s, dwingende bewoordingen, betaalnummers, nagemaakte domeinnamen). Werkt voor Nederland, Frankrijk, Duitsland, Italië, Spanje, Brazilië, het Verenigd Koninkrijk en Ierland. 100% lokaal, geen cloud. Kan vals alarm geven. Waarschuwt ook als een onbekend nummer zegt een dierbare met een nieuw nummer te zijn (met de machtiging Contacten). Met een Franse simkaart kunt u een ontvangen sms via het menu ⋮ melden bij 33700.</string>
     <string name="smishing_banner_title">⚠️ Mogelijk frauduleus</string>
     <string name="smishing_banner_subtitle">Tik om te zien waarom</string>
     <string name="smishing_dialog_title">Waarom deze waarschuwing?</string>
     <string name="smishing_dialog_intro">SMS Tech heeft de volgende verdachte signalen in dit bericht gevonden. Er is geen sms-inhoud ergens naartoe verzonden — alles wordt lokaal berekend.</string>
     <string name="smishing_reason_url_shortener">Verkorte URL (bit.ly, t.co, tinyurl…). Linkverkorters kunnen de echte bestemming verbergen — controleer dit voordat u tikt.</string>
     <string name="smishing_reason_urgency">Urgente of dwingende bewoordingen (dringend, verloopt, klik hier…). Een veelgebruikte truc van social engineering om paniek te veroorzaken.</string>
-    <string name="smishing_reason_premium">Betaalnummer (3xxx of 0899 in Frankrijk, 0900 in Nederland en Duitsland, 899 in Italië, 806 in Spanje…). Bellen naar deze nummers is duur en maakt vaak deel uit van oplichting.</string>
-    <string name="smishing_reason_typosquatting">Nagemaakte domeinnaam (bijv. “paypa1.com” in plaats van “paypal.com”). De bewaakte sites zijn de officiële sites van Nederland, Frankrijk, Duitsland, Italië, Spanje, het Verenigd Koninkrijk en Ierland. Typ officiële adressen altijd zelf in.</string>
+    <string name="smishing_reason_premium">Betaalnummer (0899 in Frankrijk, 0900 in Nederland, Duitsland en Brazilië, 899 in Italië, 806 in Spanje…). Bellen naar deze nummers is duur en maakt vaak deel uit van oplichting.</string>
+    <string name="smishing_reason_typosquatting">Nagemaakte domeinnaam (bijv. “paypa1.com” in plaats van “paypal.com”). De bewaakte sites zijn de officiële sites van Nederland, Frankrijk, Duitsland, Italië, Spanje, Brazilië, het Verenigd Koninkrijk en Ierland. Typ officiële adressen altijd zelf in.</string>
     <string name="smishing_dialog_dismiss">OK</string>
     <!-- v1.11.0 — Noms de couleurs de la palette d'apparence (a11y TalkBack) -->
     <string name="appearance_color_brand_blue">Merkblauw (standaard)</string>
@@ -401,7 +401,7 @@
     <string name="backup_vault_pin_title">Kluis-PIN vereist</string>
     <string name="backup_vault_pin_body">Een back-up bevat uw kluis, daarom wordt om de kluis-PIN gevraagd voordat deze wordt gemaakt.</string>
     <string name="backup_vault_biometric_title">Kluis-PIN vereist voor back-up</string>
-    <string name="backup_vault_biometric_body">Uw kluis is alleen beveiligd met biometrie, en daar kan op dit scherm niet om worden gevraagd. Stel een kluis-PIN in via Instellingen — Beveiliging; de back-up vraagt er dan hier om.</string>
+    <string name="backup_vault_biometric_body">Uw kluis is alleen beveiligd met biometrie, en daar kan op dit scherm niet om worden gevraagd. Stel een kluis-PIN in via Instellingen → Beveiliging &amp; privacy; de back-up vraagt er dan hier om.</string>
 
     <!-- Migration -->
     <string name="migration_title">Bestaande sms\'jes importeren</string>
@@ -1056,9 +1056,9 @@
     <string name="about_help_voice_step2">Spreek en laat dan los om te verzenden (naar links schuiven = annuleren)</string>
     <string name="about_help_voice_step3">Maximaal 120 s — daarna stopt de opname automatisch</string>
     <string name="about_help_vault_title">Een gesprek naar de kluis verplaatsen</string>
-    <string name="about_help_vault_step1">Houd het gesprek in de lijst ingedrukt → “Kluis”</string>
+    <string name="about_help_vault_step1">Houd het gesprek in de lijst ingedrukt → “Naar kluis verplaatsen”</string>
     <string name="about_help_vault_step2">Ontgrendelen: PIN, wachtwoordzin of biometrie, afhankelijk van uw instelling</string>
-    <string name="about_help_vault_step3">Instellingen → Beveiliging om de kluis in te stellen</string>
+    <string name="about_help_vault_step3">Instellingen → Beveiliging &amp; privacy om de kluis in te stellen</string>
     <string name="about_help_block_title">Een nummer blokkeren</string>
     <string name="about_help_block_step1">In een gesprek: menu ⋮ → Blokkeren (= blokkeert alle nummers; het gesprek blijft bewaard, in de map met geblokkeerde gesprekken)</string>
     <string name="about_help_block_step2">Houd een gesprek in de lijst ingedrukt → Blokkeren (de geschiedenis blijft bewaard)</string>

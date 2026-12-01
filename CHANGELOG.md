@@ -56,9 +56,51 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
   (blocked account, expiring DigiD or bank card, suspicious transaction, undelivered parcel) and the official
   domains of the Dutch tax office, DigiD, CJIB, PostNL, Rabobank and ABN AMRO. The privacy policy and the terms
   open in English for Dutch readers. New store listing `nl-NL`.
+- **Brazilian Portuguese.** A seventh language, and the last one planned: written by the maintainer with
+  machine assistance, not yet reviewed by a native speaker (the store listing and TRANSLATING.md say so). "Você"
+  on screen and in the safety SMS, the register of Brazilian software. A phone set to Portuguese from Portugal
+  gets it too (Android 7 and later serve the closest Portuguese). The safety SMS stay within two SMS segments,
+  now measured for every delay the Safety call can be set to (1 hour, 23 hours, 30 days), not only the default.
+  The scam detector learns Brazilian scam wording (blocked account or card, irregular CPF, suspended benefit,
+  taxed parcel, expiring points or token) and the official domains of Bradesco, Itaú, Nubank, Caixa, Serasa,
+  Mercado Livre, Santander and the DETRAN; `correios-…` and `inss-…` domains count as impersonation, as
+  `ameli-…` does. Brazil's 0900 premium numbers were already caught. An adversarial audit of this widening built
+  32 legitimate SMS that it turned red; 21 are fixed and kept as tests: a bank's name is compared without its
+  generic "bank" (C6 Bank, Webank, SNS Bank or Pibank no longer pass for Nubank on their own fraud alerts), the
+  path of a link is no longer read as a domain (a news article about the Correios scam), "último aviso" stays out
+  (the ordinary wording of a bill reminder, in Portuguese and Spanish). Five more go with the fixes below (short
+  numbers, "penúltima chance", the Google Maps link). The six that remain, a promotion or expiring points with a
+  shortened link, are the same trade-off as "dernière chance" or "last chance" with a shortened link in the other
+  languages. The privacy policy and the terms open in English for Brazilian readers. New store listing `pt-BR`.
 
 ### Fixed
 
+- **Real SMS from public services and verification codes shown as scams.** Any number from 3200 to 3699 counted as a
+  French premium-rate short number. These four-digit numbers are, per ARCEP decision 2021-0532, general-purpose
+  short numbers: ordinary call rate, a service surcharge capped at €0.667 a minute and often none. Public services
+  live there (3646 Assurance Maladie, 3230 Caf, 3631 La Poste, 3639 La Banque Postale, 3635 SNCF, 3624 SOS
+  Médecins), and their real SMS got the red banner ("… expires on 31/12, call 3646"). So did verification codes —
+  one four-digit code in twenty falls in that range, and "it expires in 10 minutes" supplied the second clue, in
+  French, English, German and Dutch —, addresses ("au 3450, rue Drummond"), extensions and postcodes (all
+  measured). Requiring a word such as "call" before the number did not close the public services, so the rule is
+  removed. The premium ranges where call-back fraud concentrates stay: 0899, 081x, 082x, 089x in France, 0900 in
+  Germany, the Netherlands and Brazil, 899 in Italy, 80x and 90x in Spain. What is lost: a scam asking to call
+  back a surcharged 3xxx number, which pays little since the surcharge is capped. The question was put to GPT and
+  Gemini, checked against the ARCEP decision, and measured here.
+- **"Second-to-last chance" counted as "last chance"**, in every language: "avant-dernière chance", "vorletzte
+  Chance", "voorlaatste kans", "penultima possibilità", "penúltima oportunidad", "penúltima chance", and "avant
+  dernière chance" written with a space. "Allerletzte Chance" and "allerlaatste kans" still count: they strengthen the
+  last chance. A Google Maps location link (`maps.app.goo.gl`, and the older `goo.gl/maps/…`) no longer counts as a
+  shortened link: it leads only to Google Maps.
+- **Help and backup texts named menu entries that do not exist**, in every language. The help told to long-press a
+  conversation and choose "Vault", then go to Settings → Security; the entries are "Move to vault" and "Security &
+  privacy". The backup's message about a biometrics-only vault said the same. The English store listing quoted
+  Settings → Send → "Confirm before send"; it is Sending → "Confirm before sending". The Spanish character counter
+  wrote "seg." for SMS segments, which reads as seconds in Spanish; it now says "SMS".
+- **Scam warnings on ordinary SMS, made visible by Portuguese.** "expire" was looked for inside words, so the
+  Portuguese "antes que expirem" (before they expire) counted as urgency; it is now a whole word ("expired"
+  included). A phone number written with a dot ("Ligue 4004.3535") was read as the French premium short number
+  3535. The Portuguese bank Crédito Agrícola was two letters from Crédit Agricole and passed for an impersonation.
 - **"Copy the code" refused in silence.** Tapped from the lock screen while the phone stayed locked, it copied
   nothing and said nothing, where Reply and Mark as read already repost their notification with a line saying why.
   It now says "Unlock your phone to copy the code". Its other refusals stay silent on purpose: in the decoy session,

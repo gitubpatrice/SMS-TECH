@@ -43,8 +43,8 @@ Releases: [GitHub Releases](https://github.com/gitubpatrice/SMS-TECH/releases/la
 - Full-text search (FTS4), **PDF export** of a conversation, scheduled sending (WorkManager).
 - Manual backup &amp; restore in `.smsbk` (AES-256-GCM + PBKDF2). Attachments are not part of the
   backup.
-- Six languages: English, French, German, Italian, Spanish and Dutch — including every SMS the app
-  sends on your behalf. Pick one per app on Android 13 and later, or follow the system.
+- Seven languages: English, French, German, Italian, Spanish, Dutch and Brazilian Portuguese —
+  including every SMS the app sends on your behalf. Pick one per app on Android 13 and later, or follow the system.
 - F-Droid friendly: no Google libraries, no proprietary blobs, reproducible build.
 
 ## 🔐 Privacy

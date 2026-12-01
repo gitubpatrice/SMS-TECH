@@ -15,10 +15,10 @@ SMS Tech est une application SMS / MMS pour Android, sans publicité ni traceur.
 <li>Numéros bloqués au niveau système — au premier lancement, SMS Tech importe la liste des numéros bloqués (app Téléphone, Samsung Messages) et supprime rétroactivement les conversations correspondantes ; une conversation que vous bloquez passe dans son propre dossier</li>
 <li>Sélecteur de pièce jointe — Photo, Vidéo, Fichier, Carte de contact. Les photos sont automatiquement ré-encodées en JPEG pour passer sous les limites MMS opérateur. Touchez une photo pour l'afficher dans l'app (zoom, GIF animés)</li>
 <li>Recherche plein texte (FTS4) sur toutes vos conversations</li>
-<li>Export d'une conversation en PDF pour archive</li>
+<li>Export d'une conversation en PDF</li>
 <li>Sauvegarde locale chiffrée avec une passphrase distincte du PIN</li>
-<li>Thèmes — Clair / Sombre / AMOLED / "Dark Tech" ardoise bleutée</li>
-<li>Interface en anglais, en français, en allemand, en italien, en espagnol et en néerlandais</li>
+<li>Thèmes — Clair / Sombre / AMOLED / "Dark Tech"</li>
+<li>Interface en anglais, en français, en allemand, en italien, en espagnol, en néerlandais et en portugais du Brésil</li>
 <li>Option dans Réglages → Envoi → "Confirmer avant envoi" pour exiger une confirmation avant tout SMS, MMS ou pièce jointe</li>
 </ul>
 

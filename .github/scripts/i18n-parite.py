@@ -118,11 +118,38 @@ def langues_declarees_locales_config():
         return set()
     racine = ET.parse(LOCALES_CONFIG).getroot()
     android = "{http://schemas.android.com/apk/res/android}name"
-    return {e.get(android) for e in racine.findall("locale")}
+    noms = [e.get(android) for e in racine.findall("locale")]
+    for nom in noms:
+        if FORME_DE_DOSSIER.match(nom or ""):
+            echec("locales_config.xml",
+                  "%s est la forme d'un dossier values- : ecrire la forme BCP-47 %s, sinon "
+                  "Android lit une langue SANS region et le selecteur ne propose pas la bonne"
+                  % (nom, nom.replace("-r", "-")))
+    return {depuis_bcp47(n) for n in noms}
+
+
+# `pt-rBR` : la forme des dossiers `values-` et de localeFilters, jamais celle d'une liste BCP-47.
+FORME_DE_DOSSIER = re.compile(r"^[a-z]{2,3}-r[A-Z]{2}$")
+
+
+def depuis_bcp47(code):
+    """pt-BR -> pt-rBR : la forme BCP-47 de locales_config.xml et de `Locale.forLanguageTag`,
+    ramenee a celle des dossiers `values-` et de localeFilters.
+
+    2026-12-01 (portugais du Bresil) — locales_config.xml EXIGE la forme BCP-47 (`pt-BR`,
+    comme Agenda Tech) ; la forme de dossier `pt-rBR` y serait lue par Android comme une
+    langue sans region. Et le test des SMS passe chaque code a `Locale.forLanguageTag`, qui
+    lit `pt-rBR` comme du portugais SANS region : il mesurerait alors un repli, pas le
+    portugais du Bresil. Les deux listes ecrivent donc `pt-BR`, et ce controle les compare
+    aux dossiers apres cette conversion.
+    """
+    m = re.match(r"^([a-z]{2,3})-([A-Z]{2})$", code or "")
+    return "%s-r%s" % (m.group(1), m.group(2)) if m else code
 
 
 def etiquette(dossier):
-    """values-pt-rBR -> pt-rBR, la forme qu'attendent localeFilters et locales_config."""
+    """values-pt-rBR -> pt-rBR, la forme de localeFilters (et celle des deux autres listes une
+    fois passees par [depuis_bcp47])."""
     return dossier[len("values-"):]
 
 
@@ -146,7 +173,14 @@ def verifier_test_des_sms(traduites):
     if not m:
         echec("SafetyMessageTextsTest", "liste LANGUES introuvable - le controle serait aveugle")
         return
-    listees = set(re.findall(r'"([^"]+)"', m.group(1)))
+    codes = re.findall(r'"([^"]+)"', m.group(1))
+    for code in codes:
+        if FORME_DE_DOSSIER.match(code):
+            echec("SafetyMessageTextsTest",
+                  "%s dans LANGUES : `Locale.forLanguageTag` le lit comme une langue SANS region, "
+                  "et le test mesurerait un repli en croyant mesurer %s ; ecrire %s"
+                  % (code, code, code.replace("-r", "-")))
+    listees = {depuis_bcp47(c) for c in codes}
     for lg in sorted(traduites - listees):
         echec("SafetyMessageTextsTest",
               "langue %s absente de LANGUES : ses corps de SMS d'urgence et de Safety Call "
@@ -168,6 +202,9 @@ QUANTITES_CLDR = {
     "it": {"one", "many", "other"},
     "es": {"one", "many", "other"},
     "nl": {"one", "other"},
+    # CLDR : `one` couvre 0 ET 1 en portugais du Bresil (« 0 mensagem »), `many` les grands
+    # nombres ronds (« 1 milhao de »).
+    "pt-rBR": {"one", "many", "other"},
 }
 
 PLAFONDS_FASTLANE = {

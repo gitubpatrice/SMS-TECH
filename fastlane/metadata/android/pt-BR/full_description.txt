@@ -1,0 +1,39 @@
+O SMS Tech é um app de SMS / MMS para Android, sem anúncios e sem rastreadores. Ele substitui o app de mensagens de fábrica e mantém cada mensagem no seu aparelho — sem nuvem, sem análise de uso, sem SDK de terceiros enviando seus dados para fora.
+
+<b>Recursos</b>
+
+<ul>
+<li>SMS e MMS — suporte completo como app de SMS padrão, do Android 8 (API 26) ao 15+</li>
+<li>Mensagens de voz — gravação aperte e fale, enviada como MMS de verdade, limitada a 120 s / 280 KB para que todas as operadoras a aceitem</li>
+<li>Cofre criptografado — esconda conversas sensíveis atrás do SQLCipher, com a chave protegida pelo Keystore do Android. Ative “Bloquear o Cofre ao sair” para bloqueá-lo sempre que o app for para segundo plano</li>
+<li>PIN de disfarce — um segundo PIN que abre o app no modo disfarce, em que o Cofre fica invisível e inacessível</li>
+<li>Modo de emergência — mantenha o botão pressionado por 3 s para enviar um SMS de alerta aos seus contatos do Safety call, com uma única localização GPS se você tiver permitido a localização; sem essa permissão, o SMS sai mesmo assim, só que sem coordenadas. Acesso rápido aos números de emergência do país em que o seu celular está conectado e atalhos na notificação da tela de bloqueio. Os números de emergência abrem no app Telefone, prontos para ligar: o Android só permite que ele ligue diretamente para eles</li>
+<li>Desbloqueio biométrico — impressão digital ou rosto, com um PIN de reserva que você mesmo define</li>
+<li>Resposta contextual — toque e segure uma mensagem, escolha “Responder”, e o campo de texto mostra uma minicitação: o destinatário vê a que você está respondendo</li>
+<li>Tradução delegada — toque e segure uma mensagem e escolha “Traduzir” para passar o texto ao app de tradução instalado (Google Tradutor, DeepL, Aves Translate…) por meio de um Intent do sistema. Nenhum modelo de tradução vem incluído, e o próprio SMS Tech não envia nada</li>
+<li>Mensagens agendadas — escreva um SMS, escolha uma data e uma hora, e ele é enviado nesse momento, mesmo com o app fechado</li>
+<li>Números bloqueados em todo o sistema — na primeira abertura, o SMS Tech espelha a lista de bloqueio do sistema (app Telefone, Samsung Messages) e exclui retroativamente as conversas correspondentes; uma conversa que você bloqueia vai para uma pasta própria</li>
+<li>Anexos — Foto, Vídeo, Arquivo, Contato. As fotos são recodificadas automaticamente em JPEG para caber nos limites de MMS das operadoras. Toque em uma foto para vê-la no app (zoom, GIFs animados)</li>
+<li>Busca de texto completo em todas as conversas, com indexação FTS4</li>
+<li>Exportação de uma conversa em PDF</li>
+<li>Backup local criptografado com uma frase-senha diferente do PIN de desbloqueio</li>
+<li>Temas — Claro / Escuro / AMOLED / “Dark Tech”</li>
+<li>Interface em inglês, francês, alemão, italiano, espanhol, holandês e português do Brasil</li>
+<li>Configurações → Envio → “Confirmar antes de enviar”: nenhum SMS, MMS ou anexo sai sem a sua confirmação</li>
+</ul>
+
+<b>Privacidade</b>
+
+<ul>
+<li>Sem análise de uso, sem relatórios de falhas, sem SDK de rastreamento de terceiros</li>
+<li>Sem acesso à rede: o SMS Tech não tem a permissão de Internet; os MMS são transportados pelo próprio serviço de MMS do Android. Nada além das suas mensagens sai do celular</li>
+<li>As permissões de localização e de chamada servem apenas ao modo de emergência. As duas são opcionais, nunca são usadas em segundo plano, e o app funciona sem elas</li>
+<li>Licença Apache 2.0 — código-fonte em https://github.com/gitubpatrice/SMS-TECH</li>
+<li>Modelo de segurança documentado em https://github.com/gitubpatrice/SMS-TECH/blob/main/SECURITY.md</li>
+</ul>
+
+<b>Sobre a tradução em português do Brasil</b>
+
+Feita pelo mantenedor com a ajuda de ferramentas automáticas, não revisada por um falante nativo. Algo soa estranho? https://github.com/gitubpatrice/SMS-TECH/issues
+
+Página do projeto: https://files-tech.com/sms-tech.php

@@ -15,10 +15,10 @@ SMS Tech is een sms/mms-app voor Android zonder advertenties en zonder trackers.
 <li>Systeembrede geblokkeerde nummers — bij de eerste start neemt SMS Tech de blokkeerlijst van het systeem over (app Telefoon, Samsung Messages) en verwijdert de bijbehorende gesprekken; een gesprek dat u blokkeert, krijgt een eigen map</li>
 <li>Bijlagen — Foto, Video, Bestand, Contact. Foto's worden automatisch als JPEG gecodeerd om binnen de MMS-limieten van providers te blijven. Tik op een foto om hem in de app te bekijken (zoomen, geanimeerde GIF's)</li>
 <li>Volledige tekstzoekfunctie in alle gesprekken, met FTS4-index</li>
-<li>Een gesprek als PDF exporteren om te bewaren</li>
+<li>Een gesprek als PDF exporteren</li>
 <li>Versleutelde lokale back-up met een wachtwoordzin die losstaat van uw ontgrendel-PIN</li>
-<li>Thema's — Licht / Donker / AMOLED / "Dark Tech" met leisteenblauw accent</li>
-<li>Interface in het Engels, Frans, Duits, Italiaans, Spaans en Nederlands</li>
+<li>Thema's — Licht / Donker / AMOLED / "Dark Tech"</li>
+<li>Interface in het Engels, Frans, Duits, Italiaans, Spaans, Nederlands en Braziliaans-Portugees</li>
 <li>Met de optie Instellingen → Verzenden → "Bevestigen vóór verzenden" vraagt de app om bevestiging voordat een sms, MMS of bijlage wordt verzonden</li>
 </ul>
 

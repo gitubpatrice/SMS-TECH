@@ -1,0 +1,1287 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="pt-rBR">
+    <!-- Core -->
+    <string name="app_name">SMS Tech</string>
+
+    <!-- v1.3.7 — First-launch splash screen (animated logo + tagline). -->
+    <string name="splash_tagline">O app que não lê suas mensagens e respeita sua privacidade.</string>
+    <string name="splash_logo_content_description">Logotipo do SMS Tech</string>
+    <string name="splash_skip_hint">Toque na tela para continuar</string>
+    <string name="splash_skip_label">Pular a abertura</string>
+
+    <!-- v1.3.10 — Foreground KeepAliveService (opt-in mode for aggressive OEM ROMs). -->
+    <string name="keep_alive_notification_title">SMS Tech está ativo</string>
+    <string name="keep_alive_notification_text">Necessário para receber SMS / MMS de forma confiável no seu celular.</string>
+    <string name="settings_keep_alive_title">Modo resistente (Xiaomi / Huawei…)</string>
+    <string name="settings_keep_alive_desc">Mantém o SMS Tech ativo em segundo plano por meio de uma notificação permanente na barra de status (exigência do Android para qualquer serviço em primeiro plano: ela não pode ser dispensada enquanto a opção estiver ativada). Útil em ROMs agressivas (Xiaomi MIUI/HyperOS, Huawei EMUI/HarmonyOS, Honor MagicOS, Oppo/Realme/OnePlus ColorOS, Vivo/iQOO FunTouch, Meizu Flyme, ASUS Zen UI), que, sem isso, encerram os apps de SMS de terceiros e bloqueiam MMS e notificações. Inútil em Pixel, Samsung Galaxy, Sony, Fairphone, Motorola, Nokia, Nothing Phone: nesses aparelhos, deixe desativado.</string>
+
+
+    <!-- Common -->
+    <string name="action_send">Enviar</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_confirm">Confirmar</string>
+    <string name="action_save">Salvar</string>
+    <string name="action_delete">Excluir</string>
+    <string name="action_archive">Arquivar</string>
+    <string name="action_unarchive">Desarquivar</string>
+    <string name="action_pin">Fixar</string>
+    <string name="action_unpin">Desafixar</string>
+    <string name="action_mute">Silenciar</string>
+    <string name="action_unmute">Ativar o som</string>
+    <string name="action_block">Bloquear</string>
+    <string name="action_unblock">Desbloquear</string>
+    <string name="action_more">Mais</string>
+    <string name="action_message_actions">Ações da mensagem</string>
+    <string name="action_reply">Responder</string>
+    <string name="action_translate">Traduzir</string>
+    <!-- v1.3.11 (F3) — `action_copy` / `action_forward` already defined below (line 91-92);
+         only the toast string is new. -->
+    <string name="toast_copied">Mensagem copiada</string>
+    <!-- v1.3.11 (F4) — phone number actions dialog -->
+    <string name="phone_action_subtitle">Escolha uma ação para este número de telefone.</string>
+    <string name="phone_action_call">Ligar</string>
+    <string name="phone_action_add_contact">Adicionar aos contatos</string>
+    <string name="phone_action_no_dialer">Nenhum app de telefone disponível neste dispositivo.</string>
+    <string name="phone_action_no_contacts">Nenhum app de Contatos disponível neste dispositivo.</string>
+    <!-- v1.3.11 (F5) — forward sheet -->
+    <string name="forward_sheet_title">Encaminhar para…</string>
+    <string name="forward_search_placeholder">Pesquisar uma conversa</string>
+    <string name="forward_new_contact">Novo destinatário</string>
+    <string name="forward_existing_conversation">Conversas existentes</string>
+    <string name="forward_no_conversation">Nenhuma outra conversa para a qual encaminhar.</string>
+    <string name="thread_reply_deleted">Mensagem original excluída</string>
+    <string name="action_cancel_reply">Cancelar resposta</string>
+    <string name="chat_you">Você</string>
+    <string name="attach_photo">Foto</string>
+    <string name="attach_video">Vídeo</string>
+    <string name="attach_file">Arquivo</string>
+    <string name="attach_contact">Contato</string>
+    <string name="attach_sheet_title">Adicionar à sua mensagem</string>
+    <string name="attach_sheet_subtitle">Enviado como MMS</string>
+    <string name="voice_confirm_title">Enviar esta mensagem de voz?</string>
+    <string name="voice_confirm_body">A gravação será enviada ao destinatário como MMS.</string>
+    <plurals name="thread_confirm_attachments_body">
+        <item quantity="one">%1$d anexo será enviado como MMS.</item>
+        <item quantity="many">%1$d anexos serão enviados em um único MMS.</item>
+        <item quantity="other">%1$d anexos serão enviados em um único MMS.</item>
+    </plurals>
+    <string name="settings_app_lock">Bloqueio do app</string>
+    <string name="lock_mode_off">Nenhum</string>
+    <string name="lock_mode_pin">PIN</string>
+    <string name="pin_setup_title">Definir um PIN</string>
+    <string name="pin_setup_field">PIN (de 4 a 12 dígitos)</string>
+    <string name="pin_setup_confirm">Confirmar PIN</string>
+    <string name="pin_setup_mismatch">Os PINs não coincidem</string>
+    <string name="pin_setup_too_short">Mínimo de 4 dígitos</string>
+    <string name="pin_setup_digits_only">Somente dígitos</string>
+    <string name="lock_mode_dialog_title">Escolher o modo de bloqueio</string>
+    <string name="conversation_actions_title">Ações da conversa</string>
+    <!-- v1.25.3 — blocking no longer deletes anything. The dialog used to promise blocking only
+         while the action ALSO wiped the conversation from Room and from the system SMS database;
+         the deletion has been removed rather than merely documented. -->
+    <string name="conversation_block_confirm_title">Bloquear esta conversa?</string>
+    <string name="conversation_block_confirm_body">Todos os números desta conversa serão bloqueados. A conversa vai para a pasta de conversas bloqueadas (ícone no topo da lista principal), e nada é excluído. Você pode desbloqueá-la a qualquer momento.</string>
+    <!-- 2026-11-06 — blocked conversations now have their own folder (icon next to the vault); the "Blocked" header at the bottom of the list is gone. -->
+    <string name="conversations_blocked_title">Conversas bloqueadas</string>
+    <string name="conversations_blocked_empty">Nenhuma conversa bloqueada.</string>
+    <string name="conversations_blocked_info">As novas mensagens destes números são excluídas assim que chegam. Aqui ficam apenas as mensagens de antes do bloqueio.</string>
+    <string name="conversations_section_messages">Mensagens</string>
+    <string name="conversation_blocked_label">Bloqueada</string>
+    <string name="settings_purge_blocked">Excluir as conversas bloqueadas</string>
+    <string name="settings_purge_blocked_desc">Exclui permanentemente todas as conversas cujos participantes estão todos na lista de bloqueio do sistema.</string>
+    <plurals name="settings_purge_blocked_result">
+        <item quantity="one">%1$d conversa excluída</item>
+        <item quantity="many">%1$d conversas excluídas</item>
+        <item quantity="other">%1$d conversas excluídas</item>
+    </plurals>
+    <string name="settings_purge_blocked_none">Nenhuma conversa bloqueada para excluir</string>
+    <string name="lock_mode_biometric">Biometria + PIN de reserva</string>
+    <string name="lock_biometric_title">Desbloquear o SMS Tech</string>
+    <string name="lock_biometric_subtitle">Use sua impressão digital ou seu rosto</string>
+    <string name="lock_use_pin">Usar PIN</string>
+    <string name="lock_biometric_unavailable">Biometria indisponível neste dispositivo — defina um PIN primeiro</string>
+    <string name="sort_section">Ordenar conversas</string>
+    <string name="sort_date">Mais recentes primeiro</string>
+    <string name="sort_unread">Não lidas primeiro</string>
+    <string name="action_back">Voltar</string>
+    <string name="action_copy">Copiar</string>
+    <string name="action_forward">Encaminhar</string>
+    <string name="action_select_text">Selecionar texto</string>
+    <string name="action_retry">Tentar novamente</string>
+    <string name="action_close">Fechar</string>
+    <string name="action_continue">Continuar</string>
+    <string name="action_export_pdf">Exportar como PDF</string>
+    <string name="action_attach">Anexar</string>
+    <string name="action_schedule">Agendar</string>
+    <string name="action_new_message">Nova mensagem</string>
+    <!-- v1.28.3 — named groups -->
+    <string name="action_new_group">Novo grupo</string>
+    <string name="action_rename_group">Renomear o grupo…</string>
+    <string name="rename_group_title">Nome do grupo</string>
+    <string name="rename_group_placeholder">Família, trilha…</string>
+    <string name="rename_group_hint">Este nome fica só neste celular. Os membros continuam vendo o seu número.</string>
+    <string name="group_renamed">Grupo renomeado</string>
+    <string name="group_avatar_cd">Grupo</string>
+    <string name="action_call">Ligar</string>
+    <string name="conversations_search_hint">Pesquisar um número, um contato, uma mensagem…</string>
+    <string name="conversations_no_match">Nenhuma conversa encontrada.</string>
+    <string name="thread_create_contact">Criar um contato</string>
+    <string name="thread_update_contact">Atualizar um contato</string>
+    <string name="action_create_contact">Criar contato</string>
+    <string name="action_details">Detalhes da conversa</string>
+
+    <plurals name="thread_details_messages">
+        <item quantity="one">%1$d mensagem</item>
+        <item quantity="many">%1$d mensagens</item>
+        <item quantity="other">%1$d mensagens</item>
+    </plurals>
+    <string name="thread_details_first">Primeira mensagem: %1$s</string>
+    <string name="thread_details_last">Última mensagem: %1$s</string>
+    <string name="thread_details_participants">Participantes: %1$d</string>
+    <string name="thread_details_number">Número: %1$s</string>
+    <!-- 2026-11-06 — copy button next to the number in the conversation details. -->
+    <string name="thread_details_copy_number">Copiar o número</string>
+    <string name="thread_details_number_copied">Número copiado</string>
+    <!-- 2026-11-06 (issue #76) — membres d'un groupe et destinataires d'un message adressé à plusieurs -->
+    <string name="thread_details_copy_number_of">Copiar %1$s</string>
+    <string name="mms_recipients_title">Destinatários desta mensagem</string>
+    <string name="mms_recipients_you">%1$s (você)</string>
+    <string name="mms_recipients_hint_enable">Para ter uma única conversa com todos e responder a todo mundo: %3$s → %4$s, ative a opção “%1$s” e preencha o campo “%2$s”.</string>
+    <string name="mms_recipients_hint_number">A opção “%1$s” está ativada, mas o campo “%2$s” está vazio: sem ele, o SMS Tech não consegue saber qual destinatário é você, e por isso a mensagem ficou na conversa do remetente. Preencha-o em %3$s → %4$s.</string>
+    <string name="mms_recipients_hint_before">Esta mensagem ficou na conversa do remetente: ela chegou antes da configuração de “%1$s” e “%2$s”, ou foi importada de outro app.</string>
+    <string name="mms_recipients_hint_outgoing">Você enviou esta mensagem para várias pessoas. O SMS Tech a mostra na conversa do primeiro destinatário.</string>
+
+    <!-- Tabs / sections -->
+    <string name="tab_archived">Arquivadas</string>
+    <string name="tab_vault">Cofre</string>
+
+
+    <!-- Conversations list -->
+    <string name="conversations_empty_title">Nenhuma conversa ainda</string>
+    <string name="conversations_empty_body">Assim que você receber ou enviar uma mensagem, ela aparecerá aqui.</string>
+    <string name="conversations_archived_empty">Nenhuma conversa arquivada.</string>
+    <string name="conversations_importing_title">Importando suas mensagens</string>
+    <string name="conversations_importing_body">Lendo os SMS que você já tem — isso acontece só uma vez.</string>
+    <string name="conversations_loading">Carregando conversas…</string>
+    <plurals name="conversations_importing_count">
+        <item quantity="one">%1$d mensagem importada…</item>
+        <item quantity="many">%1$d mensagens importadas…</item>
+        <item quantity="other">%1$d mensagens importadas…</item>
+    </plurals>
+    <string name="conversations_delete_confirm_title">Excluir esta conversa?</string>
+    <string name="conversations_delete_confirm_body">Todas as mensagens desta conversa serão removidas permanentemente deste dispositivo. As outras conversas não são afetadas.</string>
+    <!-- v1.28.9 — une conversation du coffre n'est plus supprimee si sa copie systeme resiste : elle reviendrait hors du coffre. -->
+    <string name="conversations_delete_vault_kept_system">Esta conversa do Cofre não foi excluída: a cópia dela no armazenamento de mensagens do celular não pôde ser removida, e ela teria voltado para fora do Cofre na próxima sincronização. Se o SMS Tech não for o seu app de SMS padrão, defina-o como padrão e tente novamente. Se a falha continuar, retire primeiro a conversa do Cofre: ela poderá então voltar para a lista principal.</string>
+    <string name="conversations_delete_kept_local">A conversa não foi excluída: uma parte dela não pôde ser removida deste celular. Tente novamente.</string>
+    <string name="conversations_draft_prefix">Rascunho: %1$s</string>
+    <string name="conversations_preview_attachment">Anexo</string>
+
+    <!-- Thread -->
+    <string name="thread_compose_placeholder">Digite uma mensagem…</string>
+    <!-- PluralsCandidate : abreviation (« seg. »), pas un mot qui s'accorde. -->
+    <string name="thread_segments_indicator" tools:ignore="PluralsCandidate">%1$d / %2$d • %3$d SMS</string>
+    <string name="thread_status_pending">Enviando…</string>
+    <string name="thread_status_sent">Enviada</string>
+    <string name="thread_status_delivered">Entregue</string>
+    <string name="thread_status_failed">Falhou — toque para tentar novamente</string>
+    <string name="thread_status_failed_mms">Não enviada</string>
+    <string name="thread_status_refused_by_carrier">Recusada pela operadora (código %1$s)</string>
+    <string name="date_today">Hoje</string>
+    <string name="date_yesterday">Ontem</string>
+    <string name="thread_confirm_delete_message">Excluir esta mensagem? Esta ação não pode ser desfeita.</string>
+    <plurals name="pdf_export_title">
+        <item quantity="one">PDF salvo (%1$d página)</item>
+        <item quantity="many">PDF salvo (%1$d páginas)</item>
+        <item quantity="other">PDF salvo (%1$d páginas)</item>
+    </plurals>
+    <!-- 2026-11-15 (issue #76) — après l'export : ouvrir le PDF ou le partager -->
+    <string name="pdf_ready_body">Abra-o para ler ou compartilhe-o com outro app.</string>
+    <string name="pdf_action_open">Abrir</string>
+    <string name="action_share">Compartilhar</string>
+
+    <!-- Voice MMS composer -->
+    <string name="voice_action_record">Gravar mensagem de voz</string>
+    <string name="voice_action_stop">Parar a gravação</string>
+    <string name="voice_action_cancel">Cancelar a gravação</string>
+    <string name="voice_action_discard">Descartar a gravação</string>
+    <string name="voice_action_send">Enviar mensagem de voz</string>
+    <string name="voice_action_play">Reproduzir</string>
+    <string name="voice_action_pause">Pausar</string>
+    <string name="voice_permission_denied">Permissão do microfone negada. Abra as Configurações para ativá-la.</string>
+
+    <!-- Compose -->
+    <string name="compose_to_label">Para:</string>
+    <string name="compose_search_contact">Pesquisar um contato ou número de telefone</string>
+    <string name="compose_use_this_number">Usar este número</string>
+    <string name="compose_add_to_group">Adicionar ao grupo</string>
+    <string name="compose_contacts_refused_title">Sem acesso aos contatos</string>
+    <string name="compose_contacts_refused_desc">Digite um número acima ou toque aqui para permitir o acesso aos Contatos nas configurações do app no Android.</string>
+
+    <!-- Blocked numbers -->
+    <string name="blocked_title">Números bloqueados</string>
+    <string name="blocked_empty">Nenhum número bloqueado.</string>
+    <string name="blocked_add">Adicionar um número</string>
+
+    <!-- Vault -->
+    <string name="vault_title">Cofre seguro</string>
+    <string name="vault_empty">O Cofre está vazio.</string>
+    <string name="vault_move_in">Mover para o Cofre</string>
+    <string name="vault_move_out">Retirar do Cofre</string>
+    <!-- v1.11.0 — feedback snackbar (Vault polish) -->
+    <string name="vault_move_in_done">Conversa movida para o Cofre</string>
+    <string name="vault_move_in_failed">Não foi possível mover esta conversa</string>
+    <string name="vault_move_out_done">Conversa retirada do Cofre</string>
+    <string name="vault_move_out_failed">Não foi possível mover esta conversa</string>
+    <!-- v1.13.0 — multi-selection bulk move to/from vault -->
+    <string name="bulk_vault_move_in">Mover para o Cofre</string>
+    <string name="bulk_vault_move_out">Retirar do Cofre</string>
+    <string name="conversation_selected">Selecionada</string>
+    <!-- v1.13.1 — entry from long-press ActionsSheet into multi-selection mode -->
+    <string name="bulk_select_multiple">Selecionar várias</string>
+    <!-- v1.14.0 — emergency call behavior + outcomes -->
+    <string name="emergency_call_permission_denied">Permissão de chamada negada. O app de telefone será aberto.</string>
+    <string name="emergency_call_os_error">Não foi possível fazer a ligação.</string>
+    <!-- v1.14.0 — kill-switch "Je vais bien" (false-alarm reset) -->
+    <string name="emergency_i_am_ok_body">Alerta falso. Estou bem. Não se preocupe, não precisa fazer nada.</string>
+    <string name="emergency_i_am_ok_chip_title">Emergência acionada recentemente</string>
+    <string name="emergency_i_am_ok_chip_action">Estou bem</string>
+    <string name="emergency_i_am_ok_confirm_title">Enviar a mensagem “Estou bem”?</string>
+    <string name="emergency_i_am_ok_confirm_body">Isso reinicia o tempo de espera do modo de emergência e (opcionalmente) envia um SMS curto aos seus contatos do Safety call para que saibam que foi um alerta falso. Você pode desativar o SMS nas Configurações.</string>
+    <string name="emergency_i_am_ok_done">Mensagem “Estou bem” enviada.</string>
+    <string name="emergency_i_am_ok_reset_only">Tempo de espera redefinido. Nenhum SMS enviado.</string>
+    <string name="emergency_i_am_ok_send_failed">Tempo de espera redefinido, mas nenhum contato recebeu o SMS. Tente novamente ou entre em contato com eles manualmente.</string>
+    <string name="settings_send_i_am_ok_sms_title">Enviar SMS “Estou bem” ao redefinir</string>
+    <string name="settings_send_i_am_ok_sms_desc">Quando você toca em “Estou bem” após um acionamento por engano, também envia um SMS curto aos seus contatos do Safety call dizendo que foi um alerta falso.</string>
+    <!-- v1.14.5 — strings emergency_dry_run_* removed (button "Test without sending" deleted). -->
+    <!-- v1.14.5 — Settings → Mode urgence : ToggleRow direct accès GPS opt-in -->
+    <string name="settings_emergency_include_location_title">Incluir GPS no SMS de emergência</string>
+    <string name="settings_emergency_include_location_desc">Adiciona ao SMS de emergência um link do Google Maps com a sua localização atual. Requer a permissão de localização. Se ela for negada, o SMS é enviado sem coordenadas.</string>
+    <string name="settings_emergency_include_location_denied">Permissão de localização negada. Inclusão do GPS desativada.</string>
+    <!-- v1.14.7 — string emergency_topbar_warning_cd retirée (orpheline, prévue pour un indicateur visuel jamais branché). -->
+    <!-- v1.14.1 — full-page emergency redesign : 4 colored call tiles + disable + open-from-notif -->
+    <!-- v1.28.12 — one label per SERVICE, not per number. The same service is 17 in France,
+         110 in Germany, 091 in Spain, and the tile already shows the number itself. -->
+    <string name="emergency_call_eu_label">Emergência europeia</string>
+    <string name="emergency_call_national_label">Emergência nacional</string>
+    <string name="emergency_call_police_label">Polícia</string>
+    <string name="emergency_call_fire_label">Bombeiros</string>
+    <string name="emergency_call_medical_label">Emergência médica</string>
+    <!-- 2026-11-06 — was "Call directly": Android lets only the Phone app call emergency numbers directly; any other app gets the dialer. -->
+    <string name="emergency_section_call_title">Chamadas de emergência</string>
+    <string name="emergency_section_call_hint">O número abre no app Telefone: toque no botão de chamada dele. O Android só permite que o app Telefone ligue diretamente para os serviços de emergência. Se o seu celular oferece o SOS de emergência (nas Configurações do Android), ele pode ligar para eles sem que você toque na tela.</string>
+    <string name="emergency_section_sms_title">Enviar SMS de SOS</string>
+    <string name="emergency_section_other_title">Outras ações</string>
+    <string name="emergency_disable_button">Desativar o modo de emergência</string>
+    <string name="emergency_disable_confirm_title">Desativar o modo de emergência?</string>
+    <string name="emergency_disable_confirm_body">O botão grande EMERGÊNCIA e o atalho da tela de bloqueio vão parar de funcionar até que você os reative nas Configurações. Você sempre pode voltar a esta página mais tarde.</string>
+    <string name="emergency_disable_done">Modo de emergência desativado.</string>
+    <string name="emergency_call_close_label">Ligar para um familiar</string>
+    <string name="emergency_call_close_picker_title">Para qual familiar você quer ligar?</string>
+    <!-- v1.13.0 — distinct vault PIN/pass (second-factor) -->
+    <string name="pin_entry_label">PIN ou senha</string>
+    <string name="pin_error_invalid">PIN ou senha incorretos</string>
+    <string name="vault_pin_dialog_title">Segundo fator do Cofre</string>
+    <string name="vault_pin_dialog_subtitle">Digite o PIN ou a senha que protege o Cofre. Você também pode usar a biometria, se disponível.</string>
+    <string name="vault_pin_dialog_unlock">Desbloquear</string>
+    <string name="vault_use_biometric">Usar biometria</string>
+    <string name="settings_vault_pin_title">PIN ou senha exclusivos para o Cofre</string>
+    <string name="settings_vault_pin_desc">Quando ativado, abrir o Cofre pede um PIN/senha exclusivo (e, opcionalmente, a biometria) mesmo que o app já esteja desbloqueado. A credencial é armazenada como hash, separada do PIN do app.</string>
+    <string name="settings_vault_pin_set_title">Definir o PIN do Cofre</string>
+    <string name="settings_vault_pin_set_subtitle">Escolha um PIN diferente do PIN do app.</string>
+    <string name="settings_vault_pin_confirm_title">Confirmar o PIN do Cofre</string>
+    <string name="settings_vault_pin_change">Alterar o PIN do Cofre</string>
+    <string name="settings_vault_pin_mismatch">Os PINs não coincidem. Tente novamente.</string>
+    <string name="settings_vault_pin_too_short">O PIN deve ter pelo menos 4 caracteres.</string>
+    <string name="settings_vault_pin_same_as_app">Escolha um PIN diferente do PIN do app.</string>
+    <string name="settings_vault_pin_saved">PIN do Cofre salvo.</string>
+    <string name="settings_vault_pin_cleared">PIN do Cofre removido.</string>
+    <!-- v1.25.3 (audit M24) — the confirm dialog reused the feature description as its body. -->
+    <!-- v1.27.10 (external review !38458) — removing the vault PIN now requires the vault PIN. -->
+    <string name="settings_vault_pin_clear_confirm_title">Remover o PIN do Cofre?</string>
+    <string name="settings_vault_pin_clear_confirm_body">Digite o PIN do Cofre para removê-lo. O Cofre passará a abrir assim que o próprio app for desbloqueado. As conversas dele são mantidas e continuam ocultas da lista principal.</string>
+    <!-- v1.27.10 — vault PIN replacement now asks for the one in place. -->
+    <string name="settings_vault_pin_current_label">PIN atual do Cofre</string>
+    <string name="settings_vault_pin_new_label">Novo PIN ou senha</string>
+    <!-- v1.27.10 — the way out when the vault PIN is lost. It destroys, on purpose: a way out
+         that asked for nothing more than the app PIN would be the very bypass we closed. -->
+    <string name="settings_vault_pin_forgot_title">Esqueceu o PIN do Cofre?</string>
+    <string name="settings_vault_pin_forgot_desc">Esvazia o Cofre e remove o PIN dele. A única forma de voltar a entrar sem o PIN — e ela destrói o que abre.</string>
+    <string name="settings_vault_pin_forgot_confirm_title">Esvaziar o Cofre e remover o PIN dele?</string>
+    <string name="settings_vault_pin_forgot_confirm_body">Todas as conversas do Cofre são excluídas, mensagens incluídas, neste celular e no armazenamento de SMS do sistema. Nada é recuperado — esse é o preço de voltar a entrar sem o PIN. As conversas fora do Cofre não são afetadas. Esta ação não pode ser desfeita.</string>
+    <string name="settings_vault_pin_forgot_confirm_action">Esvaziar e remover</string>
+    <plurals name="settings_vault_pin_forgot_done">
+        <item quantity="one">Cofre esvaziado: %1$d conversa excluída. O PIN dele foi removido.</item>
+        <item quantity="many">Cofre esvaziado: %1$d conversas excluídas. O PIN dele foi removido.</item>
+        <item quantity="other">Cofre esvaziado: %1$d conversas excluídas. O PIN dele foi removido.</item>
+    </plurals>
+    <!-- PluralsCandidate : deux nombres dans la phrase : un pluriel Android ne choisit que sur un seul, « (s) » voulu. -->
+    <string name="settings_vault_pin_forgot_incomplete" tools:ignore="PluralsCandidate">Limpeza incompleta: %1$d conversa(s) excluída(s), %2$d restante(s). O PIN do Cofre NÃO foi removido. Defina o SMS Tech como seu app de SMS padrão e tente novamente.</string>
+    <!-- v1.28.3 — echec LOCAL : pas de sortie forcee, et la raison est dite. -->
+    <!-- PluralsCandidate : deux nombres dans la phrase : un pluriel Android ne choisit que sur un seul, « (s) » voulu. -->
+    <string name="settings_vault_pin_forgot_local_failure" tools:ignore="PluralsCandidate">%1$d conversa(s) excluída(s), mas %2$d não puderam ser removidas deste celular. O PIN continua no lugar: removê-lo abriria um Cofre ainda cheio. Libere espaço no armazenamento e tente novamente.</string>
+    <!-- PluralsCandidate : deux nombres dans la phrase : un pluriel Android ne choisit que sur un seul, « (s) » voulu. -->
+    <string name="settings_vault_pin_forgot_residue" tools:ignore="PluralsCandidate">Cofre esvaziado e PIN removido. Mas %2$d conversa(s) deixaram uma cópia no armazenamento de SMS do celular: elas continuam legíveis por outro app de mensagens. %1$d conversa(s) foram excluídas por completo.</string>
+    <string name="settings_vault_pin_force_title">Esvaziar mesmo assim?</string>
+    <plurals name="settings_vault_pin_force_body">
+        <item quantity="one">Não foi possível remover a cópia de %1$d conversa do armazenamento de SMS do celular, e uma nova tentativa terá o mesmo resultado. O SMS Tech pode esvaziar o Cofre e remover o PIN mesmo assim: você recupera o acesso, mas essas cópias ficam no celular e continuam legíveis por outro app de mensagens. Esta ação não pode ser desfeita.</item>
+        <item quantity="many">Não foi possível remover as cópias de %1$d conversas do armazenamento de SMS do celular, e uma nova tentativa terá o mesmo resultado. O SMS Tech pode esvaziar o Cofre e remover o PIN mesmo assim: você recupera o acesso, mas essas cópias ficam no celular e continuam legíveis por outro app de mensagens. Esta ação não pode ser desfeita.</item>
+        <item quantity="other">Não foi possível remover as cópias de %1$d conversas do armazenamento de SMS do celular, e uma nova tentativa terá o mesmo resultado. O SMS Tech pode esvaziar o Cofre e remover o PIN mesmo assim: você recupera o acesso, mas essas cópias ficam no celular e continuam legíveis por outro app de mensagens. Esta ação não pode ser desfeita.</item>
+    </plurals>
+    <string name="settings_vault_pin_force_action">Esvaziar e remover o PIN</string>
+    <!-- v1.25.3 (audit M23) — turning the app lock off used to happen on a single tap. -->
+    <string name="settings_lock_clear_confirm_title">Desativar o bloqueio do app?</string>
+    <string name="settings_lock_clear_confirm_body">Seu PIN será excluído e o SMS Tech vai abrir sem pedir nada. O desbloqueio por biometria também é desativado. Esta ação não pode ser desfeita.</string>
+    <string name="settings_lock_clear_confirm_action">Desativar</string>
+    <string name="action_disable">Desativar</string>
+    <string name="vault_actions_title">Ações do Cofre</string>
+    <string name="vault_biometric_title">Desbloquear o Cofre</string>
+    <string name="vault_biometric_unavailable_title">Cofre indisponível</string>
+    <string name="vault_biometric_unavailable_body">A biometria é o único segundo fator configurado para este Cofre, e ela está indisponível no momento. Defina um código exclusivo do Cofre nas Configurações para abri-lo sem biometria.</string>
+    <string name="vault_biometric_subtitle">Confirme sua identidade para abrir a pasta privada.</string>
+    <string name="vault_biometric_pending">Aguardando a impressão digital…</string>
+    <!-- v1.11.0 — Sujet 5 apparence par contact -->
+    <string name="thread_overflow_appearance">Aparência…</string>
+    <string name="appearance_dialog_title">Aparência da conversa</string>
+    <string name="appearance_section_bubble_color">Cor do balão enviado</string>
+    <string name="appearance_section_avatar">Avatar do contato</string>
+    <string name="appearance_pick_avatar">Escolher da galeria</string>
+    <string name="appearance_reset_avatar">Usar o avatar padrão</string>
+    <string name="appearance_saved">Aparência atualizada</string>
+    <!-- v1.11.0 — Sujet 3 anti-smishing -->
+    <string name="settings_smishing_detection">Detecção de golpes (offline)</string>
+    <string name="settings_smishing_detection_desc">Sinaliza SMS recebidos suspeitos (links encurtados, linguagem de urgência, números de tarifa premium, domínios que imitam os verdadeiros). Abrange Brasil, França, Alemanha, Itália, Espanha, Países Baixos, Reino Unido e Irlanda. 100% local, sem nuvem. Pode gerar falsos positivos. Também avisa quando um número desconhecido diz ser um familiar com número novo (requer a permissão Contatos). Com um SIM francês, um SMS recebido pode ser denunciado ao 33700 pelo menu ⋮ dele.</string>
+    <string name="smishing_banner_title">⚠️ Possível golpe</string>
+    <string name="smishing_banner_subtitle">Toque para ver o motivo</string>
+    <string name="smishing_dialog_title">Por que este aviso?</string>
+    <string name="smishing_dialog_intro">O SMS Tech detectou os sinais suspeitos abaixo nesta mensagem. Nenhum conteúdo de SMS foi enviado a lugar algum — tudo é calculado localmente.</string>
+    <string name="smishing_reason_url_shortener">Link encurtado (bit.ly, t.co, tinyurl…). Encurtadores podem esconder o destino real — verifique antes de tocar.</string>
+    <string name="smishing_reason_urgency">Linguagem de urgência ou pressão (urgente, expira, clique aqui…). Uma tática comum de engenharia social para provocar pânico.</string>
+    <string name="smishing_reason_premium">Número de tarifa premium (0899 na França, 0900 no Brasil, na Alemanha e nos Países Baixos, 899 na Itália, 806 na Espanha…). Ligar para esses números é caro e muitas vezes faz parte de um golpe.</string>
+    <string name="smishing_reason_typosquatting">Domínio parecido com um oficial (ex.: “c0rreios.com.br” em vez de “correios.com.br”). Os sites monitorados são os oficiais do Brasil, França, Alemanha, Itália, Espanha, Países Baixos, Reino Unido e Irlanda. Sempre digite os endereços oficiais à mão.</string>
+    <string name="smishing_dialog_dismiss">OK</string>
+    <!-- v1.11.0 — Noms de couleurs de la palette d'apparence (a11y TalkBack) -->
+    <string name="appearance_color_brand_blue">Azul da marca (padrão)</string>
+    <string name="appearance_color_navy">Azul-marinho</string>
+    <string name="appearance_color_sky_blue">Azul-celeste</string>
+    <string name="appearance_color_deep_indigo">Índigo profundo</string>
+    <!-- v1.19.0 — mauve (ProtonMail-like) + raspberry added; greens/brown/dupes removed -->
+    <string name="appearance_color_mauve">Malva</string>
+    <string name="appearance_color_deep_purple">Roxo profundo</string>
+    <string name="appearance_color_framboise">Framboesa</string>
+    <string name="appearance_color_brand_red">Vermelho da marca</string>
+    <string name="appearance_color_burnt_orange">Laranja queimado</string>
+    <string name="appearance_color_slate_blue_grey">Cinza-azulado ardósia</string>
+    <string name="appearance_color_selected">selecionada</string>
+    <!-- v1.12.0 — vault move with locked session -->
+    <string name="error_session_locked">Desbloqueie o app para mover esta conversa</string>
+    <!-- v1.12.0 — Emergency shortcut (lock-screen persistent notification) -->
+    <string name="channel_emergency_shortcut_label">Atalho de emergência</string>
+    <!-- v1.14.8 audit P2 — texte mis à jour : depuis v1.14.2 l'action "URGENCE" en un tap a été retirée (risque de déclenchement accidentel). Seules les actions 112/17 restent. -->
+    <!-- v1.28.12 - the police number changes from country to country: neither description names it. -->
+    <string name="channel_emergency_shortcut_desc">Notificação persistente silenciosa com ações de discagem rápida (112 e, onde houver, o número de emergência do seu país). Toque no corpo da notificação para abrir a tela de emergência e, depois, mantenha pressionado por 3 s para enviar o alerta.</string>
+    <string name="emergency_shortcut_notif_title">SMS Tech — atalho de emergência</string>
+    <string name="emergency_shortcut_notif_text">Toque para abrir a página de emergência ou disque 112.</string>
+    <!-- v1.28.12 — one label for both quick actions: the police number changes from country to
+         country, so it can no longer be written into the string. -->
+    <string name="emergency_shortcut_action_dial">Ligar para %1$s</string>
+    <string name="settings_emergency_shortcut_title">Atalho na tela de bloqueio</string>
+    <string name="emergency_saved_enabled">Modo de emergência ativado</string>
+    <string name="emergency_saved_disabled">Modo de emergência desativado</string>
+    <string name="emergency_setup_unsaved_body">O modo de emergência ainda não foi salvo. Se você sair agora, ele ficará no estado anterior.</string>
+    <!-- v1.14.8 audit P2 — texte mis à jour pour refléter v1.14.2 (action URGENCE retirée de la notif). -->
+    <string name="settings_emergency_shortcut_desc">Mostra uma notificação persistente com ações de discagem rápida (112 e, onde houver, o número de emergência do seu país), acessível sem desbloquear. Toque no corpo da notificação para abrir a tela de emergência. Desativado por padrão.</string>
+    <string name="emergency_shortcut_no_app_to_dial">Nenhum app instalado para fazer a ligação</string>
+    <string name="settings_emergency_call_police_title">Número de emergência local na notificação de bloqueio</string>
+    <string name="settings_emergency_call_police_desc">Adiciona o número de emergência do seu país como segunda ação rápida na notificação persistente da tela de bloqueio: a polícia na maioria dos países, a linha geral de emergência no Reino Unido e na Irlanda. Ele é omitido onde o país não tem número próprio. A página Modo de emergência do app sempre mostra todos os números, independentemente desta configuração. Desativado por padrão.</string>
+
+    <!-- Backup / restore dialogs -->
+    <string name="backup_explainer">O backup criptografado usa AES-256-GCM com derivação de chave PBKDF2-HMAC-SHA512. Escolha uma frase-senha forte — sem ela, o arquivo não pode ser recuperado.</string>
+    <string name="backup_passphrase_title">Frase-senha do backup</string>
+    <string name="backup_passphrase_explain">Escolha uma frase-senha para criptografar o backup. Pelo menos 8 caracteres. Guarde-a bem — não há como recuperá-la.</string>
+    <string name="backup_passphrase">Frase-senha</string>
+    <string name="backup_passphrase_repeat">Repita a frase-senha</string>
+    <string name="backup_passphrase_mismatch">As frases-senha não coincidem.</string>
+    <string name="backup_export_success">Backup salvo.</string>
+    <string name="backup_export_failed">Falha no backup.</string>
+    <string name="backup_export_vault_locked">Cofre bloqueado — abra o Cofre primeiro para que o backup possa incluí-lo.</string>
+    <string name="backup_vault_pin_title">PIN do Cofre necessário</string>
+    <string name="backup_vault_pin_body">Um backup inclui o seu Cofre, por isso ele pede o PIN do Cofre antes de ser criado.</string>
+    <string name="backup_vault_biometric_title">PIN do Cofre necessário para o backup</string>
+    <string name="backup_vault_biometric_body">Seu Cofre é protegido apenas por biometria, que não pode ser solicitada nesta tela. Defina um PIN do Cofre em Configurações → Segurança e privacidade; depois, o backup vai pedi-lo aqui.</string>
+
+    <!-- Migration -->
+    <string name="migration_title">Importar SMS existentes</string>
+    <string name="migration_body">Lê o provedor de SMS do sistema e copia as mensagens para o banco de dados criptografado. O SMS Tech já deve ser o app de SMS padrão.</string>
+    <string name="migration_run">Iniciar importação</string>
+    <string name="migration_rerun">Importar de novo</string>
+    <string name="migration_imported">Importadas: %1$d</string>
+    <!-- v1.25.3 (audit M10) — an import failure used to leave a progress bar spinning forever. -->
+    <string name="migration_failed">A importação parou por causa de um erro. As mensagens já importadas foram mantidas — você pode executá-la novamente.</string>
+
+    <!-- About -->
+    <string name="about_easter_egg">✨ Obrigado a quem cuida da própria privacidade. ✨</string>
+
+    <!-- Lock screen -->
+    <string name="lock_title">O SMS Tech está bloqueado</string>
+    <string name="lock_pin_hint">Digite seu PIN</string>
+    <string name="lock_lockout_message">Muitas tentativas. Tente novamente em %1$d s.</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Configurações</string>
+
+    <string name="settings_section_appearance">Aparência</string>
+    <string name="settings_theme_system">Sistema</string>
+    <string name="settings_theme_light">Claro</string>
+    <string name="settings_theme_dark">Escuro</string>
+    <string name="settings_theme_dark_tech">Dark Tech</string>
+    <string name="settings_theme_dark_tech_desc">Paleta escura pensada para desenvolvedores. Tem prioridade sobre as cores dinâmicas e o AMOLED.</string>
+    <string name="settings_dynamic_colors">Cores dinâmicas (Android 12+)</string>
+    <string name="settings_amoled">Preto puro AMOLED</string>
+    <string name="settings_text_scale">Tamanho do texto das mensagens</string>
+    <string name="settings_text_scale_desc">%1$s · mensagens, campo de digitação e lista de conversas. Soma-se ao tamanho da fonte do Android.</string>
+    <string name="settings_text_scale_hint">Aumenta ou diminui o texto das suas conversas: as mensagens, o campo onde você digita, a lista de conversas e os resultados da busca. Soma-se ao tamanho da fonte escolhido nas Configurações do Android.</string>
+    <string name="text_scale_xs">Muito pequeno</string>
+    <string name="text_scale_s">Pequeno</string>
+    <string name="text_scale_medium">Padrão</string>
+    <string name="text_scale_l">Grande</string>
+    <string name="text_scale_xl">Muito grande</string>
+    <string name="text_scale_xxl">Máximo</string>
+
+    <string name="settings_section_locale">Idioma &amp; região</string>
+    <string name="settings_language">Idioma do app</string>
+    <string name="settings_language_desc">Abre a tela do Android de idioma por app. O SMS Tech segue o idioma do sistema, a menos que você escolha um aqui.</string>
+
+    <string name="settings_section_conversations">Conversas</string>
+    <string name="settings_show_avatars">Mostrar avatares</string>
+    <string name="settings_signature">Assinatura automática</string>
+
+    <string name="settings_section_sending">Envio</string>
+    <string name="settings_default_region_title">País padrão</string>
+    <string name="settings_default_region_auto">Automático (país do SIM)</string>
+    <string name="settings_default_region_auto_hint">Usa o país do SIM para converter números nacionais (06…) para o formato internacional antes do envio. Escolha um país se os seus contatos estiverem salvos no formato nacional de outro país — por exemplo, números franceses 06… em um SIM estrangeiro não serão entregues de outra forma.</string>
+    <string name="settings_confirm_broadcast">Confirmar antes de enviar</string>
+    <string name="settings_confirm_send_title">Enviar esta mensagem?</string>
+    <string name="settings_delivery_reports">Relatórios de entrega</string>
+    <string name="settings_group_mms">MMS em grupo</string>
+    <string name="settings_group_mms_hint">Um único MMS para todos, e cada resposta volta para o grupo: todos os destinatários veem os números uns dos outros e recebem as respostas uns dos outros. As mensagens enviadas de um grupo passam então a sair sempre como MMS, inclusive o texto. Desativado: cada pessoa recebe um SMS separado e responde só a você. Preencha “Meu número de telefone” para que as mensagens de grupo recebidas possam deixar você fora da lista de membros.</string>
+    <string name="settings_my_number">Meu número de telefone</string>
+    <string name="settings_my_number_dialog_title">Seu número de telefone</string>
+    <string name="settings_my_number_dialog_body">Opcional. Se preenchido, este número substitui o marcador AOSP “insert-address-token” no endereço do remetente dos MMS enviados, para que os outros apps de SMS mostrem você corretamente. Ele também serve para reconhecer você entre os destinatários de um MMS em grupo, e o MMS em grupo precisa dele.</string>
+    <string name="settings_my_number_placeholder">+55 11 9XXXX-XXXX</string>
+    <string name="settings_my_number_detect">Detectar pelo SIM</string>
+    <string name="settings_my_number_not_set">Não definido</string>
+    <string name="settings_my_number_detect_failed">Não foi possível ler o número do SIM — digite-o manualmente</string>
+    <string name="settings_my_number_detect_no_perm">Permissão de números de telefone não concedida — digite-o manualmente</string>
+    <string name="settings_my_number_invalid">Deve ser um número de telefone válido (+ e dígitos)</string>
+
+    <string name="settings_auto_delete_title">Limpeza do histórico</string>
+    <string name="settings_auto_delete_desc">Exclui SMS, MMS e mensagens de voz mais antigos que o período escolhido. A limpeza automática é executada no máximo uma vez por mês; você também pode iniciar uma limpeza manual a qualquer momento. Mensagens com estrela nunca são excluídas.</string>
+    <string name="settings_auto_delete_explainer">A limpeza automática ocorre uma vez por mês. Mensagens com estrela nunca são excluídas.</string>
+    <string name="settings_auto_delete_off">Desativada — não excluir nada</string>
+    <string name="settings_auto_delete_30">Excluir mensagens com mais de 30 dias</string>
+    <string name="settings_auto_delete_60">Excluir mensagens com mais de 60 dias</string>
+    <string name="settings_auto_delete_180">Excluir mensagens com mais de 180 dias</string>
+    <string name="settings_auto_delete_status_off">Desativada</string>
+    <string name="settings_auto_delete_status_30">Exclui mensagens com mais de 30 dias</string>
+    <string name="settings_auto_delete_status_60">Exclui mensagens com mais de 60 dias</string>
+    <string name="settings_auto_delete_status_180">Exclui mensagens com mais de 180 dias</string>
+    <!-- PluralsCandidate : toujours au pluriel : seuls 30, 60 et 180 jours sont proposes. -->
+    <string name="settings_auto_delete_status_n_days" tools:ignore="PluralsCandidate">Exclui mensagens com mais de %1$d dias</string>
+    <string name="settings_auto_delete_purge_now">Limpar agora</string>
+    <string name="settings_auto_delete_purge_now_disabled">Escolha um período para ativar</string>
+    <string name="settings_auto_delete_purge_confirm_title">Confirmar limpeza</string>
+    <string name="settings_auto_delete_purge_confirm_zero">Nenhuma mensagem a excluir para este período.</string>
+    <!-- PluralsCandidate : deux nombres dans la phrase : un pluriel Android ne choisit que sur un seul, « (s) » voulu. -->
+    <string name="settings_auto_delete_purge_confirm_body" tools:ignore="PluralsCandidate">Mensagens com mais de %2$d dias a excluir: %1$d. Elas serão excluídas do celular, não só do SMS Tech. As mensagens com estrela são mantidas. Esta ação não pode ser desfeita.</string>
+    <plurals name="settings_auto_delete_purge_done">
+        <item quantity="one">%1$d mensagem excluída.</item>
+        <item quantity="many">%1$d mensagens excluídas.</item>
+        <item quantity="other">%1$d mensagens excluídas.</item>
+    </plurals>
+    <string name="action_delete_now">Excluir</string>
+    <string name="settings_resync_title">Ressincronizar com o celular</string>
+    <string name="settings_resync_desc">Reimporta todos os SMS do sistema Android. Útil quando mensagens presentes no celular estão faltando no app. Não recupera o que você excluiu: excluir também remove a cópia do celular. Sem duplicatas.</string>
+    <string name="settings_resync_started">Ressincronização iniciada em segundo plano.</string>
+    <string name="settings_send_reactions_title">Enviar minhas reações ao destinatário</string>
+    <string name="settings_send_reactions_desc">Quando você reage com um emoji (coração, polegar para cima…), um SMS contendo apenas o emoji é enviado ao destinatário. Conta como um SMS normal, na tarifa do seu plano. Remover ou trocar uma reação não envia nada.</string>
+    <!-- v1.8.0 — bug 5 fix : 3 options at a glance.
+         Title kept (was already pointing to "reaction format"). Desc legacy kept for downgrade. -->
+    <string name="settings_reaction_format_title">Formato das reações</string>
+    <string name="settings_reaction_format_fr">Francês legível</string>
+    <string name="settings_reaction_format_fr_hint">“Réagi par ❤️ à votre message : «prévia»”. Natural e compreensível para qualquer destinatário Android que fale francês. Decodificado pelo SMS Tech como um selo de reação nativo.</string>
+    <string name="settings_reaction_format_en">Tapback (compatível com iMessage)</string>
+    <string name="settings_reaction_format_en_hint">“Reacted ❤️ to «prévia»”. Detectado automaticamente pelo iMessage (iPhone) e pelas versões recentes do Google Mensagens como um balão de reação nativo. Menos natural para destinatários francófonos.</string>
+    <string name="settings_reaction_format_emoji">Apenas o emoji</string>
+    <string name="settings_reaction_format_emoji_hint">“❤️” sozinho. Mais limpo em apps de SMS antigos, mas o destinatário perde todo o contexto — não consegue saber a qual mensagem você reagiu.</string>
+    <!-- v1.9.0 — compact emoji + quote -->
+    <string name="settings_reaction_format_emoji_quote">Emoji + citação (padrão)</string>
+    <string name="settings_reaction_format_emoji_quote_hint">“❤️ «sua mensagem»”. Compacto e preserva o contexto. O destinatário vê o emoji seguido da mensagem original citada.</string>
+    <!-- v1.8.1 — sender display name -->
+    <string name="settings_sender_name_title">Seu nome de exibição</string>
+    <string name="settings_sender_name_desc">Incluído nos SMS de reação enviados para ajudar o destinatário a identificar o autor. Deixe em branco para usar o nome do seu perfil Android (ou, na falta dele, o anônimo “Réagi par ❤️…”).</string>
+    <string name="settings_sender_name_label">Nome de exibição (máx. 40)</string>
+    <string name="settings_sender_name_auto">Detectar pelo perfil Android</string>
+
+    <!-- v1.9.0 — Safety call -->
+    <string name="settings_section_safety_call">Safety call</string>
+    <string name="settings_safety_call_title">Safety call</string>
+    <string name="settings_safety_call_desc">Envia um SMS automático aos seus contatos de emergência se você não abrir o SMS Tech durante um período configurado. Pensado para viagens solo, pessoas que moram sozinhas e profissões de risco.</string>
+    <string name="settings_safety_call_disabled">Desativado</string>
+    <string name="settings_safety_call_disabled_after_alert">Desativado — um alerta foi disparado</string>
+    <string name="settings_safety_call_im_ok_snack">Temporizador reiniciado.</string>
+    <!-- v1.9.0 — armed recap card (visible only when Safety call is enabled) -->
+    <string name="settings_safety_call_armed_chip">Ativado</string>
+    <string name="settings_safety_call_armed_started">Temporizador iniciado: %1$s às %2$s</string>
+    <string name="settings_safety_call_im_ok_stops_relances">Safety call desativado. Nenhuma outra mensagem será enviada.</string>
+    <plurals name="settings_safety_call_triggered_state">
+        <item quantity="one">Alerta enviado — %1$d mensagem de %2$d</item>
+        <item quantity="many">Alerta enviado — %1$d mensagens de %2$d</item>
+        <item quantity="other">Alerta enviado — %1$d mensagens de %2$d</item>
+    </plurals>
+    <string name="settings_safety_call_triggered_hint">Novos envios saem a cada 15 minutos. Toque em “Estou bem” para interrompê-los.</string>
+    <string name="settings_safety_call_triggered_state_sending">Enviando alerta…</string>
+    <string name="settings_safety_call_triggered_hint_done">Sequência concluída: o Safety call se desativou sozinho. Reative-o para voltar a ter proteção.</string>
+    <string name="settings_safety_call_armed_duration">Duração: %1$s</string>
+    <string name="settings_safety_call_armed_remaining">Restante: %1$s até o disparo</string>
+    <string name="settings_safety_call_armed_remaining_imminent">Menos de 2 h até o disparo</string>
+    <string name="settings_safety_call_armed_contacts_one">Contato: %1$s</string>
+    <plurals name="settings_safety_call_armed_contacts_many">
+        <item quantity="one">Contatos: %1$s (+%2$d outro)</item>
+        <item quantity="many">Contatos: %1$s (+%2$d outros)</item>
+        <item quantity="other">Contatos: %1$s (+%2$d outros)</item>
+    </plurals>
+    <string name="settings_safety_call_armed_template">Modelo: %1$s</string>
+    <string name="settings_safety_call_armed_modify">Modificar</string>
+    <string name="settings_safety_call_armed_actions_hint">“Estou bem” reinicia o temporizador: a contagem regressiva recomeça da duração completa, e nenhuma mensagem é enviada. “Modificar” abre as configurações (duração, contatos, mensagem).</string>
+    <string name="settings_safety_call_armed_im_ok_short">Estou bem</string>
+    <string name="safety_call_setup_title">Safety call</string>
+    <string name="safety_call_setup_section_status">Status</string>
+    <string name="safety_call_setup_section_duration">Duração</string>
+    <string name="safety_call_setup_section_contacts">Contatos de emergência (máx. 4)</string>
+    <string name="safety_call_setup_section_template">Mensagem</string>
+    <string name="safety_call_setup_toggle_enable">Ativar o Safety call</string>
+    <string name="safety_call_setup_toggle_desc">Quando ativado, abrir o SMS Tech reinicia o temporizador. Se você não o abrir dentro do prazo escolhido, seus contatos recebem um SMS automático.</string>
+    <string name="safety_call_setup_duration_24h">24 horas</string>
+    <string name="safety_call_setup_duration_48h">48 horas</string>
+    <string name="safety_call_setup_duration_72h">72 horas</string>
+    <string name="safety_call_setup_duration_custom">Personalizada</string>
+    <string name="attachment_generic_name">Anexo</string>
+    <string name="safety_call_setup_duration_approx">%1$s ≈ %2$s</string>
+    <string name="safety_call_setup_duration_custom_hint">Em horas · 168 h = 1 semana · máx. 720 h (30 dias)</string>
+    <string name="safety_call_setup_add_contact">Adicionar contato</string>
+    <string name="safety_call_setup_contact_name_label">Nome (opcional)</string>
+    <string name="safety_call_setup_contact_phone_label">Número de telefone</string>
+    <string name="safety_call_setup_contact_invalid">Número de telefone inválido.</string>
+    <string name="safety_call_setup_contact_max_reached">Máximo de 4 contatos.</string>
+    <string name="safety_call_setup_remove_contact">Remover</string>
+    <string name="safety_call_setup_template_check_in">Verificação (padrão)</string>
+    <string name="safety_call_setup_template_urgent">Urgente</string>
+    <string name="safety_call_setup_template_follow_up">Acompanhamento</string>
+    <string name="safety_call_setup_template_custom">Personalizado</string>
+    <string name="safety_call_setup_template_custom_label">Sua mensagem (máx. 140 caracteres)</string>
+    <string name="safety_call_setup_template_preview">Prévia</string>
+    <string name="safety_call_setup_save">Salvar</string>
+    <string name="safety_call_setup_save_validation_no_contacts">Adicione pelo menos um contato antes de ativar.</string>
+    <string name="safety_call_setup_shared_with_emergency">Estes contatos também são usados pelo modo de emergência, que ainda está ativado. Esvaziar a lista o deixaria sem ninguém para alertar. Desative primeiro o modo de emergência ou mantenha pelo menos um contato.</string>
+    <string name="safety_call_setup_save_validation_custom_empty">A mensagem personalizada não pode ficar vazia.</string>
+    <string name="safety_call_warning_title">SMS Tech — confirme que você está bem</string>
+    <!-- PluralsCandidate : toujours au pluriel : affiche a partir de 2 heures (SafetyCallWarningNotifier). -->
+    <string name="safety_call_warning_body_hours" tools:ignore="PluralsCandidate">O Safety call será disparado em cerca de %1$d horas. Toque para reiniciar o temporizador.</string>
+    <string name="safety_call_warning_body_imminent">O Safety call será disparado em menos de 2 horas. Toque para reiniciar agora.</string>
+    <string name="safety_call_cannot_send_title">O Safety call não pode enviar</string>
+    <string name="safety_call_cannot_send_body">O SMS Tech não é seu app de SMS padrão, então o alerta não seria enviado. Seus contatos não serão avisados. Toque para corrigir.</string>
+    <string name="safety_role_missing_title">Esta proteção não pode enviar</string>
+    <string name="safety_role_missing_body">O SMS Tech não é seu app de SMS padrão. Você pode ativar esta proteção, mas nada será enviado quando ela disparar, e ninguém será avisado.</string>
+    <string name="safety_call_sequence_title">SMS Tech — alerta enviado</string>
+    <plurals name="safety_call_sequence_body">
+        <item quantity="one">%1$d mensagem de %2$d enviada aos seus contatos. Toque se você estiver bem: os próximos envios serão interrompidos.</item>
+        <item quantity="many">%1$d mensagens de %2$d enviadas aos seus contatos. Toque se você estiver bem: os próximos envios serão interrompidos.</item>
+        <item quantity="other">%1$d mensagens de %2$d enviadas aos seus contatos. Toque se você estiver bem: os próximos envios serão interrompidos.</item>
+    </plurals>
+    <string name="safety_call_sequence_title_sending">SMS Tech — enviando alerta</string>
+    <string name="safety_call_sequence_body_sending">O alerta está sendo enviado aos seus contatos. Toque se você estiver bem: o envio será interrompido.</string>
+    <string name="safety_call_sequence_title_done">SMS Tech — alerta enviado, Safety call desativado</string>
+    <plurals name="safety_call_sequence_body_done">
+        <item quantity="one">%1$d mensagem de %2$d foi enviada aos seus contatos. O Safety call agora está desativado — toque em “Reativar” para ativá-lo de novo.</item>
+        <item quantity="many">Todas as %1$d mensagens foram enviadas aos seus contatos. O Safety call agora está desativado — toque em “Reativar” para ativá-lo de novo.</item>
+        <item quantity="other">Todas as %1$d mensagens foram enviadas aos seus contatos. O Safety call agora está desativado — toque em “Reativar” para ativá-lo de novo.</item>
+    </plurals>
+    <string name="safety_call_notif_action_rearm">Reativar</string>
+    <!-- v1.27.4 — confirmation shown after the “Turn back on” action of the receipt notification.
+         The two other confirmations reuse the Settings wording (settings_safety_call_im_ok_snack /
+         settings_safety_call_im_ok_stops_relances) on purpose: the same gesture must read the same
+         way wherever it is made. -->
+    <string name="safety_call_ack_rearmed">O Safety call foi reativado. O temporizador recomeça do zero.</string>
+    <string name="safety_call_reset_warning_title">O temporizador reinicia quando você abre o SMS Tech</string>
+    <string name="safety_call_reset_warning_body">Com o Safety call ativado, o temporizador reinicia assim que você abre este app e o desbloqueia. Usar o celular para qualquer outra coisa não faz diferença: se você não abrir o SMS Tech dentro do prazo escolhido, o alerta é enviado aos seus contatos.</string>
+    <string name="safety_call_history_title">Histórico de disparos</string>
+    <string name="safety_call_history_empty">Nenhum disparo registrado.</string>
+    <plurals name="safety_call_history_count">
+        <item quantity="one">%1$d mensagem de %2$d enviada</item>
+        <item quantity="many">%1$d mensagens de %2$d enviadas</item>
+        <item quantity="other">%1$d mensagens de %2$d enviadas</item>
+    </plurals>
+    <string name="safety_call_history_recipients">Enviado para: %1$s</string>
+    <string name="safety_call_history_stopped">Sequência interrompida — você confirmou que estava bem.</string>
+    <!-- v1.10.0 — Emergency mode (active, user-triggered hold-3s SMS to safety contacts) -->
+    <string name="settings_section_emergency">Modo de emergência</string>
+    <string name="settings_emergency_title">Modo de emergência</string>
+    <string name="settings_emergency_desc">Um botão mantido pressionado por 3 s envia um SMS aos seus contatos de emergência, com sua localização atual se você a tiver ativado e ela estiver disponível. Diferente do Safety call (que é automático em caso de inatividade). Desativado por padrão.</string>
+    <string name="settings_emergency_disabled">Desativado</string>
+    <!-- v1.10.0+ — Emergency armed recap (mirrors safety_call_armed_*) -->
+    <string name="settings_emergency_armed_chip">Ativado</string>
+    <string name="settings_emergency_armed_template">Modelo: %1$s</string>
+    <string name="settings_emergency_armed_location">Localização GPS incluída</string>
+    <string name="settings_emergency_armed_no_location">Sem localização GPS</string>
+    <string name="settings_emergency_armed_location_approximate">Localização aproximada incluída (cerca de 2 km)</string>
+    <string name="settings_emergency_armed_location_denied">Localização NÃO enviada: permissão de localização não concedida</string>
+    <string name="settings_emergency_armed_contacts_one">Contatos: %1$s</string>
+    <plurals name="settings_emergency_armed_contacts_many">
+        <item quantity="one">Contatos: %1$s +%2$d outro</item>
+        <item quantity="many">Contatos: %1$s +%2$d outros</item>
+        <item quantity="other">Contatos: %1$s +%2$d outros</item>
+    </plurals>
+    <string name="settings_emergency_armed_no_contacts">Nenhum contato configurado</string>
+    <string name="settings_emergency_armed_modify">Editar</string>
+    <string name="settings_emergency_armed_open">Abrir</string>
+    <string name="emergency_title">Modo de emergência</string>
+    <string name="emergency_setup_title">Configuração do modo de emergência</string>
+    <string name="emergency_button_label">EMERGÊNCIA</string>
+    <string name="emergency_button_hint_hold_3s">Emergência — mantenha pressionado por 3 segundos para enviar</string>
+    <string name="emergency_preview_title">Mensagem que será enviada</string>
+    <string name="emergency_status_disabled">O modo de emergência está desativado. Ative-o nas configurações.</string>
+    <string name="emergency_status_no_contacts">Nenhum contato de emergência configurado. Adicione contatos nas configurações do Safety call.</string>
+    <string name="emergency_status_cooldown">Alerta enviado agora mesmo. Disponível novamente em um minuto.</string>
+    <!-- 2026-11-16 (v1.31.0) - alert sent again through the other SIM. -->
+    <string name="emergency_status_sending">Enviando o alerta…</string>
+    <plurals name="emergency_triggered_other_sim">
+        <item quantity="one">Para %d dos contatos, o alerta passou pelo outro SIM: o SIM escolhido não conseguiu enviá-lo.</item>
+        <item quantity="many">Para %d dos contatos, o alerta passou pelo outro SIM: o SIM escolhido não conseguiu enviá-lo.</item>
+        <item quantity="other">Para %d dos contatos, o alerta passou pelo outro SIM: o SIM escolhido não conseguiu enviá-lo.</item>
+    </plurals>
+    <string name="emergency_status_ready">Mantenha o botão pressionado por 3 segundos para alertar seus contatos.</string>
+    <plurals name="emergency_triggered_ok">
+        <item quantity="one">Alerta de emergência enviado a %1$d contato.</item>
+        <item quantity="many">Alerta de emergência enviado a %1$d contatos.</item>
+        <item quantity="other">Alerta de emergência enviado a %1$d contatos.</item>
+    </plurals>
+    <plurals name="emergency_triggered_no_location">
+        <item quantity="one">Alerta de emergência enviado a %1$d contato — localização indisponível.</item>
+        <item quantity="many">Alerta de emergência enviado a %1$d contatos — localização indisponível.</item>
+        <item quantity="other">Alerta de emergência enviado a %1$d contatos — localização indisponível.</item>
+    </plurals>
+    <string name="emergency_triggered_all_failed">Falha no envio do alerta de emergência (%1$d). Verifique seu app de SMS padrão.</string>
+    <string name="emergency_setup_enable_title">Ativar o modo de emergência</string>
+    <string name="emergency_setup_enable_desc">Quando ativado, um botão de emergência aparece na tela dedicada. Mantenha pressionado por 3 s para enviar um SMS aos seus contatos de emergência, com sua localização se ela estiver ativada e disponível.</string>
+    <string name="emergency_setup_template_title">Modelo de mensagem</string>
+    <string name="emergency_setup_template_need_help">Preciso de ajuda</string>
+    <string name="emergency_setup_template_danger">Perigo</string>
+    <string name="emergency_setup_template_discreet">Discreto</string>
+    <string name="emergency_setup_location_title">Incluir localização</string>
+    <string name="emergency_setup_location_desc">Adiciona um link do Google Maps ao SMS. Requer a permissão de localização. Se estiver desativado (ou se a permissão for negada), o SMS é enviado sem coordenadas.</string>
+    <string name="emergency_setup_location_permission_warning">Permissão de localização não concedida. O SMS de emergência será enviado sem coordenadas. Conceda a permissão nas configurações do Android para corrigir isso.</string>
+    <string name="emergency_setup_contacts_title">Contatos de emergência</string>
+    <string name="emergency_setup_contacts_empty">Nenhum contato configurado.</string>
+    <plurals name="emergency_setup_contacts_count">
+        <item quantity="one">%1$d contato configurado.</item>
+        <item quantity="many">%1$d contatos configurados.</item>
+        <item quantity="other">%1$d contatos configurados.</item>
+    </plurals>
+    <string name="emergency_setup_contacts_cta">Gerenciar contatos</string>
+    <string name="action_edit">Editar</string>
+    <string name="snack_generic_error">Algo deu errado.</string>
+    <string name="reaction_send_confirm_title">Enviar a reação?</string>
+    <string name="reaction_send_confirm_body">Um SMS contendo apenas este emoji será enviado ao seu destinatário. Conta como um SMS normal (tarifa do plano). Você pode desativar isso em Configurações → Envio.</string>
+    <string name="reaction_send_confirm_never_ask">Não perguntar de novo, enviar direto</string>
+    <string name="reaction_send_confirm_fallback_recipient">este contato</string>
+    <string name="attachment_image_label">Imagem</string>
+    <string name="attachment_video_label">Vídeo</string>
+    <string name="media_gallery_title">Fotos e vídeos</string>
+    <string name="media_gallery_empty">Nenhuma foto ou vídeo nesta conversa.</string>
+    <!-- 2026-11-06 (issue #76) — visionneuse de photos dans l'app -->
+    <string name="image_viewer_open_with">Abrir com outro app</string>
+    <string name="image_viewer_error">Esta imagem não pode ser exibida aqui.</string>
+    <string name="attachment_file_label">Arquivo</string>
+    <string name="attachment_audio_label">Áudio</string>
+    <string name="attachment_choose_title">Qual arquivo?</string>
+    <string name="attachment_choice_line">%1$s · %2$s</string>
+    <string name="attachment_vault_leave_title">Tirar este arquivo do Cofre?</string>
+    <string name="attachment_vault_leave_body">O app que você escolher recebe uma cópia. Essa cópia não é mais protegida pelo SMS Tech: ela pode ficar no celular ou sair dele, mesmo depois que a conversa for excluída.</string>
+    <string name="attachment_saved">Arquivo salvo</string>
+    <string name="attachment_save_failed">Não foi possível salvar o arquivo.</string>
+    <string name="attachment_missing">Este arquivo não está mais no celular.</string>
+    <string name="bubble_mms_parts_missing">Anexo não restaurado</string>
+    <string name="bubble_sender_self">Você</string>
+    <string name="attachment_remove_label">Remover anexo</string>
+
+    <string name="action_react">Reagir</string>
+    <string name="settings_auto_lock_delay">Tempo até o bloqueio automático</string>
+    <string name="settings_auto_lock_delay_dialog_title">Bloquear o app após…</string>
+    <string name="auto_lock_immediate">Imediatamente</string>
+    <string name="auto_lock_15s">15 segundos</string>
+    <string name="auto_lock_1m">1 minuto</string>
+    <string name="auto_lock_5m">5 minutos</string>
+    <string name="auto_lock_next_launch">Só na próxima abertura do app</string>
+    <string name="settings_signature_none">Não definida</string>
+    <string name="settings_signature_dialog_body">Adicionada a cada SMS que você envia, após uma linha separadora. Mantenha-a curta: uma assinatura longa pode dividir a mensagem em vários SMS, cada um cobrado separadamente.</string>
+    <string name="settings_signature_placeholder">ex.: Pat</string>
+    <string name="action_star">Adicionar estrela</string>
+    <string name="action_unstar">Remover estrela</string>
+    <string name="action_show_time">Mostrar hora e status</string>
+    <string name="action_hide_time">Ocultar hora e status</string>
+    <string name="reaction_picker_other">Outro emoji</string>
+    <string name="reaction_picker_other_title">Emoji personalizado</string>
+    <string name="reaction_picker_other_body">Digite ou cole um emoji</string>
+    <string name="reaction_picker_other_hint">😀</string>
+    <!-- v1.5.0 — multi-emoji picker validate button -->
+    <string name="reaction_picker_validate_empty">Selecione um ou mais emojis</string>
+    <string name="reaction_picker_validate_count">Enviar reação %1$s</string>
+    <!-- v1.6.0 — a11y reaction badge (TalkBack) -->
+    <string name="reaction_badge_content_description">Reação %1$s</string>
+    <string name="reaction_badge_remove_action">Remover reação</string>
+    <!-- v1.6.1 — body of the system notification fired when someone reacts to our message -->
+    <string name="reaction_notif_body_with_preview">Reagiu com %1$s a: %2$s</string>
+    <string name="reaction_notif_body_no_preview">Reagiu com %1$s à sua mensagem</string>
+    <!-- v1.6.1 — snackbar shown when PDF export fails (audit QUAL-07 i18n fix) -->
+    <string name="snack_pdf_export_failed">Falha ao exportar o PDF</string>
+
+    <!-- v1.8.0 — confirmation dialogs + "Mark all as read" action in overflow menu -->
+    <string name="action_mark_all_read">Marcar tudo como lido</string>
+    <string name="mark_all_read_confirm_body">Todos os indicadores de mensagens não lidas serão apagados. As novas mensagens recebidas depois voltarão a mostrar o indicador normalmente.</string>
+    <string name="settings_resync_confirm_title">Ressincronizar a partir do celular?</string>
+    <string name="settings_resync_confirm_body">Importa de novo as mensagens do provedor de SMS/MMS do sistema. As mensagens existentes permanecem (sem duplicatas, graças ao ID único); mensagens excluídas antes podem reaparecer se ainda existirem no banco de dados do sistema. Continuar?</string>
+    <string name="settings_reset_all_confirm_title">Redefinir todas as configurações?</string>
+    <string name="settings_reset_all_confirm_body">Todas as suas preferências (tema, notificações, envio etc.) voltarão ao padrão. Suas conversas, suas mensagens e suas configurações de segurança (bloqueio do app, PIN do Cofre, PIN de disfarce) NÃO são afetadas.</string>
+    <string name="settings_purge_blocked_confirm_title">Excluir as conversas bloqueadas?</string>
+    <string name="settings_purge_blocked_confirm_body">Exclui todas as conversas cujos participantes estão todos na lista de bloqueio. Elas também são removidas do provedor de SMS do sistema. Irreversível.</string>
+
+    <string name="settings_section_notifications">Notificações</string>
+    <string name="settings_notifications_enabled">Ativar notificações</string>
+    <string name="settings_inline_reply">Responder pela notificação</string>
+
+    <!-- v1.8.0 — bug 3 fix: exposes PreviewMode + NotificationStyle in the UI. -->
+    <string name="settings_notif_preview">Prévia na tela de bloqueio</string>
+    <string name="settings_notif_preview_always">Sempre mostrar nome e conteúdo</string>
+    <string name="settings_notif_preview_unlocked">Só depois de desbloquear</string>
+    <string name="settings_notif_preview_unlocked_hint">O nome do remetente e um texto oculto aparecem na tela de bloqueio; o conteúdo completo aparece depois do desbloqueio.</string>
+    <string name="settings_notif_preview_never">Nunca na tela de bloqueio</string>
+    <string name="settings_notif_preview_never_hint">Toca o som, mas nada aparece na tela de bloqueio — totalmente invisível até você desbloquear e abrir o app.</string>
+    <string name="settings_notif_style">Estilo de notificação</string>
+    <string name="settings_notif_style_heads_up">Pop-up (padrão)</string>
+    <string name="settings_notif_style_heads_up_hint">Um banner aparece sobre a tela atual com som e depois fica no painel de notificações.</string>
+    <string name="settings_notif_style_banner">Somente banner</string>
+    <string name="settings_notif_style_banner_hint">Sem pop-up, sem som. Só um ícone no painel de notificações.</string>
+    <string name="settings_notif_style_silent">Silencioso</string>
+    <string name="settings_notif_style_silent_hint">Encaminhadas para um canal de baixa importância. O sistema corta o som e o pop-up.</string>
+    <string name="settings_notif_open_system">Abrir configurações de notificação do sistema</string>
+    <string name="settings_notif_open_system_desc">Verifique ou corrija permissões, canais e som no nível do sistema.</string>
+    <string name="notifications_off_title">Notificações desativadas</string>
+    <string name="notifications_off_fix">Permitir nas configurações do Android</string>
+    <string name="notifications_off_safety_call">O Safety call não poderá avisar você antes de enviar o alerta, nem deixar você interrompê-lo por uma notificação.</string>
+    <string name="notifications_off_emergency_shortcut">O atalho de emergência não pode aparecer na tela de bloqueio.</string>
+    <string name="notifications_off_messages">As novas mensagens chegam sem notificação.</string>
+
+    <string name="settings_section_security">Segurança e privacidade</string>
+    <string name="settings_flag_secure">Ocultar prévia nos Recentes</string>
+    <string name="settings_flag_secure_desc">Oculta a miniatura da conversa no seletor de apps do sistema e bloqueia capturas e gravações de tela enquanto o app está aberto.</string>
+    <string name="settings_lock_vault_on_leave">Bloquear o Cofre ao sair</string>
+    <string name="settings_lock_vault_on_leave_desc">Bloqueia automaticamente o Cofre criptografado assim que o app vai para segundo plano. Você precisará desbloqueá-lo de novo ao voltar.</string>
+    <string name="settings_panic_code">PIN de disfarce (modo pânico)</string>
+
+    <string name="settings_section_blocking">Bloqueio de números</string>
+    <string name="settings_block_unknown">Bloquear números desconhecidos</string>
+    <string name="settings_block_unknown_no_contacts">Sem acesso aos seus contatos, os números desconhecidos não são bloqueados. Sua lista de números bloqueados continua ativa. Permita Contatos nas configurações do Android.</string>
+    <string name="settings_block_unknown_desc">As mensagens de números que não estão nos seus contatos são excluídas assim que chegam: sem notificação, sem cópia, sem como recuperá-las. Isso também vale para remetentes exibidos como um nome (banco, transportadora) e para códigos de verificação.</string>
+    <string name="attach_contact_needs_permission">Para anexar um cartão de contato, é preciso ter acesso aos seus contatos. Permita Contatos nas configurações do Android.</string>
+    <string name="settings_manage_blocked">Gerenciar lista de bloqueio</string>
+
+    <string name="settings_section_backup">Backup</string>
+    <string name="settings_backup_now">Fazer backup agora</string>
+    <string name="settings_restore">Restaurar de um arquivo</string>
+
+    <string name="settings_section_advanced">Avançado</string>
+    <string name="settings_default_sms_app">App de SMS padrão</string>
+    <string name="settings_set_default">Definir como padrão</string>
+    <string name="settings_is_default">O SMS Tech é o app de SMS padrão.</string>
+    <string name="settings_reset_all">Redefinir todas as configurações</string>
+    <string name="settings_nuke_data">Excluir todos os meus dados</string>
+    <string name="settings_nuke_confirm">Todas as conversas serão apagadas no SMS Tech E no armazenamento de mensagens do celular, junto com os anexos, os envios agendados e todas as configurações. O Cofre também é apagado. Isso não pode ser desfeito, e nada volta na próxima sincronização.</string>
+    <string name="settings_nuke_confirm_not_default">⚠️ O SMS Tech não é o seu app de SMS padrão: o sistema vai se recusar a excluir as mensagens do celular. Elas continuarão no lugar e voltarão na próxima sincronização. Só os dados do próprio SMS Tech serão apagados.</string>
+    <string name="settings_nuke_done_title">Dados apagados</string>
+    <string name="settings_nuke_done_body">As conversas e as configurações foram apagadas, tanto no SMS Tech quanto no armazenamento de mensagens do celular. Nada voltará na próxima sincronização. O SMS Tech vai reiniciar.</string>
+    <string name="settings_nuke_residue_title">Exclusão incompleta</string>
+    <plurals name="settings_nuke_residue_body">
+        <item quantity="one">%1$d conversa ficou no armazenamento de mensagens do celular: o sistema se recusou a excluí-la, e ela voltará na próxima sincronização. A causa habitual é que o SMS Tech não é o app de SMS padrão.</item>
+        <item quantity="many">%1$d conversas ficaram no armazenamento de mensagens do celular: o sistema se recusou a excluí-las, e elas voltarão na próxima sincronização. A causa habitual é que o SMS Tech não é o app de SMS padrão.</item>
+        <item quantity="other">%1$d conversas ficaram no armazenamento de mensagens do celular: o sistema se recusou a excluí-las, e elas voltarão na próxima sincronização. A causa habitual é que o SMS Tech não é o app de SMS padrão.</item>
+    </plurals>
+    <!-- v1.28.9 (septieme note d'Andrew, constat 2) — ne pas savoir n'est pas « rien a effacer ». -->
+    <string name="settings_nuke_list_unreadable">Não foi possível ler a lista de conversas: as cópias delas no armazenamento de mensagens do celular não foram excluídas e voltarão na próxima sincronização.</string>
+    <string name="settings_nuke_local_failure">Uma parte dos dados do próprio SMS Tech não pôde ser apagada deste celular. Toque de novo em “Excluir todos os meus dados”.</string>
+
+    <!-- About -->
+    <string name="about_title">Sobre</string>
+    <string name="about_tagline_short">SMS e MMS modernos e privados para Android.</string>
+    <!-- v1.25.3 (audit C7) — section titles were hardcoded in French in AboutScreen.kt. -->
+    <string name="about_section_privacy">Privacidade</string>
+    <string name="about_section_features">Recursos</string>
+    <string name="about_section_author">Autor</string>
+    <string name="about_section_help">Ajuda rápida</string>
+    <string name="about_section_links">Links</string>
+    <string name="about_check_updates">Ver atualizações</string>
+    <string name="about_privacy_headline">100% privado — zero rastreamento</string>
+    <string name="about_author_role">Desenvolvedor</string>
+    <!-- v1.25.3 (audit H20) — permission rationales were hardcoded in English. The permission
+         names themselves stay untranslated: they are the Android identifiers, verbatim. -->
+    <string name="about_perm_sms">Necessária para qualquer app de SMS.</string>
+    <string name="about_perm_mms">Receber MMS.</string>
+    <string name="about_perm_contacts">Mostrar o nome dos contatos em vez do número puro, e distinguir um número desconhecido de um contato.</string>
+    <string name="about_perm_phone_state">Suporte a vários SIMs (envio pelo SIM correto).</string>
+    <string name="about_perm_notifications">Mostrar notificações de novas mensagens.</string>
+    <string name="about_perm_biometric">Desbloqueio biométrico opcional.</string>
+    <string name="about_perm_record_audio">Gravar mensagens de voz anexadas aos MMS enviados.</string>
+    <string name="about_perm_foreground_service">Migração ou backup de longa duração.</string>
+    <string name="about_perm_location">Apenas para o modo de emergência, se você ativá-lo: uma localização no momento do alerta, precisa ou aproximada.</string>
+    <string name="about_perm_call_phone">Tela de emergência, “Ligar para um familiar”: chamada direta. Se a permissão for negada, o discador abre no lugar. Os números de emergência sempre abrem o discador: o Android reserva a chamada direta de emergência ao app Telefone.</string>
+    <string name="about_permissions_title">Permissões que usamos</string>
+    <string name="about_security_title">Segurança e limites</string>
+    <string name="about_security_body">SMS e MMS trafegam sem criptografia pela rede da operadora — é uma limitação do protocolo, não uma escolha. O SMS Tech só protege o que fica armazenado no seu aparelho. Para mensagens com criptografia de ponta a ponta, use Signal ou Matrix.</string>
+    <!-- 2026-11-14 (Patrice) — remerciements aux contributeurs, sans nom : personne n'a consenti à figurer dans
+         l'application, et une liste nominative serait à tenir à jour (et incomplète) à chaque version. -->
+    <string name="about_thanks_body">Obrigado a todas as pessoas que relatam um problema, testam uma nova versão ou sugerem uma ideia: o SMS Tech melhora com a sua ajuda.</string>
+    <string name="about_credits_body">Criado por %1$s. Interface inspirada nos princípios de movimento do Material 3. Feito com Kotlin, Compose, Hilt, Room e SQLCipher.</string>
+    <string name="about_legal_body">© %1$s %2$s. Publicado sob a Licença Apache 2.0.</string>
+    <string name="about_source_code">Código-fonte</string>
+    <string name="about_report_issue">Relatar um problema</string>
+    <string name="about_website">Site</string>
+    <string name="about_license">Licença</string>
+    <string name="about_privacy">Política de privacidade</string>
+    <string name="about_terms">Termos de uso</string>
+    <string name="about_support">Apoiar o projeto</string>
+    <string name="about_support_desc">Uma doação ajuda a manter o app gratuito, sem anúncios e sem rastreadores</string>
+
+    <!-- Notification channels -->
+    <string name="channel_incoming_label">Mensagens recebidas</string>
+    <string name="channel_incoming_desc">Notificações dos SMS e MMS que você recebe.</string>
+    <!-- v1.8.0 — silent channel for NotificationStyle.SILENT -->
+    <string name="channel_incoming_silent_label">Mensagens recebidas (silenciosas)</string>
+    <string name="channel_incoming_silent_desc">Notificações quando o SMS Tech está no modo “Silencioso”. Sem pop-up, sem som.</string>
+    <string name="channel_sent_label">Mensagens enviadas</string>
+    <string name="channel_sent_desc">Status das mensagens que você enviou.</string>
+    <string name="channel_failed_label">Mensagens com falha</string>
+    <string name="channel_failed_desc">Erros e sugestões para tentar de novo.</string>
+    <string name="channel_keep_alive_label">Modo resistente</string>
+    <string name="channel_keep_alive_desc">Mantém o SMS Tech funcionando em celulares cujo fabricante encerra os apps em segundo plano.</string>
+    <string name="channel_safety_call_warning_label">Aviso do Safety call</string>
+    <string name="channel_safety_call_warning_desc">Lembrete antes do SMS automático para seus contatos de emergência.</string>
+    <string name="channel_safety_call_receipt_label">Alerta do Safety call concluído</string>
+    <string name="channel_safety_call_receipt_desc">Registro silencioso de um alerta já enviado. Não emite som.</string>
+
+    <!-- Notification actions -->
+    <string name="notif_reply_label">Responder</string>
+    <string name="notif_mark_read_label">Marcar como lida</string>
+    <!-- 2026-11-28 — bouton de la notification d'un SMS qui annonce un code (Android 13 et plus) ; %1$s = le code. -->
+    <string name="notif_copy_code_label">Copiar %1$s</string>
+    <!-- 2026-11-15 (v1.30.1) — geste de notification refusé sous verrou : la notification le dit -->
+    <string name="notif_reply_refused_locked">O SMS Tech está bloqueado: abra-o para responder</string>
+    <string name="notif_mark_read_refused_locked">Desbloqueie o celular para marcar como lida</string>
+    <string name="notif_copy_code_refused_locked">Desbloqueie o celular para copiar o código</string>
+
+    <!-- 2026-12-01 - signaler un SMS indesirable au 33700 (service des operateurs francais) -->
+    <string name="report_33700_action">Denunciar ao 33700</string>
+    <string name="report_33700_confirm_title">Denunciar este SMS ao 33700?</string>
+    <string name="report_33700_confirm_body">O texto do SMS será enviado ao 33700, o serviço das operadoras francesas contra SMS indesejados. Depois, o 33700 pede o número do remetente, a data e a hora: eles estarão prontos para enviar.</string>
+    <string name="report_33700_confirm">Denunciar</string>
+    <string name="report_33700_failed">A denúncia não foi enviada.</string>
+    <string name="report_33700_answers_title">Respostas para o 33700</string>
+    <string name="report_33700_answers_hint">Toque na resposta que o 33700 pede e depois envie-a.</string>
+    <string name="report_33700_answer_number">Número: %1$s</string>
+    <string name="report_33700_answer_date">Data: %1$s</string>
+    <string name="report_33700_answer_time">Hora: %1$s</string>
+    <string name="report_33700_done">Concluído</string>
+    <!-- 2026-12-01 — the “Hi Mum, I’ve got a new number” scam: advice, never an accusation (a real relative triggers it too). -->
+    <string name="new_number_banner_title">Um familiar com número novo?</string>
+    <string name="new_number_banner_subtitle">Confira antes de enviar dinheiro ou um código</string>
+    <string name="new_number_banner_open">Ler o conselho</string>
+    <string name="new_number_dialog_title">Um familiar com número novo?</string>
+    <string name="new_number_dialog_body">Um golpe comum começa assim: um número desconhecido se passa por um familiar, escreve “Oi, mãe, sou eu, esse é meu número novo” e logo pede dinheiro, um Pix, uma transferência ou um código recebido por SMS.\n\nEsta mensagem vem de um número que não está nos seus contatos, que escreve para você pela primeira vez e fala de um número novo ou de um celular quebrado ou perdido. Pode ser mesmo a pessoa que diz ser: antes de enviar dinheiro ou um código, ligue para o número de sempre dela ou faça uma pergunta que só ela sabe responder.</string>
+    <string name="send_failure_refused_locked">O SMS Tech está bloqueado: abra-o para tentar de novo</string>
+    <string name="notif_preview_hidden_content">Nova mensagem</string>
+
+    <!-- PDF export -->
+    <plurals name="pdf_header_subtitle">
+        <item quantity="one">Exportado em %1$s • %2$d participante</item>
+        <item quantity="many">Exportado em %1$s • %2$d participantes</item>
+        <item quantity="other">Exportado em %1$s • %2$d participantes</item>
+    </plurals>
+    <string name="pdf_footer">Página %1$d — SMS Tech</string>
+
+    <!-- Errors -->
+    <string name="error_not_default_app">O SMS Tech ainda não é o app de SMS padrão.</string>
+    <string name="error_send_failed">Falha ao enviar a mensagem.</string>
+    <!-- v1.28.3 — un SMS sortant qui echoue le disait a personne. -->
+    <string name="send_failure_notification_title">Mensagem não enviada</string>
+    <string name="send_failure_notification_body">Não foi possível enviar sua mensagem para %1$s.</string>
+    <string name="send_failure_notification_unknown_recipient">um contato</string>
+    <!-- v1.28.3 — la sauvegarde ne transporte aucune piece jointe ; on le dit au lieu de le taire. -->
+    <string name="backup_restore_without_attachments">Destas, %1$d sem o anexo, que os backups não transportam.</string>
+    <!-- v1.28.5 — vault conversations restored on a device with no second factor. -->
+    <string name="backup_restore_vault_without_factor">As conversas do Cofre foram restauradas, mas nenhum código do Cofre nem biometria está configurado aqui: defina um em Configurações para protegê-las.</string>
+    <!-- v1.28.3 (F07) — abaisser le verrouillage retirerait le seul second facteur du coffre. -->
+    <string name="settings_lock_downgrade_vault_refused">No momento, a biometria é o único segundo fator que protege o seu Cofre. Defina primeiro um código do Cofre; depois você poderá mudar isso.</string>
+    <!-- v1.28.5 — the vault state could not be read: the guard refuses rather than assume. -->
+    <string name="settings_lock_downgrade_vault_unverifiable">Não foi possível verificar o estado do Cofre agora. O bloqueio foi mantido; tente de novo em instantes.</string>
+    <string name="error_send_recipient_blocked">Não enviada: você bloqueou este número. Desbloqueie-o para enviar de novo.</string>
+    <string name="error_retry_group_echo">Esta é a cópia salva no grupo. Reenvie pela conversa de cada membro.</string>
+    <string name="error_retry_mms_unsupported">Este MMS não pode ser reenviado daqui. Envie-o de novo em uma nova mensagem.</string>
+    <!-- v1.28.3 (F21) — envoi partiel : quelque chose est parti, mais pas tout. -->
+    <!-- PluralsCandidate : deux nombres dans la phrase : un pluriel Android ne choisit que sur un seul, « (s) » voulu. -->
+    <string name="send_partial" tools:ignore="PluralsCandidate">Enviada para %1$d destinatário(s); não foi possível alcançar %2$d.</string>
+    <!-- PluralsCandidate : deux nombres dans la phrase : un pluriel Android ne choisit que sur un seul, « (s) » voulu. -->
+    <string name="send_partial_blocked" tools:ignore="PluralsCandidate">Enviada para %1$d destinatário(s); %2$d ignorado(s) porque você os bloqueou.</string>
+    <string name="thread_group_blocked_title">Contato bloqueado neste grupo</string>
+    <plurals name="thread_group_blocked_body">
+        <item quantity="one">Na sua lista de bloqueio: %1$s.\n\nEsta mensagem só irá para %2$d outro membro e aparecerá em uma conversa em grupo sem os contatos bloqueados.</item>
+        <item quantity="many">Na sua lista de bloqueio: %1$s.\n\nEsta mensagem só irá para os outros %2$d membros e aparecerá em uma conversa em grupo sem os contatos bloqueados.</item>
+        <item quantity="other">Na sua lista de bloqueio: %1$s.\n\nEsta mensagem só irá para os outros %2$d membros e aparecerá em uma conversa em grupo sem os contatos bloqueados.</item>
+    </plurals>
+    <string name="compose_recipient_blocked">%1$s · bloqueado</string>
+    <string name="compose_recipient_added">Adicionado: %1$s (%2$d no total)</string>
+    <string name="compose_recipient_added_blocked">Adicionado: %1$s (%2$d no total). Este número está na sua lista de bloqueio: ele não receberá suas mensagens.</string>
+    <string name="compose_recipient_already">%1$s já está na lista</string>
+
+    <!-- v1.14.8 ARCH-M2 — thread snackbars (i18n) — extracted from hardcoded VM strings. -->
+    <string name="snack_thread_max_duration">Limite atingido: %1$d s</string>
+    <string name="snack_thread_attach_sent">Anexo enviado</string>
+    <string name="snack_thread_attach_copy_failed">Não foi possível ler o anexo</string>
+    <string name="snack_thread_attach_cap_reached">Limite do MMS atingido (280 KB). Remova um anexo ou encurte o texto.</string>
+    <string name="snack_thread_voice_sent">Mensagem de voz enviada</string>
+    <string name="snack_thread_numbers_blocked">Número(s) bloqueado(s)</string>
+    <!-- v1.25.3 (audit M21) — the trash icon used to unblock instantly on a single tap. -->
+    <string name="blocked_unblock_confirm_title">Desbloquear este número?</string>
+    <string name="blocked_unblock_confirm_body">%1$s poderá enviar mensagens para você de novo. Você pode bloqueá-lo de novo a qualquer momento.</string>
+    <!-- v1.25.3 (audit H15/H16) — blocking used to report success even when it had failed. -->
+    <string name="snack_block_failed">Falha no bloqueio — o número não foi bloqueado. A conversa foi mantida.</string>
+    <!-- v1.25.3 (audit SEC3) — a partial block used to be reported as a full success, and the
+         conversation was deleted even though one participant could still reach the user. -->
+    <!-- PluralsCandidate : toujours au pluriel : un blocage partiel suppose au moins deux numeros. -->
+    <string name="snack_block_partial" tools:ignore="PluralsCandidate">Só foi possível bloquear %1$d de %2$d números. A conversa foi mantida para você não perdê-la.</string>
+
+    <!-- v1.15.2 — Common a11y + UX strings for passphrase fields. -->
+    <string name="action_show_password">Mostrar a frase-senha</string>
+    <string name="action_hide_password">Ocultar a frase-senha</string>
+    <!-- PluralsCandidate : toujours au pluriel : minimum fixe (MIN_PASSPHRASE_LEN). -->
+    <string name="backup_passphrase_min_length" tools:ignore="PluralsCandidate">Mínimo de %1$d caracteres</string>
+
+    <!-- v1.15.2 — Backup restore (encrypted .smsbk). -->
+    <string name="backup_restore_explainer">Escolha um arquivo .smsbk e digite a frase-senha dele. As conversas com os mesmos destinatários são mescladas com as atuais; as mensagens existentes são mantidas (sem duplicatas).</string>
+    <string name="backup_restore_pick_file">Escolher um arquivo .smsbk</string>
+    <string name="backup_restore_passphrase_title">Frase-senha para restaurar</string>
+    <string name="backup_restore_passphrase_field">Frase-senha</string>
+    <string name="backup_restore_action">Restaurar</string>
+    <string name="backup_restore_in_progress">Restaurando…</string>
+    <!-- PluralsCandidate : quatre nombres dans la phrase : un pluriel ne choisit que sur un seul. -->
+    <string name="backup_restore_success" tools:ignore="PluralsCandidate">%1$d conversas (%2$d novas), %3$d mensagens importadas (%4$d já existentes)</string>
+    <string name="backup_restore_failed_wrong_pass">Frase-senha incorreta ou arquivo corrompido</string>
+    <string name="backup_restore_failed_format">Não é um arquivo de backup válido do SMS Tech</string>
+    <string name="backup_restore_failed_storage">Não foi possível ler o arquivo</string>
+
+    <!-- v1.15.1 — Scheduled messages screen + Thread schedule flow. -->
+    <string name="settings_section_scheduled">Mensagens agendadas</string>
+    <string name="scheduled_title">Mensagens agendadas</string>
+    <string name="scheduled_empty">Nenhuma mensagem agendada</string>
+    <!-- v1.15.1 — Inline how-to shown alongside the empty state, so the user discovers
+         the entry point even before reading AboutScreen. -->
+    <string name="scheduled_empty_explainer">Para agendar um SMS: abra uma conversa, digite sua mensagem e depois ⋮ → “Agendar…” → escolha a data e o horário. O SMS será enviado automaticamente nesse horário, mesmo com o app fechado.</string>
+    <string name="scheduled_to">Para: %1$s</string>
+    <string name="scheduled_when">Agendada para: %1$s</string>
+    <string name="scheduled_cancel_confirm_title">Cancelar esta mensagem agendada?</string>
+    <string name="scheduled_cancel_confirm_body">Ela não será enviada. Esta ação não pode ser desfeita.</string>
+    <string name="scheduled_cancel_confirm_action">Cancelar envio</string>
+    <!-- v1.25.3 (audit H6) — failed sends were dropped from the list entirely. -->
+    <string name="scheduled_section_pending">Aguardando envio</string>
+    <string name="scheduled_section_failed">Com falha</string>
+    <string name="scheduled_failed_explainer">O envio falhou após várias tentativas. Tente novamente ou remova a mensagem desta lista.</string>
+    <string name="scheduled_failed_when">Estava prevista para: %1$s</string>
+    <string name="scheduled_delete_confirm_title">Remover esta mensagem?</string>
+    <string name="scheduled_delete_confirm_body">Ela será removida desta lista e não será enviada. Esta ação não pode ser desfeita.</string>
+    <string name="scheduled_retried">Enviando novamente…</string>
+    <!-- v1.28.3 (F20) — un envoi revendiqué puis abandonné : issue réellement inconnue. -->
+    <string name="scheduled_section_failed_or_interrupted">Com falha ou interrompidas</string>
+    <string name="scheduled_interrupted_explainer">Uma mensagem interrompida pode ou não ter sido enviada — não há como saber. Enviá-la novamente pode fazer com que ela chegue duas vezes.</string>
+    <string name="scheduled_interrupted_when">Envio interrompido, previsto para: %1$s</string>
+    <string name="scheduled_cancel_too_late">Tarde demais para cancelar: esta mensagem já está sendo enviada.</string>
+    <string name="settings_scheduled_messages">Mensagens agendadas</string>
+    <string name="settings_scheduled_messages_desc">Ver e gerenciar os SMS agendados</string>
+    <string name="thread_schedule_action">Agendar…</string>
+    <string name="thread_schedule_date_title">Escolha uma data</string>
+    <string name="thread_schedule_time_title">Escolha um horário</string>
+    <string name="thread_schedule_invalid_past">A data escolhida já passou</string>
+    <string name="thread_schedule_empty_body">Digite uma mensagem antes de agendar</string>
+    <string name="thread_schedule_success">Mensagem agendada</string>
+    <string name="thread_schedule_failed">Não foi possível agendar a mensagem</string>
+
+    <!-- v1.14.9 audit I18N-M3 — AboutScreen strings extracted from hardcoded FR to support EN locale. -->
+
+    <!-- Privacy badges (4) -->
+    <string name="about_badge_no_ads">Sem anúncios</string>
+    <string name="about_badge_no_tracker">Sem rastreadores</string>
+    <string name="about_badge_no_collection">Sem coleta de dados</string>
+    <string name="about_badge_no_sharing">Sem compartilhamento</string>
+
+    <!-- Features (17) -->
+    <string name="about_feat_sms_label">SMS e MMS</string>
+    <string name="about_feat_sms_desc">App de SMS padrão para Android 8 → 15+. Importação completa do histórico, sem duplicatas.</string>
+    <string name="about_feat_voice_label">Mensagens de voz</string>
+    <string name="about_feat_voice_desc">Aperte e fale, via MMS. Limite de 120 s / 280 KB para compatibilidade com todas as operadoras francesas.</string>
+    <string name="about_feat_media_label">Fotos e vídeos</string>
+    <string name="about_feat_media_desc">As fotos abrem no app (zoom, GIFs animados). Todas as fotos e vídeos de uma conversa em um só lugar.</string>
+    <string name="about_feat_vault_label">Cofre criptografado</string>
+    <string name="about_feat_vault_desc">Conversas sensíveis em um Cofre SQLCipher, com a chave protegida pelo Keystore do Android.</string>
+    <string name="about_feat_panic_label">PIN de disfarce</string>
+    <string name="about_feat_panic_desc">Um segundo PIN abre o app no modo disfarce — Cofre invisível e inacessível.</string>
+    <string name="about_feat_emergency_label">Modo de emergência</string>
+    <string name="about_feat_emergency_desc">Mantenha o botão pressionado por 3 s na tela de emergência → SMS de alerta para seus contatos do Safety call, com GPS opcional; o prefixo ⚠️ está em todos os modelos, exceto no discreto. Acesso rápido aos números de emergência do país onde você está + atalhos na notificação da tela de bloqueio.</string>
+    <string name="about_feat_biometric_label">Biometria</string>
+    <string name="about_feat_biometric_desc">Impressão digital ou rosto para desbloquear, com um PIN reserva obrigatório.</string>
+    <string name="about_feat_reply_label">Resposta contextual</string>
+    <string name="about_feat_reply_desc">Minicartão acima do campo de texto + balão de resposta com citação na conversa.</string>
+    <string name="about_feat_groups_label">Grupos</string>
+    <string name="about_feat_groups_desc">Grupos com nome e MMS em grupo. Uma mensagem enviada a várias pessoas mostra seus destinatários.</string>
+    <string name="about_feat_translate_label">Tradução delegada</string>
+    <string name="about_feat_translate_desc">Toque e segure → “Traduzir” delega ao app de tradução instalado (Google Tradutor, DeepL, Aves Translate FLOSS…) via Intent do sistema. Nenhum modelo incluído.</string>
+    <string name="about_feat_block_label">Bloqueio sincronizado</string>
+    <string name="about_feat_block_desc">Importação automática dos números bloqueados no Telefone / Samsung Messages. Limpeza retroativa. As conversas bloqueadas têm sua própria pasta.</string>
+    <string name="about_feat_search_label">Busca FTS</string>
+    <string name="about_feat_search_desc">Busca de texto completo SQLite FTS4 no texto das mensagens, nos números e nos nomes dos contatos.</string>
+    <string name="about_feat_pdf_label">Exportação em PDF</string>
+    <string name="about_feat_pdf_desc">Exporte uma conversa em PDF (data, remetente, texto) para arquivamento ou como prova.</string>
+    <string name="about_feat_backup_label">Backup criptografado</string>
+    <string name="about_feat_backup_desc">Backup local AES-256-GCM com uma frase-senha diferente do PIN.</string>
+    <string name="about_feat_themes_label">Temas</string>
+    <string name="about_feat_themes_desc">Claro, escuro, AMOLED, Dark Tech (azul-ardósia + destaque azul). Cantos arredondados personalizáveis.</string>
+    <string name="about_feat_ui_label">Interface fluida</string>
+    <string name="about_feat_ui_desc">Compose + recomposição isolada por balão. Ordenação das conversas no menu de três pontos.</string>
+    <string name="about_feat_noads_label">Zero anúncios, zero rastreadores</string>
+    <string name="about_feat_noads_desc">Nenhuma análise de uso. Sem acesso à rede: o app não tem a permissão de Internet; os MMS são transportados pelo próprio serviço de MMS do Android.</string>
+
+    <!-- Help recipes (7 titles + steps) -->
+    <string name="about_help_default_title">Definir como app de SMS padrão</string>
+    <string name="about_help_default_step1">Botão azul “Definir como padrão” no topo da lista de conversas</string>
+    <string name="about_help_default_step2">Ou Configurações do Android → Apps padrão → SMS → SMS Tech</string>
+    <string name="about_help_voice_title">Enviar uma mensagem de voz</string>
+    <string name="about_help_voice_step1">Toque e segure o microfone à direita do campo de texto</string>
+    <string name="about_help_voice_step2">Fale e solte para enviar (deslizar para a esquerda = cancelar)</string>
+    <string name="about_help_voice_step3">Limite de 120 s — a gravação para automaticamente depois disso</string>
+    <string name="about_help_vault_title">Mover uma conversa para o Cofre</string>
+    <string name="about_help_vault_step1">Toque e segure a conversa na lista → “Mover para o Cofre”</string>
+    <string name="about_help_vault_step2">Desbloqueio: PIN, frase-senha ou biometria, conforme sua configuração</string>
+    <string name="about_help_vault_step3">Configurações → Segurança e privacidade para configurar o Cofre</string>
+    <string name="about_help_block_title">Bloquear um número</string>
+    <string name="about_help_block_step1">Em uma conversa: menu ⋮ → Bloquear (= bloqueia todos os números; a conversa é mantida, na pasta de conversas bloqueadas)</string>
+    <string name="about_help_block_step2">Toque e segure uma conversa na lista → Bloquear (mantém o histórico)</string>
+    <string name="about_help_block_step3">O número é adicionado à lista de bloqueio do sistema, compartilhada com o app Telefone</string>
+    <string name="about_help_translate_title">Traduzir uma mensagem recebida</string>
+    <string name="about_help_translate_step1">Toque e segure o balão → “Traduzir”</string>
+    <string name="about_help_translate_step2">Um seletor é aberto com todos os apps de tradução instalados</string>
+    <string name="about_help_translate_step3">Escolha Google Tradutor, DeepL, Aves Translate (FLOSS) ou outro</string>
+    <string name="about_help_translate_step4">Se nenhum estiver instalado, uma mensagem convida você a instalar um</string>
+    <string name="about_help_emergency_title">Usar o modo de emergência</string>
+    <string name="about_help_emergency_step1">Configurações → Modo de emergência: ative e adicione pelo menos um contato do Safety call</string>
+    <string name="about_help_emergency_step2">Tela de emergência: os números de emergência do seu país abrem no app Telefone, prontos para ligar; botão vermelho pressionado por 3 s → SMS para seus familiares</string>
+    <string name="about_help_emergency_step3">Notificação na tela de bloqueio (opcional): atalhos para o 112 e, quando houver, para o número de emergência do seu país, sem desbloquear</string>
+    <string name="about_help_emergency_step4">“Estou bem” na lista de conversas reinicia o tempo de espera e, a menos que você tenha desativado o SMS, avisa seus contatos que foi um alerta falso</string>
+    <string name="about_help_update_title">Verificar se há atualização</string>
+    <string name="about_help_update_step1">Botão “Ver atualizações” no topo desta página</string>
+    <string name="about_help_update_step2">Abre a página de Releases do SMS Tech no GitHub</string>
+    <string name="about_help_update_step3">O app nunca tenta se atualizar sozinho sem o seu consentimento</string>
+
+    <!-- v1.14.8 R1/R2 — incoming MMS failure notification (size cap or MMSC error). -->
+    <string name="mms_failure_notification_title">MMS não recebido</string>
+    <!-- 2026-11-06 — no longer promises "MMS settings" (there are none) nor a retry (none is possible): the tap opens the explanation below. -->
+    <string name="mms_failure_notification_body_too_large">Mensagem de %1$s grande demais para ser recebida (%2$d KB). Toque para ver detalhes.</string>
+    <string name="mms_failure_notification_body_download_failed">Não foi possível baixar o MMS de %1$s. Toque para ver detalhes.</string>
+    <string name="mms_failure_notification_body_download_retrying">Ainda não foi possível baixar o MMS de %1$s. O SMS Tech tentará novamente. Toque para ver detalhes.</string>
+    <string name="mms_failure_notification_body_media_not_saved">Não foi possível salvar um arquivo do MMS de %1$s. Toque para ver detalhes.</string>
+    <string name="mms_failure_notification_body_carrier_error">Sua operadora não conseguiu entregar o MMS de %1$s. Toque para ver detalhes.</string>
+    <string name="mms_failure_notification_body_unknown_sender">um contato desconhecido</string>
+    <!-- 2026-11-06 — window opened by tapping the notification. %1$d = the size SMS Tech can receive, in MB. -->
+    <string name="mms_failure_dialog_body_too_large">Uma mensagem multimídia enviada a você é maior do que o SMS Tech consegue receber (%1$d MB). Ela não pôde ser recebida e não poderá ser recuperada depois.\n\nPeça ao remetente que a envie novamente em tamanho menor, por exemplo, uma foto por mensagem.</string>
+    <string name="mms_failure_dialog_body_media_not_saved">A mensagem está na conversa, mas um dos arquivos dela não pôde ser salvo neste celular, geralmente porque o armazenamento está cheio.\n\nLibere espaço: o SMS Tech tentará novamente por conta própria nas próximas horas.</string>
+    <string name="mms_failure_dialog_body_carrier_error">Sua operadora informou que não conseguiu entregar uma mensagem multimídia enviada a você, por exemplo, porque ela expirou antes de poder ser baixada.\n\nPeça ao remetente que a envie novamente.</string>
+    <string name="mms_failure_dialog_storage_settings">Armazenamento</string>
+    <string name="mms_failure_dialog_body_download_failed">Não foi possível baixar da sua operadora uma mensagem multimídia enviada a você. Os MMS geralmente usam os dados móveis: verifique se você tem sinal e se os dados móveis estão ativados, ou se o seu celular permite MMS com os dados móveis desativados.\n\nO SMS Tech não consegue tentar baixar de novo por conta própria. Sua operadora pode reenviar a mensagem; caso contrário, peça ao remetente que a envie novamente.</string>
+    <string name="mms_failure_dialog_body_download_failed_retry">Não foi possível baixar da sua operadora uma mensagem multimídia enviada a você. Os MMS geralmente usam os dados móveis, mesmo com o Wi-Fi ativado: verifique se você tem sinal e se os dados móveis estão ativados, ou se o seu celular permite MMS com os dados móveis desativados.\n\nEm alguns celulares, a conexão MMS falha com o Wi-Fi ativado. Se isso acontecer com você, desative o Wi-Fi por um momento e toque em Tentar novamente.\n\nApós uma falha temporária, o SMS Tech também tenta de novo por conta própria, enquanto a notificação estiver sendo exibida. Se nada funcionar, peça ao remetente que envie a mensagem novamente.</string>
+    <string name="mms_failure_retry_started">Baixando o MMS novamente…</string>
+    <!-- 2026-11-06 — line under the text above when Android returned a code. %1$d = its MMS error code (SmsManager.MMS_ERROR_*), %2$d = the HTTP status of the carrier's MMS server. -->
+    <string name="mms_failure_dialog_android_error">Código de erro do Android: %1$d</string>
+    <string name="mms_failure_dialog_android_error_http">Código de erro do Android: %1$d (HTTP %2$d)</string>
+    <string name="mms_failure_dialog_network_settings">Configurações de rede</string>
+
+    <!-- v1.14.8 R3 — confirmation before retrying a watchdog-timed-out message (potential duplicate). -->
+    <string name="thread_retry_watchdog_title">Reenviar esta mensagem?</string>
+    <string name="thread_retry_watchdog_body">A tentativa anterior pode já ter chegado ao destinatário. Reenviar pode criar uma mensagem duplicada.</string>
+    <string name="thread_retry_watchdog_confirm">Reenviar mesmo assim</string>
+    <string name="thread_retry_watchdog_cancel">Cancelar</string>
+
+    <!-- v1.14.8 R4 — floating chip shown when new messages arrive while scrolled up. -->
+    <plurals name="thread_group_message_recipients">
+        <item quantity="one">Mensagem em grupo · %d destinatário</item>
+        <item quantity="many">Mensagem em grupo · %d destinatários</item>
+        <item quantity="other">Mensagem em grupo · %d destinatários</item>
+    </plurals>
+
+    <plurals name="thread_unseen_messages">
+        <item quantity="one">↓ %d nova mensagem</item>
+        <item quantity="many">↓ %d novas mensagens</item>
+        <item quantity="other">↓ %d novas mensagens</item>
+    </plurals>
+
+    <!-- v1.13.0 — plurals for multi-selection counts -->
+    <plurals name="conversations_selection_count">
+        <item quantity="one">%d selecionada</item>
+        <item quantity="many">%d selecionadas</item>
+        <item quantity="other">%d selecionadas</item>
+    </plurals>
+    <plurals name="vault_bulk_move_in_done">
+        <item quantity="one">%d conversa movida para o Cofre</item>
+        <item quantity="many">%d conversas movidas para o Cofre</item>
+        <item quantity="other">%d conversas movidas para o Cofre</item>
+    </plurals>
+    <plurals name="vault_bulk_move_out_done">
+        <item quantity="one">%d conversa retirada do Cofre</item>
+        <item quantity="many">%d conversas retiradas do Cofre</item>
+        <item quantity="other">%d conversas retiradas do Cofre</item>
+    </plurals>
+    <!-- 2026-11-16 (v1.31.0) - actions on a selection of conversations (e-mail of 2026-11-11). -->
+    <plurals name="conversations_bulk_delete_title">
+        <item quantity="one">Excluir %d conversa?</item>
+        <item quantity="many">Excluir %d conversas?</item>
+        <item quantity="other">Excluir %d conversas?</item>
+    </plurals>
+    <string name="conversations_bulk_delete_body">Todas as mensagens das conversas selecionadas serão excluídas permanentemente deste aparelho. As outras conversas não são afetadas.</string>
+    <plurals name="conversations_bulk_deleted">
+        <item quantity="one">%d conversa excluída</item>
+        <item quantity="many">%d conversas excluídas</item>
+        <item quantity="other">%d conversas excluídas</item>
+    </plurals>
+    <plurals name="conversations_bulk_delete_kept">
+        <item quantity="one">%d conversa não foi excluída: parte dela não pôde ser removida deste celular. Tente novamente.</item>
+        <item quantity="many">%d conversas não foram excluídas: parte delas não pôde ser removida deste celular. Tente novamente.</item>
+        <item quantity="other">%d conversas não foram excluídas: parte delas não pôde ser removida deste celular. Tente novamente.</item>
+    </plurals>
+    <plurals name="vault_bulk_delete_kept_system">
+        <item quantity="one">%d conversa do Cofre não foi excluída: a cópia dela no armazenamento de mensagens do celular não pôde ser removida, e ela teria voltado para fora do Cofre na próxima sincronização. Se o SMS Tech não for o seu app de SMS padrão, defina-o como padrão e tente novamente. Se continuar falhando, retire-a primeiro do Cofre: ela poderá então voltar à lista principal.</item>
+        <item quantity="many">%d conversas do Cofre não foram excluídas: a cópia delas no armazenamento de mensagens do celular não pôde ser removida, e elas teriam voltado para fora do Cofre na próxima sincronização. Se o SMS Tech não for o seu app de SMS padrão, defina-o como padrão e tente novamente. Se continuar falhando, retire-as primeiro do Cofre: elas poderão então voltar à lista principal.</item>
+        <item quantity="other">%d conversas do Cofre não foram excluídas: a cópia delas no armazenamento de mensagens do celular não pôde ser removida, e elas teriam voltado para fora do Cofre na próxima sincronização. Se o SMS Tech não for o seu app de SMS padrão, defina-o como padrão e tente novamente. Se continuar falhando, retire-as primeiro do Cofre: elas poderão então voltar à lista principal.</item>
+    </plurals>
+    <plurals name="conversations_bulk_archived">
+        <item quantity="one">%d conversa arquivada</item>
+        <item quantity="many">%d conversas arquivadas</item>
+        <item quantity="other">%d conversas arquivadas</item>
+    </plurals>
+    <plurals name="conversations_bulk_unarchived">
+        <item quantity="one">%d conversa desarquivada</item>
+        <item quantity="many">%d conversas desarquivadas</item>
+        <item quantity="other">%d conversas desarquivadas</item>
+    </plurals>
+    <string name="conversations_bulk_archive_failed">Não foi possível arquivar as conversas selecionadas. Tente novamente.</string>
+    <string name="conversations_bulk_unarchive_failed">Não foi possível desarquivar as conversas selecionadas. Tente novamente.</string>
+    <!-- v1.24.0 sliding window: head-of-thread control to widen the loaded window -->
+    <string name="thread_load_older">Carregar mensagens mais antigas</string>
+    <string name="thread_load_older_remaining">Carregar mensagens mais antigas (%1$d)</string>
+    <!-- v1.24.0 : ecran de recuperation quand la base ne peut pas etre ouverte -->
+    <string name="db_recovery_title">O SMS Tech não consegue abrir o banco de dados</string>
+    <string name="db_recovery_body">Suas mensagens continuam neste aparelho — o Android guarda a própria cópia delas, e o SMS Tech não excluiu nada. Apenas o banco de dados criptografado do próprio SMS Tech está ilegível no momento.</string>
+    <string name="db_recovery_hint">Isso costuma acontecer depois de uma mudança no bloqueio de tela ou de uma restauração do aparelho, o que invalida a chave que protege o banco de dados. Vale a pena reiniciar o celular primeiro. Se esta tela continuar aparecendo, reinstalar o SMS Tech vai reconstruir o banco de dados a partir das mensagens que o Android já guarda.</string>
+    <string name="action_add">Adicionar</string>
+    <string name="action_discard">Descartar</string>
+    <string name="safety_call_saved_enabled">Safety call ativado</string>
+    <string name="safety_call_saved_disabled">Safety call desativado</string>
+    <string name="safety_call_contact_added">Contato adicionado</string>
+    <string name="safety_call_contact_removed">Contato removido</string>
+    <string name="safety_call_setup_state_label">Status:</string>
+    <string name="safety_call_setup_state_on">Ativado</string>
+    <string name="safety_call_setup_state_off">Desativado</string>
+    <string name="safety_call_setup_state_unsaved">Alterações não salvas — toque em Salvar para aplicá-las.</string>
+    <string name="safety_call_setup_disabled_now">Safety call desativado imediatamente.</string>
+    <string name="safety_call_setup_unsaved_title">Alterações não salvas</string>
+    <string name="safety_call_setup_unsaved_body">Adicionar um contato não basta: é preciso salvar para mantê-lo. Se você sair agora, ele será perdido.</string>
+    <string name="emergency_location_grant">Permitir localização</string>
+    <string name="emergency_location_approximate">Localização aproximada: o SMS de emergência indicará uma área de cerca de 2 km. Permita a localização precisa para ter a posição exata.</string>
+    <string name="emergency_location_grant_precise">Permitir localização precisa</string>
+    <string name="settings_panic_code_desc">Um segundo PIN que abre o app no modo disfarce: Cofre e modo de emergência ocultos.</string>
+    <string name="settings_panic_code_set">Configurado. Toque para removê-lo.</string>
+    <string name="settings_panic_code_clear_title">Remover o PIN de disfarce?</string>
+    <string name="settings_panic_code_clear_body">O modo disfarce deixará de estar acessível. Seu PIN principal e seus dados não mudam.</string>
+    <string name="settings_panic_code_clear_action">Remover</string>
+    <string name="settings_panic_code_saved">PIN de disfarce salvo</string>
+    <string name="settings_panic_code_removed">PIN de disfarce removido</string>
+    <string name="settings_panic_code_same_as_pin">Este PIN é igual ao seu PIN principal. Escolha outro, senão o app sempre abriria no modo disfarce.</string>
+    <string name="settings_panic_code_no_pin">Configure primeiro um bloqueio do app.</string>
+    <string name="settings_pin_same_as_panic_code">Este PIN é igual ao seu PIN de disfarce. Escolha outro, senão o app sempre abriria no modo disfarce e você não conseguiria mais acessar a sua própria sessão.</string>
+    <string name="lock_wrong_code">Código incorreto</string>
+
+    <!-- ====================================================================================
+         v1.28.12 — THE TEXT THAT IS ACTUALLY SENT.
+
+         These are not screen labels. They are the SMS that leave the phone when someone holds
+         the emergency button for three seconds, or when Safety call decides nobody has touched
+         the phone for long enough. Until now they were hardcoded in French and went out in
+         French to everyone, English users included.
+
+         Rules that are not style, and that hold in EVERY language:
+          - keep them short. 160 characters in GSM-7, 70 in UCS-2, and the Maps URL counts
+            against that budget;
+          - no em dash (U+2014). It switches the whole message to UCS-2, which halves the
+            segment size and risks losing the second part in weak coverage — precisely the
+            situation these messages exist for. A plain ASCII hyphen is enough;
+          - %1$s in the emergency bodies is the location, or an explicit mention when it is not
+            available, so the recipient knows the absence is deliberate and not a bug.
+         ==================================================================================== -->
+    <string name="safety_sms_emergency_need_help">⚠️ EMERGÊNCIA - preciso de ajuda. Onde estou: %1$s</string>
+    <string name="safety_sms_emergency_danger">⚠️ PERIGO - situação grave, me contate ou venha. Onde estou: %1$s</string>
+    <!-- No ⚠️ on this one, deliberately: DISCREET exists to signal trouble without alarming, and
+         without giving the situation away to someone glancing at the screen. -->
+    <string name="safety_sms_emergency_discreet">Pode me ligar? Preciso de ajuda. Onde estou: %1$s</string>
+    <string name="safety_sms_location_unavailable">(localização indisponível)</string>
+
+    <string name="safety_sms_check_in">Oi. Não uso o celular há %1$s. Pode me ligar ou passar aqui para ver se está tudo bem?</string>
+    <string name="safety_sms_urgent">Se você recebeu este SMS, não consigo usar o celular há %1$s. Por favor, me ligue para confirmar que está tudo bem.</string>
+    <string name="safety_sms_follow_up">Mensagem automática: meu celular está sem atividade há %1$s. Pode me ligar para confirmar que está tudo bem?</string>
+
+    <!-- Follow-ups. Each one names the app and stands on its own: the first message may never
+         have arrived, and an unsigned SMS in the middle of the night reads as phishing and gets
+         ignored. The last one says that it is the last, so that nobody waits for a message that
+         will never come instead of acting.
+
+         Lint flags "%1$d minutes" as a plural candidate here, and these are deliberately NOT
+         plurals: the value is the follow-up interval times the index, so 15, 30 or 45 — never 1.
+         Making them plurals would ask every translator to write a singular form that can never
+         appear on screen. -->
+    <!-- PluralsCandidate : toujours au pluriel, cf. le commentaire ci-dessus. -->
+    <string name="safety_sms_relance_first" tools:ignore="PluralsCandidate">Alerta automático do SMS Tech: meu celular continua sem atividade, %1$d minutos depois. Por favor, tente falar comigo.</string>
+    <!-- PluralsCandidate : toujours au pluriel, cf. le commentaire ci-dessus. -->
+    <string name="safety_sms_relance_middle" tools:ignore="PluralsCandidate">Alerta automático do SMS Tech: %1$d minutos sem atividade minha. Se não conseguir falar comigo, avise alguém próximo de mim.</string>
+    <!-- PluralsCandidate : toujours au pluriel, cf. le commentaire ci-dessus. -->
+    <string name="safety_sms_relance_last" tools:ignore="PluralsCandidate">Último alerta automático do SMS Tech: %1$d minutos sem atividade. Não haverá outra mensagem. Por favor, verifique se estou bem.</string>
+
+    <string name="safety_duration_less_than_hour">menos de uma hora</string>
+    <plurals name="safety_duration_hours">
+        <item quantity="one">%1$d hora</item>
+        <item quantity="many">%1$d horas</item>
+        <item quantity="other">%1$d horas</item>
+    </plurals>
+    <plurals name="safety_duration_days">
+        <item quantity="one">%1$d dia</item>
+        <item quantity="many">%1$d dias</item>
+        <item quantity="other">%1$d dias</item>
+    </plurals>
+    <string name="duration_days_hours">%1$d d %2$d h</string>
+    <!-- 2026-11-10 (v1.30.1) - choice of the sending SIM, shown with two SIMs or more. -->
+    <string name="thread_sim_change">Trocar de SIM</string>
+    <string name="thread_sim_selected">Selecionado</string>
+    <string name="settings_default_sim_title">SIM de envio</string>
+    <string name="settings_default_sim_android">Igual ao Android</string>
+    <string name="settings_default_sim_hint">Usado para as mensagens automáticas (modo de emergência, Safety call) e para as conversas que ainda não usaram nenhum SIM. Em uma conversa, o SIM usado é o exibido acima do campo de texto: por padrão, o SIM da última mensagem. Toque nele para trocar. As mensagens automáticas saem primeiro pelo SIM escolhido aqui; se a rede informar que uma delas não pôde ser enviada, ela é reenviada pelo outro SIM.</string>
+</resources>

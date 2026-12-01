@@ -346,15 +346,15 @@
     <string name="appearance_saved">Aspetto aggiornato</string>
     <!-- v1.11.0 — Sujet 3 anti-smishing -->
     <string name="settings_smishing_detection">Rilevamento truffe (offline)</string>
-    <string name="settings_smishing_detection_desc">Segnala gli SMS in arrivo sospetti (link accorciati, toni di urgenza, numeri a sovrapprezzo, domini che imitano quelli veri). Copre Francia, Germania, Italia, Spagna, Paesi Bassi, Regno Unito e Irlanda. 100% locale, nessun cloud. Può produrre falsi positivi. Avvisa anche quando un numero sconosciuto dice di essere un familiare con un nuovo numero (con il permesso Contatti). Con una SIM francese, un SMS ricevuto si può segnalare al 33700 dal suo menu ⋮.</string>
+    <string name="settings_smishing_detection_desc">Segnala gli SMS in arrivo sospetti (link accorciati, toni di urgenza, numeri a sovrapprezzo, domini che imitano quelli veri). Copre Francia, Germania, Italia, Spagna, Paesi Bassi, Brasile, Regno Unito e Irlanda. 100% locale, nessun cloud. Può produrre falsi positivi. Avvisa anche quando un numero sconosciuto dice di essere un familiare con un nuovo numero (con il permesso Contatti). Con una SIM francese, un SMS ricevuto si può segnalare al 33700 dal suo menu ⋮.</string>
     <string name="smishing_banner_title">⚠️ Forse fraudolento</string>
     <string name="smishing_banner_subtitle">Tocchi per sapere perché</string>
     <string name="smishing_dialog_title">Perché questo avviso?</string>
     <string name="smishing_dialog_intro">SMS Tech ha rilevato in questo messaggio i seguenti segnali sospetti. Nessun contenuto degli SMS è stato inviato da nessuna parte — tutto è calcolato in locale.</string>
     <string name="smishing_reason_url_shortener">Link accorciato (bit.ly, t.co, tinyurl…). Gli accorciatori possono nascondere la vera destinazione: verifichi prima di toccare.</string>
     <string name="smishing_reason_urgency">Toni di urgenza o di pressione (urgente, scade, clicchi qui…). Una tattica classica di ingegneria sociale per suscitare panico.</string>
-    <string name="smishing_reason_premium">Numero a sovrapprezzo (3xxx o 0899 in Francia, 0900 in Germania e nei Paesi Bassi, 899 in Italia, 806 in Spagna…). Chiamare questi numeri costa caro e fa spesso parte di una truffa.</string>
-    <string name="smishing_reason_typosquatting">Dominio che imita uno vero (es. «agenziaentrata.gov.it» invece di «agenziaentrate.gov.it»). I siti sorvegliati sono quelli ufficiali di Francia, Germania, Italia, Spagna, Paesi Bassi, Regno Unito e Irlanda. Digiti sempre a mano gli indirizzi ufficiali.</string>
+    <string name="smishing_reason_premium">Numero a sovrapprezzo (0899 in Francia, 0900 in Germania, nei Paesi Bassi e in Brasile, 899 in Italia, 806 in Spagna…). Chiamare questi numeri costa caro e fa spesso parte di una truffa.</string>
+    <string name="smishing_reason_typosquatting">Dominio che imita uno vero (es. «agenziaentrata.gov.it» invece di «agenziaentrate.gov.it»). I siti sorvegliati sono quelli ufficiali di Francia, Germania, Italia, Spagna, Paesi Bassi, Brasile, Regno Unito e Irlanda. Digiti sempre a mano gli indirizzi ufficiali.</string>
     <string name="smishing_dialog_dismiss">OK</string>
     <!-- v1.11.0 — Noms de couleurs de la palette d'apparence (a11y TalkBack) -->
     <string name="appearance_color_brand_blue">Blu del marchio (predefinito)</string>
@@ -404,7 +404,7 @@
     <string name="backup_vault_pin_title">Serve il PIN della cassaforte</string>
     <string name="backup_vault_pin_body">Un backup include la sua cassaforte, perciò chiede il PIN della cassaforte prima di essere creato.</string>
     <string name="backup_vault_biometric_title">Per il backup serve il PIN della cassaforte</string>
-    <string name="backup_vault_biometric_body">La sua cassaforte è protetta solo dalla biometria, che non può essere richiesta da questa schermata. Imposti un PIN della cassaforte in Impostazioni — Sicurezza: il backup glielo chiederà qui.</string>
+    <string name="backup_vault_biometric_body">La sua cassaforte è protetta solo dalla biometria, che non può essere richiesta da questa schermata. Imposti un PIN della cassaforte in Impostazioni → Sicurezza e privacy: il backup glielo chiederà qui.</string>
 
     <!-- Migration -->
     <string name="migration_title">Importa gli SMS esistenti</string>
@@ -1060,9 +1060,9 @@
     <string name="about_help_voice_step2">Parli, poi rilasci per inviare (trascini a sinistra per annullare)</string>
     <string name="about_help_voice_step3">Limite 120 s — oltre, la registrazione si ferma da sola</string>
     <string name="about_help_vault_title">Spostare una conversazione nella cassaforte</string>
-    <string name="about_help_vault_step1">Tenga premuta la conversazione nell\'elenco → «Cassaforte»</string>
+    <string name="about_help_vault_step1">Tenga premuta la conversazione nell\'elenco → «Sposta nella cassaforte»</string>
     <string name="about_help_vault_step2">Sblocco: PIN, passphrase o biometria secondo la sua impostazione</string>
-    <string name="about_help_vault_step3">Impostazioni → Sicurezza per configurare la cassaforte</string>
+    <string name="about_help_vault_step3">Impostazioni → Sicurezza e privacy per configurare la cassaforte</string>
     <string name="about_help_block_title">Bloccare un numero</string>
     <string name="about_help_block_step1">In una conversazione: menu ⋮ → Blocca (= blocca tutti i numeri; la conversazione viene conservata, nella cartella delle conversazioni bloccate)</string>
     <string name="about_help_block_step2">Tenga premuta una conversazione nell\'elenco → Blocca (conserva la cronologia)</string>
