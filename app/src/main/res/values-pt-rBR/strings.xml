@@ -349,7 +349,7 @@
     <string name="appearance_saved">Aparência atualizada</string>
     <!-- v1.11.0 — Sujet 3 anti-smishing -->
     <string name="settings_smishing_detection">Detecção de golpes (offline)</string>
-    <string name="settings_smishing_detection_desc">Sinaliza SMS recebidos suspeitos (links encurtados, linguagem de urgência, números de tarifa premium, domínios que imitam os verdadeiros). Abrange Brasil, França, Alemanha, Itália, Espanha, Países Baixos, Reino Unido e Irlanda. 100% local, sem nuvem. Pode gerar falsos positivos. Também avisa quando um número desconhecido diz ser um familiar com número novo (requer a permissão Contatos). Com um SIM francês, um SMS recebido pode ser denunciado ao 33700 pelo menu ⋮ dele.</string>
+    <string name="settings_smishing_detection_desc">Sinaliza SMS recebidos suspeitos (links encurtados, linguagem de urgência, números de tarifa premium, domínios que imitam os verdadeiros). Abrange Brasil, França, Alemanha, Itália, Espanha, Países Baixos, Reino Unido e Irlanda. 100% local, sem nuvem. Pode gerar falsos positivos. Vinda de um número curto ou de um nome de remetente, uma oferta de “última chance” com desconto só conta como urgência junto com um número de tarifa premium ou um domínio que imita o verdadeiro; vinda de um contato, nunca. Também avisa quando um número desconhecido diz ser um familiar com número novo (requer a permissão Contatos). Com um SIM francês, um SMS recebido pode ser denunciado ao 33700 pelo menu ⋮ dele.</string>
     <string name="smishing_banner_title">⚠️ Possível golpe</string>
     <string name="smishing_banner_subtitle">Toque para ver o motivo</string>
     <string name="smishing_dialog_title">Por que este aviso?</string>

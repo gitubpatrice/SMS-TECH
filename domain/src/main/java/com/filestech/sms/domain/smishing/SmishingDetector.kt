@@ -89,16 +89,28 @@ object SmishingDetector {
     private const val MAX_URL_MATCHES = 20
     private const val MAX_DOMAIN_MATCHES = 30
 
-    fun analyze(body: String, threshold: Int = DEFAULT_THRESHOLD): SmishingVerdict {
+    /**
+     * @param expediteur qui envoie le message (2026-12-01, décision de Patrice) : il ne décide QUE si une PROMOTION
+     *   (une [DERNIERES_CHANCES] avec [MARQUEURS_DE_REMISE], ou un [MOTS_DE_PROMOTION]) compte comme urgence, cf.
+     *   [urgenceCompte]. [Expediteur.INCONNU] par défaut : le comportement d'avant, sans rien perdre.
+     */
+    fun analyze(
+        body: String,
+        threshold: Int = DEFAULT_THRESHOLD,
+        expediteur: Expediteur = Expediteur.INCONNU,
+    ): SmishingVerdict {
         if (body.isBlank()) return SmishingVerdict(score = 0, reasons = emptyList(), threshold = threshold)
         val capped = if (body.length > MAX_BODY_LENGTH) body.substring(0, MAX_BODY_LENGTH) else body
         val lower = capped.lowercase()
 
+        val raccourci = containsUrlShortener(lower)
+        val surtaxe = containsPremiumNumber(capped)
+        val domaine = containsTyposquattedDomain(lower)
         val reasons = mutableListOf<SmishingReason>()
-        if (containsUrlShortener(lower)) reasons += SmishingReason.UrlShortener
-        if (containsUrgencyKeyword(lower)) reasons += SmishingReason.UrgencyKeyword
-        if (containsPremiumNumber(capped)) reasons += SmishingReason.PremiumNumber
-        if (containsTyposquattedDomain(lower)) reasons += SmishingReason.TyposquattedDomain
+        if (raccourci) reasons += SmishingReason.UrlShortener
+        if (urgenceCompte(urgenceDe(lower), expediteur, surtaxe || domaine)) reasons += SmishingReason.UrgencyKeyword
+        if (surtaxe) reasons += SmishingReason.PremiumNumber
+        if (domaine) reasons += SmishingReason.TyposquattedDomain
 
         return SmishingVerdict(
             score = reasons.size,
@@ -254,7 +266,7 @@ object SmishingDetector {
         // ordinaire des relances de facture (« Último aviso: sua fatura venceu… », avec le lien raccourci
         // de l'opérateur), et la même en espagnol (« Último aviso: tu factura vence mañana »).
         // `última chance` : voir [DERNIERES_CHANCES].
-        "pontos expiram", "pontos vão expirar", "pontos vao expirar",
+        // `pontos expiram` & co : voir [MOTS_DE_PROMOTION].
         "encomenda taxada", "encomenda foi taxada", "encomenda retida", "objeto retido", "objeto taxado",
         "atualize seus dados", "confirme seus dados", "verifique seus dados",
         // `token expira` / `token expirado` : voir [MOTS_URGENCE_A_FRONTIERE] (sous-chaîne d'« expiration »).
@@ -296,7 +308,7 @@ object SmishingDetector {
         "impots impayés", "impôts impayés", "majoration",
         // EN — common phishing
         "click here", "click below", "verify your", "your account has been",
-        "limited time",
+        // `limited time` : voir [MOTS_DE_PROMOTION].
     )
 
     /**
@@ -371,12 +383,72 @@ object SmishingDetector {
         "última chance", "ultima chance",
     ).map { Regex("""(?:(?<![\p{L}\-‐‑])(?<!avant\p{Zs})|(?<=aller))""" + Regex.escape(it)) }
 
-    private fun containsUrgencyKeyword(lowerBody: String): Boolean {
-        if (URGENCY_KEYWORDS.any { kw -> lowerBody.contains(kw) }) return true
-        if (MOTS_URGENCE_EN_CONTEXTE.any { it.containsMatchIn(lowerBody) }) return true
-        if (DERNIERES_CHANCES.any { it.containsMatchIn(lowerBody) }) return true
-        return MOTS_URGENCE_A_FRONTIERE.any { it.containsMatchIn(lowerBody) }
+    /**
+     * 2026-12-01 — les mots de PROMOTION toujours commerciaux : les points de fidélité brésiliens qui expirent, « limited
+     * time ». Une vraie campagne les écrit tous les jours, une arnaque aussi (l'arnaque aux points Livelo) — d'où
+     * [urgenceCompte], qui laisse l'expéditeur décider. À frontière gauche : « limited time » vivait dans « unlimited
+     * time ». « Vos points expirent », « your points expire » n'y sont pas : « expire » est aussi le mot d'une menace
+     * (« votre abonnement expire ce soir ») et reste dans [URGENCY_KEYWORDS].
+     */
+    private val MOTS_DE_PROMOTION: List<Regex> = listOf(
+        "pontos expiram",
+        "pontos vão expirar",
+        "pontos vao expirar",
+        "limited time",
+    ).map { Regex("""(?<!\p{L})""" + Regex.escape(it)) }
+
+    /**
+     * 2026-12-01 (audit adverse du classement des expéditeurs) — ce qui fait d'une [DERNIERES_CHANCES] une PROMOTION :
+     * une remise (un pourcentage, un montant « off »), des soldes, la livraison offerte. Sans elle, « dernière chance »
+     * est la formule d'un faux avis (« DHL: Letzte Chance, Ihr Paket abzuholen », « ING: laatste kans om uw bankpas te
+     * activeren »), envoyé sous le nom usurpé d'une enseigne : elle reste une MENACE, quel que soit l'expéditeur, comme
+     * en 1.32.0. Ces marqueurs ne font qu'ÉTEINDRE une urgence, et seulement d'un nom, d'un numéro court ou d'un contact
+     * ([urgenceCompte]) : ils ne peuvent rendre aucun message rouge.
+     */
+    private val MARQUEURS_DE_REMISE = listOf(
+        Regex("""\d[\s\p{Z}]?%"""),
+        Regex("""\d[\s\p{Z}]*off(?!\p{L})"""),
+        Regex("""(?<!\p{L})(?:soldes|saldi|rebajas|uitverkoop|schlussverkauf|liquida[çc][ãa]o)(?!\p{L})"""),
+        Regex(
+            """(?<!\p{L})(?:frete gr[áa]tis|livraison (?:offerte|gratuite)|env[íi]o gratis|spedizione gratuita|""" +
+                """gratis verzending|versandkostenfrei|kostenloser versand|free (?:shipping|delivery))""",
+        ),
+    )
+
+    /** Ce que dit le texte : rien, une promotion seule, ou une MENACE (compte bloqué, colis taxé, vérifiez vos données…). */
+    private enum class Urgence { AUCUNE, PROMOTION, MENACE }
+
+    private fun urgenceDe(lowerBody: String): Urgence = when {
+        URGENCY_KEYWORDS.any { kw -> lowerBody.contains(kw) } -> Urgence.MENACE
+        MOTS_URGENCE_EN_CONTEXTE.any { it.containsMatchIn(lowerBody) } -> Urgence.MENACE
+        MOTS_URGENCE_A_FRONTIERE.any { it.containsMatchIn(lowerBody) } -> Urgence.MENACE
+        DERNIERES_CHANCES.any { it.containsMatchIn(lowerBody) } ->
+            if (MARQUEURS_DE_REMISE.any { it.containsMatchIn(lowerBody) }) Urgence.PROMOTION else Urgence.MENACE
+        MOTS_DE_PROMOTION.any { it.containsMatchIn(lowerBody) } -> Urgence.PROMOTION
+        else -> Urgence.AUCUNE
     }
+
+    /**
+     * 2026-12-01 (décision de Patrice, « avec l'entre-deux » pour les contacts) — une urgence compte-t-elle ?
+     *  - une MENACE compte toujours : un nom d'expéditeur peut être usurpé, et le SMS n'authentifie rien ;
+     *  - une PROMOTION d'un numéro ordinaire ou d'un expéditeur inconnu compte, comme avant ;
+     *  - une PROMOTION d'un émetteur commercial (numéro court, nom) ne compte qu'à côté d'un faux domaine ou d'un numéro
+     *    surtaxé : « Dernière chance -50 % : bit.ly/… » d'une vraie enseigne n'affiche plus le bandeau ;
+     *  - une PROMOTION d'un contact ne compte jamais : la promotion qu'un ami transfère.
+     * Ce qui est perdu, en connaissance de cause : une arnaque qui n'emploie qu'une promotion (une dernière chance AVEC
+     * remise, des points qui expirent) et un lien raccourci, sans faux domaine ni numéro surtaxé, envoyée sous un nom
+     * usurpé, depuis un numéro court loué, depuis le numéro usurpé d'un contact ou par le téléphone infecté d'un contact.
+     */
+    private fun urgenceCompte(urgence: Urgence, expediteur: Expediteur, autreIndiceFort: Boolean): Boolean =
+        when (urgence) {
+            Urgence.AUCUNE -> false
+            Urgence.MENACE -> true
+            Urgence.PROMOTION -> when (expediteur) {
+                Expediteur.NUMERO, Expediteur.INCONNU -> true
+                Expediteur.COMMERCIAL -> autreIndiceFort
+                Expediteur.CONTACT -> false
+            }
+        }
 
     // ──────────────── Heuristique 3 : numéros premium / surtaxés ────────────────
 

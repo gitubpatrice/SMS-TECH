@@ -343,7 +343,7 @@
     <string name="appearance_saved">Appearance updated</string>
     <!-- v1.11.0 — Sujet 3 anti-smishing -->
     <string name="settings_smishing_detection">Scam detection (offline)</string>
-    <string name="settings_smishing_detection_desc">Flags suspicious incoming SMS (shortened URLs, urgency wording, premium-rate numbers, lookalike domains). It covers France, Germany, Italy, Spain, the Netherlands, Brazil, the United Kingdom and Ireland. 100% local, no cloud. May produce false positives. Also warns when an unknown number says it is a relative with a new number (needs the Contacts permission). With a French SIM, a received SMS can be reported to 33700 from its ⋮ menu.</string>
+    <string name="settings_smishing_detection_desc">Flags suspicious incoming SMS (shortened URLs, urgency wording, premium-rate numbers, lookalike domains). It covers France, Germany, Italy, Spain, the Netherlands, Brazil, the United Kingdom and Ireland. 100% local, no cloud. May produce false positives. From a short number or a sender name, a last-chance offer with a discount counts as urgency only alongside a premium-rate number or a lookalike domain; from a contact, never. Also warns when an unknown number says it is a relative with a new number (needs the Contacts permission). With a French SIM, a received SMS can be reported to 33700 from its ⋮ menu.</string>
     <string name="smishing_banner_title">⚠️ Possibly fraudulent</string>
     <string name="smishing_banner_subtitle">Tap to see why</string>
     <string name="smishing_dialog_title">Why this warning?</string>

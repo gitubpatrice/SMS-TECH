@@ -112,9 +112,10 @@ class ContactsReader @Inject constructor(
 
     /**
      * 2026-12-01 — oublie [rawPhone], trouvé ou introuvable : la recherche suivante relit le fournisseur. Le fil de
-     * conversation l'appelle au retour au premier plan, où l'on revient souvent de « Ajouter aux contacts » ; seul ce
-     * numéro est oublié, pas les noms de toute la liste. (Le ContentObserver qu'annonce l'en-tête de cette classe
-     * n'existe pas : rien n'appelle [invalidate].)
+     * conversation l'appelle pour chacun de ses expéditeurs, à l'ouverture et au retour au premier plan (où l'on
+     * revient souvent de « Ajouter aux contacts ») : qu'ils soient des contacts décide de l'avertissement « nouveau
+     * numéro » et du bandeau d'arnaque. Seuls ces numéros sont oubliés, pas les noms de toute la liste. (Le
+     * ContentObserver qu'annonce l'en-tête de cette classe n'existe pas : rien n'appelle [invalidate].)
      */
     fun oublier(rawPhone: String) {
         val key = rawPhone.normalizePhone()

@@ -37,6 +37,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -194,6 +195,9 @@ class ThreadViewModel @Inject constructor(
          *
          * 2026-11-06 (issue #76) — aussi les membres d'un groupe (fenêtre des détails) et les
          * destinataires d'un message adressé à plusieurs (fenêtre des destinataires).
+         *
+         * 2026-12-01 — ses clés sont aussi les expéditeurs qui sont des contacts, à deux comme en groupe : le bandeau
+         * d'arnaque en dépend (`Expediteur`). Relu à l'ouverture et au retour au premier plan.
          */
         val memberNames: Map<String, String> = emptyMap(),
         /** 2026-11-06 (issue #76) — la fenêtre des destinataires ouverte, cf. [ouvrirDestinataires]. */
@@ -616,35 +620,81 @@ class ThreadViewModel @Inject constructor(
      * on émet une seule fois le Map résultant — la recomposition Compose
      * sur changement de StateFlow ne fait que lire un Map (O(1) par bulle).
      *
-     * Optimisation cache : on PRÉSERVE les verdicts déjà calculés pour les
-     * mêmes message.id si le body n'a pas changé (rare en SMS — un message
-     * ne change pas son contenu). En pratique on récalcule seulement les
-     * nouveaux IDs apparus dans `msgs`, ce qui rend le coût O(delta).
+     * Optimisation cache : les verdicts déjà calculés sont gardés par message
+     * et par type d'expéditeur, négatifs compris (`cacheDesVerdicts`) ; seuls
+     * les nouveaux messages, ou un expéditeur devenu contact, sont recalculés :
+     * le coût reste O(delta).
      */
     // v1.11.0 audit SEC-V6 — job courant annulé avant re-lancement pour
     // éviter qu'un toggle rapide ON→OFF→ON ne produise deux compute IO
     // concurrents avec un snapshot stale → Map smishingVerdicts incohérent.
     private var smishingJob: Job? = null
 
-    private fun recomputeSmishingVerdicts(
-        msgs: List<com.filestech.sms.domain.model.Message>,
-    ) {
+    /**
+     * 2026-12-01 — ce dont dépendent les verdicts : les messages, et ceux de leurs expéditeurs qui sont des contacts.
+     * Depuis que l'expéditeur entre dans la décision (`Expediteur`), un verdict change quand le nom d'un expéditeur
+     * arrive, ou quand il devient contact ou cesse de l'être ([relireContact]).
+     */
+    private data class EntreesVerdicts(
+        val messages: List<Message>,
+        /** Les adresses trouvées dans les contacts ([UiState.memberNames]), à deux comme en groupe. */
+        val contacts: Set<String>,
+    )
+
+    private fun UiState.entreesVerdicts() = EntreesVerdicts(messages = messages, contacts = memberNames.keys)
+
+    /** Les entrées du dernier calcul lancé ; fil principal seulement (tous les appelants y sont). */
+    private var entreesVerdictsLancees: EntreesVerdicts? = null
+
+    /**
+     * Les verdicts déjà calculés, par message ET par type d'expéditeur : le texte d'un SMS ne change pas, ce que l'on
+     * sait de son expéditeur si. Garde le coût O(delta) de l'audit P1, négatifs compris.
+     */
+    private val cacheDesVerdicts = java.util.concurrent.ConcurrentHashMap<
+        Pair<Long, com.filestech.sms.domain.smishing.Expediteur>,
+        List<com.filestech.sms.domain.smishing.SmishingReason>,
+        >()
+
+    /**
+     * Qui envoie [msg]. Il est un contact quand SON adresse a été trouvée dans les contacts : la recherche qui nomme sa
+     * bulle ([UiState.memberNames], par adresse brute de message, relue à l'ouverture et au retour au premier plan),
+     * dans une conversation à deux comme dans un groupe. Le type de la conversation n'y entre pas : l'ordre d'arrivée
+     * de la conversation, des messages et des contacts ne peut donc pas prêter à un membre le contact d'un autre.
+     */
+    private fun expediteurDe(msg: Message, entrees: EntreesVerdicts) =
+        com.filestech.sms.domain.smishing.Expediteur.de(msg.address, estUnContact = msg.address in entrees.contacts)
+
+    /**
+     * Relance le calcul des verdicts si l'une de ses entrées a changé (la désactivation du réglage oublie les dernières
+     * entrées : sa réactivation recalcule donc toujours). Le résultat n'est écrit que si les entrées n'ont pas changé
+     * pendant le calcul et que la détection est toujours active (même garde que [recalculerNouveauNumero]). Un calcul
+     * annulé s'arrête au message suivant (`ensureActive`) : sans point de suspension, il irait au bout malgré `cancel()`.
+     */
+    private fun recomputeSmishingVerdicts() {
+        val etat = _state.value
+        if (!etat.smishingDetectionEnabled) return
+        val entrees = etat.entreesVerdicts()
+        if (entrees == entreesVerdictsLancees) return
+        entreesVerdictsLancees = entrees
         smishingJob?.cancel()
         smishingJob = viewModelScope.launch(io) {
-            val previous = _state.value.smishingVerdicts
-            val verdicts = msgs.asSequence()
+            val verdicts = entrees.messages.asSequence()
                 .filter { it.isIncoming && it.body.isNotBlank() }
                 .associate { msg ->
-                    val cached = previous[msg.id]
-                    val reasons = cached ?: com.filestech.sms.domain.smishing.SmishingDetector
-                        .analyze(msg.body)
-                        .takeIf { it.shouldWarn }
-                        ?.reasons
-                        ?: emptyList()
-                    msg.id to reasons
+                    ensureActive()
+                    val expediteur = expediteurDe(msg, entrees)
+                    msg.id to cacheDesVerdicts.getOrPut(msg.id to expediteur) {
+                        com.filestech.sms.domain.smishing.SmishingDetector
+                            .analyze(msg.body, expediteur = expediteur)
+                            .takeIf { it.shouldWarn }
+                            ?.reasons
+                            ?: emptyList()
+                    }
                 }
                 .filterValues { it.isNotEmpty() } // ne stocke que les positifs
-            _state.update { it.copy(smishingVerdicts = verdicts) }
+            _state.update {
+                if (it.smishingDetectionEnabled && it.entreesVerdicts() == entrees) it.copy(smishingVerdicts = verdicts) else it
+            }
         }
     }
 
@@ -714,9 +764,13 @@ class ThreadViewModel @Inject constructor(
      * du bandeau « nouveau numéro » mène à l'application Contacts (« Ajouter aux contacts ») ; sans cette relecture, le
      * numéro enregistré restait « absent des contacts », et la réponse « introuvable » en cache le gardait ainsi jusqu'à
      * la mort du processus.
+     *
+     * Relit aussi le nom de chaque expéditeur et de chaque membre ([relireNoms]) : qu'il soit un contact décide de ce
+     * que comptent ses promotions (`Expediteur`), dans un groupe comme à deux.
      */
     fun relireContact() {
         if (contactLu) relecturesDuContact.update { it + 1 }
+        relireNoms()
     }
 
     private val relecturesDuContact = MutableStateFlow(0)
@@ -748,8 +802,10 @@ class ThreadViewModel @Inject constructor(
                 recalculerSim()
                 // Audit P1 : recompute sur IO lorsque le toggle change.
                 if (enabled) {
-                    recomputeSmishingVerdicts(_state.value.messages)
+                    recomputeSmishingVerdicts()
                 } else {
+                    entreesVerdictsLancees = null
+                    smishingJob?.cancel()
                     _state.update { it.copy(smishingVerdicts = emptyMap()) }
                 }
                 recalculerNouveauNumero()
@@ -791,7 +847,7 @@ class ThreadViewModel @Inject constructor(
             .distinctUntilChanged()
             // 2026-12-01 — et à chaque retour au premier plan, cf. [relireContact].
             .combine(relecturesDuContact) { numero, relecture -> numero to relecture }
-            .onEach { (firstNumber, relecture) ->
+            .onEach { (firstNumber, _) ->
                 // v1.28.13 (MR F-Droid !38458) — sans `READ_CONTACTS`, la recherche lève
                 // `SecurityException` ; non rattrapée dans `viewModelScope`, ouvrir n'importe quelle
                 // conversation faisait planter l'app (jumeau de `ComposeViewModel.chargerContacts`).
@@ -800,9 +856,11 @@ class ThreadViewModel @Inject constructor(
                 //
                 // 2026-12-01 — une seule recherche pour les deux usages : « Ajouter aux contacts » (`hasContact`) et
                 // l'avertissement « nouveau numéro », qui exige d'avoir LU les contacts (`expediteurHorsContacts`).
+                // Relue dans le fournisseur à l'ouverture comme au retour : le cache des contacts vit autant que le
+                // processus et rien ne l'invalide (un contact supprimé fil fermé y restait « contact »).
                 val recherche = firstNumber?.let { numero ->
                     com.filestech.sms.core.result.runCatchingCancellable {
-                        if (relecture > 0) contactRepo.oublier(numero)
+                        contactRepo.oublier(numero)
                         contactRepo.lookupByPhone(numero)
                     }
                 }
@@ -843,11 +901,9 @@ class ThreadViewModel @Inject constructor(
             lirePaysDesSims(msgs)
             // v1.11.0 audit P1 — recompute les verdicts smishing sur IO
             // dispatcher quand la liste de messages change (ajout, suppression,
-            // edit). Le calcul reste limité aux INCOMING messages qui n'ont
-            // pas encore de verdict cached → coût O(delta) en pratique.
-            if (_state.value.smishingDetectionEnabled) {
-                recomputeSmishingVerdicts(msgs)
-            }
+            // edit). Seuls les messages reçus sans verdict en cache pour leur
+            // type d'expéditeur sont analysés → coût O(delta) en pratique.
+            recomputeSmishingVerdicts()
             recalculerNouveauNumero()
             if (msgs.isNotEmpty() && !markedReadAtLeastOnce) {
                 markedReadAtLeastOnce = true
@@ -2036,16 +2092,49 @@ class ThreadViewModel @Inject constructor(
         val inconnus = adresses.filter { it.isNotBlank() && nomsCherches.add(it) }
         if (inconnus.isEmpty()) return
         viewModelScope.launch {
-            val noms = inconnus.mapNotNull { a ->
-                com.filestech.sms.core.result
-                    .runCatchingCancellable { contactRepo.lookupByPhone(a)?.displayName }
-                    .getOrNull()
-                    ?.takeIf { it.isNotBlank() }
-                    ?.let { a to it }
-            }.toMap()
-            if (noms.isNotEmpty()) _state.update { it.copy(memberNames = it.memberNames + noms) }
+            val noms = nomsDeContact(inconnus)
+            if (noms.isNotEmpty()) {
+                _state.update { it.copy(memberNames = it.memberNames + noms) }
+                // 2026-12-01 — un expéditeur reconnu comme contact change ce que comptent ses promotions.
+                recomputeSmishingVerdicts()
+            }
         }
     }
+
+    /**
+     * 2026-12-01 — relit le nom de chaque adresse déjà cherchée, au retour au premier plan ([relireContact]) : un
+     * expéditeur enregistré pendant la visite est nommé, un contact supprimé redevient un numéro. Les adresses relues
+     * REMPLACENT leurs entrées, sans quoi un contact supprimé garderait son nom. Une relecture chasse la précédente.
+     */
+    private fun relireNoms() {
+        val adresses = nomsCherches.toList()
+        if (adresses.isEmpty()) return
+        relectureDesNoms?.cancel()
+        relectureDesNoms = viewModelScope.launch {
+            val noms = nomsDeContact(adresses)
+            _state.update { it.copy(memberNames = it.memberNames - adresses.toSet() + noms) }
+            recomputeSmishingVerdicts()
+        }
+    }
+
+    private var relectureDesNoms: Job? = null
+
+    /**
+     * 2026-12-01 — le nom de contact de chaque adresse trouvée, relu dans le fournisseur : le cache des contacts vit
+     * autant que le processus et rien ne l'invalide (`ContactsReader`), or ce nom décide aussi du bandeau d'arnaque
+     * (`Expediteur`). Une adresse sans nom, ou dont la recherche lève (sans `READ_CONTACTS`), est hors contacts : le
+     * sens prudent.
+     */
+    private suspend fun nomsDeContact(adresses: List<String>): Map<String, String> = adresses.mapNotNull { a ->
+        com.filestech.sms.core.result
+            .runCatchingCancellable {
+                contactRepo.oublier(a)
+                contactRepo.lookupByPhone(a)?.displayName
+            }
+            .getOrNull()
+            ?.takeIf { it.isNotBlank() }
+            ?.let { a to it }
+    }.toMap()
 
     /**
      * 2026-11-06 (issue #76) — prépare la fenêtre des destinataires de [message] : l'utilisateur y est marqué
