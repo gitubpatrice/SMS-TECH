@@ -378,6 +378,10 @@ class IncomingMessageNotifier @Inject constructor(
             reponseActivee = notifications.inlineReply,
             apercuMontre = notifications.previewMode == PreviewMode.ALWAYS,
             sousTexte = context.getString(motif.texte),
+            // 2026-12-01 (relecture adverse) — « Répondre » reste offert après un refus de code : un second refus
+            // identique ne changerait rien à la notification, qui ne serait pas reposée, et l'indicateur d'envoi
+            // tournerait sans fin. La repose, seule, l'arrête.
+            forcer = motif == MotifRefus.CODE,
         )
         reposer(voulu) { it.tag == tag && it.id == notificationId }
     }
@@ -421,6 +425,8 @@ class IncomingMessageNotifier @Inject constructor(
         val reponseActivee: Boolean,
         val apercuMontre: Boolean,
         val sousTexte: String?,
+        /** Reposer même si rien n'a changé : seule la repose arrête l'indicateur d'une réponse refusée. */
+        val forcer: Boolean = false,
     )
 
     /** @return vrai si [sbn] a été reposée. Cf. [reposer]. */
@@ -444,7 +450,9 @@ class IncomingMessageNotifier @Inject constructor(
         } else {
             actionsAncienneVersion(sbn.notification, voulu.verrouApp)
         }
-        if (conversation.muted || rienAChanger(sbn.notification, actions, voulu.sousTexte)) return false
+        if (conversation.muted || (!voulu.forcer && rienAChanger(sbn.notification, actions, voulu.sousTexte))) {
+            return false
+        }
         if (attendre) delay(INTERVALLE_REPOSE_MS)
         val toujoursAffichee = runCatching { nm.activeNotifications.any { it.key == sbn.key } }.getOrDefault(false)
         if (toujoursAffichee) {
@@ -864,6 +872,12 @@ enum class MotifRefus(val texte: Int) {
 
     /** 2026-12-01 — « Copier le code » touché téléphone verrouillé : rien n'a été copié. */
     COPIE(R.string.notif_copy_code_refused_locked),
+
+    /**
+     * 2026-12-01 — réponse qui reprend un code de vérification reçu ailleurs : elle n'est pas partie, la conversation
+     * ouverte la fera confirmer (cf. `CodeRecuAilleurs`).
+     */
+    CODE(R.string.notif_reply_refused_code),
 }
 
 /**

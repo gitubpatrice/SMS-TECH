@@ -81,6 +81,12 @@ abstract class RepositoryModule {
     @Binds @Singleton
     abstract fun bindQuickReplyRepository(impl: QuickReplyRepositoryImpl): QuickReplyRepository
 
+    /** 2026-12-01 — garde-fou « code reçu ailleurs » (cf. `CodeRecuAilleurs`). */
+    @Binds @Singleton
+    abstract fun bindMessagesRecusRepository(
+        impl: com.filestech.sms.data.repository.MessagesRecusRepositoryImpl,
+    ): com.filestech.sms.domain.repository.MessagesRecusRepository
+
     @Binds @Singleton
     abstract fun bindScheduledMessageRepository(impl: ScheduledMessageRepositoryImpl): ScheduledMessageRepository
 

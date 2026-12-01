@@ -343,7 +343,7 @@
     <string name="appearance_saved">Appearance updated</string>
     <!-- v1.11.0 — Sujet 3 anti-smishing -->
     <string name="settings_smishing_detection">Scam detection (offline)</string>
-    <string name="settings_smishing_detection_desc">Flags suspicious incoming SMS (shortened URLs, urgency wording, premium-rate numbers, lookalike domains). It covers France, Germany, Italy, Spain, the Netherlands, Brazil, the United Kingdom and Ireland. 100% local, no cloud. May produce false positives. From a short number or a sender name, a last-chance offer with a discount counts as urgency only alongside a premium-rate number or a lookalike domain; from a contact, never. Also warns when an unknown number says it is a relative with a new number (needs the Contacts permission). With a French SIM, a received SMS can be reported to 33700 from its ⋮ menu.</string>
+    <string name="settings_smishing_detection_desc">Flags suspicious incoming SMS (shortened URLs, urgency wording, premium-rate numbers, lookalike domains). It covers France, Germany, Italy, Spain, the Netherlands, Brazil, the United Kingdom and Ireland. 100% local, no cloud. May produce false positives. From a short number or a sender name, a last-chance offer with a discount counts as urgency only alongside a premium-rate number or a lookalike domain; from a contact, never. Also warns when an unknown number says it is a relative with a new number (needs the Contacts permission). It also holds back a verification code you have just received until you confirm sending it. With a French SIM, a received SMS can be reported to 33700 from its ⋮ menu.</string>
     <string name="smishing_banner_title">⚠️ Possibly fraudulent</string>
     <string name="smishing_banner_subtitle">Tap to see why</string>
     <string name="smishing_dialog_title">Why this warning?</string>
@@ -868,6 +868,11 @@
     <string name="notif_reply_refused_locked">SMS Tech is locked: open it to reply</string>
     <string name="notif_mark_read_refused_locked">Unlock your phone to mark as read</string>
     <string name="notif_copy_code_refused_locked">Unlock your phone to copy the code</string>
+    <!-- 2026-12-01 — garde-fou « code reçu ailleurs » (ThreadScreen, NotificationActionReceiver). -->
+    <string name="thread_code_repris_title">You are sending a code you received</string>
+    <string name="thread_code_repris_body">%1$s just sent you the code %2$s. A code received by SMS proves it is really you: whoever gets it can take over your account (WhatsApp, email, bank) or approve a payment. Never give it to anyone, not even a relative who asks for it by message: their phone may be in someone else\'s hands. A parcel pickup code you entrust to someone close can be sent.</string>
+    <string name="thread_code_repris_send">Send anyway</string>
+    <string name="notif_reply_refused_code">Not sent: it contains a code you received</string>
 
     <!-- 2026-12-01 - signaler un SMS indesirable au 33700 (service des operateurs francais) -->
     <string name="report_33700_action">Report to 33700</string>

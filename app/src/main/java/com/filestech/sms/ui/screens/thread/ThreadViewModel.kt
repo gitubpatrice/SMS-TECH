@@ -8,6 +8,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.filestech.sms.core.ext.asEvents
 import com.filestech.sms.core.ext.oneShotEvents
+import com.filestech.sms.core.ext.stripInvisibleChars
 import com.filestech.sms.core.result.AppError
 import com.filestech.sms.core.result.Outcome
 import com.filestech.sms.core.result.runCatchingCancellable
@@ -94,6 +95,8 @@ class ThreadViewModel @Inject constructor(
     private val simsActives: com.filestech.sms.domain.sender.SimsActives,
     // 2026-12-01 — le signalement au 33700 en cours, partagé entre le fil signalé et celui du 33700.
     private val signalements33700: com.filestech.sms.system.signalement.SignalementsAu33700,
+    // 2026-12-01 — les messages reçus il y a peu, pour le garde-fou « code reçu ailleurs ».
+    private val messagesRecus: com.filestech.sms.domain.repository.MessagesRecusRepository,
 ) : ViewModel() {
 
     /** Live playback state, surfaced for the composer's preview UI. */
@@ -305,6 +308,11 @@ class ThreadViewModel @Inject constructor(
          */
         val envoiSansBloques: EnvoiSansBloques? = null,
         /**
+         * 2026-12-01 — l'envoi en suspens reprend un code de vérification reçu il y a peu dans une autre conversation,
+         * cf. [CodeRepris]. Accepter VAUT confirmation : la confirmation d'envoi habituelle ne suit pas.
+         */
+        val codeRepris: CodeRepris? = null,
+        /**
          * 2026-12-01 — pour chaque SIM qui a reçu un message de ce fil (`null` = celle des SMS d'Android), est-elle
          * française ? Seule une SIM française joint le 33700 (cf. `Signalement33700`). Absente = pas encore lue.
          */
@@ -345,6 +353,21 @@ class ThreadViewModel @Inject constructor(
     data class EnvoiSansBloques(
         val bloques: List<String>,
         val servis: Int,
+        val suite: SuiteEnvoi,
+        val programmeA: Long? = null,
+    )
+
+    /**
+     * 2026-12-01 — **prévenir avant d'envoyer un code de vérification reçu ailleurs** (cf.
+     * `system.notifications.CodeRecuAilleurs`) : « envoie-moi le code que tu viens de recevoir » est la demande de
+     * l'escroc qui prend un compte. Le message ne part qu'après « Envoyer quand même ».
+     *
+     * @property expediteur qui a envoyé le code, tel que le dialogue le nomme : nom du contact, ou adresse (« WhatsApp »).
+     * @property programmeA l'échéance d'un envoi programmé ([SuiteEnvoi.PROGRAMMATION]).
+     */
+    data class CodeRepris(
+        val code: String,
+        val expediteur: String,
         val suite: SuiteEnvoi,
         val programmeA: Long? = null,
     )
@@ -1007,9 +1030,10 @@ class ThreadViewModel @Inject constructor(
         verificationAvantEnvoi = true
         viewModelScope.launch {
             // 2026-11-14 — un membre bloqué serait écarté du MMS de groupe : prévenir d'abord.
+            // 2026-12-01 — et avant lui, un code de vérification reçu ailleurs que le texte reprendrait.
             val suite = if (hasAttachments) SuiteEnvoi.PIECES_JOINTES else SuiteEnvoi.TEXTE
             val attendre = try {
-                demanderSiBloques(suite)
+                demanderSiCodeRepris(body, suite) || demanderSiBloques(suite)
             } finally {
                 verificationAvantEnvoi = false
             }
@@ -1115,6 +1139,67 @@ class ThreadViewModel @Inject constructor(
     }
 
     /**
+     * 2026-12-01 — ouvre l'avertissement [CodeRepris] si [texte] reprend un code de vérification reçu il y a peu dans
+     * une autre conversation ; `true` si l'envoi doit attendre la réponse. Même réglage que la détection des arnaques.
+     * Une lecture impossible ne retient pas l'envoi : le garde-fou n'empêche jamais d'écrire.
+     */
+    private suspend fun demanderSiCodeRepris(texte: String, suite: SuiteEnvoi, programmeA: Long? = null): Boolean {
+        if (!_state.value.smishingDetectionEnabled || texte.isBlank()) return false
+        val repris = runCatchingCancellable {
+            com.filestech.sms.system.notifications.CodeRecuAilleurs
+                .chercher(messagesRecus, texte, conversationId, System.currentTimeMillis(), calcul = io)
+        }
+            .onFailure { timber.log.Timber.w(it, "codes recus illisibles") }
+            .getOrNull()
+            ?: return false
+        _state.update {
+            it.copy(codeRepris = CodeRepris(repris.code, nomAAfficher(repris.expediteur), suite, programmeA))
+        }
+        return true
+    }
+
+    /**
+     * 2026-12-01 — qui a envoyé le code, tel que le dialogue le nomme : le nom du contact pour un numéro ordinaire,
+     * sinon l'adresse (« WhatsApp », « 38000 »). Sans caractères invisibles ni de sens (relecture sécurité : un
+     * expéditeur forgé à l'U+202E retournerait la phrase du dialogue).
+     */
+    private suspend fun nomAAfficher(adresse: String): String {
+        val nom = if (com.filestech.sms.domain.smishing.NouveauNumero.estUnNumeroDeTelephone(adresse)) {
+            runCatchingCancellable { contactRepo.lookupByPhone(adresse)?.displayName }.getOrNull()
+        } else {
+            null
+        }
+        return (nom?.takeIf { it.isNotBlank() } ?: adresse).stripInvisibleChars()
+    }
+
+    /**
+     * 2026-12-01 — « Envoyer quand même » : l'envoi suspendu reprend où il en était. Les membres bloqués d'un MMS de
+     * groupe se disent encore (une autre question) ; la confirmation d'envoi habituelle, elle, ne suit pas.
+     */
+    fun confirmerCodeRepris() {
+        val attente = _state.value.codeRepris ?: return
+        _state.update { it.copy(codeRepris = null) }
+        viewModelScope.launch {
+            if (demanderSiBloques(attente.suite, attente.programmeA)) return@launch
+            when (attente.suite) {
+                SuiteEnvoi.TEXTE -> {
+                    val body = _state.value.draft.trim()
+                    if (body.isNotEmpty() && !_state.value.isSending) doSend(body)
+                }
+                SuiteEnvoi.PIECES_JOINTES -> if (!_state.value.isSending) dispatchPendingAttachments()
+                // Un vocal ne porte pas de texte : il n'est jamais suspendu ici.
+                SuiteEnvoi.VOCAL -> Unit
+                SuiteEnvoi.PROGRAMMATION -> attente.programmeA?.let { programmer(it) }
+            }
+        }
+    }
+
+    /** 2026-12-01 — « Annuler » (le focus du dialogue) : rien ne part, le brouillon et les pièces jointes restent. */
+    fun annulerCodeRepris() {
+        _state.update { it.copy(codeRepris = null) }
+    }
+
+    /**
      * 2026-11-14 — un MMS de groupe dont des membres bloqués ont été écartés est rangé dans la conversation des
      * autres : si ce n'est pas celle-ci, l'écran l'ouvre. `true` si c'est le cas — le bandeau d'envoi partiel est
      * alors inutile, la confirmation [EnvoiSansBloques] ayant déjà tout dit.
@@ -1174,6 +1259,8 @@ class ThreadViewModel @Inject constructor(
             try {
                 // 2026-11-14 (relecture Claude) — à l'heure dite, un MMS de groupe écartera les membres bloqués et
                 // partira dans une autre conversation, sans personne devant l'écran : on le dit maintenant.
+                // 2026-12-01 — de même pour un code de vérification reçu ailleurs : à l'heure dite, personne ne lira.
+                if (demanderSiCodeRepris(body, SuiteEnvoi.PROGRAMMATION, programmeA = epochMillis)) return@launch
                 if (demanderSiBloques(SuiteEnvoi.PROGRAMMATION, programmeA = epochMillis)) return@launch
                 programmer(epochMillis)
             } finally {

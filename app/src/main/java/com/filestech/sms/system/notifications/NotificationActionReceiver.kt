@@ -74,6 +74,15 @@ class NotificationActionReceiver : BroadcastReceiver() {
 
     @Inject lateinit var notificateurEchecsLazy: dagger.Lazy<OutgoingFailureNotifier>
 
+    /**
+     * 2026-12-01 — le réglage « Détection des arnaques », dont dépend le garde-fou « code reçu ailleurs » (cf.
+     * [codeRepris]). `Lazy` : il lit le DataStore, inutile pour les autres actions.
+     */
+    @Inject lateinit var settingsLazy: dagger.Lazy<com.filestech.sms.data.local.datastore.SettingsRepository>
+
+    /** 2026-12-01 — les messages reçus il y a peu, où chercher le code repris (cf. [codeRepris]). `Lazy` : un DAO. */
+    @Inject lateinit var messagesRecusLazy: dagger.Lazy<com.filestech.sms.domain.repository.MessagesRecusRepository>
+
     @Inject lateinit var appLock: AppLockManager
 
     @Inject @ApplicationScope lateinit var scope: CoroutineScope
@@ -127,6 +136,15 @@ class NotificationActionReceiver : BroadcastReceiver() {
                             ?.toString()
                             ?.takeIf { it.isNotBlank() }
                             ?: return@launch
+                        // 2026-12-01 — la réponse reprend un code de vérification reçu il y a peu dans une AUTRE
+                        // conversation (« envoie-moi le code que tu viens de recevoir ») : elle ne part pas d'ici,
+                        // où rien ne peut le dire ni le faire confirmer. La notification le dit ; ouverte, la
+                        // conversation le fera confirmer (cf. `CodeRecuAilleurs`, `ThreadViewModel.CodeRepris`).
+                        if (codeRepris(text, conversationIdOuNull)) {
+                            Timber.i("NotificationActionReceiver: reponse refusee, elle reprend un code recu")
+                            signalerCodeRepris(intent, conversationIdOuNull, text)
+                            return@launch
+                        }
                         // v1.28.12 — on repond a la CONVERSATION, pas au seul expediteur, et
                         // par l'AIGUILLAGE unique (SMS / MMS / MMS de groupe) et non plus
                         // `SendSmsUseCase` en direct.
@@ -254,6 +272,46 @@ class NotificationActionReceiver : BroadcastReceiver() {
                 else -> Unit
             }
         }.onFailure { Timber.w(it, "Refus sous verrou non signale") }
+    }
+
+    /**
+     * 2026-12-01 — [texte] reprend-il un code de vérification reçu il y a peu ailleurs que dans [conversationId] ?
+     * Décision dans [CodeRecuAilleurs.retenirLaReponse] (réglages illisibles = détection ACTIVE ; messages illisibles =
+     * la réponse part), testée là.
+     */
+    private suspend fun codeRepris(texte: String, conversationId: Long?): Boolean =
+        CodeRecuAilleurs.retenirLaReponse(
+            texte = texte,
+            conversationId = conversationId,
+            detectionActive = runCatchingCancellable { settingsLazy.get().hydratedOrNull() }
+                .getOrNull()
+                ?.security
+                ?.smishingDetectionEnabled,
+            repo = messagesRecusLazy.get(),
+            maintenant = System.currentTimeMillis(),
+            calcul = Dispatchers.Default,
+        )
+
+    /**
+     * 2026-12-01 — la réponse refusée parce qu'elle reprend un code. Elle est rangée en BROUILLON de la conversation
+     * (s'il n'y en a pas déjà un) : ouverte, la conversation la montre, et « Envoyer » la fait confirmer — l'issue du
+     * garde. La notification reposée dit pourquoi, même au second refus (`MotifRefus.CODE` force la repose, qui seule
+     * arrête l'indicateur d'envoi).
+     */
+    private suspend fun signalerCodeRepris(intent: Intent, conversationId: Long?, texte: String) {
+        val idNotification = intent.getIntExtra(EXTRA_NOTIFICATION_ID, -1)
+        if (conversationId != null) {
+            runCatchingCancellable {
+                val depot = conversationRepoLazy.get()
+                if (depot.findById(conversationId)?.draft.isNullOrBlank()) depot.setDraft(conversationId, texte)
+            }.onFailure { Timber.w(it, "Code repris : reponse non rangee en brouillon") }
+        }
+        if (idNotification == -1 || conversationId == null) return
+        withTimeoutOrNull(BUDGET_SIGNALEMENT_MS) {
+            runCatchingCancellable {
+                notificateurMessagesLazy.get().signalerRefus(conversationId, idNotification, MotifRefus.CODE)
+            }.onFailure { Timber.w(it, "Code repris : refus non signale") }
+        } ?: Timber.w("Code repris : signalement abandonne (budget depasse)")
     }
 
     private suspend fun marquerLu(conversationId: Long?) {

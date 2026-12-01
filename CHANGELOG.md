@@ -50,6 +50,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
   profile, GrapheneOS contact scopes) counts as unknown. The contact is read again when the conversation opens and
   when the app comes back to the foreground, so a number just saved from "Add to contacts" loses the banner; before,
   a number not found stayed "not found" until the app's process ended. Not shown under an MMS with a picture (neither is the scam banner).
+- **A warning before sending a verification code you have just received.** "Send me the code you just got" is how
+  an account (WhatsApp, email, bank) or a payment is taken over: the scammer has a code sent to the victim's phone,
+  then asks for it, often posing as a relative whose phone is broken. When a message about to leave contains a
+  verification code received in the last 30 minutes in another conversation (read as "Copy the code" reads it: one
+  possible number, otherwise nothing), the conversation asks first. It says who sent the code and what whoever gets
+  it can do; Cancel has the focus, "Send anyway" sends without a second confirmation. The code is recognised
+  written in groups too ("482 913", "482-913", "4 8 2 9 1 3"). A reply typed in a notification, where nothing can
+  ask, is not sent: the notification says so, and the reply waits as the conversation's draft (when it has none),
+  where sending asks for confirmation. Covered: writing in a conversation, a caption, a scheduled message (asked
+  when scheduling), Forward and shared text (they go through the composer), notification replies. Not covered:
+  the call screen's quick responses, and automatic messages (emergency, Safety call, 33700). A code received in
+  the vault is never read, so that the warning reveals nothing of it, in the decoy session least of all. A parcel
+  pickup code entrusted to someone close sets it off too: one more tap. Same setting as the scam detection.
 - **Dutch.** A sixth language, written by the maintainer with machine assistance and not yet reviewed by a
   native speaker (the store listing and TRANSLATING.md say so). Formal "u" on screen, "je" in the safety SMS the
   user sends to their own contacts, as the other languages do. The scam detector learns Dutch scam wording

@@ -1359,6 +1359,19 @@ fun ThreadScreen(
         )
     }
 
+    // 2026-12-01 — le message reprend un code de vérification reçu il y a peu ailleurs : « envoie-moi le code que tu
+    // viens de recevoir » est la demande de l'escroc qui prend un compte. Annuler a le focus ; « Envoyer quand même »
+    // envoie sans seconde confirmation. Cf. [ThreadViewModel.CodeRepris].
+    state.codeRepris?.let { attente ->
+        DestructiveConfirmDialog(
+            title = stringResource(R.string.thread_code_repris_title),
+            message = stringResource(R.string.thread_code_repris_body, attente.expediteur, attente.code),
+            confirmLabel = stringResource(R.string.thread_code_repris_send),
+            onConfirm = { viewModel.confirmerCodeRepris() },
+            onDismiss = { viewModel.annulerCodeRepris() },
+        )
+    }
+
     if (state.pendingVoiceConfirm) {
         val sendFocus = remember { androidx.compose.ui.focus.FocusRequester() }
         androidx.compose.runtime.LaunchedEffect(Unit) {
