@@ -200,6 +200,31 @@ object SmishingDetector {
         "transacción sospechosa", "transaccion sospechosa", "intento de fraude",
         "paquete retenido", "paquete bloqueado",
         "multa no pagada", "pago pendiente", "actualizar sus datos",
+        // ─────────────────────────────── NÉERLANDAIS ──────────────────────────────
+        // 2026-12 — ajoutés avec la livraison du néerlandais. `dringend` et `urgent`, déjà
+        // dans les listes allemande et française, sont aussi néerlandais.
+        //
+        // ⚠️ Volontairement ABSENTS, parce que de vrais expéditeurs les écrivent tous les
+        // jours : `incasso` (le prélèvement automatique néerlandais, à ne pas confondre avec
+        // l'`inkasso` allemand du recouvrement), `openstaand bedrag`, `laatste herinnering`,
+        // `uw pakket ligt klaar`, `betaalverzoek` (Tikkie), `deurwaarder`.
+        //
+        // ⚠️ RETIRÉS après l'audit adverse du 2026-12-01, mesurés sur de vrais formats :
+        //  - `actie vereist` vit dans « trans**actie vereist** » et dans « geen actie vereist » ;
+        //  - `binnen 24 uur` est la formule ordinaire du service client et de la livraison ;
+        //  - `verifieer uw` / `verifieer je` seuls précèdent un vrai code de vérification
+        //    (« Verifieer je telefoonnummer met code 3471 ») ;
+        //  - `pas geblokkeerd` seul : `pas` veut aussi dire « seulement » (« wordt pas
+        //    geblokkeerd na drie foute pincodes »).
+        "rekening geblokkeerd", "rekening is geblokkeerd", "rekening wordt geblokkeerd",
+        "uw pas is geblokkeerd", "je pas is geblokkeerd", "bankpas geblokkeerd", "betaalpas geblokkeerd",
+        "bankpas verloopt", "betaalpas verloopt", "digid verloopt",
+        "account geblokkeerd", "account is geblokkeerd", "account opgeschort",
+        "verdachte transactie", "verdachte activiteit", "verdachte inlogpoging",
+        "verifieer uw gegevens", "verifieer je gegevens", "verifieer uw identiteit",
+        "verifieer je identiteit", "bevestig uw gegevens", "bevestig je gegevens",
+        "laatste kans",
+        "pakket kon niet", "pakket wordt geretourneerd",
         // FR — urgence / pression temporelle
         //
         // ⚠️ `immédiat` / `immediat` isolés ont été RETIRÉS le 2026-09-17. Deux raisons,
@@ -342,9 +367,17 @@ object SmishingDetector {
      * Un vrai code court est isolé dans la phrase (« Envoyez STOP au 3211 »), jamais au milieu
      * d'une suite de groupes. Mesuré : les trois faux positifs tombent, et « STOP au 3211 »,
      * « Code court 3611 », « votre code est 3456. » passent toujours.
+     *
+     * ⚠️ **Ni suivis d'une espace puis d'une MAJUSCULE** (2026-12-01) : c'est la forme d'un
+     * CODE POSTAL suivi de sa ville. Les Pays-Bas, la Belgique et la Suisse écrivent leurs codes
+     * de 3200 à 3699 dans les adresses que les transporteurs envoient chaque jour : « 3572 BD
+     * Utrecht », « 3500 Hasselt », « 3600 Thun ». Avec « pakket kon niet » ou « Paket konnte
+     * nicht », c'était le bandeau rouge sur l'avis de passage le plus banal — le cas suisse
+     * l'était déjà avant le néerlandais. Relevé par l'audit adverse du néerlandais. Ce que cela
+     * coûte : un vrai numéro court suivi d'un mot à majuscule (« au 3211 Merci »).
      */
     private const val BORD_GAUCHE_COURT = """(?<![\p{L}\p{N}\-])(?<!\d\p{Zs})"""
-    private const val BORD_DROIT_COURT = """(?![\p{L}\p{N}\-])(?!\p{Zs}\d)"""
+    private const val BORD_DROIT_COURT = """(?![\p{L}\p{N}\-])(?!\p{Zs}\d)(?!\p{Zs}\p{Lu})"""
 
     private val MOTIFS_COURTS = listOf(
         Regex(BORD_GAUCHE_COURT + """3[2-6]\d{2}""" + BORD_DROIT_COURT),
@@ -354,8 +387,15 @@ object SmishingDetector {
         // ───────────────────────────────── FRANCE ─────────────────────────────────
         // 0899 xxx xxx — toujours surtaxé.
         Regex(BORD_GAUCHE + """0899\d{6}""" + BORD_DROIT),
-        // 081x / 088x / 089x — surtaxés (catégories ≥ 0,80 €/min).
-        Regex(BORD_GAUCHE + """08(?:1[0-9]|8[0-9]|9[0-9])\d{6}""" + BORD_DROIT),
+        // 081x / 089x — surtaxés.
+        //
+        // ⚠️ Le 088x y figurait, et à tort : l'ARCEP ne range parmi les surtaxés que les racines
+        // 081, 082 et 089 (décision 2018-0881 modifiée, 2021-0532). Le 088 est en revanche la
+        // plage des numéros d'ENTREPRISE aux Pays-Bas, au tarif normal — Rabobank, DigiD, ANWB.
+        // « Rabobank: … verdachte transactie … Bel ons op 088 722 67 67 », une vraie alerte de
+        // la banque, affichait un bandeau rouge. Retiré le 2026-12-01 après l'audit adverse du
+        // néerlandais. Le 082 n'est volontairement PAS ajouté : 0821 est l'indicatif d'Augsbourg.
+        Regex(BORD_GAUCHE + """08(?:1[0-9]|9[0-9])\d{6}""" + BORD_DROIT),
         // ──────────────────────────────── ALLEMAGNE ───────────────────────────────
         // v1.28.12 — ajoutés avec l'allemand, l'italien et l'espagnol.
         // 0900 = la seule plage premium allemande, 0137 = trafic de masse (votes,
@@ -376,6 +416,13 @@ object SmishingDetector {
         // 803 (adultes), 806 (loisirs), 807 (services), 905/907 (appels de masse).
         Regex(BORD_GAUCHE + """80[367]\d{6}""" + BORD_DROIT),
         Regex(BORD_GAUCHE + """90[57]\d{6}""" + BORD_DROIT),
+        // ──────────────────────────────── PAYS-BAS ────────────────────────────────
+        // 2026-12 — AUCUN motif ajouté, et c'est voulu. Le 0900 néerlandais à sept chiffres
+        // (`0900 1234567`) est déjà lu par le motif allemand `0900\d{6,7}`. Restent hors de
+        // portée : le 0900 à quatre chiffres (`0900 1234`, huit chiffres en tout, la forme
+        // d'une référence ou d'un code) et les 0906 / 0909, qui sont des indicatifs
+        // GÉOGRAPHIQUES allemands (0906 Donauwörth, 09090 Rain, 09091 Monheim) — la même
+        // collision que celle qui a écarté les motifs britanniques ci-dessous.
         // ────────────────────────── ROYAUME-UNI ET IRLANDE ────────────────────────
         // L'application est livrée EN ANGLAIS d'abord, et n'avait aucune liste pour les
         // pays anglophones : un utilisateur britannique n'était protégé par rien.
@@ -532,6 +579,11 @@ object SmishingDetector {
         // ───────────────────────────────── ESPAGNE ────────────────────────────────
         "agenciatributaria.gob.es", "seg-social.es", "correos.es",
         "santander.es", "caixabank.es", "iberdrola.es", "endesa.es", "bbva.es",
+        // ──────────────────────────────── PAYS-BAS ────────────────────────────────
+        // 2026-12 — ajoutés avec le néerlandais : le fisc, l'identité numérique de l'État
+        // (DigiD, première cible du pays), le recouvrement des amendes, la poste, les deux
+        // grandes banques. `ing.nl` est absent : trois lettres, à distance 1 de trop de mots.
+        "belastingdienst.nl", "digid.nl", "cjib.nl", "postnl.nl", "rabobank.nl", "abnamro.nl",
         // ────────────────────────── ROYAUME-UNI ET IRLANDE ────────────────────────
         // L'anglais est la langue SOURCE de l'application et n'avait aucune liste.
         //
@@ -586,6 +638,13 @@ object SmishingDetector {
         "engie",
         "elster",
         "impots",
+        // 2026-12-01, audit adverse du néerlandais : `postnl` (six lettres, tolérance 2) est à
+        // distance 2 de `post` — post.ch, post.at, post.lu, les postes suisse, autrichienne et
+        // luxembourgeoise — et de `portal` (portal.office.com) ; `digid` à distance 1 de `digi`
+        // et `digit`. `p0stnl`, `d1gid` et `postnl.top` restent vus. Ce qui est perdu, et c'est
+        // assumé : `post-nl.com`, `postnll.nl`, `digld.nl`.
+        "postnl",
+        "digid",
     )
 
     /**

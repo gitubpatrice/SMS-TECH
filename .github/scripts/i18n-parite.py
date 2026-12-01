@@ -167,6 +167,7 @@ QUANTITES_CLDR = {
     "fr": {"one", "many", "other"},
     "it": {"one", "many", "other"},
     "es": {"one", "many", "other"},
+    "nl": {"one", "other"},
 }
 
 PLAFONDS_FASTLANE = {

@@ -1,0 +1,1237 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="nl">
+    <!-- Core -->
+    <string name="app_name">SMS Tech</string>
+
+    <!-- v1.3.7 — First-launch splash screen (animated logo + tagline). -->
+    <string name="splash_tagline">De app die uw berichten niet leest en uw privacy respecteert.</string>
+    <string name="splash_logo_content_description">SMS Tech-logo</string>
+    <string name="splash_skip_hint">Tik ergens om door te gaan</string>
+    <string name="splash_skip_label">Startscherm overslaan</string>
+
+    <!-- v1.3.10 — Foreground KeepAliveService (opt-in mode for aggressive OEM ROMs). -->
+    <string name="keep_alive_notification_title">SMS Tech is actief</string>
+    <string name="keep_alive_notification_text">Nodig om sms- en MMS-berichten betrouwbaar op uw telefoon te ontvangen.</string>
+    <string name="settings_keep_alive_title">Resistente modus (Xiaomi / Huawei…)</string>
+    <string name="settings_keep_alive_desc">Houdt SMS Tech actief op de achtergrond via een permanente melding in de statusbalk (Android verplicht dit voor elke voorgrondservice — de melding kan niet worden weggeveegd zolang de schakelaar AAN staat). Handig op agressieve ROM\'s (Xiaomi MIUI/HyperOS, Huawei EMUI/HarmonyOS, Honor MagicOS, Oppo/Realme/OnePlus ColorOS, Vivo/iQOO FunTouch, Meizu Flyme, ASUS Zen UI) die anders sms-apps van derden afsluiten en MMS/meldingen blokkeren. Nutteloos op Pixel, Samsung Galaxy, Sony, Fairphone, Motorola, Nokia, Nothing Phone — laat de schakelaar daar UIT staan.</string>
+
+
+    <!-- Common -->
+    <string name="action_send">Verzenden</string>
+    <string name="action_cancel">Annuleren</string>
+    <string name="action_confirm">Bevestigen</string>
+    <string name="action_save">Opslaan</string>
+    <string name="action_delete">Verwijderen</string>
+    <string name="action_archive">Archiveren</string>
+    <string name="action_unarchive">Dearchiveren</string>
+    <string name="action_pin">Vastzetten</string>
+    <string name="action_unpin">Losmaken</string>
+    <string name="action_mute">Dempen</string>
+    <string name="action_unmute">Dempen opheffen</string>
+    <string name="action_block">Blokkeren</string>
+    <string name="action_unblock">Deblokkeren</string>
+    <string name="action_more">Meer</string>
+    <string name="action_message_actions">Berichtacties</string>
+    <string name="action_reply">Antwoorden</string>
+    <string name="action_translate">Vertalen</string>
+    <!-- v1.3.11 (F3) — `action_copy` / `action_forward` already defined below (line 91-92);
+         only the toast string is new. -->
+    <string name="toast_copied">Bericht gekopieerd</string>
+    <!-- v1.3.11 (F4) — phone number actions dialog -->
+    <string name="phone_action_subtitle">Kies een actie voor dit telefoonnummer.</string>
+    <string name="phone_action_call">Bellen</string>
+    <string name="phone_action_add_contact">Toevoegen aan contacten</string>
+    <string name="phone_action_no_dialer">Geen telefoon-app beschikbaar op dit apparaat.</string>
+    <string name="phone_action_no_contacts">Geen Contacten-app beschikbaar op dit apparaat.</string>
+    <!-- v1.3.11 (F5) — forward sheet -->
+    <string name="forward_sheet_title">Doorsturen naar…</string>
+    <string name="forward_search_placeholder">Zoek een gesprek</string>
+    <string name="forward_new_contact">Nieuwe ontvanger</string>
+    <string name="forward_existing_conversation">Bestaande gesprekken</string>
+    <string name="forward_no_conversation">Geen ander gesprek om naar door te sturen.</string>
+    <string name="thread_reply_deleted">Oorspronkelijk bericht verwijderd</string>
+    <string name="action_cancel_reply">Antwoord annuleren</string>
+    <string name="chat_you">U</string>
+    <string name="attach_photo">Foto</string>
+    <string name="attach_video">Video</string>
+    <string name="attach_file">Bestand</string>
+    <string name="attach_contact">Contact</string>
+    <string name="attach_sheet_title">Toevoegen aan uw bericht</string>
+    <string name="attach_sheet_subtitle">Verzonden als MMS</string>
+    <string name="voice_confirm_title">Dit spraakbericht verzenden?</string>
+    <string name="voice_confirm_body">De opname wordt als MMS naar de ontvanger verzonden.</string>
+    <plurals name="thread_confirm_attachments_body">
+        <item quantity="one">%1$d bijlage wordt als MMS verzonden.</item>
+        <item quantity="other">%1$d bijlagen worden als één MMS verzonden.</item>
+    </plurals>
+    <string name="settings_app_lock">App-vergrendeling</string>
+    <string name="lock_mode_off">Geen</string>
+    <string name="lock_mode_pin">PIN</string>
+    <string name="pin_setup_title">PIN instellen</string>
+    <string name="pin_setup_field">PIN (4 tot 12 cijfers)</string>
+    <string name="pin_setup_confirm">PIN bevestigen</string>
+    <string name="pin_setup_mismatch">De PIN\'s komen niet overeen</string>
+    <string name="pin_setup_too_short">Minimaal 4 cijfers</string>
+    <string name="pin_setup_digits_only">Alleen cijfers</string>
+    <string name="lock_mode_dialog_title">Vergrendelmodus kiezen</string>
+    <string name="conversation_actions_title">Gespreksacties</string>
+    <!-- v1.25.3 — blocking no longer deletes anything. The dialog used to promise blocking only
+         while the action ALSO wiped the conversation from Room and from the system SMS database;
+         the deletion has been removed rather than merely documented. -->
+    <string name="conversation_block_confirm_title">Dit gesprek blokkeren?</string>
+    <string name="conversation_block_confirm_body">Elk nummer in dit gesprek wordt geblokkeerd. Het gesprek gaat naar de map met geblokkeerde gesprekken (pictogram boven aan de hoofdlijst) en er wordt niets verwijderd. U kunt het op elk moment deblokkeren.</string>
+    <!-- 2026-11-06 — blocked conversations now have their own folder (icon next to the vault); the "Blocked" header at the bottom of the list is gone. -->
+    <string name="conversations_blocked_title">Geblokkeerde gesprekken</string>
+    <string name="conversations_blocked_empty">Geen geblokkeerde gesprekken.</string>
+    <string name="conversations_blocked_info">Nieuwe berichten van deze nummers worden verwijderd zodra ze binnenkomen. Alleen de berichten van vóór de blokkering staan hier.</string>
+    <string name="conversations_section_messages">Berichten</string>
+    <string name="conversation_blocked_label">Geblokkeerd</string>
+    <string name="settings_purge_blocked">Geblokkeerde gesprekken opschonen</string>
+    <string name="settings_purge_blocked_desc">Verwijdert definitief elk gesprek waarvan alle deelnemers op de blokkeerlijst van het systeem staan.</string>
+    <plurals name="settings_purge_blocked_result">
+        <item quantity="one">%1$d gesprek opgeschoond</item>
+        <item quantity="other">%1$d gesprekken opgeschoond</item>
+    </plurals>
+    <string name="settings_purge_blocked_none">Geen geblokkeerde gesprekken om op te schonen</string>
+    <string name="lock_mode_biometric">Biometrie + PIN als reserve</string>
+    <string name="lock_biometric_title">SMS Tech ontgrendelen</string>
+    <string name="lock_biometric_subtitle">Gebruik uw vingerafdruk of gezicht</string>
+    <string name="lock_use_pin">PIN gebruiken</string>
+    <string name="lock_biometric_unavailable">Biometrie niet beschikbaar op dit apparaat — stel eerst een PIN in</string>
+    <string name="sort_section">Gesprekken sorteren</string>
+    <string name="sort_date">Nieuwste eerst</string>
+    <string name="sort_unread">Ongelezen eerst</string>
+    <string name="action_back">Terug</string>
+    <string name="action_copy">Kopiëren</string>
+    <string name="action_forward">Doorsturen</string>
+    <string name="action_select_text">Tekst selecteren</string>
+    <string name="action_retry">Opnieuw proberen</string>
+    <string name="action_close">Sluiten</string>
+    <string name="action_continue">Doorgaan</string>
+    <string name="action_export_pdf">Exporteren als PDF</string>
+    <string name="action_attach">Bijvoegen</string>
+    <string name="action_schedule">Plannen</string>
+    <string name="action_new_message">Nieuw bericht</string>
+    <!-- v1.28.3 — named groups -->
+    <string name="action_new_group">Nieuwe groep</string>
+    <string name="action_rename_group">Groep hernoemen…</string>
+    <string name="rename_group_title">Groepsnaam</string>
+    <string name="rename_group_placeholder">Familie, wandelclub…</string>
+    <string name="rename_group_hint">Deze naam blijft op deze telefoon. Leden zien nog steeds uw nummer.</string>
+    <string name="group_renamed">Groep hernoemd</string>
+    <string name="group_avatar_cd">Groep</string>
+    <string name="action_call">Bellen</string>
+    <string name="conversations_search_hint">Zoek een nummer, contact, bericht…</string>
+    <string name="conversations_no_match">Geen overeenkomende gesprekken.</string>
+    <string name="thread_create_contact">Een contact maken</string>
+    <string name="thread_update_contact">Een contact bijwerken</string>
+    <string name="action_create_contact">Contact maken</string>
+    <string name="action_details">Gespreksdetails</string>
+
+    <plurals name="thread_details_messages">
+        <item quantity="one">%1$d bericht</item>
+        <item quantity="other">%1$d berichten</item>
+    </plurals>
+    <string name="thread_details_first">Eerste bericht: %1$s</string>
+    <string name="thread_details_last">Laatste bericht: %1$s</string>
+    <string name="thread_details_participants">Deelnemers: %1$d</string>
+    <string name="thread_details_number">Nummer: %1$s</string>
+    <!-- 2026-11-06 — copy button next to the number in the conversation details. -->
+    <string name="thread_details_copy_number">Nummer kopiëren</string>
+    <string name="thread_details_number_copied">Nummer gekopieerd</string>
+    <!-- 2026-11-06 (issue #76) — membres d'un groupe et destinataires d'un message adressé à plusieurs -->
+    <string name="thread_details_copy_number_of">%1$s kopiëren</string>
+    <string name="mms_recipients_title">Ontvangers van dit bericht</string>
+    <string name="mms_recipients_you">%1$s (u)</string>
+    <string name="mms_recipients_hint_enable">Voor één gesprek met hen allemaal, waarin u iedereen kunt antwoorden: ga naar %3$s → %4$s, zet “%1$s” aan en vul “%2$s” in.</string>
+    <string name="mms_recipients_hint_number">“%1$s” staat aan, maar “%2$s” is leeg: zonder dit nummer kan SMS Tech niet zien welke ontvanger u bent, dus is het bericht in het gesprek van de afzender gebleven. Vul het in bij %3$s → %4$s.</string>
+    <string name="mms_recipients_hint_before">Dit bericht is in het gesprek van de afzender gebleven: het kwam binnen voordat “%1$s” en “%2$s” waren ingesteld, of het is geïmporteerd uit een andere app.</string>
+    <string name="mms_recipients_hint_outgoing">U hebt dit bericht naar meerdere personen gestuurd. SMS Tech toont het in het gesprek van de eerste ontvanger.</string>
+
+    <!-- Tabs / sections -->
+    <string name="tab_archived">Gearchiveerd</string>
+    <string name="tab_vault">Kluis</string>
+
+
+    <!-- Conversations list -->
+    <string name="conversations_empty_title">Nog geen gesprekken</string>
+    <string name="conversations_empty_body">Zodra u een bericht ontvangt of verstuurt, verschijnt het hier.</string>
+    <string name="conversations_archived_empty">Geen gearchiveerde gesprekken.</string>
+    <string name="conversations_importing_title">Uw berichten worden geïmporteerd</string>
+    <string name="conversations_importing_body">Uw bestaande sms\'jes worden gelezen — dit gebeurt maar één keer.</string>
+    <string name="conversations_loading">Gesprekken laden…</string>
+    <plurals name="conversations_importing_count">
+        <item quantity="one">%1$d bericht geïmporteerd…</item>
+        <item quantity="other">%1$d berichten geïmporteerd…</item>
+    </plurals>
+    <string name="conversations_delete_confirm_title">Dit gesprek verwijderen?</string>
+    <string name="conversations_delete_confirm_body">Alle berichten in dit gesprek worden definitief van dit apparaat verwijderd. Andere gesprekken blijven ongewijzigd.</string>
+    <!-- v1.28.9 — une conversation du coffre n'est plus supprimee si sa copie systeme resiste : elle reviendrait hors du coffre. -->
+    <string name="conversations_delete_vault_kept_system">Dit kluisgesprek is niet verwijderd: de kopie in de berichtenopslag van de telefoon kon niet worden gewist, en het gesprek zou bij de volgende synchronisatie buiten de kluis zijn teruggekomen. Als SMS Tech niet uw standaard-sms-app is, stel het dan in als standaard-sms-app en probeer het opnieuw. Als het blijft mislukken, haal het gesprek dan eerst uit de kluis: het kan daarna terugkomen in de hoofdlijst.</string>
+    <string name="conversations_delete_kept_local">Het gesprek is niet verwijderd: een deel ervan kon niet van deze telefoon worden gewist. Probeer het opnieuw.</string>
+    <string name="conversations_draft_prefix">Concept: %1$s</string>
+    <string name="conversations_preview_attachment">Bijlage</string>
+
+    <!-- Thread -->
+    <string name="thread_compose_placeholder">Typ een bericht…</string>
+    <!-- PluralsCandidate : abreviation (« seg. »), pas un mot qui s'accorde. -->
+    <string name="thread_segments_indicator">%1$d / %2$d • %3$d seg.</string>
+    <string name="thread_status_pending">Verzenden…</string>
+    <string name="thread_status_sent">Verzonden</string>
+    <string name="thread_status_delivered">Afgeleverd</string>
+    <string name="thread_status_failed">Mislukt — tik om opnieuw te proberen</string>
+    <string name="thread_status_failed_mms">Niet verzonden</string>
+    <string name="thread_status_refused_by_carrier">Geweigerd door de provider (code %1$s)</string>
+    <string name="date_today">Vandaag</string>
+    <string name="date_yesterday">Gisteren</string>
+    <string name="thread_confirm_delete_message">Dit bericht verwijderen? Dit kan niet ongedaan worden gemaakt.</string>
+    <plurals name="pdf_export_title">
+        <item quantity="one">PDF opgeslagen (%1$d pagina)</item>
+        <item quantity="other">PDF opgeslagen (%1$d pagina\'s)</item>
+    </plurals>
+    <!-- 2026-11-15 (issue #76) — après l'export : ouvrir le PDF ou le partager -->
+    <string name="pdf_ready_body">Open het om het te lezen, of deel het met een andere app.</string>
+    <string name="pdf_action_open">Openen</string>
+    <string name="action_share">Delen</string>
+
+    <!-- Voice MMS composer -->
+    <string name="voice_action_record">Spraakbericht opnemen</string>
+    <string name="voice_action_stop">Opname stoppen</string>
+    <string name="voice_action_cancel">Opname annuleren</string>
+    <string name="voice_action_discard">Opname verwijderen</string>
+    <string name="voice_action_send">Spraakbericht verzenden</string>
+    <string name="voice_action_play">Afspelen</string>
+    <string name="voice_action_pause">Pauzeren</string>
+    <string name="voice_permission_denied">Toestemming voor de microfoon geweigerd. Open Instellingen om deze te verlenen.</string>
+
+    <!-- Compose -->
+    <string name="compose_to_label">Aan:</string>
+    <string name="compose_search_contact">Zoek een contact of telefoonnummer</string>
+    <string name="compose_use_this_number">Dit nummer gebruiken</string>
+    <string name="compose_add_to_group">Toevoegen aan de groep</string>
+    <string name="compose_contacts_refused_title">Geen toegang tot contacten</string>
+    <string name="compose_contacts_refused_desc">Typ hierboven een nummer, of tik hier om Contacten toe te staan in de Android-instellingen van de app.</string>
+
+    <!-- Blocked numbers -->
+    <string name="blocked_title">Geblokkeerde nummers</string>
+    <string name="blocked_empty">Geen geblokkeerde nummers.</string>
+    <string name="blocked_add">Nummer toevoegen</string>
+
+    <!-- Vault -->
+    <string name="vault_title">Beveiligde kluis</string>
+    <string name="vault_empty">De kluis is leeg.</string>
+    <string name="vault_move_in">Naar kluis verplaatsen</string>
+    <string name="vault_move_out">Uit kluis halen</string>
+    <!-- v1.11.0 — feedback snackbar (Vault polish) -->
+    <string name="vault_move_in_done">Gesprek naar de kluis verplaatst</string>
+    <string name="vault_move_in_failed">Kan dit gesprek niet verplaatsen</string>
+    <string name="vault_move_out_done">Gesprek uit de kluis gehaald</string>
+    <string name="vault_move_out_failed">Kan dit gesprek niet verplaatsen</string>
+    <!-- v1.13.0 — multi-selection bulk move to/from vault -->
+    <string name="bulk_vault_move_in">Naar kluis verplaatsen</string>
+    <string name="bulk_vault_move_out">Uit kluis halen</string>
+    <string name="conversation_selected">Geselecteerd</string>
+    <!-- v1.13.1 — entry from long-press ActionsSheet into multi-selection mode -->
+    <string name="bulk_select_multiple">Meerdere selecteren</string>
+    <!-- v1.14.0 — emergency call behavior + outcomes -->
+    <string name="emergency_call_permission_denied">Toestemming om te bellen geweigerd. Het kiesscherm wordt geopend.</string>
+    <string name="emergency_call_os_error">Kan de oproep niet starten.</string>
+    <!-- v1.14.0 — kill-switch "Je vais bien" (false-alarm reset) -->
+    <string name="emergency_i_am_ok_body">Vals alarm. Het gaat goed met me. Maak je geen zorgen, je hoeft niets te doen.</string>
+    <string name="emergency_i_am_ok_chip_title">Noodmodus onlangs geactiveerd</string>
+    <string name="emergency_i_am_ok_chip_action">Het gaat goed</string>
+    <string name="emergency_i_am_ok_confirm_title">Het bericht “Het gaat goed” verzenden?</string>
+    <string name="emergency_i_am_ok_confirm_body">Hiermee wordt de wachttijd van de noodmodus gereset en wordt (optioneel) een korte sms naar uw Safety call-contacten gestuurd, zodat ze weten dat het vals alarm was. U kunt deze sms uitschakelen in Instellingen.</string>
+    <string name="emergency_i_am_ok_done">Bericht “Het gaat goed” verzonden.</string>
+    <string name="emergency_i_am_ok_reset_only">Wachttijd gereset. Geen sms verzonden.</string>
+    <string name="emergency_i_am_ok_send_failed">Wachttijd gereset, maar geen enkel contact heeft de sms ontvangen. Probeer het opnieuw of neem zelf contact met hen op.</string>
+    <string name="settings_send_i_am_ok_sms_title">Sms “Het gaat goed” verzenden bij reset</string>
+    <string name="settings_send_i_am_ok_sms_desc">Als u na een vals alarm op “Het gaat goed” tikt, wordt ook een korte sms naar uw Safety call-contacten gestuurd om te laten weten dat het vals alarm was.</string>
+    <!-- v1.14.5 — strings emergency_dry_run_* removed (button "Test without sending" deleted). -->
+    <!-- v1.14.5 — Settings → Mode urgence : ToggleRow direct accès GPS opt-in -->
+    <string name="settings_emergency_include_location_title">GPS-locatie toevoegen aan nood-sms</string>
+    <string name="settings_emergency_include_location_desc">Voegt een Google Maps-link met uw huidige locatie toe aan de tekst van de nood-sms. Vereist toestemming voor locatie. Bij weigering wordt de sms zonder coördinaten verzonden.</string>
+    <string name="settings_emergency_include_location_denied">Toestemming voor locatie geweigerd. GPS-locatie wordt niet meegestuurd.</string>
+    <!-- v1.14.7 — string emergency_topbar_warning_cd retirée (orpheline, prévue pour un indicateur visuel jamais branché). -->
+    <!-- v1.14.1 — full-page emergency redesign : 4 colored call tiles + disable + open-from-notif -->
+    <!-- v1.28.12 — one label per SERVICE, not per number. The same service is 17 in France,
+         110 in Germany, 091 in Spain, and the tile already shows the number itself. -->
+    <string name="emergency_call_eu_label">Europees alarmnummer</string>
+    <string name="emergency_call_national_label">Nationaal alarmnummer</string>
+    <string name="emergency_call_police_label">Politie</string>
+    <string name="emergency_call_fire_label">Brandweer</string>
+    <string name="emergency_call_medical_label">Medische hulp</string>
+    <!-- 2026-11-06 — was "Call directly": Android lets only the Phone app call emergency numbers directly; any other app gets the dialer. -->
+    <string name="emergency_section_call_title">Noodoproepen</string>
+    <string name="emergency_section_call_hint">Het nummer wordt geopend in uw Telefoon-app: tik daar op de belknop. Android laat alleen de Telefoon-app de hulpdiensten rechtstreeks bellen. Als uw telefoon Nood-SOS biedt (in de Android-instellingen), kan die hen bellen zonder dat u het scherm aanraakt.</string>
+    <string name="emergency_section_sms_title">SOS-sms verzenden</string>
+    <string name="emergency_section_other_title">Andere acties</string>
+    <string name="emergency_disable_button">Noodmodus uitschakelen</string>
+    <string name="emergency_disable_confirm_title">Noodmodus uitschakelen?</string>
+    <string name="emergency_disable_confirm_body">De grote knop NOODGEVAL en de snelkoppeling op het vergrendelscherm werken niet meer totdat u ze opnieuw activeert in Instellingen. U kunt later altijd naar deze pagina terugkeren.</string>
+    <string name="emergency_disable_done">Noodmodus uitgeschakeld.</string>
+    <string name="emergency_call_close_label">Een dierbare bellen</string>
+    <string name="emergency_call_close_picker_title">Welke dierbare wilt u bellen?</string>
+    <!-- v1.13.0 — distinct vault PIN/pass (second-factor) -->
+    <string name="pin_entry_label">PIN of wachtwoord</string>
+    <string name="pin_error_invalid">PIN of wachtwoord onjuist</string>
+    <string name="vault_pin_dialog_title">Tweede factor voor de kluis</string>
+    <string name="vault_pin_dialog_subtitle">Voer de PIN of het wachtwoord in dat de kluis beveiligt. U kunt ook biometrie gebruiken, indien beschikbaar.</string>
+    <string name="vault_pin_dialog_unlock">Ontgrendelen</string>
+    <string name="vault_use_biometric">Biometrie gebruiken</string>
+    <string name="settings_vault_pin_title">Aparte PIN of wachtwoord voor de kluis</string>
+    <string name="settings_vault_pin_desc">Als dit AAN staat, vraagt het openen van de kluis om een eigen PIN/wachtwoord (en optioneel biometrie), ook als de app al ontgrendeld is. Deze code wordt los van de app-PIN gehasht.</string>
+    <string name="settings_vault_pin_set_title">Kluis-PIN instellen</string>
+    <string name="settings_vault_pin_set_subtitle">Kies een PIN die verschilt van uw app-PIN.</string>
+    <string name="settings_vault_pin_confirm_title">Kluis-PIN bevestigen</string>
+    <string name="settings_vault_pin_change">Kluis-PIN wijzigen</string>
+    <string name="settings_vault_pin_mismatch">De PIN\'s komen niet overeen. Probeer het opnieuw.</string>
+    <string name="settings_vault_pin_too_short">De PIN moet minimaal 4 tekens lang zijn.</string>
+    <string name="settings_vault_pin_same_as_app">Kies een PIN die verschilt van uw app-PIN.</string>
+    <string name="settings_vault_pin_saved">Kluis-PIN opgeslagen.</string>
+    <string name="settings_vault_pin_cleared">Kluis-PIN verwijderd.</string>
+
+    <!-- v1.25.3 (audit M24) — the confirm dialog reused the feature description as its body. -->
+    <!-- v1.27.10 (external review !38458) — removing the vault PIN now requires the vault PIN. -->
+    <string name="settings_vault_pin_clear_confirm_title">Kluis-PIN verwijderen?</string>
+    <string name="settings_vault_pin_clear_confirm_body">Voer de kluis-PIN in om deze te verwijderen. De kluis gaat daarna open zodra de app zelf is ontgrendeld. De gesprekken erin blijven bewaard en worden nog steeds niet in de hoofdlijst getoond.</string>
+    <!-- v1.27.10 — vault PIN replacement now asks for the one in place. -->
+    <string name="settings_vault_pin_current_label">Huidige kluis-PIN</string>
+    <string name="settings_vault_pin_new_label">Nieuwe PIN of nieuw wachtwoord</string>
+    <!-- v1.27.10 — the way out when the vault PIN is lost. It destroys, on purpose: a way out
+         that asked for nothing more than the app PIN would be the very bypass we closed. -->
+    <string name="settings_vault_pin_forgot_title">Kluis-PIN vergeten?</string>
+    <string name="settings_vault_pin_forgot_desc">Maakt de kluis leeg en verwijdert de PIN ervan. De enige weg terug zonder de PIN — en die vernietigt wat hij opent.</string>
+    <string name="settings_vault_pin_forgot_confirm_title">Kluis leegmaken en PIN verwijderen?</string>
+    <string name="settings_vault_pin_forgot_confirm_body">Elk gesprek in de kluis wordt verwijderd, inclusief de berichten, van deze telefoon en uit de sms-opslag van het systeem. Er wordt niets teruggehaald — dat is de prijs om zonder de PIN weer binnen te komen. Gesprekken buiten de kluis blijven onaangeroerd. Dit kan niet ongedaan worden gemaakt.</string>
+    <string name="settings_vault_pin_forgot_confirm_action">Leegmaken en verwijderen</string>
+    <plurals name="settings_vault_pin_forgot_done">
+        <item quantity="one">Kluis leeggemaakt: %1$d gesprek verwijderd. Ook de PIN is verwijderd.</item>
+        <item quantity="other">Kluis leeggemaakt: %1$d gesprekken verwijderd. Ook de PIN is verwijderd.</item>
+    </plurals>
+    <!-- PluralsCandidate : deux nombres dans la phrase : un pluriel Android ne choisit que sur un seul, « (s) » voulu. -->
+    <string name="settings_vault_pin_forgot_incomplete">Opschonen niet voltooid: %1$d gesprek(ken) verwijderd, %2$d over. De kluis-PIN is NIET verwijderd. Stel SMS Tech in als standaard-sms-app en probeer het opnieuw.</string>
+    <!-- v1.28.3 — echec LOCAL : pas de sortie forcee, et la raison est dite. -->
+    <!-- PluralsCandidate : deux nombres dans la phrase : un pluriel Android ne choisit que sur un seul, « (s) » voulu. -->
+    <string name="settings_vault_pin_forgot_local_failure">%1$d gesprek(ken) verwijderd, maar bij %2$d is het verwijderen van deze telefoon mislukt. De PIN blijft staan: als die wordt verwijderd, gaat een kluis open die nog vol is. Maak wat opslagruimte vrij en probeer het opnieuw.</string>
+    <!-- PluralsCandidate : deux nombres dans la phrase : un pluriel Android ne choisit que sur un seul, « (s) » voulu. -->
+    <string name="settings_vault_pin_forgot_residue">Kluis leeggemaakt en PIN verwijderd. Maar van %2$d gesprek(ken) staat nog een kopie in de sms-opslag van de telefoon, leesbaar voor een andere berichtenapp. Volledig verwijderd: %1$d gesprek(ken).</string>
+    <string name="settings_vault_pin_force_title">Toch leegmaken?</string>
+    <plurals name="settings_vault_pin_force_body">
+        <item quantity="one">De kopie van %1$d gesprek kon niet uit de sms-opslag van de telefoon worden verwijderd, en opnieuw proberen geeft hetzelfde resultaat. SMS Tech kan de kluis toch leegmaken en de PIN verwijderen: u krijgt weer toegang, maar die kopie blijft op de telefoon staan, leesbaar voor een andere berichtenapp. Dit kan niet ongedaan worden gemaakt.</item>
+        <item quantity="other">De kopieën van %1$d gesprekken konden niet uit de sms-opslag van de telefoon worden verwijderd, en opnieuw proberen geeft hetzelfde resultaat. SMS Tech kan de kluis toch leegmaken en de PIN verwijderen: u krijgt weer toegang, maar die kopieën blijven op de telefoon staan, leesbaar voor een andere berichtenapp. Dit kan niet ongedaan worden gemaakt.</item>
+    </plurals>
+    <string name="settings_vault_pin_force_action">Leegmaken en PIN verwijderen</string>
+    <!-- v1.25.3 (audit M23) — turning the app lock off used to happen on a single tap. -->
+    <string name="settings_lock_clear_confirm_title">App-vergrendeling uitschakelen?</string>
+    <string name="settings_lock_clear_confirm_body">Uw PIN wordt verwijderd en SMS Tech opent zonder iets te vragen. Ontgrendelen met biometrie wordt ook uitgeschakeld. Dit kan niet ongedaan worden gemaakt.</string>
+    <string name="settings_lock_clear_confirm_action">Uitschakelen</string>
+    <string name="action_disable">Uitschakelen</string>
+    <string name="vault_actions_title">Kluisacties</string>
+    <string name="vault_biometric_title">Kluis ontgrendelen</string>
+    <string name="vault_biometric_unavailable_title">Kluis niet beschikbaar</string>
+    <string name="vault_biometric_unavailable_body">Biometrie is de enige tweede factor die voor deze kluis is ingesteld, en die is momenteel niet beschikbaar. Stel in Instellingen een aparte kluiscode in om de kluis zonder biometrie te openen.</string>
+    <string name="vault_biometric_subtitle">Bevestig uw identiteit om de privémap te openen.</string>
+    <string name="vault_biometric_pending">Wachten op vingerafdruk…</string>
+    <!-- v1.11.0 — Sujet 5 apparence par contact -->
+    <string name="thread_overflow_appearance">Uiterlijk…</string>
+    <string name="appearance_dialog_title">Uiterlijk van het gesprek</string>
+    <string name="appearance_section_bubble_color">Kleur van uitgaande ballonnen</string>
+    <string name="appearance_section_avatar">Avatar van het contact</string>
+    <string name="appearance_pick_avatar">Kiezen uit galerij</string>
+    <string name="appearance_reset_avatar">Standaardavatar gebruiken</string>
+    <string name="appearance_saved">Uiterlijk bijgewerkt</string>
+    <!-- v1.11.0 — Sujet 3 anti-smishing -->
+    <string name="settings_smishing_detection">Detectie van oplichting (offline)</string>
+    <string name="settings_smishing_detection_desc">Markeert verdachte binnenkomende sms\'jes (verkorte URL\'s, dwingende bewoordingen, betaalnummers, nagemaakte domeinnamen). Werkt voor Nederland, Frankrijk, Duitsland, Italië, Spanje, het Verenigd Koninkrijk en Ierland. 100% lokaal, geen cloud. Kan vals alarm geven.</string>
+    <string name="smishing_banner_title">⚠️ Mogelijk frauduleus</string>
+    <string name="smishing_banner_subtitle">Tik om te zien waarom</string>
+    <string name="smishing_dialog_title">Waarom deze waarschuwing?</string>
+    <string name="smishing_dialog_intro">SMS Tech heeft de volgende verdachte signalen in dit bericht gevonden. Er is geen sms-inhoud ergens naartoe verzonden — alles wordt lokaal berekend.</string>
+    <string name="smishing_reason_url_shortener">Verkorte URL (bit.ly, t.co, tinyurl…). Linkverkorters kunnen de echte bestemming verbergen — controleer dit voordat u tikt.</string>
+    <string name="smishing_reason_urgency">Urgente of dwingende bewoordingen (dringend, verloopt, klik hier…). Een veelgebruikte truc van social engineering om paniek te veroorzaken.</string>
+    <string name="smishing_reason_premium">Betaalnummer (3xxx of 0899 in Frankrijk, 0900 in Nederland en Duitsland, 899 in Italië, 806 in Spanje…). Bellen naar deze nummers is duur en maakt vaak deel uit van oplichting.</string>
+    <string name="smishing_reason_typosquatting">Nagemaakte domeinnaam (bijv. “paypa1.com” in plaats van “paypal.com”). De bewaakte sites zijn de officiële sites van Nederland, Frankrijk, Duitsland, Italië, Spanje, het Verenigd Koninkrijk en Ierland. Typ officiële adressen altijd zelf in.</string>
+    <string name="smishing_dialog_dismiss">OK</string>
+    <!-- v1.11.0 — Noms de couleurs de la palette d'apparence (a11y TalkBack) -->
+    <string name="appearance_color_brand_blue">Merkblauw (standaard)</string>
+    <string name="appearance_color_navy">Marineblauw</string>
+    <string name="appearance_color_sky_blue">Hemelsblauw</string>
+    <string name="appearance_color_deep_indigo">Diep indigo</string>
+    <!-- v1.19.0 — mauve (ProtonMail-like) + raspberry added; greens/brown/dupes removed -->
+    <string name="appearance_color_mauve">Mauve</string>
+    <string name="appearance_color_deep_purple">Dieppaars</string>
+    <string name="appearance_color_framboise">Framboos</string>
+    <string name="appearance_color_brand_red">Merkrood</string>
+    <string name="appearance_color_burnt_orange">Gebrand oranje</string>
+    <string name="appearance_color_slate_blue_grey">Leisteen-blauwgrijs</string>
+    <string name="appearance_color_selected">geselecteerd</string>
+    <!-- v1.12.0 — vault move with locked session -->
+    <string name="error_session_locked">Ontgrendel de app om dit gesprek te verplaatsen</string>
+    <!-- v1.12.0 — Emergency shortcut (lock-screen persistent notification) -->
+    <string name="channel_emergency_shortcut_label">Noodsnelkoppeling</string>
+    <!-- v1.14.8 audit P2 — texte mis à jour : depuis v1.14.2 l'action "URGENCE" en un tap a été retirée (risque de déclenchement accidentel). Seules les actions 112/17 restent. -->
+    <!-- v1.28.12 - the police number changes from country to country: neither description names it. -->
+    <string name="channel_emergency_shortcut_desc">Stille permanente melding met snelkiesacties (112 en, waar dat bestaat, het noodnummer van uw land). Tik op de melding om het noodscherm te openen en houd dan 3 s ingedrukt om het alarm te verzenden.</string>
+    <string name="emergency_shortcut_notif_title">SMS Tech — noodsnelkoppeling</string>
+    <string name="emergency_shortcut_notif_text">Tik om de noodpagina te openen, of bel 112.</string>
+    <!-- v1.28.12 — one label for both quick actions: the police number changes from country to
+         country, so it can no longer be written into the string. -->
+    <string name="emergency_shortcut_action_dial">%1$s bellen</string>
+    <string name="settings_emergency_shortcut_title">Snelkoppeling op vergrendelscherm</string>
+    <string name="emergency_saved_enabled">Noodmodus ingeschakeld</string>
+    <string name="emergency_saved_disabled">Noodmodus uitgeschakeld</string>
+    <string name="emergency_setup_unsaved_body">De noodmodus is nog niet opgeslagen. Als u nu weggaat, blijft deze in de vorige staat.</string>
+    <!-- v1.14.8 audit P2 — texte mis à jour pour refléter v1.14.2 (action URGENCE retirée de la notif). -->
+    <string name="settings_emergency_shortcut_desc">Toont een permanente melding met snelkiesacties (112 en, waar dat bestaat, het noodnummer van uw land), bereikbaar zonder te ontgrendelen. Tik op de melding om het noodscherm te openen. Standaard uit.</string>
+    <string name="emergency_shortcut_no_app_to_dial">Geen app geïnstalleerd om te bellen</string>
+    <string name="settings_emergency_call_police_title">Lokaal noodnummer op vergrendelscherm</string>
+    <string name="settings_emergency_call_police_desc">Voegt het noodnummer van uw land toe als tweede snelactie in de permanente melding op het vergrendelscherm: in de meeste landen de politie, in het Verenigd Koninkrijk en Ierland het algemene alarmnummer. Het wordt weggelaten als het land geen eigen nummer heeft. De noodpagina in de app toont altijd alle nummers, ongeacht deze instelling. Standaard uit.</string>
+
+    <!-- Backup / restore dialogs -->
+    <string name="backup_explainer">Een versleutelde back-up gebruikt AES-256-GCM met sleutelafleiding via PBKDF2-HMAC-SHA512. Kies een sterke wachtwoordzin — zonder die is het bestand niet meer te openen.</string>
+    <string name="backup_passphrase_title">Wachtwoordzin voor back-up</string>
+    <string name="backup_passphrase_explain">Kies een wachtwoordzin om de back-up te versleutelen. Minstens 8 tekens. Bewaar deze goed — er is geen herstelmogelijkheid.</string>
+    <string name="backup_passphrase">Wachtwoordzin</string>
+    <string name="backup_passphrase_repeat">Wachtwoordzin herhalen</string>
+    <string name="backup_passphrase_mismatch">Wachtwoordzinnen komen niet overeen.</string>
+    <string name="backup_export_success">Back-up opgeslagen.</string>
+    <string name="backup_export_failed">Back-up mislukt.</string>
+    <string name="backup_export_vault_locked">Kluis vergrendeld — open eerst de kluis zodat de back-up deze kan bevatten.</string>
+    <string name="backup_vault_pin_title">Kluis-PIN vereist</string>
+    <string name="backup_vault_pin_body">Een back-up bevat uw kluis, daarom wordt om de kluis-PIN gevraagd voordat deze wordt gemaakt.</string>
+    <string name="backup_vault_biometric_title">Kluis-PIN vereist voor back-up</string>
+    <string name="backup_vault_biometric_body">Uw kluis is alleen beveiligd met biometrie, en daar kan op dit scherm niet om worden gevraagd. Stel een kluis-PIN in via Instellingen — Beveiliging; de back-up vraagt er dan hier om.</string>
+
+    <!-- Migration -->
+    <string name="migration_title">Bestaande sms\'jes importeren</string>
+    <string name="migration_body">Leest de sms-provider van het systeem en kopieert de berichten naar de versleutelde database. SMS Tech moet al de standaard-sms-app zijn.</string>
+    <string name="migration_run">Import starten</string>
+    <string name="migration_rerun">Opnieuw starten</string>
+    <string name="migration_imported">Geïmporteerd: %1$d</string>
+    <!-- v1.25.3 (audit M10) — an import failure used to leave a progress bar spinning forever. -->
+    <string name="migration_failed">De import is gestopt door een fout. Al geïmporteerde berichten zijn bewaard — u kunt de import opnieuw starten.</string>
+
+    <!-- About -->
+    <string name="about_easter_egg">✨ Dank aan iedereen die privacy belangrijk vindt. ✨</string>
+
+    <!-- Lock screen -->
+    <string name="lock_title">SMS Tech is vergrendeld</string>
+    <string name="lock_pin_hint">Voer uw PIN in</string>
+    <string name="lock_lockout_message">Te veel pogingen. Probeer het over %1$d s opnieuw.</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Instellingen</string>
+
+    <string name="settings_section_appearance">Uiterlijk</string>
+    <string name="settings_theme_system">Systeem</string>
+    <string name="settings_theme_light">Licht</string>
+    <string name="settings_theme_dark">Donker</string>
+    <string name="settings_theme_dark_tech">Dark Tech</string>
+    <string name="settings_theme_dark_tech_desc">Donker palet voor ontwikkelaars. Overschrijft dynamische kleuren en AMOLED.</string>
+    <string name="settings_dynamic_colors">Dynamische kleuren (Android 12+)</string>
+    <string name="settings_amoled">AMOLED puur zwart</string>
+    <string name="settings_text_scale">Tekstgrootte van berichten</string>
+    <string name="settings_text_scale_desc">%1$s · berichten, invoerveld en gesprekkenlijst. Komt bovenop de lettergrootte van Android.</string>
+    <string name="settings_text_scale_hint">Maakt de tekst van uw gesprekken groter of kleiner: de berichten, het veld waarin u typt, de gesprekkenlijst en de zoekresultaten. Dit komt bovenop de lettergrootte die in de Android-instellingen is gekozen.</string>
+    <string name="text_scale_xs">Extra klein</string>
+    <string name="text_scale_s">Klein</string>
+    <string name="text_scale_medium">Standaard</string>
+    <string name="text_scale_l">Groot</string>
+    <string name="text_scale_xl">Extra groot</string>
+    <string name="text_scale_xxl">Grootst</string>
+
+    <string name="settings_section_locale">Taal &amp; regio</string>
+    <string name="settings_language">App-taal</string>
+    <string name="settings_language_desc">Opent het Android-scherm voor de taal per app. SMS Tech volgt uw systeemtaal, tenzij u hier een taal kiest.</string>
+
+    <string name="settings_section_conversations">Gesprekken</string>
+    <string name="settings_show_avatars">Avatars tonen</string>
+    <string name="settings_signature">Automatische handtekening</string>
+
+    <string name="settings_section_sending">Verzenden</string>
+    <string name="settings_default_region_title">Standaardland</string>
+    <string name="settings_default_region_auto">Automatisch (land van simkaart)</string>
+    <string name="settings_default_region_auto_hint">Gebruikt het land van de simkaart om nationale nummers (06…) vóór het verzenden om te zetten naar internationaal formaat. Kies een land als uw contacten in het nationale formaat van een ander land zijn opgeslagen — anders worden bijvoorbeeld Franse 06…-nummers vanaf een buitenlandse simkaart niet afgeleverd.</string>
+    <string name="settings_confirm_broadcast">Bevestigen vóór verzenden</string>
+    <string name="settings_confirm_send_title">Dit bericht verzenden?</string>
+    <string name="settings_delivery_reports">Ontvangstbevestigingen</string>
+    <string name="settings_group_mms">Groeps-MMS</string>
+    <string name="settings_group_mms_hint">Eén MMS naar iedereen, en elk antwoord gaat terug naar de groep: alle ontvangers zien elkaars nummers en ontvangen elkaars antwoorden. Berichten die vanuit een groep worden verzonden, gaan dan altijd als MMS, ook tekst. Als dit uit staat, krijgt iedereen een aparte sms en komen antwoorden alleen bij u terecht. Vul “Mijn telefoonnummer” in, zodat u bij ontvangen groepsberichten niet als lid wordt meegeteld.</string>
+    <string name="settings_my_number">Mijn telefoonnummer</string>
+    <string name="settings_my_number_dialog_title">Uw telefoonnummer</string>
+    <string name="settings_my_number_dialog_body">Optioneel. Indien ingesteld, vervangt dit nummer de AOSP-plaatshouder “insert-address-token” in het afzenderadres van uitgaande MMS-berichten, zodat andere sms-apps u correct weergeven. Het dient ook om u te herkennen onder de ontvangers van een groeps-MMS, en Groeps-MMS heeft het nodig.</string>
+    <string name="settings_my_number_placeholder">+31 6 XXXX XXXX</string>
+    <string name="settings_my_number_detect">Detecteren via simkaart</string>
+    <string name="settings_my_number_not_set">Niet ingesteld</string>
+    <string name="settings_my_number_detect_failed">Kan het nummer niet van de simkaart lezen — voer het handmatig in</string>
+    <string name="settings_my_number_detect_no_perm">Toestemming voor telefoonnummers niet verleend — voer het handmatig in</string>
+    <string name="settings_my_number_invalid">Moet een geldig telefoonnummer zijn (+ en cijfers)</string>
+
+    <string name="settings_auto_delete_title">Geschiedenis opschonen</string>
+    <string name="settings_auto_delete_desc">Verwijdert sms- en MMS-berichten en spraakberichten die ouder zijn dan de gekozen termijn. Automatisch opschonen gebeurt hooguit één keer per maand; u kunt ook op elk moment handmatig opschonen. Berichten met een ster worden nooit verwijderd.</string>
+    <string name="settings_auto_delete_explainer">Automatisch één keer per maand. Berichten met een ster worden nooit verwijderd.</string>
+    <string name="settings_auto_delete_off">Uit — niets verwijderen</string>
+    <string name="settings_auto_delete_30">Berichten ouder dan 30 dagen verwijderen</string>
+    <string name="settings_auto_delete_60">Berichten ouder dan 60 dagen verwijderen</string>
+    <string name="settings_auto_delete_180">Berichten ouder dan 180 dagen verwijderen</string>
+    <string name="settings_auto_delete_status_off">Uit</string>
+    <string name="settings_auto_delete_status_30">Verwijdert berichten ouder dan 30 dagen</string>
+    <string name="settings_auto_delete_status_60">Verwijdert berichten ouder dan 60 dagen</string>
+    <string name="settings_auto_delete_status_180">Verwijdert berichten ouder dan 180 dagen</string>
+    <!-- PluralsCandidate : toujours au pluriel : seuls 30, 60 et 180 jours sont proposes. -->
+    <string name="settings_auto_delete_status_n_days">Verwijdert berichten ouder dan %1$d dagen</string>
+    <string name="settings_auto_delete_purge_now">Nu opschonen</string>
+    <string name="settings_auto_delete_purge_now_disabled">Kies een termijn om in te schakelen</string>
+    <string name="settings_auto_delete_purge_confirm_title">Opschonen bevestigen</string>
+    <string name="settings_auto_delete_purge_confirm_zero">Geen berichten om te verwijderen voor deze termijn.</string>
+    <!-- PluralsCandidate : deux nombres dans la phrase : un pluriel Android ne choisit que sur un seul, « (s) » voulu. -->
+    <string name="settings_auto_delete_purge_confirm_body">%1$d bericht(en) ouder dan %2$d dagen worden van de telefoon verwijderd, niet alleen uit SMS Tech. Berichten met een ster blijven bewaard. Dit kan niet ongedaan worden gemaakt.</string>
+    <plurals name="settings_auto_delete_purge_done">
+        <item quantity="one">%1$d bericht verwijderd.</item>
+        <item quantity="other">%1$d berichten verwijderd.</item>
+    </plurals>
+    <string name="action_delete_now">Verwijderen</string>
+    <string name="settings_resync_title">Opnieuw synchroniseren vanaf telefoon</string>
+    <string name="settings_resync_desc">Importeert alle sms\'jes opnieuw vanuit het Android-systeem. Handig als berichten die op de telefoon staan in de app ontbreken. Wat u hebt verwijderd, komt niet terug: verwijderen wist ook de kopie op de telefoon. Geen duplicaten.</string>
+    <string name="settings_resync_started">Synchronisatie gestart op de achtergrond.</string>
+    <string name="settings_send_reactions_title">Mijn reacties naar de ontvanger sturen</string>
+    <string name="settings_send_reactions_desc">Wanneer u een emoji-reactie plaatst (hartje, duim omhoog…), wordt een sms met alleen de emoji naar de ontvanger gestuurd. Dit telt als een gewone sms tegen het tarief van uw abonnement. Een reactie verwijderen of wijzigen stuurt niets opnieuw.</string>
+    <!-- v1.8.0 — bug 5 fix : 3 options at a glance.
+         Title kept (was already pointing to "reaction format"). Desc legacy kept for downgrade. -->
+    <string name="settings_reaction_format_title">Reactieformaat</string>
+    <string name="settings_reaction_format_fr">Leesbaar Frans</string>
+    <string name="settings_reaction_format_fr_hint">“Réagi par ❤️ à votre message : «fragment»”. Natuurlijk en begrijpelijk voor elke Franstalige ontvanger op Android. SMS Tech toont het als een echte reactiebadge.</string>
+    <string name="settings_reaction_format_en">Tapback (iMessage-compatibel)</string>
+    <string name="settings_reaction_format_en_hint">“Reacted ❤️ to «fragment»”. Automatisch herkend door iMessage (iPhone) en recente versies van Google Messages als een echte reactieballon. Minder natuurlijk voor Franstalige ontvangers.</string>
+    <string name="settings_reaction_format_emoji">Alleen emoji</string>
+    <string name="settings_reaction_format_emoji_hint">Alleen “❤️”. Netter in oudere sms-apps, maar de ontvanger verliest alle context — die kan niet zien op welk bericht u hebt gereageerd.</string>
+    <!-- v1.9.0 — compact emoji + quote -->
+    <string name="settings_reaction_format_emoji_quote">Emoji + citaat (standaard)</string>
+
+    <string name="settings_reaction_format_emoji_quote_hint">“❤️ «uw bericht»”. Compact en met behoud van de context. De ontvanger ziet de emoji, gevolgd door het oorspronkelijke bericht als citaat.</string>
+    <!-- v1.8.1 — sender display name -->
+    <string name="settings_sender_name_title">Uw weergavenaam</string>
+    <string name="settings_sender_name_desc">Wordt meegestuurd in uitgaande reactie-sms\'jes, zodat de ontvanger ziet van wie de reactie komt. Laat leeg om de naam van uw Android-profiel te gebruiken (anders anoniem: “Réagi par ❤️…”).</string>
+    <string name="settings_sender_name_label">Weergavenaam (max. 40)</string>
+    <string name="settings_sender_name_auto">Automatisch uit Android-profiel</string>
+
+    <!-- v1.9.0 — Safety call -->
+    <string name="settings_section_safety_call">Safety call</string>
+    <string name="settings_safety_call_title">Safety call</string>
+    <string name="settings_safety_call_desc">Stuurt automatisch een sms naar uw noodcontacten als u SMS Tech een ingestelde tijd niet opent. Bedoeld voor wie alleen reist, alleen woont of een riskant beroep heeft.</string>
+    <string name="settings_safety_call_disabled">Uitgeschakeld</string>
+    <string name="settings_safety_call_disabled_after_alert">Uitgeschakeld — er is een alarm verzonden</string>
+    <string name="settings_safety_call_im_ok_snack">Timer opnieuw gestart.</string>
+    <!-- v1.9.0 — armed recap card (visible only when Safety call is enabled) -->
+    <string name="settings_safety_call_armed_chip">Actief</string>
+    <string name="settings_safety_call_armed_started">Timer gestart: %1$s om %2$s</string>
+    <string name="settings_safety_call_im_ok_stops_relances">Safety call uitgeschakeld. Er wordt geen bericht meer verzonden.</string>
+    <plurals name="settings_safety_call_triggered_state">
+        <item quantity="one">Alarm verzonden — %1$d van de %2$d berichten</item>
+        <item quantity="other">Alarm verzonden — %1$d van de %2$d berichten</item>
+    </plurals>
+    <string name="settings_safety_call_triggered_hint">Vervolgberichten worden elke 15 minuten verzonden. Tik op “Het gaat goed” om ze te stoppen.</string>
+    <string name="settings_safety_call_triggered_state_sending">Alarm wordt verzonden…</string>
+    <string name="settings_safety_call_triggered_hint_done">Reeks voltooid: Safety call heeft zichzelf uitgeschakeld. Schakel het weer in om opnieuw beschermd te zijn.</string>
+    <string name="settings_safety_call_armed_duration">Duur: %1$s</string>
+    <string name="settings_safety_call_armed_remaining">Resterend: %1$s tot verzending</string>
+    <string name="settings_safety_call_armed_remaining_imminent">Minder dan 2 u tot verzending</string>
+    <string name="settings_safety_call_armed_contacts_one">Contact: %1$s</string>
+    <plurals name="settings_safety_call_armed_contacts_many">
+        <item quantity="one">Contacten: %1$s (+%2$d andere)</item>
+        <item quantity="other">Contacten: %1$s (+%2$d andere)</item>
+    </plurals>
+    <string name="settings_safety_call_armed_template">Sjabloon: %1$s</string>
+    <string name="settings_safety_call_armed_modify">Wijzigen</string>
+    <string name="settings_safety_call_armed_actions_hint">“Het gaat goed” zet de timer terug: het aftellen begint opnieuw vanaf de volledige duur en er wordt geen bericht verzonden. “Wijzigen” opent de instellingen (duur, contacten, bericht).</string>
+    <string name="settings_safety_call_armed_im_ok_short">Het gaat goed</string>
+    <string name="safety_call_setup_title">Safety call</string>
+    <string name="safety_call_setup_section_status">Status</string>
+    <string name="safety_call_setup_section_duration">Duur</string>
+    <string name="safety_call_setup_section_contacts">Noodcontacten (max. 4)</string>
+    <string name="safety_call_setup_section_template">Bericht</string>
+    <string name="safety_call_setup_toggle_enable">Safety call inschakelen</string>
+    <string name="safety_call_setup_toggle_desc">Als dit aan staat, zet het openen van SMS Tech de timer terug. Opent u de app niet binnen de gekozen tijd, dan krijgen uw contacten automatisch een sms.</string>
+    <string name="safety_call_setup_duration_24h">24 uur</string>
+    <string name="safety_call_setup_duration_48h">48 uur</string>
+    <string name="safety_call_setup_duration_72h">72 uur</string>
+    <string name="safety_call_setup_duration_custom">Aangepast</string>
+    <string name="attachment_generic_name">Bijlage</string>
+    <string name="safety_call_setup_duration_approx">%1$s ≈ %2$s</string>
+    <string name="safety_call_setup_duration_custom_hint">In uren · 168 u = 1 week · max. 720 u (30 dagen)</string>
+    <string name="safety_call_setup_add_contact">Contact toevoegen</string>
+    <string name="safety_call_setup_contact_name_label">Naam (optioneel)</string>
+    <string name="safety_call_setup_contact_phone_label">Telefoonnummer</string>
+    <string name="safety_call_setup_contact_invalid">Ongeldig telefoonnummer.</string>
+    <string name="safety_call_setup_contact_max_reached">Maximaal 4 contacten.</string>
+    <string name="safety_call_setup_remove_contact">Verwijderen</string>
+    <string name="safety_call_setup_template_check_in">Check-in (standaard)</string>
+    <string name="safety_call_setup_template_urgent">Dringend</string>
+    <string name="safety_call_setup_template_follow_up">Opvolging</string>
+    <string name="safety_call_setup_template_custom">Aangepast</string>
+    <string name="safety_call_setup_template_custom_label">Uw bericht (max. 140 tekens)</string>
+    <string name="safety_call_setup_template_preview">Voorbeeld</string>
+    <string name="safety_call_setup_save">Opslaan</string>
+    <string name="safety_call_setup_save_validation_no_contacts">Voeg minstens één contact toe voordat u dit inschakelt.</string>
+    <string name="safety_call_setup_shared_with_emergency">Deze contacten worden ook gebruikt door de noodmodus, die nog actief is. Als u de lijst leegmaakt, kan die niemand meer waarschuwen. Schakel eerst de noodmodus uit, of houd minstens één contact.</string>
+    <string name="safety_call_setup_save_validation_custom_empty">Het aangepaste bericht mag niet leeg zijn.</string>
+    <string name="safety_call_warning_title">SMS Tech — bevestig dat het goed met u gaat</string>
+    <!-- PluralsCandidate : toujours au pluriel : affiche a partir de 2 heures (SafetyCallWarningNotifier). -->
+    <string name="safety_call_warning_body_hours">Safety call verstuurt over ongeveer %1$d uur het alarm. Tik om de timer terug te zetten.</string>
+    <string name="safety_call_warning_body_imminent">Safety call verstuurt over minder dan 2 uur het alarm. Tik om de timer nu terug te zetten.</string>
+    <string name="safety_call_cannot_send_title">Safety call kan niet verzenden</string>
+    <string name="safety_call_cannot_send_body">SMS Tech is niet uw standaard-sms-app, dus het alarm zou niet worden verzonden. Uw contacten worden niet gewaarschuwd. Tik om dit op te lossen.</string>
+    <string name="safety_role_missing_title">Deze beveiliging kan niet verzenden</string>
+    <string name="safety_role_missing_body">SMS Tech is niet uw standaard-sms-app. U kunt dit inschakelen, maar op het moment zelf wordt er niets verzonden en wordt niemand gewaarschuwd.</string>
+    <string name="safety_call_sequence_title">SMS Tech — alarm verzonden</string>
+    <plurals name="safety_call_sequence_body">
+        <item quantity="one">%1$d van de %2$d berichten is naar uw contacten verzonden. Tik als alles goed is: dan stoppen de vervolgberichten.</item>
+        <item quantity="other">%1$d van de %2$d berichten zijn naar uw contacten verzonden. Tik als alles goed is: dan stoppen de vervolgberichten.</item>
+    </plurals>
+    <string name="safety_call_sequence_title_sending">SMS Tech — alarm wordt verzonden</string>
+    <string name="safety_call_sequence_body_sending">Het alarm wordt naar uw contacten verzonden. Tik als alles goed is: dan stopt het verzenden.</string>
+    <string name="safety_call_sequence_title_done">SMS Tech — alarm verzonden, Safety call uit</string>
+    <plurals name="safety_call_sequence_body_done">
+        <item quantity="one">%1$d van de %2$d berichten is naar uw contacten verzonden. Safety call staat nu uit — tik op “Weer inschakelen” om het opnieuw te activeren.</item>
+        <item quantity="other">Alle %1$d berichten zijn naar uw contacten verzonden. Safety call staat nu uit — tik op “Weer inschakelen” om het opnieuw te activeren.</item>
+    </plurals>
+    <string name="safety_call_notif_action_rearm">Weer inschakelen</string>
+    <!-- v1.27.4 — confirmation shown after the “Turn back on” action of the receipt notification.
+         The two other confirmations reuse the Settings wording (settings_safety_call_im_ok_snack /
+         settings_safety_call_im_ok_stops_relances) on purpose: the same gesture must read the same
+         way wherever it is made. -->
+    <string name="safety_call_ack_rearmed">Safety call is weer ingeschakeld. De timer begint opnieuw.</string>
+    <string name="safety_call_reset_warning_title">De timer begint opnieuw wanneer u SMS Tech opent</string>
+    <string name="safety_call_reset_warning_body">Zodra Safety call aan staat, begint de timer opnieuw telkens wanneer u deze app opent en ontgrendelt. Uw telefoon voor iets anders gebruiken maakt geen verschil: als u SMS Tech niet binnen de gekozen tijd opent, gaat het alarm naar uw contacten.</string>
+    <string name="safety_call_history_title">Geschiedenis van alarmen</string>
+    <string name="safety_call_history_empty">Geen alarmen geregistreerd.</string>
+    <plurals name="safety_call_history_count">
+        <item quantity="one">%1$d van de %2$d berichten verzonden</item>
+        <item quantity="other">%1$d van de %2$d berichten verzonden</item>
+    </plurals>
+    <string name="safety_call_history_recipients">Ontvangers: %1$s</string>
+    <string name="safety_call_history_stopped">Reeks gestopt — u hebt bevestigd dat alles goed was.</string>
+    <!-- v1.10.0 — Emergency mode (active, user-triggered hold-3s SMS to safety contacts) -->
+    <string name="settings_section_emergency">Noodmodus</string>
+    <string name="settings_emergency_title">Noodmodus</string>
+    <string name="settings_emergency_desc">Een knop die u 3 seconden ingedrukt houdt, stuurt een sms naar uw noodcontacten, met uw huidige locatie als u dat hebt ingeschakeld en die beschikbaar is. Staat los van Safety call (dat automatisch reageert op inactiviteit). Standaard uitgeschakeld.</string>
+    <string name="settings_emergency_disabled">Uitgeschakeld</string>
+    <!-- v1.10.0+ — Emergency armed recap (mirrors safety_call_armed_*) -->
+    <string name="settings_emergency_armed_chip">Actief</string>
+    <string name="settings_emergency_armed_template">Sjabloon: %1$s</string>
+    <string name="settings_emergency_armed_location">Met GPS-locatie</string>
+    <string name="settings_emergency_armed_no_location">Zonder GPS-locatie</string>
+    <string name="settings_emergency_armed_location_approximate">Met globale locatie (nauwkeurig tot ongeveer 2 km)</string>
+    <string name="settings_emergency_armed_location_denied">Locatie wordt NIET verzonden: geen toestemming voor locatie</string>
+    <string name="settings_emergency_armed_contacts_one">Contacten: %1$s</string>
+    <plurals name="settings_emergency_armed_contacts_many">
+        <item quantity="one">Contacten: %1$s +%2$d andere</item>
+        <item quantity="other">Contacten: %1$s +%2$d andere</item>
+    </plurals>
+    <string name="settings_emergency_armed_no_contacts">Geen contacten ingesteld</string>
+    <string name="settings_emergency_armed_modify">Bewerken</string>
+    <string name="settings_emergency_armed_open">Openen</string>
+    <string name="emergency_title">Noodmodus</string>
+    <string name="emergency_setup_title">Noodmodus instellen</string>
+    <string name="emergency_button_label">NOODGEVAL</string>
+    <string name="emergency_button_hint_hold_3s">Noodgeval — 3 seconden ingedrukt houden om te verzenden</string>
+    <string name="emergency_preview_title">Bericht dat wordt verzonden</string>
+    <string name="emergency_status_disabled">De noodmodus is uitgeschakeld. Schakel deze in bij Instellingen.</string>
+    <string name="emergency_status_no_contacts">Geen noodcontacten ingesteld. Voeg ze toe in de instellingen van Safety call.</string>
+    <string name="emergency_status_cooldown">Zojuist verzonden. Over een minuut weer beschikbaar.</string>
+    <!-- 2026-11-16 (v1.31.0) - alert sent again through the other SIM. -->
+    <string name="emergency_status_sending">Alarm wordt verzonden…</string>
+    <plurals name="emergency_triggered_other_sim">
+        <item quantity="one">Voor %d van hen is het alarm via de andere simkaart verzonden: de gekozen simkaart kon het niet verzenden.</item>
+        <item quantity="other">Voor %d van hen is het alarm via de andere simkaart verzonden: de gekozen simkaart kon het niet verzenden.</item>
+    </plurals>
+    <string name="emergency_status_ready">Houd de knop 3 seconden ingedrukt om uw contacten te waarschuwen.</string>
+    <plurals name="emergency_triggered_ok">
+        <item quantity="one">Noodbericht verzonden naar %1$d contact.</item>
+        <item quantity="other">Noodbericht verzonden naar %1$d contacten.</item>
+    </plurals>
+    <plurals name="emergency_triggered_no_location">
+        <item quantity="one">Noodbericht verzonden naar %1$d contact — locatie niet beschikbaar.</item>
+        <item quantity="other">Noodbericht verzonden naar %1$d contacten — locatie niet beschikbaar.</item>
+    </plurals>
+    <string name="emergency_triggered_all_failed">Verzenden van het noodbericht mislukt (%1$d). Controleer uw standaard-sms-app.</string>
+    <string name="emergency_setup_enable_title">Noodmodus inschakelen</string>
+    <string name="emergency_setup_enable_desc">Als deze aan staat, verschijnt er een noodknop in het speciale scherm. Houd die 3 seconden ingedrukt om een sms naar uw noodcontacten te sturen, met uw locatie als die is ingeschakeld en beschikbaar.</string>
+    <string name="emergency_setup_template_title">Berichtsjabloon</string>
+    <string name="emergency_setup_template_need_help">Ik heb hulp nodig</string>
+    <string name="emergency_setup_template_danger">Gevaar</string>
+    <string name="emergency_setup_template_discreet">Discreet</string>
+    <string name="emergency_setup_location_title">Locatie meesturen</string>
+    <string name="emergency_setup_location_desc">Voegt een Google Maps-URL aan de sms toe. Vereist de toestemming Locatie. Als dit uit staat (of de toestemming is geweigerd), wordt de sms zonder coördinaten verzonden.</string>
+    <string name="emergency_setup_location_permission_warning">Geen toestemming voor locatie. De nood-sms wordt zonder coördinaten verzonden. Verleen de toestemming in de Android-instellingen om dit op te lossen.</string>
+    <string name="emergency_setup_contacts_title">Noodcontacten</string>
+    <string name="emergency_setup_contacts_empty">Geen contacten ingesteld.</string>
+    <plurals name="emergency_setup_contacts_count">
+        <item quantity="one">%1$d contact ingesteld.</item>
+        <item quantity="other">%1$d contacten ingesteld.</item>
+    </plurals>
+    <string name="emergency_setup_contacts_cta">Contacten beheren</string>
+    <string name="action_edit">Bewerken</string>
+    <string name="snack_generic_error">Er is iets misgegaan.</string>
+    <string name="reaction_send_confirm_title">Reactie verzenden?</string>
+    <string name="reaction_send_confirm_body">Er wordt een sms met alleen deze emoji naar uw ontvanger verzonden. Dit telt als een gewone sms (volgens uw abonnement). U kunt dit uitschakelen in Instellingen → Verzenden.</string>
+    <string name="reaction_send_confirm_never_ask">Niet meer vragen, direct verzenden</string>
+    <string name="reaction_send_confirm_fallback_recipient">dit contact</string>
+    <string name="attachment_image_label">Afbeelding</string>
+    <string name="attachment_video_label">Video</string>
+    <string name="media_gallery_title">Foto\'s en video\'s</string>
+    <string name="media_gallery_empty">Geen foto\'s of video\'s in dit gesprek.</string>
+    <!-- 2026-11-06 (issue #76) — visionneuse de photos dans l'app -->
+    <string name="image_viewer_open_with">Openen met een andere app</string>
+    <string name="image_viewer_error">Deze afbeelding kan hier niet worden weergegeven.</string>
+    <string name="attachment_file_label">Bestand</string>
+    <string name="attachment_audio_label">Audio</string>
+    <string name="attachment_choose_title">Welk bestand?</string>
+    <string name="attachment_choice_line">%1$s · %2$s</string>
+    <string name="attachment_vault_leave_title">Dit bestand uit de kluis halen?</string>
+    <string name="attachment_vault_leave_body">De app die u kiest, krijgt een kopie. Die kopie wordt niet meer beschermd door SMS Tech: ze kan op de telefoon blijven of de telefoon verlaten, ook nadat het gesprek is verwijderd.</string>
+    <string name="attachment_saved">Bestand opgeslagen</string>
+    <string name="attachment_save_failed">Het bestand kon niet worden opgeslagen.</string>
+    <string name="attachment_missing">Dit bestand staat niet meer op de telefoon.</string>
+    <string name="bubble_mms_parts_missing">Bijlage niet hersteld</string>
+    <string name="bubble_sender_self">U</string>
+    <string name="attachment_remove_label">Bijlage verwijderen</string>
+
+    <string name="action_react">Reageren</string>
+    <string name="settings_auto_lock_delay">Vertraging automatische vergrendeling</string>
+    <string name="settings_auto_lock_delay_dialog_title">App vergrendelen na…</string>
+    <string name="auto_lock_immediate">Onmiddellijk</string>
+    <string name="auto_lock_15s">15 seconden</string>
+    <string name="auto_lock_1m">1 minuut</string>
+    <string name="auto_lock_5m">5 minuten</string>
+    <string name="auto_lock_next_launch">Alleen bij volgende start</string>
+    <string name="settings_signature_none">Niet ingesteld</string>
+    <string name="settings_signature_dialog_body">Wordt toegevoegd aan elke sms die u verstuurt, na een scheidingslijn. Houd die kort: een lange handtekening kan het bericht opsplitsen in meerdere sms\'jes, die elk apart worden gerekend.</string>
+    <string name="settings_signature_placeholder">bijv. Pat</string>
+    <string name="action_star">Met ster markeren</string>
+    <string name="action_unstar">Ster verwijderen</string>
+    <string name="action_show_time">Tijd en status tonen</string>
+    <string name="action_hide_time">Tijd en status verbergen</string>
+    <string name="reaction_picker_other">Andere emoji</string>
+    <string name="reaction_picker_other_title">Aangepaste emoji</string>
+    <string name="reaction_picker_other_body">Typ of plak een emoji</string>
+    <string name="reaction_picker_other_hint">😀</string>
+    <!-- v1.5.0 — multi-emoji picker validate button -->
+    <string name="reaction_picker_validate_empty">Kies een of meer emoji\'s</string>
+    <string name="reaction_picker_validate_count">Reactie %1$s verzenden</string>
+    <!-- v1.6.0 — a11y reaction badge (TalkBack) -->
+    <string name="reaction_badge_content_description">Reactie %1$s</string>
+    <string name="reaction_badge_remove_action">Reactie verwijderen</string>
+    <!-- v1.6.1 — body of the system notification fired when someone reacts to our message -->
+    <string name="reaction_notif_body_with_preview">Reageerde met %1$s op: %2$s</string>
+    <string name="reaction_notif_body_no_preview">Reageerde met %1$s op uw bericht</string>
+    <!-- v1.6.1 — snackbar shown when PDF export fails (audit QUAL-07 i18n fix) -->
+    <string name="snack_pdf_export_failed">PDF-export mislukt</string>
+
+    <!-- v1.8.0 — confirmation dialogs + "Mark all as read" action in overflow menu -->
+    <string name="action_mark_all_read">Alles als gelezen markeren</string>
+    <string name="mark_all_read_confirm_body">Alle huidige badges voor ongelezen berichten worden gewist. Nieuwe inkomende berichten krijgen daarna gewoon weer een badge.</string>
+    <string name="settings_resync_confirm_title">Opnieuw synchroniseren vanaf de telefoon?</string>
+    <string name="settings_resync_confirm_body">Importeert de berichten opnieuw uit de sms- en mms-opslag van het systeem. Bestaande berichten blijven staan (dubbele worden herkend aan hun unieke ID); eerder verwijderde berichten kunnen terugkomen als ze nog in de systeemdatabase staan. Doorgaan?</string>
+    <string name="settings_reset_all_confirm_title">Alle instellingen terugzetten?</string>
+    <string name="settings_reset_all_confirm_body">Al uw voorkeuren (thema, meldingen, verzenden, enz.) worden teruggezet naar de standaardwaarden. Uw gesprekken, uw berichten en uw beveiligingsinstellingen (vergrendeling, PIN van de kluis, lok-PIN) worden NIET aangetast.</string>
+    <string name="settings_purge_blocked_confirm_title">Geblokkeerde gesprekken opschonen?</string>
+    <string name="settings_purge_blocked_confirm_body">Verwijdert elk gesprek waarvan alle deelnemers op de blokkeerlijst staan. Ze worden ook verwijderd uit de sms-opslag van het systeem. Dit kan niet ongedaan worden gemaakt.</string>
+
+    <string name="settings_section_notifications">Meldingen</string>
+    <string name="settings_notifications_enabled">Meldingen inschakelen</string>
+    <string name="settings_inline_reply">Beantwoorden vanuit melding</string>
+
+    <!-- v1.8.0 — bug 3 fix: exposes PreviewMode + NotificationStyle in the UI. -->
+    <string name="settings_notif_preview">Voorbeeld op vergrendelscherm</string>
+    <string name="settings_notif_preview_always">Altijd naam en inhoud tonen</string>
+    <string name="settings_notif_preview_unlocked">Alleen na ontgrendelen</string>
+    <string name="settings_notif_preview_unlocked_hint">De naam van de afzender en een afgeschermde tekst verschijnen op het vergrendelscherm; de volledige inhoud verschijnt na ontgrendelen.</string>
+    <string name="settings_notif_preview_never">Nooit op vergrendelscherm</string>
+    <string name="settings_notif_preview_never_hint">Speelt het geluid af, maar er verschijnt niets op het vergrendelscherm — volledig onzichtbaar tot u ontgrendelt en de app opent.</string>
+    <string name="settings_notif_style">Meldingsstijl</string>
+    <string name="settings_notif_style_heads_up">Pop-up (standaard)</string>
+    <string name="settings_notif_style_heads_up_hint">Een banner verschijnt met geluid boven het huidige scherm en schuift daarna in het meldingenpaneel.</string>
+    <string name="settings_notif_style_banner">Alleen banner</string>
+    <string name="settings_notif_style_banner_hint">Geen pop-up, geen geluid. Alleen een pictogram in het meldingenpaneel.</string>
+    <string name="settings_notif_style_silent">Stil</string>
+    <string name="settings_notif_style_silent_hint">Loopt via een meldingskanaal met lage prioriteit. Het systeem onderdrukt het geluid en de pop-up.</string>
+    <string name="settings_notif_open_system">Systeeminstellingen voor meldingen openen</string>
+    <string name="settings_notif_open_system_desc">Controleer of corrigeer toestemmingen, kanalen en geluid op systeemniveau.</string>
+    <string name="notifications_off_title">Meldingen staan uit</string>
+    <string name="notifications_off_fix">Toestaan in Android-instellingen</string>
+
+    <string name="notifications_off_safety_call">Safety call kan u niet waarschuwen voordat het alarm wordt verzonden, en u kunt het ook niet stoppen vanuit een melding.</string>
+    <string name="notifications_off_emergency_shortcut">De snelkoppeling voor noodgevallen kan niet op het vergrendelscherm verschijnen.</string>
+    <string name="notifications_off_messages">Nieuwe berichten komen binnen zonder melding.</string>
+
+    <string name="settings_section_security">Beveiliging &amp; privacy</string>
+    <string name="settings_flag_secure">Voorbeeld verbergen in recente apps</string>
+    <string name="settings_flag_secure_desc">Verbergt de miniatuur van het gesprek in het taakoverzicht van het systeem en blokkeert screenshots / schermopnamen zolang de app open is.</string>
+    <string name="settings_lock_vault_on_leave">Kluis vergrendelen bij verlaten</string>
+    <string name="settings_lock_vault_on_leave_desc">Vergrendelt de versleutelde kluis automatisch zodra de app naar de achtergrond gaat. Bij terugkeer moet u opnieuw ontgrendelen.</string>
+    <string name="settings_panic_code">Lok-PIN (paniekmodus)</string>
+
+    <string name="settings_section_blocking">Blokkeren</string>
+    <string name="settings_block_unknown">Onbekende nummers blokkeren</string>
+    <string name="settings_block_unknown_no_contacts">Zonder toegang tot uw contacten worden onbekende nummers niet geblokkeerd. Uw lijst met geblokkeerde nummers blijft actief. Sta Contacten toe in de Android-instellingen.</string>
+    <string name="settings_block_unknown_desc">Berichten van nummers die niet in uw contacten staan, worden direct bij aankomst verwijderd: geen melding, geen kopie, geen manier om ze terug te halen. Dit geldt ook voor afzenders die als naam worden weergegeven (bank, bezorgdienst) en voor verificatiecodes.</string>
+    <string name="attach_contact_needs_permission">Voor het bijvoegen van een contactkaart is toegang tot uw contacten nodig. Sta Contacten toe in de Android-instellingen.</string>
+    <string name="settings_manage_blocked">Blokkeerlijst beheren</string>
+
+    <string name="settings_section_backup">Back-up</string>
+    <string name="settings_backup_now">Nu back-up maken</string>
+    <string name="settings_restore">Herstellen uit bestand</string>
+
+    <string name="settings_section_advanced">Geavanceerd</string>
+    <string name="settings_default_sms_app">Standaard-sms-app</string>
+    <string name="settings_set_default">Als standaard instellen</string>
+    <string name="settings_is_default">SMS Tech is de standaard-sms-app.</string>
+    <string name="settings_reset_all">Alle instellingen resetten</string>
+    <string name="settings_nuke_data">Al mijn gegevens verwijderen</string>
+    <string name="settings_nuke_confirm">Alle gesprekken worden gewist in SMS Tech ÉN in de berichtenopslag van de telefoon, samen met de bijlagen, de geplande verzendingen en alle instellingen. Ook de kluis wordt gewist. Dit kan niet ongedaan worden gemaakt, en bij de volgende synchronisatie komt er niets terug.</string>
+    <string name="settings_nuke_confirm_not_default">⚠️ SMS Tech is niet uw standaard-sms-app: het systeem zal weigeren de berichten van de telefoon te verwijderen. Ze blijven dus staan en komen bij de volgende synchronisatie terug. Alleen de eigen gegevens van SMS Tech worden gewist.</string>
+    <string name="settings_nuke_done_title">Gegevens gewist</string>
+    <string name="settings_nuke_done_body">De gesprekken en instellingen zijn gewist, zowel in SMS Tech als in de berichtenopslag van de telefoon. Bij de volgende synchronisatie komt er niets terug. SMS Tech wordt zo opnieuw gestart.</string>
+    <string name="settings_nuke_residue_title">Onvolledige verwijdering</string>
+    <plurals name="settings_nuke_residue_body">
+        <item quantity="one">%1$d gesprek is in de berichtenopslag van de telefoon gebleven: het systeem weigerde het te verwijderen, en het komt bij de volgende synchronisatie terug. Meestal komt dit doordat SMS Tech niet de standaard-sms-app is.</item>
+        <item quantity="other">%1$d gesprekken zijn in de berichtenopslag van de telefoon gebleven: het systeem weigerde ze te verwijderen, en ze komen bij de volgende synchronisatie terug. Meestal komt dit doordat SMS Tech niet de standaard-sms-app is.</item>
+    </plurals>
+    <!-- v1.28.9 (septieme note d'Andrew, constat 2) — ne pas savoir n'est pas « rien a effacer ». -->
+    <string name="settings_nuke_list_unreadable">De lijst met gesprekken kon niet worden gelezen: de kopieën ervan in de berichtenopslag van de telefoon zijn niet verwijderd en komen bij de volgende synchronisatie terug.</string>
+    <string name="settings_nuke_local_failure">Een deel van de eigen gegevens van SMS Tech kon niet van deze telefoon worden gewist. Voer “Al mijn gegevens verwijderen” opnieuw uit.</string>
+
+    <!-- About -->
+    <string name="about_title">Over</string>
+    <string name="about_tagline_short">Moderne en privacyvriendelijke SMS &amp; MMS voor Android.</string>
+    <!-- v1.25.3 (audit C7) — section titles were hardcoded in French in AboutScreen.kt. -->
+    <string name="about_section_privacy">Privacy</string>
+    <string name="about_section_features">Functies</string>
+    <string name="about_section_author">Auteur</string>
+    <string name="about_section_help">Snelle hulp</string>
+    <string name="about_section_links">Links</string>
+    <string name="about_check_updates">Updates bekijken</string>
+    <string name="about_privacy_headline">100% privé — geen tracking</string>
+    <string name="about_author_role">Ontwikkelaar</string>
+    <!-- v1.25.3 (audit H20) — permission rationales were hardcoded in English. The permission
+         names themselves stay untranslated: they are the Android identifiers, verbatim. -->
+    <string name="about_perm_sms">Vereist voor elke sms-app.</string>
+    <string name="about_perm_mms">Inkomende MMS-berichten ontvangen.</string>
+    <string name="about_perm_contacts">Contactnamen tonen in plaats van alleen nummers.</string>
+    <string name="about_perm_phone_state">Ondersteuning voor meerdere simkaarten (verzenden vanaf de juiste SIM).</string>
+    <string name="about_perm_notifications">Meldingen voor nieuwe berichten tonen.</string>
+    <string name="about_perm_biometric">Optionele ontgrendeling met biometrie.</string>
+    <string name="about_perm_record_audio">Spraakberichten opnemen die bij uitgaande MMS-berichten worden gevoegd.</string>
+    <string name="about_perm_foreground_service">Langdurige migratie / back-up.</string>
+    <string name="about_perm_location">Alleen voor de noodmodus, als u die inschakelt: één locatie op het moment van het alarm, nauwkeurig of bij benadering.</string>
+    <string name="about_perm_call_phone">Pagina Noodmodus, “Een dierbare bellen”: direct bellen. Als dit wordt geweigerd, wordt in plaats daarvan de kiezer geopend. Alarmnummers openen altijd de kiezer: Android reserveert het direct bellen van alarmnummers voor de app Telefoon.</string>
+    <string name="about_permissions_title">Gebruikte toestemmingen</string>
+    <string name="about_security_title">Beveiliging &amp; beperkingen</string>
+    <string name="about_security_body">SMS en MMS gaan onversleuteld over het netwerk van de provider — dat is een beperking van het protocol, geen keuze. SMS Tech beschermt alleen wat op uw apparaat is opgeslagen. Gebruik Signal of Matrix voor end-to-end versleutelde berichten.</string>
+    <!-- 2026-11-14 (Patrice) — remerciements aux contributeurs, sans nom : personne n'a consenti à figurer dans
+         l'application, et une liste nominative serait à tenir à jour (et incomplète) à chaque version. -->
+    <string name="about_thanks_body">Dank aan iedereen die een probleem meldt, een nieuwe versie test of een idee aandraagt: dankzij uw hulp wordt SMS Tech steeds beter.</string>
+    <string name="about_credits_body">Gemaakt door %1$s. Interface geïnspireerd op de bewegingsprincipes van Material 3. Gebouwd met Kotlin, Compose, Hilt, Room en SQLCipher.</string>
+    <string name="about_legal_body">© %1$s %2$s. Uitgebracht onder de Apache License 2.0.</string>
+    <string name="about_source_code">Broncode</string>
+    <string name="about_report_issue">Probleem melden</string>
+    <string name="about_website">Website</string>
+    <string name="about_license">Licentie</string>
+    <string name="about_privacy">Privacybeleid</string>
+    <string name="about_terms">Gebruiksvoorwaarden</string>
+    <string name="about_support">Het project steunen</string>
+    <string name="about_support_desc">Een donatie helpt de app gratis te houden, zonder advertenties en zonder trackers</string>
+
+    <!-- Notification channels -->
+    <string name="channel_incoming_label">Inkomende berichten</string>
+    <string name="channel_incoming_desc">Meldingen voor ontvangen sms\'jes en MMS-berichten.</string>
+    <!-- v1.8.0 — silent channel for NotificationStyle.SILENT -->
+    <string name="channel_incoming_silent_label">Inkomende berichten (stil)</string>
+    <string name="channel_incoming_silent_desc">Meldingen wanneer SMS Tech op de modus “Stil” staat. Geen pop-up, geen geluid.</string>
+    <string name="channel_sent_label">Verzonden berichten</string>
+    <string name="channel_sent_desc">Status van berichten die u hebt verzonden.</string>
+    <string name="channel_failed_label">Mislukte berichten</string>
+    <string name="channel_failed_desc">Fouten en suggesties om het opnieuw te proberen.</string>
+    <string name="channel_keep_alive_label">Resistente modus</string>
+    <string name="channel_keep_alive_desc">Houdt SMS Tech actief op telefoons waarvan de fabrikant apps op de achtergrond afsluit.</string>
+    <string name="channel_safety_call_warning_label">Safety call-waarschuwing</string>
+    <string name="channel_safety_call_warning_desc">Herinnering vóór de automatische sms naar uw noodcontacten.</string>
+    <string name="channel_safety_call_receipt_label">Safety call-alarm afgerond</string>
+    <string name="channel_safety_call_receipt_desc">Stille registratie van een alarm dat al is verzonden. Maakt geen geluid.</string>
+
+    <!-- Notification actions -->
+    <string name="notif_reply_label">Antwoorden</string>
+    <string name="notif_mark_read_label">Markeren als gelezen</string>
+    <!-- 2026-11-28 — bouton de la notification d'un SMS qui annonce un code (Android 13 et plus) ; %1$s = le code. -->
+    <string name="notif_copy_code_label">%1$s kopiëren</string>
+    <!-- 2026-11-15 (v1.30.1) — geste de notification refusé sous verrou : la notification le dit -->
+    <string name="notif_reply_refused_locked">SMS Tech is vergrendeld: open de app om te antwoorden</string>
+    <string name="notif_mark_read_refused_locked">Ontgrendel uw telefoon om als gelezen te markeren</string>
+    <string name="send_failure_refused_locked">SMS Tech is vergrendeld: open de app om het opnieuw te proberen</string>
+    <string name="notif_preview_hidden_content">Nieuw bericht</string>
+
+    <!-- PDF export -->
+    <plurals name="pdf_header_subtitle">
+        <item quantity="one">Geëxporteerd op %1$s • %2$d deelnemer</item>
+        <item quantity="other">Geëxporteerd op %1$s • %2$d deelnemers</item>
+    </plurals>
+    <string name="pdf_footer">Pagina %1$d — SMS Tech</string>
+
+    <!-- Errors -->
+    <string name="error_not_default_app">SMS Tech is nog niet de standaard-sms-app.</string>
+    <string name="error_send_failed">Het bericht kon niet worden verzonden.</string>
+    <!-- v1.28.3 — un SMS sortant qui echoue le disait a personne. -->
+    <string name="send_failure_notification_title">Bericht niet verzonden</string>
+    <string name="send_failure_notification_body">Uw bericht aan %1$s kon niet worden verzonden.</string>
+    <string name="send_failure_notification_unknown_recipient">een contact</string>
+    <!-- v1.28.3 — la sauvegarde ne transporte aucune piece jointe ; on le dit au lieu de le taire. -->
+    <string name="backup_restore_without_attachments">Daarvan %1$d zonder bijlage, want back-ups bevatten geen bijlagen.</string>
+    <!-- v1.28.5 — vault conversations restored on a device with no second factor. -->
+    <string name="backup_restore_vault_without_factor">Gesprekken uit de kluis zijn hersteld, maar hier is geen kluiscode of biometrie ingesteld: stel er een in via Instellingen om ze te beschermen.</string>
+    <!-- v1.28.3 (F07) — abaisser le verrouillage retirerait le seul second facteur du coffre. -->
+    <string name="settings_lock_downgrade_vault_refused">Biometrie is momenteel de enige tweede factor die uw kluis beschermt. Stel eerst een kluiscode in; daarna kunt u dit wijzigen.</string>
+    <!-- v1.28.5 — the vault state could not be read: the guard refuses rather than assume. -->
+    <string name="settings_lock_downgrade_vault_unverifiable">De status van de kluis kon op dit moment niet worden gecontroleerd. De vergrendeling blijft behouden; probeer het zo opnieuw.</string>
+    <string name="error_send_recipient_blocked">Niet verzonden: u hebt dit nummer geblokkeerd. Deblokkeer het om weer te kunnen verzenden.</string>
+    <string name="error_retry_group_echo">Dit is de kopie die in de groep is bewaard. Verzend opnieuw vanuit het gesprek van elk lid.</string>
+    <string name="error_retry_mms_unsupported">Deze MMS kan hier niet opnieuw worden verzonden. Verzend het bericht opnieuw vanuit het opstelscherm.</string>
+    <!-- v1.28.3 (F21) — envoi partiel : quelque chose est parti, mais pas tout. -->
+    <!-- PluralsCandidate : deux nombres dans la phrase : un pluriel Android ne choisit que sur un seul, « (s) » voulu. -->
+    <string name="send_partial">Verzonden naar %1$d ontvanger(s); %2$d niet bereikbaar.</string>
+    <!-- PluralsCandidate : deux nombres dans la phrase : un pluriel Android ne choisit que sur un seul, « (s) » voulu. -->
+    <string name="send_partial_blocked">Verzonden naar %1$d ontvanger(s); %2$d overgeslagen omdat u ze hebt geblokkeerd.</string>
+    <string name="thread_group_blocked_title">Geblokkeerd contact in deze groep</string>
+    <plurals name="thread_group_blocked_body">
+        <item quantity="one">In uw blokkeerlijst: %1$s.\n\nDit bericht gaat alleen naar %2$d ander lid, en het verschijnt in een groepsgesprek zonder de geblokkeerde contacten.</item>
+        <item quantity="other">In uw blokkeerlijst: %1$s.\n\nDit bericht gaat alleen naar de %2$d andere leden, en het verschijnt in een groepsgesprek zonder de geblokkeerde contacten.</item>
+    </plurals>
+    <string name="compose_recipient_blocked">%1$s · geblokkeerd</string>
+    <string name="compose_recipient_added">Toegevoegd: %1$s (%2$d in totaal)</string>
+    <string name="compose_recipient_added_blocked">Toegevoegd: %1$s (%2$d in totaal). Dit nummer staat in uw blokkeerlijst: het ontvangt uw berichten niet.</string>
+    <string name="compose_recipient_already">%1$s staat al in de lijst</string>
+
+    <!-- v1.14.8 ARCH-M2 — thread snackbars (i18n) — extracted from hardcoded VM strings. -->
+    <string name="snack_thread_max_duration">Limiet bereikt: %1$d s</string>
+    <string name="snack_thread_attach_sent">Bijlage verzonden</string>
+    <string name="snack_thread_attach_copy_failed">Kan bijlage niet lezen</string>
+    <string name="snack_thread_attach_cap_reached">MMS-limiet bereikt (280 KB). Verwijder een bijlage of maak de tekst korter.</string>
+    <string name="snack_thread_voice_sent">Spraakbericht verzonden</string>
+    <string name="snack_thread_numbers_blocked">Nummer(s) geblokkeerd</string>
+    <!-- v1.25.3 (audit M21) — the trash icon used to unblock instantly on a single tap. -->
+    <string name="blocked_unblock_confirm_title">Dit nummer deblokkeren?</string>
+    <string name="blocked_unblock_confirm_body">%1$s kan u dan weer berichten sturen. U kunt het op elk moment opnieuw blokkeren.</string>
+    <!-- v1.25.3 (audit H15/H16) — blocking used to report success even when it had failed. -->
+    <string name="snack_block_failed">Blokkeren mislukt — het nummer is niet geblokkeerd. Het gesprek is bewaard.</string>
+    <!-- v1.25.3 (audit SEC3) — a partial block used to be reported as a full success, and the
+         conversation was deleted even though one participant could still reach the user. -->
+    <!-- PluralsCandidate : toujours au pluriel : un blocage partiel suppose au moins deux numeros. -->
+    <string name="snack_block_partial">Slechts %1$d van de %2$d nummers geblokkeerd. Het gesprek is bewaard, zodat u het niet kwijtraakt.</string>
+
+    <!-- v1.15.2 — Common a11y + UX strings for passphrase fields. -->
+    <string name="action_show_password">Wachtwoordzin tonen</string>
+    <string name="action_hide_password">Wachtwoordzin verbergen</string>
+    <!-- PluralsCandidate : toujours au pluriel : minimum fixe (MIN_PASSPHRASE_LEN). -->
+    <string name="backup_passphrase_min_length">Minimaal %1$d tekens</string>
+
+    <!-- v1.15.2 — Backup restore (encrypted .smsbk). -->
+    <string name="backup_restore_explainer">Kies een .smsbk-bestand en voer de wachtwoordzin ervan in. Gesprekken met dezelfde ontvangers worden samengevoegd met uw huidige gesprekken; bestaande berichten blijven behouden (geen duplicaten).</string>
+    <string name="backup_restore_pick_file">Een .smsbk-bestand kiezen</string>
+    <string name="backup_restore_passphrase_title">Wachtwoordzin voor herstel</string>
+    <string name="backup_restore_passphrase_field">Wachtwoordzin</string>
+    <string name="backup_restore_action">Herstellen</string>
+    <string name="backup_restore_in_progress">Herstellen…</string>
+    <!-- PluralsCandidate : quatre nombres dans la phrase : un pluriel ne choisit que sur un seul. -->
+    <string name="backup_restore_success">%1$d gesprekken (%2$d nieuw), %3$d berichten geïmporteerd (%4$d al aanwezig)</string>
+    <string name="backup_restore_failed_wrong_pass">Onjuiste wachtwoordzin of beschadigd bestand</string>
+    <string name="backup_restore_failed_format">Geen geldig back-upbestand van SMS Tech</string>
+    <string name="backup_restore_failed_storage">Kan het bestand niet lezen</string>
+
+    <!-- v1.15.1 — Scheduled messages screen + Thread schedule flow. -->
+    <string name="settings_section_scheduled">Geplande berichten</string>
+    <string name="scheduled_title">Geplande berichten</string>
+    <string name="scheduled_empty">Geen geplande berichten</string>
+    <!-- v1.15.1 — Inline how-to shown alongside the empty state, so the user discovers
+         the entry point even before reading AboutScreen. -->
+    <string name="scheduled_empty_explainer">Een sms inplannen: open een gesprek, typ uw bericht en kies dan ⋮ → “Inplannen…” → kies een datum en tijd. De sms wordt op dat moment automatisch verzonden, ook als de app gesloten is.</string>
+    <string name="scheduled_to">Aan: %1$s</string>
+    <string name="scheduled_when">Gepland voor: %1$s</string>
+    <string name="scheduled_cancel_confirm_title">Dit geplande bericht annuleren?</string>
+    <string name="scheduled_cancel_confirm_body">Het wordt niet verzonden. Dit kan niet ongedaan worden gemaakt.</string>
+    <string name="scheduled_cancel_confirm_action">Verzenden annuleren</string>
+    <!-- v1.25.3 (audit H6) — failed sends were dropped from the list entirely. -->
+    <string name="scheduled_section_pending">Wacht op verzending</string>
+    <string name="scheduled_section_failed">Mislukt</string>
+    <string name="scheduled_failed_explainer">Verzenden is na meerdere pogingen mislukt. Probeer het opnieuw of verwijder het uit deze lijst.</string>
+    <string name="scheduled_failed_when">Was gepland voor: %1$s</string>
+    <string name="scheduled_delete_confirm_title">Dit bericht verwijderen?</string>
+    <string name="scheduled_delete_confirm_body">Het wordt uit deze lijst verwijderd en niet verzonden. Dit kan niet ongedaan worden gemaakt.</string>
+    <string name="scheduled_retried">Opnieuw verzenden…</string>
+    <!-- v1.28.3 (F20) — un envoi revendiqué puis abandonné : issue réellement inconnue. -->
+    <string name="scheduled_section_failed_or_interrupted">Mislukt of onderbroken</string>
+    <string name="scheduled_interrupted_explainer">Een onderbroken bericht is misschien verzonden, misschien niet — dat valt niet te achterhalen. Als u het opnieuw verzendt, kan het twee keer aankomen.</string>
+    <string name="scheduled_interrupted_when">Verzenden onderbroken, was gepland voor: %1$s</string>
+    <string name="scheduled_cancel_too_late">Te laat om te annuleren: dit bericht wordt al verzonden.</string>
+    <string name="settings_scheduled_messages">Geplande berichten</string>
+    <string name="settings_scheduled_messages_desc">Geplande sms\'jes bekijken en beheren</string>
+    <string name="thread_schedule_action">Inplannen…</string>
+    <string name="thread_schedule_date_title">Datum kiezen</string>
+    <string name="thread_schedule_time_title">Tijd kiezen</string>
+    <string name="thread_schedule_invalid_past">De gekozen datum ligt in het verleden</string>
+    <string name="thread_schedule_empty_body">Typ een bericht voordat u het inplant</string>
+    <string name="thread_schedule_success">Bericht ingepland</string>
+    <string name="thread_schedule_failed">Inplannen van het bericht mislukt</string>
+
+    <!-- v1.14.9 audit I18N-M3 — AboutScreen strings extracted from hardcoded FR to support EN locale. -->
+
+    <!-- Privacy badges (4) -->
+    <string name="about_badge_no_ads">Geen advertenties</string>
+    <string name="about_badge_no_tracker">Geen trackers</string>
+    <string name="about_badge_no_collection">Geen gegevens verzameld</string>
+    <string name="about_badge_no_sharing">Niets gedeeld</string>
+
+    <!-- Features (17) -->
+    <string name="about_feat_sms_label">SMS &amp; MMS</string>
+    <string name="about_feat_sms_desc">Standaard-sms-app voor Android 8 → 15+. Volledige import van de geschiedenis, zonder duplicaten.</string>
+    <string name="about_feat_voice_label">Spraakberichten</string>
+    <string name="about_feat_voice_desc">Push-to-talk via MMS. Beperkt tot 120 s / 280 KB, zodat het bij alle Franse providers werkt.</string>
+    <string name="about_feat_media_label">Foto\'s en video\'s</string>
+    <string name="about_feat_media_desc">Foto\'s openen in de app (zoomen, geanimeerde GIF\'s). Alle foto\'s en video\'s van een gesprek op één plek.</string>
+    <string name="about_feat_vault_label">Versleutelde kluis</string>
+    <string name="about_feat_vault_desc">Gevoelige gesprekken in een SQLCipher-kluis, waarvan de sleutel is beschermd door de Android Keystore.</string>
+    <string name="about_feat_panic_label">Lok-PIN</string>
+    <string name="about_feat_panic_desc">Een tweede PIN opent de app in lokmodus — kluis onzichtbaar en ontoegankelijk.</string>
+    <string name="about_feat_emergency_label">Noodmodus</string>
+    <string name="about_feat_emergency_desc">Houd de knop 3 s ingedrukt op de pagina Noodmodus → alarm-sms naar uw Safety call-contacten, met optionele GPS-locatie; het voorvoegsel ⚠️ staat in elk sjabloon behalve het discrete. Snelle toegang tot de alarmnummers van het land waar u bent + snelkoppelingen in de melding op het vergrendelscherm.</string>
+    <string name="about_feat_biometric_label">Biometrie</string>
+
+    <string name="about_feat_biometric_desc">Ontgrendelen met vingerafdruk of gezicht, met een verplichte reserve-PIN.</string>
+    <string name="about_feat_reply_label">Antwoorden in context</string>
+    <string name="about_feat_reply_desc">Mini-kaartje boven het invoerveld + antwoordballon met citaat in het gesprek.</string>
+    <string name="about_feat_groups_label">Groepen</string>
+    <string name="about_feat_groups_desc">Groepen met een naam en groeps-MMS. Een bericht aan meerdere personen toont de ontvangers.</string>
+    <string name="about_feat_translate_label">Vertalen via een andere app</string>
+    <string name="about_feat_translate_desc">Lang indrukken → “Vertalen” geeft de tekst door aan uw geïnstalleerde vertaalapp (Google Translate, DeepL, Aves Translate FLOSS …) via een systeem-Intent. Er is geen vertaalmodel ingebouwd.</string>
+    <string name="about_feat_block_label">Gesynchroniseerd blokkeren</string>
+    <string name="about_feat_block_desc">Automatisch importeren van geblokkeerde nummers uit Telefoon / Samsung Messages. Opschonen met terugwerkende kracht. Geblokkeerde gesprekken hebben een eigen map.</string>
+    <string name="about_feat_search_label">FTS-zoeken</string>
+    <string name="about_feat_search_desc">SQLite FTS4: zoeken in de volledige tekst van berichten, in nummers en in contactnamen.</string>
+    <string name="about_feat_pdf_label">PDF-export</string>
+    <string name="about_feat_pdf_desc">Een gesprek exporteren als PDF (datum, afzender, tekst) voor archivering of als bewijs.</string>
+    <string name="about_feat_backup_label">Versleutelde back-up</string>
+    <string name="about_feat_backup_desc">Lokale AES-256-GCM-back-up met een wachtwoordzin die losstaat van de PIN.</string>
+    <string name="about_feat_themes_label">Thema\'s</string>
+    <string name="about_feat_themes_desc">Licht, donker, AMOLED, Dark Tech (leisteenblauw + blauw accent). Aanpasbare afgeronde hoeken.</string>
+    <string name="about_feat_ui_label">Vloeiende interface</string>
+    <string name="about_feat_ui_desc">Compose + geïsoleerde recompositie per ballon. Gesprekken sorteren via het menu met 3 puntjes.</string>
+    <string name="about_feat_noads_label">Geen advertenties, geen trackers</string>
+    <string name="about_feat_noads_desc">Geen analytics. Geen netwerktoegang: de app heeft geen internettoestemming; MMS-berichten gaan via de eigen MMS-dienst van Android.</string>
+
+    <!-- Help recipes (7 titles + steps) -->
+    <string name="about_help_default_title">Instellen als standaard-sms-app</string>
+    <string name="about_help_default_step1">Blauwe knop “Als standaard instellen” bovenaan de gesprekkenlijst</string>
+    <string name="about_help_default_step2">Of Instellingen van Android → Standaard-apps → SMS → SMS Tech</string>
+    <string name="about_help_voice_title">Een spraakbericht verzenden</string>
+    <string name="about_help_voice_step1">Houd de microfoon rechts van het invoerveld ingedrukt</string>
+    <string name="about_help_voice_step2">Spreek en laat dan los om te verzenden (naar links schuiven = annuleren)</string>
+    <string name="about_help_voice_step3">Maximaal 120 s — daarna stopt de opname automatisch</string>
+    <string name="about_help_vault_title">Een gesprek naar de kluis verplaatsen</string>
+    <string name="about_help_vault_step1">Houd het gesprek in de lijst ingedrukt → “Kluis”</string>
+    <string name="about_help_vault_step2">Ontgrendelen: PIN, wachtwoordzin of biometrie, afhankelijk van uw instelling</string>
+    <string name="about_help_vault_step3">Instellingen → Beveiliging om de kluis in te stellen</string>
+    <string name="about_help_block_title">Een nummer blokkeren</string>
+    <string name="about_help_block_step1">In een gesprek: menu ⋮ → Blokkeren (= blokkeert alle nummers; het gesprek blijft bewaard, in de map met geblokkeerde gesprekken)</string>
+    <string name="about_help_block_step2">Houd een gesprek in de lijst ingedrukt → Blokkeren (de geschiedenis blijft bewaard)</string>
+    <string name="about_help_block_step3">Het nummer wordt toegevoegd aan de blokkeerlijst van het systeem, die wordt gedeeld met de app Telefoon</string>
+    <string name="about_help_translate_title">Een ontvangen bericht vertalen</string>
+    <string name="about_help_translate_step1">Houd de ballon ingedrukt → “Vertalen”</string>
+    <string name="about_help_translate_step2">Er opent een keuzelijst met alle geïnstalleerde vertaalapps</string>
+    <string name="about_help_translate_step3">Kies Google Translate, DeepL, Aves Translate (FLOSS) of een andere</string>
+    <string name="about_help_translate_step4">Als er geen is geïnstalleerd, wordt u voorgesteld er een te installeren</string>
+    <string name="about_help_emergency_title">De noodmodus gebruiken</string>
+    <string name="about_help_emergency_step1">Instellingen → Noodmodus: inschakelen + minstens één contact voor Safety call toevoegen</string>
+    <string name="about_help_emergency_step2">Noodpagina: de noodnummers van uw land openen in de app Telefoon, klaar om te bellen; rode knop 3 s ingedrukt houden → sms naar uw dierbaren</string>
+    <string name="about_help_emergency_step3">Melding op het vergrendelscherm (optioneel): snelkoppelingen naar 112 en, als dat bestaat, naar het noodnummer van uw land, zonder te ontgrendelen</string>
+    <string name="about_help_emergency_step4">“Het gaat goed” in de gesprekkenlijst start de wachttijd opnieuw en laat uw contacten weten dat het vals alarm was, tenzij u de sms hebt uitgeschakeld</string>
+    <string name="about_help_update_title">Controleren op updates</string>
+    <string name="about_help_update_step1">Knop “Updates bekijken” bovenaan deze pagina</string>
+    <string name="about_help_update_step2">Opent de pagina GitHub Releases van SMS Tech</string>
+    <string name="about_help_update_step3">De app probeert zichzelf nooit bij te werken zonder uw instemming</string>
+
+    <!-- v1.14.8 R1/R2 — incoming MMS failure notification (size cap or MMSC error). -->
+    <string name="mms_failure_notification_title">MMS niet ontvangen</string>
+    <!-- 2026-11-06 — no longer promises "MMS settings" (there are none) nor a retry (none is possible): the tap opens the explanation below. -->
+    <string name="mms_failure_notification_body_too_large">Bericht van %1$s te groot om te ontvangen (%2$d KB). Tik voor details.</string>
+    <string name="mms_failure_notification_body_download_failed">De MMS van %1$s kon niet worden gedownload. Tik voor details.</string>
+    <string name="mms_failure_notification_body_download_retrying">De MMS van %1$s kon nog niet worden gedownload. SMS Tech probeert het opnieuw. Tik voor details.</string>
+    <string name="mms_failure_notification_body_media_not_saved">Een bestand in de MMS van %1$s kon niet worden opgeslagen. Tik voor details.</string>
+    <string name="mms_failure_notification_body_carrier_error">Uw provider kon de MMS van %1$s niet afleveren. Tik voor details.</string>
+    <string name="mms_failure_notification_body_unknown_sender">een onbekend contact</string>
+    <!-- 2026-11-06 — window opened by tapping the notification. %1$d = the size SMS Tech can receive, in MB. -->
+    <string name="mms_failure_dialog_body_too_large">Een multimediabericht dat naar u is verzonden, is groter dan SMS Tech kan ontvangen (%1$d MB). Het kon niet worden ontvangen en kan later ook niet meer worden opgehaald.\n\nVraag de afzender het opnieuw te sturen in een kleiner formaat, bijvoorbeeld één foto per bericht.</string>
+    <string name="mms_failure_dialog_body_media_not_saved">Het bericht staat in het gesprek, maar een van de bestanden kon niet op deze telefoon worden opgeslagen, meestal omdat de opslag vol is.\n\nMaak wat ruimte vrij: SMS Tech probeert het de komende uren vanzelf opnieuw.</string>
+    <string name="mms_failure_dialog_body_carrier_error">Uw provider meldt dat een multimediabericht dat naar u is verzonden niet kon worden afgeleverd, bijvoorbeeld omdat het was verlopen voordat het kon worden gedownload.\n\nVraag de afzender het opnieuw te sturen.</string>
+    <string name="mms_failure_dialog_storage_settings">Opslag</string>
+    <string name="mms_failure_dialog_body_download_failed">Een multimediabericht dat naar u is verzonden, kon niet bij uw provider worden gedownload. MMS-berichten gaan meestal via mobiele data: controleer of u bereik hebt en mobiele data aanstaat, of dat uw telefoon MMS toestaat als mobiele data uitstaat.\n\nSMS Tech kan het downloaden niet zelf opnieuw proberen. Uw provider stuurt het bericht misschien opnieuw; zo niet, vraag de afzender dan het bericht opnieuw te sturen.</string>
+    <string name="mms_failure_dialog_body_download_failed_retry">Een multimediabericht dat naar u is verzonden, kon niet bij uw provider worden gedownload. MMS-berichten gaan meestal via mobiele data, ook als wifi aanstaat: controleer of u bereik hebt en mobiele data aanstaat, of dat uw telefoon MMS toestaat als mobiele data uitstaat.\n\nOp sommige telefoons mislukt de MMS-verbinding als wifi aanstaat. Gebeurt dat bij u, zet wifi dan even uit en tik daarna op Opnieuw proberen.\n\nNa een tijdelijke fout probeert SMS Tech het ook vanzelf opnieuw, zolang de melding wordt weergegeven. Lukt niets, vraag de afzender dan het bericht opnieuw te sturen.</string>
+    <string name="mms_failure_retry_started">De MMS wordt opnieuw gedownload…</string>
+    <!-- 2026-11-06 — line under the text above when Android returned a code. %1$d = its MMS error code (SmsManager.MMS_ERROR_*), %2$d = the HTTP status of the carrier's MMS server. -->
+    <string name="mms_failure_dialog_android_error">Android-foutcode: %1$d</string>
+    <string name="mms_failure_dialog_android_error_http">Android-foutcode: %1$d (HTTP %2$d)</string>
+    <string name="mms_failure_dialog_network_settings">Netwerkinstellingen</string>
+
+    <!-- v1.14.8 R3 — confirmation before retrying a watchdog-timed-out message (potential duplicate). -->
+    <string name="thread_retry_watchdog_title">Dit bericht opnieuw verzenden?</string>
+    <string name="thread_retry_watchdog_body">De vorige poging heeft de ontvanger misschien al bereikt. Opnieuw verzenden kan een dubbel bericht opleveren.</string>
+    <string name="thread_retry_watchdog_confirm">Toch opnieuw verzenden</string>
+    <string name="thread_retry_watchdog_cancel">Annuleren</string>
+
+    <!-- v1.14.8 R4 — floating chip shown when new messages arrive while scrolled up. -->
+    <plurals name="thread_group_message_recipients">
+        <item quantity="one">Groepsbericht · %d ontvanger</item>
+        <item quantity="other">Groepsbericht · %d ontvangers</item>
+    </plurals>
+
+    <plurals name="thread_unseen_messages">
+        <item quantity="one">↓ %d nieuw bericht</item>
+        <item quantity="other">↓ %d nieuwe berichten</item>
+    </plurals>
+
+    <!-- v1.13.0 — plurals for multi-selection counts -->
+    <plurals name="conversations_selection_count">
+        <item quantity="one">%d geselecteerd</item>
+        <item quantity="other">%d geselecteerd</item>
+    </plurals>
+    <plurals name="vault_bulk_move_in_done">
+        <item quantity="one">%d gesprek naar de kluis verplaatst</item>
+        <item quantity="other">%d gesprekken naar de kluis verplaatst</item>
+    </plurals>
+    <plurals name="vault_bulk_move_out_done">
+        <item quantity="one">%d gesprek uit de kluis gehaald</item>
+        <item quantity="other">%d gesprekken uit de kluis gehaald</item>
+    </plurals>
+    <!-- 2026-11-16 (v1.31.0) - actions on a selection of conversations (e-mail of 2026-11-11). -->
+    <plurals name="conversations_bulk_delete_title">
+        <item quantity="one">%d gesprek verwijderen?</item>
+        <item quantity="other">%d gesprekken verwijderen?</item>
+    </plurals>
+    <string name="conversations_bulk_delete_body">Alle berichten in de geselecteerde gesprekken worden definitief van dit apparaat verwijderd. Andere gesprekken blijven ongemoeid.</string>
+    <plurals name="conversations_bulk_deleted">
+        <item quantity="one">%d gesprek verwijderd</item>
+        <item quantity="other">%d gesprekken verwijderd</item>
+    </plurals>
+    <plurals name="conversations_bulk_delete_kept">
+        <item quantity="one">%d gesprek is niet verwijderd: een deel ervan kon niet van deze telefoon worden gewist. Probeer het opnieuw.</item>
+        <item quantity="other">%d gesprekken zijn niet verwijderd: een deel ervan kon niet van deze telefoon worden gewist. Probeer het opnieuw.</item>
+    </plurals>
+    <plurals name="vault_bulk_delete_kept_system">
+        <item quantity="one">%d gesprek in de kluis is niet verwijderd: de kopie in de berichtenopslag van de telefoon kon niet worden gewist, en het gesprek zou bij de volgende synchronisatie buiten de kluis zijn teruggekomen. Is SMS Tech niet uw standaard-sms-app, stel de app dan als standaard in en probeer het opnieuw. Blijft het mislukken, haal het gesprek dan eerst uit de kluis: het kan dan terugkomen in de hoofdlijst.</item>
+        <item quantity="other">%d gesprekken in de kluis zijn niet verwijderd: hun kopie in de berichtenopslag van de telefoon kon niet worden gewist, en ze zouden bij de volgende synchronisatie buiten de kluis zijn teruggekomen. Is SMS Tech niet uw standaard-sms-app, stel de app dan als standaard in en probeer het opnieuw. Blijft het mislukken, haal ze dan eerst uit de kluis: ze kunnen dan terugkomen in de hoofdlijst.</item>
+    </plurals>
+    <plurals name="conversations_bulk_archived">
+        <item quantity="one">%d gesprek gearchiveerd</item>
+        <item quantity="other">%d gesprekken gearchiveerd</item>
+    </plurals>
+    <plurals name="conversations_bulk_unarchived">
+        <item quantity="one">%d gesprek uit het archief gehaald</item>
+        <item quantity="other">%d gesprekken uit het archief gehaald</item>
+    </plurals>
+    <string name="conversations_bulk_archive_failed">De geselecteerde gesprekken konden niet worden gearchiveerd. Probeer het opnieuw.</string>
+    <string name="conversations_bulk_unarchive_failed">De geselecteerde gesprekken konden niet uit het archief worden gehaald. Probeer het opnieuw.</string>
+    <!-- v1.24.0 sliding window: head-of-thread control to widen the loaded window -->
+    <string name="thread_load_older">Oudere berichten laden</string>
+    <string name="thread_load_older_remaining">Oudere berichten laden (%1$d)</string>
+    <!-- v1.24.0 : ecran de recuperation quand la base ne peut pas etre ouverte -->
+    <string name="db_recovery_title">SMS Tech kan zijn database niet openen</string>
+    <string name="db_recovery_body">Uw berichten staan nog steeds op dit apparaat — Android bewaart er een eigen kopie van, en SMS Tech heeft niets verwijderd. Alleen de eigen versleutelde database van SMS Tech is op dit moment onleesbaar.</string>
+    <string name="db_recovery_hint">Dit gebeurt meestal nadat de schermvergrendeling is gewijzigd of het apparaat is hersteld, waardoor de sleutel die de database beschermt ongeldig wordt. Probeer eerst de telefoon opnieuw op te starten. Verschijnt dit scherm steeds opnieuw, dan bouwt een herinstallatie van SMS Tech de database opnieuw op uit de berichten die Android al bewaart.</string>
+    <string name="action_add">Toevoegen</string>
+    <string name="action_discard">Weggooien</string>
+    <string name="safety_call_saved_enabled">Safety call ingeschakeld</string>
+    <string name="safety_call_saved_disabled">Safety call uitgeschakeld</string>
+    <string name="safety_call_contact_added">Contact toegevoegd</string>
+    <string name="safety_call_contact_removed">Contact verwijderd</string>
+    <string name="safety_call_setup_state_label">Status:</string>
+    <string name="safety_call_setup_state_on">Ingeschakeld</string>
+    <string name="safety_call_setup_state_off">Uitgeschakeld</string>
+    <string name="safety_call_setup_state_unsaved">Niet-opgeslagen wijzigingen — tik op Opslaan om ze toe te passen.</string>
+    <string name="safety_call_setup_disabled_now">Safety call direct uitgeschakeld.</string>
+    <string name="safety_call_setup_unsaved_title">Niet-opgeslagen wijzigingen</string>
+    <string name="safety_call_setup_unsaved_body">Een contact toevoegen is niet genoeg: u moet opslaan om het te bewaren. Als u nu weggaat, gaat het verloren.</string>
+    <string name="emergency_location_grant">Locatie toestaan</string>
+    <string name="emergency_location_approximate">Locatie bij benadering: de nood-sms geeft een gebied van ongeveer 2 km aan. Sta de exacte locatie toe voor een precieze positie.</string>
+    <string name="emergency_location_grant_precise">Exacte locatie toestaan</string>
+    <string name="settings_panic_code_desc">Een tweede PIN die de app in lokmodus opent: kluis en noodmodus zijn dan verborgen.</string>
+    <string name="settings_panic_code_set">Ingesteld. Tik om te verwijderen.</string>
+    <string name="settings_panic_code_clear_title">Lok-PIN verwijderen?</string>
+    <string name="settings_panic_code_clear_body">De lokmodus is dan niet meer bereikbaar. Uw hoofd-PIN en uw gegevens blijven ongewijzigd.</string>
+    <string name="settings_panic_code_clear_action">Verwijderen</string>
+    <string name="settings_panic_code_saved">Lok-PIN opgeslagen</string>
+    <string name="settings_panic_code_removed">Lok-PIN verwijderd</string>
+    <string name="settings_panic_code_same_as_pin">Deze PIN is dezelfde als uw hoofd-PIN. Kies een andere, anders zou de app altijd in lokmodus openen.</string>
+    <string name="settings_panic_code_no_pin">Stel eerst een app-vergrendeling in.</string>
+    <string name="settings_pin_same_as_panic_code">Deze PIN is dezelfde als uw lok-PIN. Kies een andere, anders zou de app altijd in lokmodus openen en kunt u uw eigen sessie niet meer bereiken.</string>
+    <string name="lock_wrong_code">Onjuiste code</string>
+
+    <!-- ====================================================================================
+         v1.28.12 — THE TEXT THAT IS ACTUALLY SENT.
+
+         These are not screen labels. They are the SMS that leave the phone when someone holds
+         the emergency button for three seconds, or when Safety call decides nobody has touched
+         the phone for long enough. Until now they were hardcoded in French and went out in
+         French to everyone, English users included.
+
+         Rules that are not style, and that hold in EVERY language:
+          - keep them short. 160 characters in GSM-7, 70 in UCS-2, and the Maps URL counts
+            against that budget;
+          - no em dash (U+2014). It switches the whole message to UCS-2, which halves the
+            segment size and risks losing the second part in weak coverage — precisely the
+            situation these messages exist for. A plain ASCII hyphen is enough;
+          - %1$s in the emergency bodies is the location, or an explicit mention when it is not
+            available, so the recipient knows the absence is deliberate and not a bug.
+         ==================================================================================== -->
+    <string name="safety_sms_emergency_need_help">⚠️ NOODGEVAL - ik heb hulp nodig. Mijn locatie: %1$s</string>
+    <string name="safety_sms_emergency_danger">⚠️ GEVAAR - ernstige situatie, neem contact met me op of kom. Locatie: %1$s</string>
+    <!-- No ⚠️ on this one, deliberately: DISCREET exists to signal trouble without alarming, and
+         without giving the situation away to someone glancing at the screen. -->
+    <string name="safety_sms_emergency_discreet">Kun je me bellen? Ik heb hulp nodig. Locatie: %1$s</string>
+    <string name="safety_sms_location_unavailable">(locatie niet beschikbaar)</string>
+
+    <string name="safety_sms_check_in">Hoi. Ik heb mijn telefoon al %1$s niet gebruikt. Kun je me bellen of langskomen om te kijken of alles goed is? Dank je.</string>
+    <string name="safety_sms_urgent">Als je deze sms krijgt, heb ik mijn telefoon al %1$s niet kunnen gebruiken. Bel me alsjeblieft om zeker te weten dat alles goed is.</string>
+    <string name="safety_sms_follow_up">Automatisch bericht: al %1$s geen activiteit op mijn telefoon. Kun je me bellen om te kijken of alles goed is? Dank je.</string>
+
+    <!-- Follow-ups. Each one names the app and stands on its own: the first message may never
+         have arrived, and an unsigned SMS in the middle of the night reads as phishing and gets
+         ignored. The last one says that it is the last, so that nobody waits for a message that
+         will never come instead of acting.
+
+         Lint flags "%1$d minutes" as a plural candidate here, and these are deliberately NOT
+         plurals: the value is the follow-up interval times the index, so 15, 30 or 45 — never 1.
+         Making them plurals would ask every translator to write a singular form that can never
+         appear on screen. -->
+    <!-- PluralsCandidate : toujours au pluriel, cf. le commentaire ci-dessus. -->
+    <string name="safety_sms_relance_first">Automatisch alarm van SMS Tech: %1$d minuten later nog steeds geen activiteit op mijn telefoon. Probeer me alsjeblieft te bereiken.</string>
+    <!-- PluralsCandidate : toujours au pluriel, cf. le commentaire ci-dessus. -->
+    <string name="safety_sms_relance_middle">Automatisch alarm van SMS Tech: %1$d minuten geen activiteit van mij. Als je me niet kunt bereiken, waarschuw dan iemand die dicht bij me staat.</string>
+    <!-- PluralsCandidate : toujours au pluriel, cf. le commentaire ci-dessus. -->
+    <string name="safety_sms_relance_last">Laatste automatische alarm van SMS Tech: %1$d minuten geen activiteit. Er volgt geen bericht meer. Kijk alsjeblieft of het goed met me gaat.</string>
+
+    <string name="safety_duration_less_than_hour">minder dan een uur</string>
+    <plurals name="safety_duration_hours">
+        <item quantity="one">%1$d uur</item>
+        <item quantity="other">%1$d uur</item>
+    </plurals>
+    <plurals name="safety_duration_days">
+        <item quantity="one">%1$d dag</item>
+        <item quantity="other">%1$d dagen</item>
+    </plurals>
+    <string name="duration_days_hours">%1$d d %2$d u</string>
+    <!-- 2026-11-10 (v1.30.1) - choice of the sending SIM, shown with two SIMs or more. -->
+    <string name="thread_sim_change">SIM wijzigen</string>
+    <string name="thread_sim_selected">Geselecteerd</string>
+    <string name="settings_default_sim_title">SIM voor verzenden</string>
+    <string name="settings_default_sim_android">Zelfde als Android</string>
+    <string name="settings_default_sim_hint">Gebruikt voor automatische berichten (noodmodus, Safety call) en voor gesprekken die nog geen SIM hebben gebruikt. In een gesprek wordt de SIM gebruikt die boven het tekstveld staat: standaard de SIM van het laatste bericht. Tik erop om die te wijzigen. Automatische berichten gaan eerst via de SIM die hier is gekozen; meldt het netwerk dat een bericht niet kon worden verzonden, dan wordt het opnieuw verzonden via de andere SIM.</string>
+</resources>

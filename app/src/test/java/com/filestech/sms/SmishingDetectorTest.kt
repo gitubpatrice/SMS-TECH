@@ -3,6 +3,7 @@ package com.filestech.sms
 import com.filestech.sms.domain.smishing.SmishingDetector
 import com.filestech.sms.domain.smishing.SmishingReason
 import com.google.common.truth.Truth.assertThat
+import com.google.common.truth.Truth.assertWithMessage
 import org.junit.jupiter.api.Test
 
 /**
@@ -229,17 +230,122 @@ class SmishingDetectorTest {
         assertThat(verdict.reasons).contains(SmishingReason.UrgencyKeyword)
     }
 
+    // ════════════════ 2026-12 — le néerlandais ════════════════
+
+    @Test fun `arnaque NEERLANDAISE - DigiD usurpe, mot d urgence neerlandais`() {
+        val body = "Uw DigiD verloopt vandaag. Verifieer uw gegevens via https://d1gid.nl/verlengen"
+        val verdict = SmishingDetector.analyze(body)
+        assertThat(verdict.shouldWarn).isTrue()
+        assertThat(verdict.reasons).contains(SmishingReason.TyposquattedDomain)
+        assertThat(verdict.reasons).contains(SmishingReason.UrgencyKeyword)
+    }
+
+    @Test fun `arnaque NEERLANDAISE - banque usurpee, compte bloque`() {
+        val body = "Rabobank: uw rekening is geblokkeerd na een verdachte transactie. " +
+            "Ga naar rab0bank.nl"
+        val verdict = SmishingDetector.analyze(body)
+        assertThat(verdict.shouldWarn).isTrue()
+        assertThat(verdict.reasons).contains(SmishingReason.TyposquattedDomain)
+    }
+
+    @Test fun `arnaque NEERLANDAISE - colis plus lien raccourci`() {
+        val body = "PostNL: uw pakket kon niet worden bezorgd. Plan opnieuw in: https://bit.ly/3xYz"
+        val verdict = SmishingDetector.analyze(body)
+        assertThat(verdict.shouldWarn).isTrue()
+        assertThat(verdict.reasons).contains(SmishingReason.UrlShortener)
+        assertThat(verdict.reasons).contains(SmishingReason.UrgencyKeyword)
+    }
+
+    @Test fun `arnaque NEERLANDAISE - le 0900 a sept chiffres est lu par le motif allemand`() {
+        val body = "Laatste kans om uw prijs te claimen. Bel 0900 1234567."
+        val verdict = SmishingDetector.analyze(body)
+        assertThat(verdict.reasons).contains(SmishingReason.PremiumNumber)
+        assertThat(verdict.shouldWarn).isTrue()
+    }
+
+    @Test fun `SMS neerlandais legitimes - rien ne rougit`() {
+        val legitimes = listOf(
+            "Hoi, zien we elkaar om 18 uur op het station? Tot straks!",
+            // Le prélèvement automatique : « incasso » n'est PAS dans la liste.
+            "De automatische incasso van uw energierekening wordt op 28 november afgeschreven.",
+            "PostNL: uw pakket ligt klaar bij het afhaalpunt. Bekijk het op postnl.nl",
+            "Uw DigiD sms-code is 482913. Deel deze code met niemand.",
+            "Belastingdienst: uw aangifte is ontvangen. Kijk op belastingdienst.nl",
+            "Bel me even op 06 12345678",
+        )
+        for (body in legitimes) {
+            assertThat(SmishingDetector.analyze(body).shouldWarn).isFalse()
+        }
+    }
+
+    /**
+     * L'audit adverse du 2026-12-01 sur l'ajout du néerlandais : des SMS que de vrais expéditeurs
+     * envoient, et qui affichaient tous un bandeau. Les mots néerlandais n'étaient le plus souvent
+     * que le PREMIER indice ; le second venait d'une règle déjà là, qui mordait sur un format
+     * néerlandais, belge ou suisse :
+     *  - 088 est la plage des numéros d'entreprise aux Pays-Bas (Rabobank, DigiD, ANWB), au tarif
+     *    normal — et le motif français le lisait comme un « 08 8x » surtaxé, que l'ARCEP ne
+     *    classe pas comme tel (surtaxés : 081, 082, 089) ;
+     *  - `postnl` est à distance 2 de `post` : post.ch, post.at, post.lu, et de `portal` ;
+     *  - un code postal 3200-3699 (Utrecht, Dordrecht, Hasselt, Thun) suivi du nom de la ville
+     *    était lu comme un numéro court surtaxé français ;
+     *  - « actie vereist » vit dans « transactie vereist » et dans « geen actie vereist ».
+     */
+    @Test fun `audit du neerlandais - SMS legitimes qui rougissaient`() {
+        val legitimes = listOf(
+            "Rabobank: we hebben een verdachte transactie op uw rekening tegengehouden. " +
+                "Was u dit niet? Bel ons direct op 088 722 67 67.",
+            "Uw DigiD-account is geblokkeerd na 5 foute pogingen. Hulp nodig? " +
+                "Bel de DigiD helpdesk: 088 123 6555.",
+            "Uw bankpas verloopt eind december. U ontvangt automatisch een nieuwe pas. " +
+                "Vragen? Bel 088 722 67 67.",
+            "Die Post: Ihr Paket konnte nicht zugestellt werden. Abholung bis 12.12. " +
+                "in Ihrer Filiale. Details: post.ch/sendungen",
+            "La Poste Suisse : votre colis en attente au guichet jusqu’au 12.12. Suivi : service.post.ch",
+            "Verdachte inlogpoging op je Microsoft-account. Was jij dit niet? " +
+                "Wijzig je wachtwoord via portal.office.com",
+            "DHL: je pakket kon niet worden bezorgd. Het ligt klaar bij DHL ServicePoint, " +
+                "Biltstraat 50, 3572 BD Utrecht.",
+            "DHL: uw pakket kon niet worden geleverd. Afhalen kan bij DHL ServicePoint, " +
+                "Kempische Steenweg 10, 3500 Hasselt.",
+            "Ihr Paket konnte nicht zugestellt werden. Abholung: Postfiliale, Bahnhofstrasse 1, 3600 Thun",
+            "Deze transactie vereist uw akkoord in de app. Uw code: 3418",
+            "Je abonnement wordt automatisch verlengd, geen actie vereist. " +
+                "Meer info: https://bit.ly/abo-info",
+            "Bedankt voor je bestelling! Je pakket wordt binnen 24 uur verzonden. " +
+                "Volg het hier: https://bit.ly/3Ab9xY",
+            "Verifieer je telefoonnummer met code 3471. Deel deze code met niemand.",
+        )
+        val rougis = legitimes.filter { SmishingDetector.analyze(it).shouldWarn }
+        assertWithMessage("SMS légitimes signalés").that(rougis).isEmpty()
+    }
+
+    /** Ce que les correctifs de l'audit ne doivent PAS perdre. */
+    @Test fun `audit du neerlandais - les vraies usurpations restent vues`() {
+        val arnaques = listOf(
+            "PostNL: uw pakket kon niet worden bezorgd. Betaal de verzendkosten op p0stnl.nl",
+            "PostNL: uw pakket kon niet worden bezorgd. Ga naar postnl.top",
+            "Uw DigiD verloopt vandaag. Verifieer uw gegevens via https://d1gid.nl/verlengen",
+            "Action immédiate requise : envoyez STOP au 3211 pour éviter la facturation.",
+        )
+        val manquees = arnaques.filterNot { SmishingDetector.analyze(it).shouldWarn }
+        assertWithMessage("arnaques manquées").that(manquees).isEmpty()
+    }
+
     // ──────────────── Les contrôles négatifs : rien de légitime ne doit rougir ────────────────
     //
     // C'est ici que ce genre d'élargissement fait des dégâts. Trois listes de plus, c'est
     // trois fois plus d'occasions de coller un bandeau rouge sur un SMS parfaitement normal.
 
-    @Test fun `les domaines officiels EXACTS des quatre pays ne sont jamais signales`() {
+    @Test fun `les domaines officiels EXACTS des pays couverts ne sont jamais signales`() {
         val legitimes = listOf(
             "Votre avis est disponible sur impots.gouv.fr",
             "Ihre Rechnung finden Sie auf telekom.de",
             "La sua bolletta è su unicredit.it",
             "Su factura está en iberdrola.es",
+            "Uw aanslag staat op belastingdienst.nl en mijn.digid.nl",
+            "Bekijk uw boete op cjib.nl of uw pakket op postnl.nl",
+            "Inloggen via rabobank.nl of abnamro.nl",
         )
         for (body in legitimes) {
             assertThat(SmishingDetector.analyze(body).reasons)

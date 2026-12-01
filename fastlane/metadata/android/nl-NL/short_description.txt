@@ -1,0 +1,1 @@
+Privé sms/mms-app met spraakberichten, versleutelde kluis en biometrie.
