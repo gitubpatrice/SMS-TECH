@@ -1215,41 +1215,51 @@ object SmishingDetector {
      *    mot ou un autre sigle : `inns`, `crib`, `dvsa`, `enem`.
      *  - **Sur un nom plus long, la première et la dernière lettre en place, et une lettre du nom répétée
      *    (`correros`, `colisssimo`, `paypall`), une lettre double réduite à une seule (`colisimo`, `bnparibas`,
-     *    `postofice`) ou un `n` pour un `m` (`nubamk`)** : ce que l'œil ne voit pas. Balayées contre des
-     *    dictionnaires des sept langues (environ quinze millions de formes), ces trois fautes ne rencontrent que deux
-     *    formes rares, `correoes` et `correros`. On reconnaît un mot à ses bords, et changer un bord fait un autre
-     *    nom : Amélie, Enel X, Unicredito, Sparkassen. Une autre lettre REMPLACÉE, ou une lettre étrangère au
-     *    nom, aussi : Lacoste et Laporte contre `laposte` (le second audit du même jour : une promotion Lacoste
-     *    affichait le bandeau rouge sans aucun lien raccourci, sa remise comptant à côté du faux domaine),
-     *    `imposte` (les impôts, en italien), `papai` (papa, en portugais), `correas`, `corretos`, `corremos`.
-     *    [LABELS_TROP_COMMUNS] restent hors de cette règle.
+     *    `postofice`), un `n` pour un `m` (`nubamk`) ou deux lettres voisines inversées (`payapl`, `colsisimo`)** :
+     *    ce que l'œil ne voit pas. Balayées contre des dictionnaires des sept langues (environ quinze millions de
+     *    formes), ces quatre fautes ne rencontrent que trois formes rares, `correoes`, `correros` et `corroes`. On
+     *    reconnaît un mot à ses bords, et changer un bord fait un autre nom : Amélie, Enel X, Unicredito, Sparkassen.
+     *    Une autre lettre REMPLACÉE, ou une lettre étrangère au nom, aussi : Lacoste et Laporte contre `laposte` (le
+     *    second audit du même jour : une promotion Lacoste affichait le bandeau rouge sans aucun lien raccourci, sa
+     *    remise comptant à côté du faux domaine), `imposte` (les impôts, en italien), `papai` (papa, en portugais),
+     *    `correas`, `corretos`, `corremos`. [LABELS_TROP_COMMUNS] restent hors de cette règle-ci, pas de la
+     *    première.
      *
      * Ce qui est perdu, et c'est assumé (voir l'en-tête : mieux vaut une arnaque ratée qu'un bandeau sur un vrai
      * SMS) : une autre lettre remplacée sans chiffre (`bradezco`, `mercadolivfe`), une lettre retirée qui n'était
-     * pas double (`commerzbnk`), deux fautes (`papyal`, `colsisimo`), un bord touché (`paypa`, `lapost`,
-     * `mypaypal`), une autre lettre sur un nom court (`amelli`). Restent vus les chiffres, la concaténation
-     * ([porteLeNomOfficiel]) et le nom exact sur un domaine de tête à bas coût. Ce qui peut encore être touché,
-     * avec un second indice : un nom propre
-     * égal à un nom officiel à `l` pour `i` près (`engle` pour engie, `eister` pour elster, `royalmall` pour
-     * royalmail, déjà signalé avant), et une lettre double réduite qui fait un mot (`coreos` pour correos).
+     * pas double (`commerzbnk`), deux fautes (`payapll`), un bord touché (`paypa`, `lapost`, `mypaypal`), une autre
+     * lettre sur un nom court (`amelli`). Restent vus les chiffres, la concaténation ([porteLeNomOfficiel]) et le
+     * nom exact sur un domaine de tête à bas coût. Ce qui peut encore être touché, avec un second indice : un nom
+     * propre égal à un nom officiel à `l` pour `i` près (`engle` pour engie, `eister` pour elster, `amell` pour ameli,
+     * `royalmall` pour royalmail, déjà signalé avant), et une lettre double réduite qui fait un mot (`coreos` pour
+     * correos). Ils sont hors des 328 messages mesurés, et le test les écrit.
      *
      * Les noms officiels de trois lettres restent hors de cette règle : [containsTyposquattedDomain] ne lui passe pas
      * un label sans chiffre de moins de quatre caractères, et c'est voulu — `lci.fr`, la chaîne d'information, est
      * `lcl` à `l` pour `i` près.
      */
     fun estUneFauteSansChiffre(label: String, nomOfficiel: String): Boolean = when {
+        label == nomOfficiel -> false
         label.replace('l', 'i') == nomOfficiel.replace('l', 'i') -> true
         nomOfficiel.length <= NOM_COURT || nomOfficiel in LABELS_TROP_COMMUNS -> false
         label.firstOrNull() != nomOfficiel.firstOrNull() || label.lastOrNull() != nomOfficiel.lastOrNull() -> false
         else -> uneLettreDuNomRepetee(label, nomOfficiel) || uneLettreDoubleReduite(label, nomOfficiel) ||
-            unNPourUnM(label, nomOfficiel)
+            uneConfusionDeMemeLongueur(label, nomOfficiel)
     }
 
-    /** [label] est [nomOfficiel] avec UN `n` à la place d'un `m`, ou l'inverse (`nubamk`) : une bosse de moins. */
-    private fun unNPourUnM(label: String, nomOfficiel: String): Boolean {
+    /**
+     * [label] a la longueur de [nomOfficiel], avec UN `n` à la place d'un `m` ou l'inverse (`nubamk` : une bosse de
+     * moins), ou DEUX lettres voisines inversées (`payapl`, `colsisimo` : le mot se lit entier).
+     */
+    private fun uneConfusionDeMemeLongueur(label: String, nomOfficiel: String): Boolean {
         if (label.length != nomOfficiel.length) return false
-        val differences = label.indices.filter { label[it] != nomOfficiel[it] }
-        return differences.size == 1 && setOf(label[differences[0]], nomOfficiel[differences[0]]) == setOf('m', 'n')
+        val ecarts = label.indices.filter { label[it] != nomOfficiel[it] }
+        return when (ecarts.size) {
+            1 -> setOf(label[ecarts[0]], nomOfficiel[ecarts[0]]) == setOf('m', 'n')
+            2 -> ecarts[1] == ecarts[0] + 1 && label[ecarts[0]] == nomOfficiel[ecarts[1]] &&
+                label[ecarts[1]] == nomOfficiel[ecarts[0]]
+            else -> false
+        }
     }
 
     /** [label] est [nomOfficiel] avec UNE lettre de plus, qui est déjà une lettre du nom : `correros`, `paypall`. */

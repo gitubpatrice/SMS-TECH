@@ -77,8 +77,9 @@ class SmishingVraisDomainesTest {
             "correros.es", "colisssimo.fr", "paypall.com", "lapooste.fr", "boursorrama.com", "posteitalianne.it",
             "intesasanpaollo.com", "unicreddit.it", "belastingdiennst.nl", "bradescco.com.br", "chronoposst.fr",
             "agenziaentrrate.it", "societegenerrale.fr", "iberdrolla.es",
-            // … ou une lettre double réduite à une seule, ou un `n` pour un `m`.
+            // … ou une lettre double réduite à une seule, un `n` pour un `m`, deux lettres voisines inversées.
             "colisimo.fr", "bnparibas.fr", "sparkase.de", "postofice.co.uk", "nubamk.com.br", "caixabamk.es",
+            "payapl.com", "papyal.com", "colsisimo.fr", "lapotse.fr",
             // `l` pour `i`, y compris sur un nom court ou un nom trop commun ; `analyze` met `I` en minuscule.
             "lnps.it", "amell.fr", "paypai.com", "creditagrlcole.fr", "evrl.com", "dvia.co.uk", "cjlb.nl",
             "lmpots.gouv.fr", "dlgid.nl", "eIster.de", "agenciatributarla.es", "seg-soclal.es", "royalmall.com",
@@ -98,7 +99,7 @@ class SmishingVraisDomainesTest {
         // la règle n'a jamais signalé), une boîte aux lettres nommée comme un faux domaine.
         val perdus = listOf(
             "bradezco.com.br", "mercadolivfe.com.br", "commerzbnk.de",
-            "papyal.com", "paypla.com", "colsisimo.fr", "rnercadolivre.com.br", "aypal.com", "paypa.com",
+            "payapll.com", "paypla.com", "rnercadolivre.com.br", "aypal.com", "paypa.com",
             "colissim.fr", "mypaypal.com", "agenziaentrata.it", "lapost.fr", "amelli.fr", "deutsche-post.com",
             "paypa1.fr@gmail.com",
         )
@@ -130,6 +131,12 @@ class SmishingVraisDomainesTest {
         // Aucune autre lettre remplacée qu'un `n` pour un `m`, aucune faute double.
         assertThat(faute("nubamk", "nubank")).isTrue()
         assertThat(faute("connerzbank", "commerzbank")).isFalse()
+        // Deux lettres VOISINES inversées ; ni éloignées, ni deux lettres voisines remplacées.
+        assertThat(faute("payapl", "paypal")).isTrue()
+        assertThat(faute("ppyaal", "paypal")).isFalse()
+        assertThat(faute("payqzl", "paypal")).isFalse()
+        // Le nom lui-même n'est pas une faute.
+        assertThat(faute("paypal", "paypal")).isFalse()
         assertThat(faute("lacoste", "laposte")).isFalse()
         assertThat(faute("cortes", "correos")).isFalse()
         // Les bords : la première lettre, la dernière, telles quelles (`l` pour `i` ne vaut qu'au nom entier).

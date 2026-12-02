@@ -130,10 +130,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
   sentence misses its space after a full stop ("correto.Obrigado"). Without a digit, an address now counts only for
   what the eye does not see: an "l" written for an "i" ("lnps", which now also catches "lmpots" for impots), or,
   inside a name of six letters or more with its first and last letters in place, a letter of the name repeated
-  ("correros", "paypall"), a double letter made single ("colisimo") or an "n" for an "m" ("nubamk"). What comes
-  before an "@" is a mailbox, not a website. Of 328 legitimate addresses and words tried, 59 were flagged and 1
-  still is. Addresses with a digit ("paypa1", "1mpots") are unchanged; another letter changed without a digit
-  ("bradezco") is no longer caught.
+  ("correros", "paypall"), a double letter made single ("colisimo"), an "n" for an "m" ("nubamk") or two
+  neighbouring letters swapped ("payapl"). What comes before an "@" is a mailbox, not a website. Of the 328
+  legitimate addresses and words of the first review, 59 were flagged and 1 still is. Addresses with a digit
+  ("paypa1", "1mpots") are unchanged; another letter changed without a digit ("bradezco") is no longer caught.
 - **Real SMS from public services and verification codes shown as scams.** Any number from 3200 to 3699 counted as a
   French premium-rate short number. These four-digit numbers are, per ARCEP decision 2021-0532, general-purpose
   short numbers: ordinary call rate, a service surcharge capped at €0.667 a minute and often none. Public services
