@@ -343,7 +343,7 @@
     <string name="appearance_saved">Uiterlijk bijgewerkt</string>
     <!-- v1.11.0 — Sujet 3 anti-smishing -->
     <string name="settings_smishing_detection">Detectie van oplichting (offline)</string>
-    <string name="settings_smishing_detection_desc">Markeert verdachte binnenkomende sms\'jes (verkorte URL\'s, dwingende bewoordingen, betaalnummers, nagemaakte domeinnamen). Werkt voor Nederland, Frankrijk, Duitsland, Italië, Spanje, Brazilië, het Verenigd Koninkrijk en Ierland. 100% lokaal, geen cloud. Kan vals alarm geven. Een ‘laatste kans’-aanbieding met korting van een kort nummer of een afzendernaam telt alleen als dwingende bewoording samen met een betaalnummer of een nagemaakte domeinnaam, en van een contact nooit. Waarschuwt ook als een onbekend nummer zegt een dierbare met een nieuw nummer te zijn (met de machtiging Contacten). Houdt ook een verificatiecode die u net hebt ontvangen tegen, totdat u het verzenden bevestigt. Met een Franse simkaart kunt u een ontvangen sms via het menu ⋮ melden bij 33700.</string>
+    <string name="settings_smishing_detection_desc">Markeert verdachte binnenkomende sms\'jes (verkorte URL\'s, dwingende bewoordingen, betaalnummers, nagemaakte domeinnamen). Werkt voor Nederland, Frankrijk, Duitsland, Italië, Spanje, Brazilië, het Verenigd Koninkrijk en Ierland. 100% lokaal, geen cloud. Kan vals alarm geven. Een ‘laatste kans’-aanbieding met korting van een kort nummer of een afzendernaam telt alleen als dwingende bewoording samen met een betaalnummer of een nagemaakte domeinnaam, en van een contact nooit. Waarschuwt ook als een onbekend nummer zegt een dierbare met een nieuw nummer te zijn (met de machtiging Contacten). Houdt ook een verificatiecode die u net hebt ontvangen tegen, totdat u het verzenden bevestigt. Vraagt bovendien om bevestiging voordat een link uit een gemarkeerd bericht of een link die zijn adres verhult opent. Met een Franse simkaart kunt u een ontvangen sms via het menu ⋮ melden bij 33700.</string>
     <string name="smishing_banner_title">⚠️ Mogelijk frauduleus</string>
     <string name="smishing_banner_subtitle">Tik om te zien waarom</string>
     <string name="smishing_dialog_title">Waarom deze waarschuwing?</string>
@@ -875,6 +875,15 @@
     <string name="thread_code_repris_body">%1$s heeft u net de code %2$s gestuurd. Een code die u per sms ontvangt, bewijst dat u het bent: wie hem krijgt, kan uw account overnemen (WhatsApp, e-mail, bank) of een betaling goedkeuren. Geef hem aan niemand, ook niet aan een dierbare die er per bericht om vraagt: diens telefoon kan in andere handen zijn. Een ophaalcode voor een pakket die u aan iemand dichtbij toevertrouwt, mag wel verstuurd worden.</string>
     <string name="thread_code_repris_send">Toch verzenden</string>
     <string name="notif_reply_refused_code">Niet verzonden: bevat een ontvangen code</string>
+    <!-- 2026-12-01 — garde-fou au toucher d'un lien (ThreadScreen, domain/smishing/LienTouche). -->
+    <string name="lien_titre">Deze link openen?</string>
+    <string name="lien_destination">Hij leidt naar: %1$s</string>
+    <string name="lien_motif_signale">Dit bericht lijkt op oplichting. Vul op de pagina geen inloggegevens, code of bankgegevens in.</string>
+    <string name="lien_motif_raccourci">Het is een verkorte link: de echte bestemming blijft verborgen tot hij opent.</string>
+    <string name="lien_motif_alphabets">De naam mengt letters uit verschillende alfabetten en kan zo een bekende site nabootsen.</string>
+    <string name="lien_motif_numerique">Hij leidt naar een numeriek adres, niet naar de naam van een site.</string>
+    <string name="lien_motif_arobase">Wat in de link vóór ‘@’ staat, telt niet: hij leidt naar de naam erna.</string>
+    <string name="lien_ouvrir">Toch openen</string>
 
     <!-- 2026-12-01 - signaler un SMS indesirable au 33700 (service des operateurs francais) -->
     <string name="report_33700_action">Melden bij 33700</string>

@@ -349,7 +349,7 @@
     <string name="appearance_saved">Aparência atualizada</string>
     <!-- v1.11.0 — Sujet 3 anti-smishing -->
     <string name="settings_smishing_detection">Detecção de golpes (offline)</string>
-    <string name="settings_smishing_detection_desc">Sinaliza SMS recebidos suspeitos (links encurtados, linguagem de urgência, números de tarifa premium, domínios que imitam os verdadeiros). Abrange Brasil, França, Alemanha, Itália, Espanha, Países Baixos, Reino Unido e Irlanda. 100% local, sem nuvem. Pode gerar falsos positivos. Vinda de um número curto ou de um nome de remetente, uma oferta de “última chance” com desconto só conta como urgência junto com um número de tarifa premium ou um domínio que imita o verdadeiro; vinda de um contato, nunca. Também avisa quando um número desconhecido diz ser um familiar com número novo (requer a permissão Contatos). E segura o envio de um código de verificação que você acabou de receber até você confirmar. Com um SIM francês, um SMS recebido pode ser denunciado ao 33700 pelo menu ⋮ dele.</string>
+    <string name="settings_smishing_detection_desc">Sinaliza SMS recebidos suspeitos (links encurtados, linguagem de urgência, números de tarifa premium, domínios que imitam os verdadeiros). Abrange Brasil, França, Alemanha, Itália, Espanha, Países Baixos, Reino Unido e Irlanda. 100% local, sem nuvem. Pode gerar falsos positivos. Vinda de um número curto ou de um nome de remetente, uma oferta de “última chance” com desconto só conta como urgência junto com um número de tarifa premium ou um domínio que imita o verdadeiro; vinda de um contato, nunca. Também avisa quando um número desconhecido diz ser um familiar com número novo (requer a permissão Contatos). E segura o envio de um código de verificação que você acabou de receber até você confirmar. Pede ainda confirmação antes de abrir o link de uma mensagem sinalizada ou um link que disfarça o próprio endereço. Com um SIM francês, um SMS recebido pode ser denunciado ao 33700 pelo menu ⋮ dele.</string>
     <string name="smishing_banner_title">⚠️ Possível golpe</string>
     <string name="smishing_banner_subtitle">Toque para ver o motivo</string>
     <string name="smishing_dialog_title">Por que este aviso?</string>
@@ -891,6 +891,15 @@
     <string name="thread_code_repris_body">%1$s acabou de enviar o código %2$s para você. Um código recebido por SMS prova que é você mesmo: quem o obtém pode tomar sua conta (WhatsApp, e-mail, banco) ou aprovar um pagamento. Não o passe para ninguém, nem para um familiar que o peça por mensagem: o telefone dele pode estar em outras mãos. Um código de retirada de encomenda que você confia a alguém próximo pode ser enviado.</string>
     <string name="thread_code_repris_send">Enviar mesmo assim</string>
     <string name="notif_reply_refused_code">Não enviada: contém um código recebido</string>
+    <!-- 2026-12-01 — garde-fou au toucher d'un lien (ThreadScreen, domain/smishing/LienTouche). -->
+    <string name="lien_titre">Abrir este link?</string>
+    <string name="lien_destination">Ele leva a: %1$s</string>
+    <string name="lien_motif_signale">Esta mensagem parece um golpe. Na página, não digite login, código nem dados bancários.</string>
+    <string name="lien_motif_raccourci">É um link encurtado: o destino real fica escondido até ele abrir.</string>
+    <string name="lien_motif_alphabets">O nome mistura letras de alfabetos diferentes, o que pode imitar um site conhecido.</string>
+    <string name="lien_motif_numerique">Ele leva a um endereço numérico, não ao nome de um site.</string>
+    <string name="lien_motif_arobase">O que vem antes de “@” no link não conta: ele leva ao nome que vem depois.</string>
+    <string name="lien_ouvrir">Abrir mesmo assim</string>
 
     <!-- 2026-12-01 - signaler un SMS indesirable au 33700 (service des operateurs francais) -->
     <string name="report_33700_action">Denunciar ao 33700</string>

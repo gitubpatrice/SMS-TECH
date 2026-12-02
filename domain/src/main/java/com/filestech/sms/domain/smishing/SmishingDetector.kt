@@ -165,6 +165,12 @@ object SmishingDetector {
     private fun estLAncienPartageGoogleMaps(host: String, url: String): Boolean =
         host == "goo.gl" && url.substringAfter("goo.gl").startsWith("/maps/")
 
+    /**
+     * 2026-12-01 — [url] (avec son scheme) passe-t-il par un raccourcisseur ? Même liste et mêmes exceptions (Google
+     * Maps) que l'heuristique 1, pour le garde-fou au toucher d'un lien ([LienTouche]) : une seule définition.
+     */
+    internal fun estUnLienRaccourci(url: String): Boolean = containsUrlShortener(url.lowercase())
+
     private fun containsUrlShortener(lowerBody: String): Boolean {
         URL_REGEX.findAll(lowerBody).take(MAX_URL_MATCHES).forEach { match ->
             val host = match.groupValues[1].lowercase()

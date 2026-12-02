@@ -101,6 +101,11 @@ fun MediaAttachmentBubble(
      * surfaces a [PhoneActionsDialog] in response.
      */
     onPhoneClick: (String) -> Unit = {},
+    /**
+     * 2026-12-01 — le toucher d'un lien de la légende, cf. `MessageTextWithLinks` ; `null` : il s'ouvre aussitôt. Sans
+     * valeur par défaut : chaque appelant décide (garde-fou au toucher d'un lien).
+     */
+    onUrlClick: ((String) -> Unit)?,
     onRemoveReaction: () -> Unit,
     repliedToPreview: com.filestech.sms.ui.components.ReplyQuotePreview? = null,
     /** v1.3.3 #7 — étiquette d'expéditeur ; voir [MessageBubble] pour la sémantique. */
@@ -195,6 +200,7 @@ fun MediaAttachmentBubble(
                     style = MaterialTheme.typography.bodyLarge,
                     color = if (isOut) cs.onPrimary else cs.onSurface,
                     onPhoneClick = onPhoneClick,
+                    onUrlClick = onUrlClick,
                     modifier = Modifier
                         .widthIn(max = 240.dp)
                         .clip(shape)

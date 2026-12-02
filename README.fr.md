@@ -41,7 +41,8 @@ Versions : [GitHub Releases](https://github.com/gitubpatrice/SMS-TECH/releases/l
   fondée sur des règles : elle peut se tromper dans les deux sens. Un numéro inconnu qui écrit
   « Coucou maman, j'ai changé de numéro » reçoit un bandeau de conseil : vérifier par un appel au numéro
   habituel de la personne avant d'envoyer de l'argent ou un code. Un code de vérification que vous venez
-  de recevoir ne part pas chez quelqu'un d'autre sans votre confirmation. Avec une SIM française
+  de recevoir ne part pas chez quelqu'un d'autre sans votre confirmation ; dans une conversation, le lien
+  d'un message signalé, ou un lien qui déguise son adresse, ne s'ouvre pas sans elle. Avec une SIM française
   (outre-mer compris), un SMS d'arnaque se **signale au 33700** en un geste, les réponses que le 33700
   demande ensuite prêtes à envoyer.
 - Blocage synchronisé avec la liste de blocage de Téléphone / Samsung Messages, conversations bloquées

@@ -50,13 +50,24 @@ fun MessageTextWithLinks(
      * recompositions without invalidating the (potentially expensive) regex pass.
      */
     onPhoneClick: (String) -> Unit = {},
+    /**
+     * 2026-12-01 — le toucher d'un lien (`http(s)://`), quand l'appelant veut en décider (garde-fou au toucher d'un
+     * lien, `LienTouche`). `null` : le lien s'ouvre aussitôt dans le navigateur, comme avant.
+     */
+    onUrlClick: ((String) -> Unit)? = null,
 ) {
     // v1.3.11 (F4) — keep the closure inside the AnnotatedString stable so the regex
     // pass below only re-runs when [text] changes, while the actual phone callback the
     // listener forwards to always points to the latest [onPhoneClick].
     val phoneClickState = rememberUpdatedState(onPhoneClick)
-    val annotated = remember(text) {
-        buildLinkifiedText(text) { number -> phoneClickState.value(number) }
+    val urlClickState = rememberUpdatedState(onUrlClick)
+    val liensDecides = onUrlClick != null
+    val annotated = remember(text, liensDecides) {
+        buildLinkifiedText(
+            text = text,
+            onPhoneClick = { number -> phoneClickState.value(number) },
+            onUrlClick = if (liensDecides) { url -> urlClickState.value?.invoke(url) } else null,
+        )
     }
     // Note : le SpanStyle des liens (dans buildLinkifiedText) ne fixe PAS de `color`,
     // de sorte que le lien hérite de la couleur du texte parent (gérée ici par
@@ -140,6 +151,11 @@ private data class LinkHit(val start: Int, val end: Int, val kind: HitKind)
  */
 internal fun buildLinkifiedText(
     text: String,
+    /**
+     * 2026-12-01 — non nul : le lien appelle [onUrlClick] (avec sa cible sûre) au lieu de s'ouvrir lui-même. Placé
+     * AVANT [onPhoneClick] : une lambda de fin (`buildLinkifiedText(texte) { numero -> … }`) reste celle du numéro.
+     */
+    onUrlClick: ((String) -> Unit)? = null,
     onPhoneClick: (String) -> Unit = {},
 ): AnnotatedString = buildAnnotatedString {
     if (text.isEmpty()) return@buildAnnotatedString
@@ -165,9 +181,16 @@ internal fun buildLinkifiedText(
                 val stripped = raw.trimEnd(*URL_TRAILING_PUNCTUATION)
                 val safeTarget = stripped.toSafeHttpsTargetOrNull()
                 if (safeTarget != null) {
-                    withLink(LinkAnnotation.Url(url = safeTarget, styles = LINK_STYLE)) {
-                        append(stripped)
+                    val lien = if (onUrlClick != null) {
+                        LinkAnnotation.Clickable(
+                            tag = safeTarget,
+                            styles = LINK_STYLE,
+                            linkInteractionListener = { onUrlClick(safeTarget) },
+                        )
+                    } else {
+                        LinkAnnotation.Url(url = safeTarget, styles = LINK_STYLE)
                     }
+                    withLink(lien) { append(stripped) }
                 } else {
                     // Scheme exotique → rendu brut, pas cliquable.
                     append(stripped)
@@ -196,6 +219,18 @@ internal fun buildLinkifiedText(
     if (cursor < text.length) {
         append(text.substring(cursor))
     }
+}
+
+/**
+ * 2026-12-01 — les cibles sûres des liens que la bulle rendrait cliquables dans [text], dans l'ordre : même détection
+ * ([collectLinkHits]), même ponctuation de queue, même filtre de scheme. Pour la notification (cf.
+ * `LienTouche.notificationSansActionsDuSysteme`) : elle doit juger exactement les liens que l'écran jugerait.
+ */
+internal fun ciblesDesLiens(text: String): List<String> {
+    if (text.isEmpty() || text.length > LINKIFY_INPUT_CAP) return emptyList()
+    return collectLinkHits(text)
+        .filter { it.kind == HitKind.Url }
+        .mapNotNull { text.substring(it.start, it.end).trimEnd(*URL_TRAILING_PUNCTUATION).toSafeHttpsTargetOrNull() }
 }
 
 /**

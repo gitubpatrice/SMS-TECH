@@ -67,6 +67,7 @@ class HeureALaDemandeTest {
         val msg = texte(status)
         Monte(msg, relancer) { ligne, action, toucher ->
             MessageBubble(
+                onUrlClick = null,
                 message = msg,
                 showTimestamp = ligne,
                 onTap = toucher,
@@ -155,6 +156,7 @@ class HeureALaDemandeTest {
         compose.setContent {
             Monte(photo) { ligne, action, _ ->
                 MediaAttachmentBubble(
+                    onUrlClick = null,
                     message = photo,
                     attachment = photo.attachments.single(),
                     onOuvrirPieceJointe = {},
