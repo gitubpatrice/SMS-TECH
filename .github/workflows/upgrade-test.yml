@@ -51,14 +51,11 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Cache Gradle
-        uses: actions/cache@v6
-        with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: gradle-upgrade-${{ runner.os }}-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties', 'gradle/libs.versions.toml') }}
-          restore-keys: gradle-upgrade-${{ runner.os }}-
+      # 2026-12-02 — le cache Gradle passe par `setup-gradle` (cf. `android.yml`), et les deux compilations par
+      # `gradle-reprise.sh` : le 2 décembre, ce job a échoué sur « could not resolve plugin artifact … ksp »,
+      # une panne passagère du dépôt de plugins, sans défaut dans le code.
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
 
       - name: Resolve the previous tag
         id: precedent
@@ -92,13 +89,13 @@ jobs:
                 "$RUNNER_TEMP/precedent/app/src/androidTest/java/com/filestech/sms/"
           cd "$RUNNER_TEMP/precedent"
           chmod +x gradlew
-          ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest --no-daemon
+          bash "$GITHUB_WORKSPACE/.github/scripts/gradle-reprise.sh" :app:assembleDebug :app:assembleDebugAndroidTest --no-daemon
 
       - name: Build the current revision in debug
         run: |
           set -euo pipefail
           chmod +x gradlew
-          ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest --no-daemon
+          bash .github/scripts/gradle-reprise.sh :app:assembleDebug :app:assembleDebugAndroidTest --no-daemon
 
       # Une PR qui ne touche que la documentation (ou la CI) produit un APK identique, octet pour
       # octet, à celui du tag précédent : il n'y a alors aucune mise à jour à mesurer, et
