@@ -514,6 +514,8 @@ class TelephonySyncManager @Inject constructor(
                 }
             }
             reconcileDeletions()
+            // Après le rapprochement : c'est lui qui confirme qu'aucun message d'ici ne survit à un fournisseur vidé.
+            noterUnFournisseurVide()
             _state.value = State.Idle
         }
     }
@@ -901,6 +903,32 @@ class TelephonySyncManager @Inject constructor(
     }.getOrElse {
         Timber.w(it, "Identifiants SMS redonnes : examen impossible, import depuis le curseur")
         curseur
+    }
+
+    /**
+     * 2026-12-02 (relecture GPT) — **un fournisseur vidé** : le SMS suivant y reprend l'identifiant 1, sous le curseur.
+     * Le curseur passe à [IdentifiantsRedonnes.CURSEUR_FOURNISSEUR_VIDE] quand [IdentifiantsRedonnes.fournisseurVide]
+     * le prouve. L'empreinte d'abord, qui ne coûte rien : la liste complète n'est lue que sur un fournisseur qui se dit
+     * vide.
+     */
+    private suspend fun noterUnFournisseurVide() {
+        runCatchingCancellable {
+            val curseur = settings.flow.first().advanced.lastSyncedSmsId
+            if (curseur <= 0L || telephonyReader.snapshotSmsFingerprint().count != 0) return@runCatchingCancellable
+            val vide = IdentifiantsRedonnes.fournisseurVide(
+                idsDuFournisseur = telephonyReader.readAllSmsIds(),
+                smsMiroites = messageDao.listMirroredTelephonyUris().count { it.startsWith(SMS_URI_PREFIX) },
+            )
+            if (!vide) return@runCatchingCancellable
+            settings.update { s ->
+                if (s.advanced.lastSyncedSmsId <= 0L) {
+                    s
+                } else {
+                    s.copy(advanced = s.advanced.copy(lastSyncedSmsId = IdentifiantsRedonnes.CURSEUR_FOURNISSEUR_VIDE))
+                }
+            }
+            Timber.i("Fournisseur SMS vide : curseur %d -> %d", curseur, IdentifiantsRedonnes.CURSEUR_FOURNISSEUR_VIDE)
+        }.onFailure { Timber.w(it, "Fournisseur SMS vide : vérification impossible, curseur inchangé") }
     }
 
     /**
