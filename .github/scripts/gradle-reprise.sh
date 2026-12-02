@@ -37,7 +37,10 @@ for essai in $(seq 1 "$essais"); do
     rm -f "$journal"
     exit "$code"
   fi
-  if grep -qE 'status code 429' "$journal"; then
+  # Un plugin non servi a droit à la même attente : Gradle n'en donne pas le code HTTP, mais le portail des plugins
+  # renvoie vers Maven Central pour les artefacts qui y sont publiés (Kotlin) — même limite de débit (le 2 décembre,
+  # trois essais à 1 puis 2 min n'ont pas suffi pour `org.jetbrains.kotlin.plugin.compose`).
+  if grep -qE 'status code 429|[Cc]ould not resolve plugin artifact' "$journal"; then
     pause=$((attente_429 * essai))
   else
     pause=$((attente * essai))
