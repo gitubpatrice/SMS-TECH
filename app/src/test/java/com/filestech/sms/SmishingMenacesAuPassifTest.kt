@@ -103,21 +103,30 @@ class SmishingMenacesAuPassifTest {
             "Les Ruchers du Morvan : votre colis de gelée royale fraîche est parti ! Suivi : https://bit.ly/3Rk9fQz",
         )
         for (texte in legitimes) {
-            assertWithMessage(texte).that(SmishingDetector.analyze(texte).shouldWarn).isFalse()
+            assertWithMessage(texte).that(bandeau(texte)).isFalse()
         }
     }
 
+    private fun bandeau(texte: String, expediteur: Expediteur = Expediteur.INCONNU): Boolean =
+        SmishingDetector.analyze(texte, expediteur = expediteur).shouldWarn
+
+    /** AP04 : le cas type d'un vrai blocage, qu'aucune forme ne sépare d'une arnaque. */
+    private val mediatheque = "Médiathèques de Montreuil : 3 documents sont en retard. Votre carte est suspendue " +
+        "jusqu'à leur retour. Prolongez-les : https://bit.ly/mediatheques-montreuil"
+
     @Test fun `une menace en phrase pese selon l expediteur, comme une promotion`() {
-        // De vrais blocages qu'aucune forme ne sépare d'une arnaque (AP04-AP08, AP12, AP13, AP20, AP23), et des
-        // préventions qui citent l'arnaque (AP01-AP03) : d'un nom d'expéditeur, le lien raccourci ne suffit plus.
+        // Les 24 messages de l'audit : 6 ci-dessus (grammaire), 14 ici d'un nom d'expéditeur, 1 d'un contact, 3 coûts
+        // acceptés. D'un nom, le lien raccourci ne suffit plus : de vrais blocages (AP04-AP08, AP12, AP13, AP20, AP23),
+        // des préventions qui citent l'arnaque (AP01-AP03), « in sospeso » (en attente, AP21), une condition (AP24).
         val dUnNom = listOf(
-            "Médiathèques de Montreuil : 3 documents sont en retard. Votre carte est suspendue jusqu'à leur retour. " +
-                "Prolongez-les : https://bit.ly/mediatheques-montreuil",
+            mediatheque,
             "Library notice: your library card is blocked due to overdue items. Renew online: https://bit.ly/lib-renew",
             "Ville de Pessac – Portail Famille : le solde est négatif. Votre compte sera bloqué pour les réservations " +
                 "cantine. Rechargez : https://bit.ly/pessac-famille",
             "Renner: seu cartão Renner está bloqueado por atraso. Pague a fatura via Pix e libere na hora: " +
                 "https://bit.ly/renner-fatura",
+            "Cantina Escolar: seu cartão cantina foi bloqueado por saldo insuficiente. Recarregue pelo link " +
+                "https://bit.ly/cantina-recarga",
             "Claro: Tu paquete de datos ha sido suspendido por falta de saldo. Recarga aquí: https://bit.ly/claro-recarga",
             "Stadtbibliothek Köln: Ihr Benutzerkonto wurde wegen überfälliger Medien gesperrt. Jetzt verlängern: " +
                 "https://bit.ly/stbib-koeln",
@@ -127,30 +136,46 @@ class SmishingMenacesAuPassifTest {
                 "https://bit.ly/pg-pay",
             "Mairie de Vannes – Prévention : un SMS disant que votre compte Ameli est suspendu est une arnaque. Infos : " +
                 "https://bit.ly/vannes-arnaques",
+            "Scam alert: we will never text you to say your account is locked. Never click links in such texts. " +
+                "Learn more: https://bit.ly/scam-tips",
+            "Mairie de Saint-Malo – Prévention : attention aux faux SMS « votre colis est bloqué ». Ne cliquez jamais " +
+                "sur leur lien. Infos : https://bit.ly/stmalo-arnaques",
+            "Aggiornamento spedizione: la consegna del tuo pacco è momentaneamente in sospeso per maltempo. " +
+                "Dettagli: https://bit.ly/3kTr9Pq",
+            "Si tu tarjeta está bloqueada, desbloquéala en segundos desde la app: https://bit.ly/app-desbloqueo",
         )
         for (texte in dUnNom) {
-            assertWithMessage(texte).that(SmishingDetector.analyze(texte, expediteur = Expediteur.COMMERCIAL).shouldWarn)
-                .isFalse()
+            assertWithMessage(texte).that(bandeau(texte, Expediteur.COMMERCIAL)).isFalse()
         }
+        // D'un contact : jamais (AP19, un ami qui partage un article ; `ihr` = « son »).
+        val ami = "Krass, lies mal: Die Sparkasse hat ihr Konto ohne jede Vorwarnung gesperrt https://t.co/Xq81bZ"
+        assertWithMessage(ami).that(bandeau(ami, Expediteur.CONTACT)).isFalse()
+
+        // Coûts acceptés, écrits pour qu'un changement se voie : d'un numéro ordinaire, le vrai blocage est rouge ;
+        // d'un nom, un numéro surtaxé (AP09, AP10 : le 0892 705 705 des oppositions) ou un domaine pris pour une
+        // usurpation (AP11 : `unicred.com.br`, à deux lettres de `unicredit`, défaut de la règle des domaines) suffit.
+        assertWithMessage(mediatheque).that(bandeau(mediatheque, Expediteur.NUMERO)).isTrue()
+        val coutsDUnNom = listOf(
+            "Crédit Mutuel : votre nouvelle carte est disponible en agence. Votre ancienne carte sera bloquée dès " +
+                "l'activation de la nouvelle. Perte ou vol : 0 892 705 705",
+            "Votre carte a été bloquée à votre demande. En cas de perte ou de vol, faites opposition au 0 892 705 705.",
+            "Unicred: seu cartão de débito foi bloqueado conforme solicitado. Peça a segunda via no app ou em " +
+                "unicred.com.br",
+        )
+        for (texte in coutsDUnNom) {
+            assertWithMessage(texte).that(bandeau(texte, Expediteur.COMMERCIAL)).isTrue()
+        }
+
+        // L'arnaque : d'un numéro ordinaire ou d'un inconnu, elle compte ; d'un contact, jamais.
         val arnaque = "Votre compte a été suspendu, régularisez : https://bit.ly/3xYz"
-        // D'un numéro ordinaire ou d'un inconnu : la menace compte. D'un contact : jamais.
-        assertWithMessage("numéro").that(SmishingDetector.analyze(arnaque, expediteur = Expediteur.NUMERO).shouldWarn)
-            .isTrue()
-        assertWithMessage("inconnu").that(SmishingDetector.analyze(arnaque).shouldWarn).isTrue()
-        assertWithMessage("contact").that(SmishingDetector.analyze(arnaque, expediteur = Expediteur.CONTACT).shouldWarn)
-            .isFalse()
-        // D'un nom, avec un numéro surtaxé : elle compte. Coût accepté, AP10 (une opposition et le 0892 705 705).
-        val avecSurtaxe = "Votre carte a été bloquée à votre demande. En cas de perte ou de vol, faites opposition au " +
-            "0 892 705 705."
-        assertWithMessage(avecSurtaxe)
-            .that(SmishingDetector.analyze(avecSurtaxe, expediteur = Expediteur.COMMERCIAL).shouldWarn).isTrue()
+        assertWithMessage("numéro").that(bandeau(arnaque, Expediteur.NUMERO)).isTrue()
+        assertWithMessage("inconnu").that(bandeau(arnaque)).isTrue()
+        assertWithMessage("contact").that(bandeau(arnaque, Expediteur.CONTACT)).isFalse()
         // La forme collée, elle, compte toujours, même d'un nom (décision du 2026-12-01).
         val collee = "Votre compte bloqué, régularisez : https://bit.ly/3xYz"
-        assertWithMessage(collee).that(SmishingDetector.analyze(collee, expediteur = Expediteur.COMMERCIAL).shouldWarn)
-            .isTrue()
+        assertWithMessage(collee).that(bandeau(collee, Expediteur.COMMERCIAL)).isTrue()
         // Une dernière chance SANS remise reste une menace pleine, même avec une phrase au passif : elle passe avant.
         val derniere = "Dernière chance : votre compte sera suspendu, régularisez : https://bit.ly/3xYz"
-        assertWithMessage(derniere)
-            .that(SmishingDetector.analyze(derniere, expediteur = Expediteur.COMMERCIAL).shouldWarn).isTrue()
+        assertWithMessage(derniere).that(bandeau(derniere, Expediteur.COMMERCIAL)).isTrue()
     }
 }

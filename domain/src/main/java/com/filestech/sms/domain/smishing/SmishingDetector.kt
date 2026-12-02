@@ -25,7 +25,7 @@ package com.filestech.sms.domain.smishing
  *    surtaxés et les domaines officiels de la France, de l'Allemagne, de l'Italie, de
  *    l'Espagne et du Royaume-Uni sont désormais là, plus les domaines officiels
  *    irlandais — et ils sont TOUS appliqués à chaque message, quel que soit le pays de
- *    l'utilisateur.
+ *    l'utilisateur. Les Pays-Bas et le Brésil s'y sont ajoutés en 2026-12, avec leurs langues.
  *
  *    L'anglais est la langue SOURCE de l'application et n'avait, jusque-là, aucune liste
  *    à lui. L'Irlande a ses domaines mais pas ses numéros surtaxés : c'est une lacune
@@ -374,7 +374,8 @@ object SmishingDetector {
      * 2026-12-02 — la menace AU PASSIF. [URGENCY_KEYWORDS] ne connaît que la forme collée (« compte bloqué », « konto
      * gesperrt ») ; l'arnaque écrit une phrase : « Votre compte a été suspendu », « Ihr Konto wurde vorübergehend
      * gesperrt », « Su cuenta ha sido bloqueada », « Your card has been blocked ». Mesuré le jour même : 40 formes de
-     * ce genre, dans les sept langues, passaient toutes avec un lien raccourci.
+     * ce genre, dans les sept langues, passaient toutes avec un lien raccourci ; 38 sont faites de ces paires, et la
+     * règle les voit. Les deux autres (« Ihr Paket wird zurückgehalten », « Your parcel is on hold ») n'en sont pas.
      *
      * Les mêmes paires sujet / participe que la liste (plus l'anglais), et ces exigences :
      *  - un possessif de la DEUXIÈME personne devant le sujet, à deux mots près (« your bank account ») : « Mon compte
@@ -382,7 +383,8 @@ object SmishingDetector {
      *  - ni verbe ni article entre le possessif et le sujet : dans « uw betaalpas wordt pas geblokkeerd na drie foute
      *    pincodes » (seulement après trois codes faux), le second `pas` passait sinon pour le sujet, et dans « habt ihr
      *    die Mensakarte eures Kindes gesperrt », `ihr` veut dire « vous » ;
-     *  - au plus quatre mots entre le sujet et le participe, sans ponctuation : la phrase suivante ne compte pas ;
+     *  - au plus quatre mots entre le sujet et le participe, séparés de blancs, d'apostrophes ou de traits d'union
+     *    (« n'est », « Sparkassen-Karte ») ; une virgule ou un point arrête la règle : la phrase suivante ne compte pas ;
      *  - aucune négation parmi eux ni avant le sujet (« n'est pas », « nicht », « niemals », « non », « no », « jamás »,
      *    « não », « jamais », « niet », « not », « isn't », « cannot »), ni le `pas` néerlandais (« seulement »).
      * « débloqué », « entsperrt », « desbloqueada », « unblocked » ne sont pas le participe : il suit un séparateur.
@@ -393,33 +395,58 @@ object SmishingDetector {
      * sépare d'une arnaque : la carte de la médiathèque, le compte de la cantine, la carte d'un magasin, le forfait
      * d'un opérateur, la salle de sport, un renouvellement de carte avec un `0892`. Ils viennent d'un nom d'expéditeur
      * ou d'un numéro court ; l'arnaque, d'un numéro ordinaire. Rien n'est perdu par rapport à avant : ces phrases
-     * n'étaient pas vues du tout. Les formes collées de [URGENCY_KEYWORDS] comptent toujours, elles.
+     * n'étaient pas vues du tout. Les formes collées de [URGENCY_KEYWORDS] comptent toujours, elles. Les 24 messages
+     * de l'audit sont dans `SmishingMenacesAuPassifTest`, chacun avec son verdict.
      */
     private val MENACES_AU_PASSIF: List<Regex> = run {
         val nonFr = "n|ne|pas|plus|jamais"
         listOf(
-            // possessifs | sujets | participes | négations
-            listOf("votre|ton|ta", "compte|carte", "bloqu[ée]e?s?|suspendue?s?|gel[ée]e?s?", nonFr),
-            listOf("votre|ton|ta", "colis", "bloqu[ée]e?s?|suspendue?s?", nonFr),
-            listOf("ihr|ihre|dein|deine", "\\p{L}*(?:konto|karte)", "gesperrt", "nicht|kein|keine|nie|niemals|keinesfalls"),
-            listOf("suo|sua|tuo|tua", "conto|carta|pacco", "bloccat[oa]|sospes[oa]", "non|mai"),
-            listOf("su|tu", "cuenta|tarjeta|paquete", "bloquead[oa]|suspendid[oa]|retenid[oa]", "no|nunca|ya|jam[áa]s"),
-            listOf(
-                "sua|seu|tua|teu", "conta|cart[ãa]o|encomenda|cpf|benef[íi]cio",
-                "bloquead[oa]|suspens[oa]|retid[oa]|taxad[oa]", "n[ãa]o|nunca|jamais",
+            FormePassive("votre|ton|ta", "compte|carte", "bloqu[ée]e?s?|suspendue?s?|gel[ée]e?s?", nonFr),
+            FormePassive("votre|ton|ta", "colis", "bloqu[ée]e?s?|suspendue?s?", nonFr),
+            FormePassive(
+                possessifs = "ihr|ihre|dein|deine",
+                sujets = "\\p{L}*(?:konto|karte)",
+                participes = "gesperrt",
+                negations = "nicht|kein|keine|nie|niemals|keinesfalls",
             ),
-            listOf("uw|je|jouw", "\\p{L}*(?:rekening|pas)|account", "geblokkeerd|opgeschort", "niet|geen|nooit|pas"),
-            listOf("your", "account|card", "locked|suspended|blocked", "not|never|no|t|cannot"),
-        ).map { (possessifs, sujets, participes, negations) ->
+            FormePassive("suo|sua|tuo|tua", "conto|carta|pacco", "bloccat[oa]|sospes[oa]", "non|mai"),
+            FormePassive(
+                possessifs = "su|tu",
+                sujets = "cuenta|tarjeta|paquete",
+                participes = "bloquead[oa]|suspendid[oa]|retenid[oa]",
+                negations = "no|nunca|ya|jam[áa]s",
+            ),
+            FormePassive(
+                possessifs = "sua|seu|tua|teu",
+                sujets = "conta|cart[ãa]o|encomenda|cpf|benef[íi]cio",
+                participes = "bloquead[oa]|suspens[oa]|retid[oa]|taxad[oa]",
+                negations = "n[ãa]o|nunca|jamais",
+            ),
+            FormePassive(
+                possessifs = "uw|je|jouw",
+                sujets = "\\p{L}*(?:rekening|pas)|account",
+                participes = "geblokkeerd|opgeschort",
+                negations = "niet|geen|nooit|pas",
+            ),
+            FormePassive("your", "account|card", "locked|suspended|blocked", "not|never|no|t|cannot"),
+        ).map { forme ->
             val sep = """[\s\p{Z}'’\-]+"""
-            val avant = """$sep(?!(?:$negations|$AVANT_LE_SUJET)(?!\p{L}))\p{L}+"""
-            val apres = """$sep(?!(?:$negations)(?!\p{L}))\p{L}+"""
+            val avant = """$sep(?!(?:${forme.negations}|$AVANT_LE_SUJET)(?!\p{L}))\p{L}+"""
+            val apres = """$sep(?!(?:${forme.negations})(?!\p{L}))\p{L}+"""
             Regex(
-                """(?<!\p{L})(?:$possessifs)(?:$avant){0,2}?$sep(?:$sujets)""" +
-                    """(?:$apres){0,4}?$sep(?:$participes)(?!\p{L})""",
+                """(?<!\p{L})(?:${forme.possessifs})(?:$avant){0,2}?$sep(?:${forme.sujets})""" +
+                    """(?:$apres){0,4}?$sep(?:${forme.participes})(?!\p{L})""",
             )
         }
     }
+
+    /** Une langue de [MENACES_AU_PASSIF] : chaque champ est une alternative de regex (`a|b|c`). */
+    private class FormePassive(
+        val possessifs: String,
+        val sujets: String,
+        val participes: String,
+        val negations: String,
+    )
 
     /** Les auxiliaires et les articles des sept langues, jamais entre le possessif et le sujet ([MENACES_AU_PASSIF]). */
     private const val AVANT_LE_SUJET =
