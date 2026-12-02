@@ -61,6 +61,7 @@ class MessageBubbleGesturesTest {
         var copies = 0
         compose.setContent {
             MessageBubble(
+                onUrlClick = null,
                 message = message(),
                 showTimestamp = false,
                 onCopy = { copies++ },
@@ -102,6 +103,7 @@ class MessageBubbleGesturesTest {
         compose.setContent {
             Box(Modifier.width(320.dp)) {
                 MessageBubble(
+                    onUrlClick = null,
                     message = message(LONG_BODY, direction),
                     showTimestamp = false,
                     onCopy = {},
@@ -124,6 +126,7 @@ class MessageBubbleGesturesTest {
         var selections = 0
         compose.setContent {
             MessageBubble(
+                onUrlClick = null,
                 message = message(),
                 showTimestamp = false,
                 onCopy = {},

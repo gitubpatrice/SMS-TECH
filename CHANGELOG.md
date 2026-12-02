@@ -63,6 +63,23 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
   the call screen's quick responses, and automatic messages (emergency, Safety call, 33700). A code received in
   the vault is never read, so that the warning reveals nothing of it, in the decoy session least of all. A parcel
   pickup code entrusted to someone close sets it off too: one more tap. Same setting as the scam detection.
+- **A confirmation before opening a link that disguises its address.** Tapping a link in a received message opened
+  it at once, even under the red scam banner. In the conversation, it now asks first in two cases, and only these.
+  When the detector flags the message (the red banner; an MMS with a picture shows none, and the confirmation is then
+  the only warning), the confirmation says where the link really leads, that its destination stays hidden when it is
+  a shortened link, and to enter no login, code or bank details on the page. And whatever the message, when the link
+  uses one of three tricks a real link almost never uses: a name mixing Latin with Cyrillic or Greek letters (a
+  Cyrillic "а" in "аmeli.fr", or a name all in Cyrillic or Greek under ".com"), a public numeric address instead of
+  a name (a local network address, such as a box's 192.168.1.1, does not count), or an "@" before the name
+  ("https://www.ameli.fr@other.example" leads to other.example). Names written in punycode ("xn--…") are decoded
+  first, by the app itself: Java's decoder, frozen on Unicode 3.2, left "аррӏе.com" undecoded. Everything else opens
+  as before, a shop's shortened link included. Cancel has the focus. Links in the user's own messages are never
+  concerned. The notification of such a message (flagged, or with a link that disguises its address) no longer
+  gets the actions Android adds by itself, such as an "Open link" chip or suggested replies, which would open the
+  browser without asking; other notifications keep them, and the app's own Reply and Copy the code stay. Same
+  setting as the scam detection. Two reviews (wiring and security, adversarial false positives on 70 legitimate
+  SMS) found no path in the app that skips the decision, the system's chips, and the local addresses that are now
+  left out.
 - **Dutch.** A sixth language, written by the maintainer with machine assistance and not yet reviewed by a
   native speaker (the store listing and TRANSLATING.md say so). Formal "u" on screen, "je" in the safety SMS the
   user sends to their own contacts, as the other languages do. The scam detector learns Dutch scam wording

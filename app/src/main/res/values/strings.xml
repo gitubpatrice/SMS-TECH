@@ -343,7 +343,7 @@
     <string name="appearance_saved">Appearance updated</string>
     <!-- v1.11.0 — Sujet 3 anti-smishing -->
     <string name="settings_smishing_detection">Scam detection (offline)</string>
-    <string name="settings_smishing_detection_desc">Flags suspicious incoming SMS (shortened URLs, urgency wording, premium-rate numbers, lookalike domains). It covers France, Germany, Italy, Spain, the Netherlands, Brazil, the United Kingdom and Ireland. 100% local, no cloud. May produce false positives. From a short number or a sender name, a last-chance offer with a discount counts as urgency only alongside a premium-rate number or a lookalike domain; from a contact, never. Also warns when an unknown number says it is a relative with a new number (needs the Contacts permission). It also holds back a verification code you have just received until you confirm sending it. With a French SIM, a received SMS can be reported to 33700 from its ⋮ menu.</string>
+    <string name="settings_smishing_detection_desc">Flags suspicious incoming SMS (shortened URLs, urgency wording, premium-rate numbers, lookalike domains). It covers France, Germany, Italy, Spain, the Netherlands, Brazil, the United Kingdom and Ireland. 100% local, no cloud. May produce false positives. From a short number or a sender name, a last-chance offer with a discount counts as urgency only alongside a premium-rate number or a lookalike domain; from a contact, never. Also warns when an unknown number says it is a relative with a new number (needs the Contacts permission). It also holds back a verification code you have just received until you confirm sending it. And it asks before opening a link from a flagged message, or a link that disguises its address. With a French SIM, a received SMS can be reported to 33700 from its ⋮ menu.</string>
     <string name="smishing_banner_title">⚠️ Possibly fraudulent</string>
     <string name="smishing_banner_subtitle">Tap to see why</string>
     <string name="smishing_dialog_title">Why this warning?</string>
@@ -873,6 +873,15 @@
     <string name="thread_code_repris_body">%1$s just sent you the code %2$s. A code received by SMS proves it is really you: whoever gets it can take over your account (WhatsApp, email, bank) or approve a payment. Never give it to anyone, not even a relative who asks for it by message: their phone may be in someone else\'s hands. A parcel pickup code you entrust to someone close can be sent.</string>
     <string name="thread_code_repris_send">Send anyway</string>
     <string name="notif_reply_refused_code">Not sent: it contains a code you received</string>
+    <!-- 2026-12-01 — garde-fou au toucher d'un lien (ThreadScreen, domain/smishing/LienTouche). -->
+    <string name="lien_titre">Open this link?</string>
+    <string name="lien_destination">It leads to: %1$s</string>
+    <string name="lien_motif_signale">This message looks like a scam. On the page, do not enter any login, code or bank details.</string>
+    <string name="lien_motif_raccourci">It is a shortened link: its real destination stays hidden until it opens.</string>
+    <string name="lien_motif_alphabets">Its name mixes letters from different alphabets, which can imitate a well-known site.</string>
+    <string name="lien_motif_numerique">It leads to a numeric address, not to a site name.</string>
+    <string name="lien_motif_arobase">What comes before “@” in the link does not count: it leads to the name after it.</string>
+    <string name="lien_ouvrir">Open anyway</string>
 
     <!-- 2026-12-01 - signaler un SMS indesirable au 33700 (service des operateurs francais) -->
     <string name="report_33700_action">Report to 33700</string>

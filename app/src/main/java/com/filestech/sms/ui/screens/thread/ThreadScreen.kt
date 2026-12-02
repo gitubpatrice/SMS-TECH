@@ -121,6 +121,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.withResumed
 import com.filestech.sms.R
 import com.filestech.sms.core.ext.splitGraphemeClusters
+import com.filestech.sms.core.ext.stripInvisibleChars
 import com.filestech.sms.core.result.AppError
 import com.filestech.sms.data.voice.VoicePlaybackController
 import com.filestech.sms.domain.model.Message
@@ -289,6 +290,31 @@ fun ThreadScreen(
     // multiply dialog instances across hundreds of bubbles in a busy thread.
     var pickingPhoneNumber by remember { mutableStateOf<String?>(null) }
     val onPhoneClick: (String) -> Unit = { pickingPhoneNumber = it }
+    // 2026-12-01 — garde-fou au toucher d'un lien (`LienTouche`) : le lien qui attend une confirmation, et si son
+    // message est signalé. `remember`, comme `pdfPret` plus bas : la rotation ne recrée pas l'activité
+    // (`configChanges`), et après la mort du processus la fenêtre ne doit pas revenir seule — avant l'écran de
+    // verrouillage, ou par-dessus une conversation du Coffre refermé (relecture du câblage).
+    var lienEnAttente by remember { mutableStateOf<String?>(null) }
+    var lienSignale by remember { mutableStateOf(false) }
+    val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
+    val ouvrirLien: (String) -> Unit = { url ->
+        runCatching { uriHandler.openUri(url) }
+            .onFailure { timber.log.Timber.w(it, "Lien non ouvert : aucun navigateur ?") }
+    }
+    val onUrlClick: (String, Boolean) -> Unit = { url, signale ->
+        // Même réglage que la détection des arnaques : coupée, le lien s'ouvre comme avant.
+        val avis = if (state.smishingDetectionEnabled) {
+            com.filestech.sms.domain.smishing.LienTouche.avis(url, signale)
+        } else {
+            null
+        }
+        if (avis == null) {
+            ouvrirLien(url)
+        } else {
+            lienSignale = signale
+            lienEnAttente = url
+        }
+    }
     // v1.3.11 (F5) — message being forwarded. Non-null = open the picker sheet. The
     // selected destination conversation (or new-recipient flow) consumes the staged
     // payload via [IncomingShareHolder] which the dest [ThreadViewModel] picks up at
@@ -318,6 +344,10 @@ fun ThreadScreen(
             sortie.annuler()
             // 2026-12-01 — une confirmation de signalement au 33700 ne survit pas à la fermeture du Coffre.
             signalement33700Cible = null
+            // 2026-12-01 (relecture du câblage) — ni la confirmation d'un lien touché, ni la fenêtre d'un numéro
+            // touché : elles montreraient l'adresse ou le numéro d'un message du Coffre refermé.
+            lienEnAttente = null
+            pickingPhoneNumber = null
         }
     }
     // 2026-12-01 — ni à l'entrée en session leurre, où rien ne sort de l'application, ni au passage de la conversation
@@ -841,6 +871,7 @@ fun ThreadScreen(
                 // v1.26.1 (audit F2) — bascule sur l'état courant du message.
                 onToggleStar = { msg -> viewModel.toggleMessageStarred(msg.id, !msg.starred) },
                 onPhoneClick = onPhoneClick,
+                onUrlClick = onUrlClick,
                 onShowRecipients = { msg -> viewModel.ouvrirDestinataires(msg) },
                 onSignaler33700 = { msg -> signalement33700Cible = msg },
             )
@@ -1052,6 +1083,30 @@ fun ThreadScreen(
             number = number,
             onDismiss = { pickingPhoneNumber = null },
             onSnack = { msg -> scope.launch { snackbarHost.showSnackbar(msg) } },
+        )
+    }
+
+    // 2026-12-01 — garde-fou au toucher d'un lien : où il mène vraiment, et pourquoi on demande. Annuler a le focus.
+    lienEnAttente?.let { url ->
+        // `avis` est pure : non nulle ici, puisqu'elle ne l'était pas au toucher (rotation comprise).
+        val avis = remember(url, lienSignale) {
+            com.filestech.sms.domain.smishing.LienTouche.avis(url, lienSignale)
+        } ?: return@let
+        // Le nom, sans caractères invisibles ni de sens, isolé de gauche à droite : un historique importé n'est pas
+        // nettoyé à la réception (relecture du câblage), et la phrase ne doit pas pouvoir se retourner.
+        val hote = android.text.BidiFormatter.getInstance()
+            .unicodeWrap(avis.hote.stripInvisibleChars(), android.text.TextDirectionHeuristics.LTR)
+        val lignes = listOf(stringResource(R.string.lien_destination, hote)) +
+            avis.motifs.map { stringResource(texteDuMotif(it)) }
+        DestructiveConfirmDialog(
+            title = stringResource(R.string.lien_titre),
+            message = lignes.joinToString("\n\n"),
+            confirmLabel = stringResource(R.string.lien_ouvrir),
+            onConfirm = {
+                lienEnAttente = null
+                ouvrirLien(url)
+            },
+            onDismiss = { lienEnAttente = null },
         )
     }
 
@@ -1655,6 +1710,15 @@ internal fun ConversationDetailsDialog(
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_close)) }
         },
     )
+}
+
+/** 2026-12-01 — la ligne qui dit pourquoi le garde-fou au toucher d'un lien demande, motif par motif. */
+private fun texteDuMotif(motif: com.filestech.sms.domain.smishing.LienTouche.Motif): Int = when (motif) {
+    com.filestech.sms.domain.smishing.LienTouche.Motif.MESSAGE_SIGNALE -> R.string.lien_motif_signale
+    com.filestech.sms.domain.smishing.LienTouche.Motif.LIEN_RACCOURCI -> R.string.lien_motif_raccourci
+    com.filestech.sms.domain.smishing.LienTouche.Motif.ALPHABETS_MELES -> R.string.lien_motif_alphabets
+    com.filestech.sms.domain.smishing.LienTouche.Motif.ADRESSE_NUMERIQUE -> R.string.lien_motif_numerique
+    com.filestech.sms.domain.smishing.LienTouche.Motif.AROBASE -> R.string.lien_motif_arobase
 }
 
 @Composable
@@ -2324,6 +2388,11 @@ private class ThreadMessageItemActions(
     /** v1.26.1 (audit F2) — bascule « favori » ; le drapeau protège déjà de la purge auto. */
     val onToggleStar: (Message) -> Unit,
     val onPhoneClick: (String) -> Unit,
+    /**
+     * 2026-12-01 — le toucher d'un lien dans un message REÇU, et si ce message porte le bandeau d'arnaque : ouvrir
+     * aussitôt, ou demander d'abord (garde-fou `LienTouche`).
+     */
+    val onUrlClick: (url: String, messageSignale: Boolean) -> Unit,
     /** 2026-11-06 (issue #76) — la liste des destinataires d'un message adressé à plusieurs. */
     val onShowRecipients: (Message) -> Unit,
     /** 2026-12-01 — demander la confirmation du signalement au 33700. */
@@ -2479,6 +2548,12 @@ private fun ThreadMessageItem(
                     // v1.26.1 (audit F2) — « Favori » sur les trois types de bulle.
                     onToggleStar = { actions.onToggleStar(msg) },
                     onPhoneClick = actions.onPhoneClick,
+                    // 2026-12-01 — garde-fou au toucher d'un lien, pour un message reçu seulement.
+                    onUrlClick = if (msg.isIncoming) {
+                        { url -> actions.onUrlClick(url, smishingReasons.isNotEmpty()) }
+                    } else {
+                        null
+                    },
                     onRemoveReaction = { actions.onRemoveReaction(msg) },
                     repliedToPreview = repliedToPreview,
                     senderLabel = senderLabel,
@@ -2505,6 +2580,12 @@ private fun ThreadMessageItem(
                     // v1.26.1 (audit F2) — « Favori » sur les trois types de bulle.
                     onToggleStar = { actions.onToggleStar(msg) },
                     onPhoneClick = actions.onPhoneClick,
+                    // 2026-12-01 — garde-fou au toucher d'un lien, pour un message reçu seulement.
+                    onUrlClick = if (msg.isIncoming) {
+                        { url -> actions.onUrlClick(url, smishingReasons.isNotEmpty()) }
+                    } else {
+                        null
+                    },
                     onRemoveReaction = { actions.onRemoveReaction(msg) },
                     repliedToPreview = repliedToPreview,
                     senderLabel = senderLabel,

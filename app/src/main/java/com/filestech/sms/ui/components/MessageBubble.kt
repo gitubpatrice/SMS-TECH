@@ -73,6 +73,11 @@ fun MessageBubble(
      * surfaces a [PhoneActionsDialog] in response.
      */
     onPhoneClick: (String) -> Unit = {},
+    /**
+     * 2026-12-01 — le toucher d'un lien du corps, cf. `MessageTextWithLinks` ; `null` : il s'ouvre aussitôt. Sans
+     * valeur par défaut : chaque appelant décide (garde-fou au toucher d'un lien).
+     */
+    onUrlClick: ((String) -> Unit)?,
     onRemoveReaction: () -> Unit = {},
     repliedToPreview: ReplyQuotePreview? = null,
     /**
@@ -270,6 +275,7 @@ fun MessageBubble(
                                 style = MaterialTheme.typography.bodyLarge,
                                 color = textColor,
                                 onPhoneClick = onPhoneClick,
+                                onUrlClick = onUrlClick,
                             )
                         }
                     }

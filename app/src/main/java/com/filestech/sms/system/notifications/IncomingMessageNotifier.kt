@@ -120,8 +120,10 @@ class IncomingMessageNotifier @Inject constructor(
 
         // Resolve the contact name so the notification shows "Marie" instead of "+33612345678".
         // Falls back gracefully if READ_CONTACTS is denied or no match exists.
-        val senderName = runCatching { contacts.lookupByPhone(address)?.displayName }.getOrNull()
-            ?.takeIf { it.isNotBlank() } ?: address
+        // 2026-12-01 — le même nom dit aussi si l'expéditeur est un contact, comme dans la conversation (`Expediteur`).
+        val nomDeContact = runCatching { contacts.lookupByPhone(address)?.displayName }.getOrNull()
+            ?.takeIf { it.isNotBlank() }
+        val senderName = nomDeContact ?: address
         // v1.6.1 (audit PERF-11) — on évite `flow.first()` sur chaque SMS entrant (ouverture
         // DataStore + désérialisation, 5-15 ms sous charge, notification retardée d'autant).
         //
@@ -185,6 +187,18 @@ class IncomingMessageNotifier @Inject constructor(
         // montré (la notification affiche alors déjà le code, le bouton ne révèle rien de plus), et à partir
         // d'Android 13 (cf. [copieDuCodeProposee]).
         val code = if (hidePreview || !copieDuCodeProposee()) null else CodeDeVerification.dans(body)
+        // 2026-12-01 (décision de Patrice : « seulement si suspect ») — un SMS signalé, ou dont un lien déguise son
+        // adresse, n'a pas les actions qu'Android génère (puce « Ouvrir le lien », réponses suggérées) : elles
+        // ouvriraient le navigateur sans le garde-fou de la conversation. Même réglage que la détection des arnaques ;
+        // illisible, on la tient pour active.
+        val sansActionsDuSysteme = reglages?.security?.smishingDetectionEnabled != false &&
+            runCatching {
+                com.filestech.sms.domain.smishing.LienTouche.notificationSansActionsDuSysteme(
+                    corps = body,
+                    expediteur = com.filestech.sms.domain.smishing.Expediteur.de(address, nomDeContact != null),
+                    liens = com.filestech.sms.ui.components.ciblesDesLiens(body),
+                )
+            }.getOrDefault(false)
 
         val person = Person.Builder().setName(senderName).setKey(address).build()
         val notificationId = stableNotificationId(messageId)
@@ -244,6 +258,7 @@ class IncomingMessageNotifier @Inject constructor(
             .setAutoCancel(true)
             .setContentIntent(openIntent)
             .setCategory(NotificationCompat.CATEGORY_MESSAGE)
+            .setAllowSystemGeneratedContextualActions(!sansActionsDuSysteme)
             // v1.3.3 bug #6 — Z4 audit fix : on N'utilise PAS `setGroup(...)` (qui peut
             // créer un summary phantome sur OneUI/MIUI et complique le cleanup). À la
             // place, on poste les notifs avec un TAG dérivé du conversationId. Lookup
@@ -462,6 +477,10 @@ class IncomingMessageNotifier @Inject constructor(
                 .clearActions()
                 .setOnlyAlertOnce(true)
                 .setSubText(voulu.sousTexte)
+            // 2026-12-01 — un SMS suspect garde, reposé, le refus des actions générées par Android (cf. la pose).
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                b.setAllowSystemGeneratedContextualActions(sbn.notification.allowSystemGeneratedContextualActions)
+            }
             actions.forEach { b.addAction(it) }
             if (id?.code == null) IdentiteNotif.retirerCode(b.extras)
             runCatching { nm.notify(sbn.tag, sbn.id, b.build()) }

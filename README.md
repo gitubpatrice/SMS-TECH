@@ -37,7 +37,8 @@ Releases: [GitHub Releases](https://github.com/gitubpatrice/SMS-TECH/releases/la
   weighs who sends (a shop's "last chance, -30%" is not a threat), on rules: it can be wrong both ways.
   An unknown number that says "Hi Mum, I've got a new number" gets an advice banner: check by calling the
   person's usual number before sending money or a code. A verification code you have just received does
-  not leave for someone else without your confirmation. With a French SIM (overseas departments
+  not leave for someone else without your confirmation; in a conversation, nor does a link from a flagged
+  message, or one that disguises its address, open without it. With a French SIM (overseas departments
   included), a scam SMS is **reported to 33700** in one gesture, the answers 33700 then asks for ready to
   send.
 - Blocking synchronized with the Phone / Samsung Messages blocklist, blocked conversations in their

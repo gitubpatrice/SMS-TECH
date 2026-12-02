@@ -45,7 +45,7 @@ class NouveauNumeroEcranTest {
     @Test
     fun messageRecuSignale_leBandeauEstSousLaBulle() {
         compose.setContent {
-            MessageBubble(message = message(Message.Direction.INCOMING), showTimestamp = false, nouveauNumero = true)
+            MessageBubble(onUrlClick = null, message = message(Message.Direction.INCOMING), showTimestamp = false, nouveauNumero = true)
         }
         compose.onNodeWithText(texte(R.string.new_number_banner_title)).assertIsDisplayed()
         compose.onNodeWithText(texte(R.string.new_number_banner_subtitle)).assertIsDisplayed()
@@ -54,7 +54,7 @@ class NouveauNumeroEcranTest {
     @Test
     fun messageRecuNonSignale_pasDeBandeau() {
         compose.setContent {
-            MessageBubble(message = message(Message.Direction.INCOMING), showTimestamp = false)
+            MessageBubble(onUrlClick = null, message = message(Message.Direction.INCOMING), showTimestamp = false)
         }
         compose.onNodeWithText(texte(R.string.new_number_banner_title)).assertDoesNotExist()
     }
@@ -62,7 +62,7 @@ class NouveauNumeroEcranTest {
     @Test
     fun messageEnvoye_jamaisDeBandeau() {
         compose.setContent {
-            MessageBubble(message = message(Message.Direction.OUTGOING), showTimestamp = false, nouveauNumero = true)
+            MessageBubble(onUrlClick = null, message = message(Message.Direction.OUTGOING), showTimestamp = false, nouveauNumero = true)
         }
         compose.onNodeWithText(texte(R.string.new_number_banner_title)).assertDoesNotExist()
     }

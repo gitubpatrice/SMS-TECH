@@ -339,7 +339,7 @@
     <string name="appearance_saved">Darstellung aktualisiert</string>
     <!-- v1.11.0 — Sujet 3 anti-smishing -->
     <string name="settings_smishing_detection">Betrugserkennung (offline)</string>
-    <string name="settings_smishing_detection_desc">Markiert verdächtige eingehende SMS (gekürzte Links, Dringlichkeitsformeln, Mehrwertnummern, täuschend ähnliche Domains). Abgedeckt sind Frankreich, Deutschland, Italien, Spanien, die Niederlande, Brasilien, das Vereinigte Königreich und Irland. 100 % lokal, keine Cloud. Fehlalarme sind möglich. Ein „Letzte Chance“-Angebot mit Rabatt von einer Kurznummer oder einem Absendernamen gilt nur zusammen mit einer Mehrwertnummer oder einer täuschend ähnlichen Domain als Dringlichkeit, von einem Kontakt nie. Warnt auch, wenn eine unbekannte Nummer behauptet, eine nahestehende Person mit neuer Nummer zu sein (mit der Berechtigung Kontakte). Hält außerdem einen gerade erhaltenen Bestätigungscode zurück, bis Sie das Senden bestätigen. Mit einer französischen SIM lässt sich eine empfangene SMS über ihr Menü ⋮ an 33700 melden.</string>
+    <string name="settings_smishing_detection_desc">Markiert verdächtige eingehende SMS (gekürzte Links, Dringlichkeitsformeln, Mehrwertnummern, täuschend ähnliche Domains). Abgedeckt sind Frankreich, Deutschland, Italien, Spanien, die Niederlande, Brasilien, das Vereinigte Königreich und Irland. 100 % lokal, keine Cloud. Fehlalarme sind möglich. Ein „Letzte Chance“-Angebot mit Rabatt von einer Kurznummer oder einem Absendernamen gilt nur zusammen mit einer Mehrwertnummer oder einer täuschend ähnlichen Domain als Dringlichkeit, von einem Kontakt nie. Warnt auch, wenn eine unbekannte Nummer behauptet, eine nahestehende Person mit neuer Nummer zu sein (mit der Berechtigung Kontakte). Hält außerdem einen gerade erhaltenen Bestätigungscode zurück, bis Sie das Senden bestätigen. Fragt zudem nach, bevor ein Link aus einer markierten Nachricht oder ein Link, der seine Adresse verschleiert, geöffnet wird. Mit einer französischen SIM lässt sich eine empfangene SMS über ihr Menü ⋮ an 33700 melden.</string>
     <string name="smishing_banner_title">⚠️ Möglicherweise betrügerisch</string>
     <string name="smishing_banner_subtitle">Tippen, um den Grund zu sehen</string>
     <string name="smishing_dialog_title">Warum diese Warnung?</string>
@@ -868,6 +868,15 @@
     <string name="thread_code_repris_body">%1$s hat Ihnen gerade den Code %2$s geschickt. Ein per SMS erhaltener Code beweist, dass Sie es sind: Wer ihn bekommt, kann Ihr Konto übernehmen (WhatsApp, E-Mail, Bank) oder eine Zahlung freigeben. Geben Sie ihn niemandem, auch keinem Angehörigen, der per Nachricht danach fragt: Sein Telefon kann in fremden Händen sein. Einen Abholcode für ein Paket, den Sie einer vertrauten Person anvertrauen, können Sie senden.</string>
     <string name="thread_code_repris_send">Trotzdem senden</string>
     <string name="notif_reply_refused_code">Nicht gesendet: enthält einen erhaltenen Code</string>
+    <!-- 2026-12-01 — garde-fou au toucher d'un lien (ThreadScreen, domain/smishing/LienTouche). -->
+    <string name="lien_titre">Diesen Link öffnen?</string>
+    <string name="lien_destination">Er führt zu: %1$s</string>
+    <string name="lien_motif_signale">Diese Nachricht sieht nach Betrug aus. Geben Sie auf der Seite keine Zugangsdaten, keinen Code und keine Bankdaten ein.</string>
+    <string name="lien_motif_raccourci">Es ist ein Kurzlink: Sein wahres Ziel bleibt bis zum Öffnen verborgen.</string>
+    <string name="lien_motif_alphabets">Sein Name mischt Buchstaben verschiedener Alphabete und kann so eine bekannte Website nachahmen.</string>
+    <string name="lien_motif_numerique">Er führt zu einer numerischen Adresse, nicht zum Namen einer Website.</string>
+    <string name="lien_motif_arobase">Was im Link vor „@“ steht, zählt nicht: Er führt zu dem Namen danach.</string>
+    <string name="lien_ouvrir">Trotzdem öffnen</string>
 
     <!-- 2026-12-01 - signaler un SMS indesirable au 33700 (service des operateurs francais) -->
     <string name="report_33700_action">An 33700 melden</string>
