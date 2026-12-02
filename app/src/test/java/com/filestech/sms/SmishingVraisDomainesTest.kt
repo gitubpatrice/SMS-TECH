@@ -64,7 +64,7 @@ class SmishingVraisDomainesTest {
             "unicreddit.it", "belastingdiennst.nl", "bradezco.com.br", "bradescco.com.br", "nubamk.com.br",
             "royalmall.com", "postofice.co.uk", "chronoposst.fr", "mercadolivfe.com.br", "agenziaentrrate.it",
             "societegenerrale.fr", "iberdrolla.es", "caixabamk.es", "agenciatributarla.es", "seg-soclal.es",
-            // `l` pour `i`, y compris sur un nom court ou un nom trop commun ; `I` majuscule devient `i`.
+            // `l` pour `i`, y compris sur un nom court ou un nom trop commun ; `analyze` met `I` en minuscule.
             "lnps.it", "amell.fr", "paypai.com", "creditagrlcole.fr", "evrl.com", "dvia.co.uk", "cjlb.nl",
             "lmpots.gouv.fr", "dlgid.nl", "eIster.de",
             // La concaténation et le nom exact sur un domaine de tête à bas coût, que la règle ne touche pas.

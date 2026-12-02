@@ -1185,8 +1185,9 @@ object SmishingDetector {
     private const val NOM_COURT = 5
 
     /**
-     * Un label fait de LETTRES SEULES n'est lu comme une faute de frappe sur [nomOfficiel] que si la faute garde le
-     * nom à l'œil.
+     * Un label SANS CHIFFRE (des lettres, et peut-être un tiret) n'est lu comme une faute de frappe sur [nomOfficiel]
+     * que si la faute garde le nom à l'œil. Les deux sont en minuscules, comme tout le texte que lit la règle : un `I`
+     * majuscule y est déjà un `i`.
      *
      * 2026-12-02, audit des faux positifs : sans chiffre, la distance d'édition ne distinguait pas une faute d'un
      * AUTRE MOT. De vrais domaines portaient la marque d'une usurpation : `amelie.fr` (ameli), `enelx.com` et
@@ -1208,7 +1209,14 @@ object SmishingDetector {
      * Ce qui est perdu, et c'est assumé (voir l'en-tête : mieux vaut une arnaque ratée qu'un bandeau sur un vrai
      * SMS) : deux fautes sans chiffre (`papyal`, `colsisimo`), un bord touché (`paypa`, `lapost`, `mypaypal`),
      * une autre lettre sur un nom court (`amelli`). Restent vus les chiffres, la concaténation
-     * ([porteLeNomOfficiel]) et le nom exact sur un domaine de tête à bas coût.
+     * ([porteLeNomOfficiel]) et le nom exact sur un domaine de tête à bas coût. Ce qui peut encore être touché : un
+     * nom propre égal à un nom officiel à `l` pour `i` près (`eister` pour elster, `royalmall` pour royalmail, ce
+     * dernier déjà signalé avant), et une faute intérieure qui est un mot (`correas` pour correos) ; il leur faut un
+     * second indice.
+     *
+     * Les noms officiels de trois lettres restent hors de cette règle : [containsTyposquattedDomain] ne lui passe pas
+     * un label sans chiffre de moins de quatre caractères, et c'est voulu — `lci.fr`, la chaîne d'information, est
+     * `lcl` à `l` pour `i` près.
      */
     fun estUneFauteSansChiffre(label: String, nomOfficiel: String): Boolean {
         val vu = label.replace('l', 'i')
@@ -1216,7 +1224,8 @@ object SmishingDetector {
         return when {
             vu == officiel -> true
             nomOfficiel.length <= NOM_COURT || nomOfficiel in LABELS_TROP_COMMUNS -> false
-            else -> vu.first() == officiel.first() && vu.last() == officiel.last() && levenshteinAtMost(vu, officiel, 1)
+            else -> vu.firstOrNull() == officiel.firstOrNull() && vu.lastOrNull() == officiel.lastOrNull() &&
+                levenshteinAtMost(vu, officiel, 1)
         }
     }
 

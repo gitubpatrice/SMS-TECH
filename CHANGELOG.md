@@ -126,11 +126,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
   imitation. Without a digit, "close" often meant another real name: amelie.fr (ameli), inpi.fr and inpe.br (inps),
   enelx.com (enel), evry.fr (evri), dvsa.gov.uk (dvla), flow.microsoft.com (eflow), unicred.com.br (unicredit),
   Deutsche Post's own deutsche-post.de, and Portuguese or Spanish words near "correos" when a sentence misses its
-  space after a full stop ("correto.Obrigado"). An address without a digit now counts only for one letter changed
-  inside a name of six letters or more, its first and last letters in place ("correros", "colisimo", "paypall"), or
-  for an "l" written for an "i" ("lnps"), which now also catches "lmpots" for impots. Of 328 legitimate addresses
-  and words tried, 59 were flagged and 6 still are. Addresses with a digit ("paypa1", "1mpots") are unchanged; two
-  letters changed without a digit ("papyal") or a first or last letter changed ("paypa") are no longer caught.
+  space after a full stop ("correto.Obrigado"). An address without a digit now counts only for a single typo (a
+  letter added, dropped or changed) inside a name of six letters or more, its first and last letters in place
+  ("correros", "colisimo", "paypall"), or for an "l" written for an "i" ("lnps"), which now also catches "lmpots"
+  for impots. Of 328 legitimate addresses and words tried, 59 were flagged and 6 still are. Addresses with a digit
+  ("paypa1", "1mpots") are unchanged; two typos without a digit ("papyal") or a first or last letter changed
+  ("paypa") are no longer caught.
 - **Real SMS from public services and verification codes shown as scams.** Any number from 3200 to 3699 counted as a
   French premium-rate short number. These four-digit numbers are, per ARCEP decision 2021-0532, general-purpose
   short numbers: ordinary call rate, a service surcharge capped at €0.667 a minute and often none. Public services
