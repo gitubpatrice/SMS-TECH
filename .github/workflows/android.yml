@@ -86,11 +86,15 @@ jobs:
       # `app/detekt-baseline.xml` (1 153 issues) et `app/lint-baseline.xml` (45 erreurs,
       # 202 warnings) : seules les violations NOUVELLES font échouer le build. Ne jamais
       # régénérer une baseline pour faire taire un problème introduit par un changement.
+      # 2026-12-02 — les étapes Gradle bloquantes passent par `gradle-reprise.sh` : un échec venu d'une dépendance
+      # que Maven Central n'a pas servie (téléchargement interrompu, 404 ou 429 passagers) est relancé après 60 s,
+      # deux fois au plus ; toute autre erreur échoue aussitôt. Trois runs rougis ainsi les 1er et 2 décembre 2026,
+      # sans défaut dans le code. Pourquoi le cache n'y suffit pas : en tête du script.
       - name: Detekt
-        run: ./gradlew detekt --no-daemon
+        run: bash .github/scripts/gradle-reprise.sh detekt --no-daemon
 
       - name: Lint
-        run: ./gradlew lintDebug --no-daemon
+        run: bash .github/scripts/gradle-reprise.sh lintDebug --no-daemon
 
       # v1.28.13 — SMS Tech ne détient plus INTERNET : le processus de l'app ne peut ouvrir aucune
       # connexion, le MMS passant par le service MMS d'Android. La promesse est publique
@@ -102,21 +106,21 @@ jobs:
       - name: Permissions (no INTERNET, no unreviewed protected permission)
         run: |
           python3 .github/scripts/permissions-manifeste.py --controle-negatif
-          ./gradlew :app:processReleaseMainManifest --no-daemon
+          bash .github/scripts/gradle-reprise.sh :app:processReleaseMainManifest --no-daemon
           python3 .github/scripts/permissions-manifeste.py
 
       - name: Unit tests
-        run: ./gradlew testDebugUnitTest --no-daemon
+        run: bash .github/scripts/gradle-reprise.sh testDebugUnitTest --no-daemon
 
       # Le filet instrumenté (tests de migration Room sur le chemin SQLCipher réel + preuve du
       # correctif SEC-CRIT de la clé nulle) doit au minimum compiler à chaque push. L'exécution
       # sur émulateur est un job séparé — `connectedAndroidTest` EFFACE les données de l'appareil
       # et ne doit jamais tourner ailleurs que sur un émulateur jetable.
       - name: Compile instrumented tests
-        run: ./gradlew assembleDebugAndroidTest --no-daemon
+        run: bash .github/scripts/gradle-reprise.sh assembleDebugAndroidTest --no-daemon
 
       - name: Assemble debug
-        run: ./gradlew assembleDebug --no-daemon
+        run: bash .github/scripts/gradle-reprise.sh assembleDebug --no-daemon
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v7
@@ -186,7 +190,7 @@ jobs:
           # Si l'image d'emulateur refusait la commande, les tests retomberaient sur leur saut
           # propre : l'echec possible est le retour a l'etat anterieur, pas une CI cassee.
           script: |
-            ./gradlew :app:installDebug --no-daemon
+            bash .github/scripts/gradle-reprise.sh :app:installDebug --no-daemon
             adb shell cmd role add-role-holder android.app.role.SMS com.filestech.sms.debug
             adb shell dumpsys role | grep -A2 "android.app.role.SMS"
             ./gradlew :app:connectedDebugAndroidTest --no-daemon
