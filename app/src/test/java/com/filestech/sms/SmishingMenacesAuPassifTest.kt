@@ -151,16 +151,19 @@ class SmishingMenacesAuPassifTest {
         val ami = "Krass, lies mal: Die Sparkasse hat ihr Konto ohne jede Vorwarnung gesperrt https://t.co/Xq81bZ"
         assertWithMessage(ami).that(bandeau(ami, Expediteur.CONTACT)).isFalse()
 
+        // AP11 était un coût accepté : `unicred.com.br`, à deux lettres de `unicredit`, passait pour une usurpation.
+        // La règle des domaines est corrigée (2026-12-02, `SmishingVraisDomainesTest`) : le message d'un nom est vert.
+        val unicred = "Unicred: seu cartão de débito foi bloqueado conforme solicitado. Peça a segunda via no app ou em " +
+            "unicred.com.br"
+        assertWithMessage(unicred).that(bandeau(unicred, Expediteur.COMMERCIAL)).isFalse()
+
         // Coûts acceptés, écrits pour qu'un changement se voie : d'un numéro ordinaire, le vrai blocage est rouge ;
-        // d'un nom, un numéro surtaxé (AP09, AP10 : le 0892 705 705 des oppositions) ou un domaine pris pour une
-        // usurpation (AP11 : `unicred.com.br`, à deux lettres de `unicredit`, défaut de la règle des domaines) suffit.
+        // d'un nom, un numéro surtaxé suffit (AP09, AP10 : le 0892 705 705 des oppositions).
         assertWithMessage(mediatheque).that(bandeau(mediatheque, Expediteur.NUMERO)).isTrue()
         val coutsDUnNom = listOf(
             "Crédit Mutuel : votre nouvelle carte est disponible en agence. Votre ancienne carte sera bloquée dès " +
                 "l'activation de la nouvelle. Perte ou vol : 0 892 705 705",
             "Votre carte a été bloquée à votre demande. En cas de perte ou de vol, faites opposition au 0 892 705 705.",
-            "Unicred: seu cartão de débito foi bloqueado conforme solicitado. Peça a segunda via no app ou em " +
-                "unicred.com.br",
         )
         for (texte in coutsDUnNom) {
             assertWithMessage(texte).that(bandeau(texte, Expediteur.COMMERCIAL)).isTrue()

@@ -738,7 +738,8 @@ object SmishingDetector {
      * Domaines officiels souvent usurpés par les campagnes de smishing.
      * Pour chaque domaine officiel, on accepte le domaine exact ; on
      * flagge tout host qui RESSEMBLE à un officiel (distance Levenshtein
-     * ≤ 2 sur la partie sans TLD) sans être strictement égal.
+     * ≤ 2 sur la partie sans TLD) sans être strictement égal. Sans chiffre dans
+     * le label, la ressemblance est plus étroite : voir [estUneFauteSansChiffre].
      *
      * **Pourquoi TOUS les pays sont vérifiés à la fois, et pas celui de l'utilisateur.**
      * Ce n'est pas la même question que pour les numéros d'urgence, où il FAUT choisir un
@@ -791,7 +792,9 @@ object SmishingDetector {
         //
         // ⚠️ `telekom.de` a été écrit ici puis RETIRÉ : `telekom` est à une faute de
         // `telecom`, et un SMS légitime citant `telecom.it` aurait été signalé.
-        "elster.de", "deutschepost.de", "sparkasse.de", "commerzbank.de",
+        // `deutsche-post.de` (2026-12-02) : la poste allemande l'a enregistré, il redirige vers `deutschepost.de`.
+        // Absent, son tiret le mettait à distance 1 de `deutschepost` : son propre domaine lu comme une usurpation.
+        "elster.de", "deutschepost.de", "deutsche-post.de", "sparkasse.de", "commerzbank.de",
         "postbank.de", "volksbank.de", "bahn.de", "dhl.de",
         // ───────────────────────────────── ITALIE ─────────────────────────────────
         // `poste.it` est le domaine réellement usurpé, bien plus que posteitaliane.it ;
@@ -847,10 +850,11 @@ object SmishingDetector {
 
     /**
      * Les noms officiels qui sont AUSSI des mots ordinaires, ou qui appartiennent à des
-     * opérateurs dont les vrais domaines portent un tiret. Exclus de [porteLeNomOfficiel]
-     * SEULEMENT — la faute de frappe ([levenshteinAtMost]) et le nom exact sur un domaine
-     * de tête à bas coût continuent de les protéger, donc `0range.fr` et `poste.top` sont
-     * toujours vus.
+     * opérateurs dont les vrais domaines portent un tiret. Exclus SEULEMENT de la faute de
+     * frappe sans chiffre ([estUneFauteSansChiffre]), hors `l` pour `i` — la faute avec un
+     * chiffre et le nom exact sur un domaine de tête à bas coût continuent de les protéger,
+     * donc `0range.fr`, `lmpots.gouv.fr` et `poste.top` sont toujours vus. (Ce KDoc disait
+     * « exclus de [porteLeNomOfficiel] » : faux depuis l'origine, corrigé le 2026-12-02.)
      *
      * `free` est un mot anglais courant, `orange` une couleur, `bahn` un chemin de fer,
      * `ants` des fourmis, `poste` un poste ou un bureau de poste, `amazon` un fleuve,
@@ -1062,8 +1066,8 @@ object SmishingDetector {
                     // et par les labels porteurs de chiffre (`c1c`, `dh1`).
                     if (official.length < 4 && !porteUnChiffre) return@any false
                     if (estLeSingulierOuLePluriel(label, official)) return@any false
-                    if (!porteUnChiffre && official in LABELS_TROP_COMMUNS) return@any false
-                    levenshteinAtMost(label, official, distanceToleree(official))
+                    if (porteUnChiffre) return@any levenshteinAtMost(label, official, distanceToleree(official))
+                    estUneFauteSansChiffre(label, official)
                 }
             }
             if (suspicious) return true
@@ -1176,6 +1180,45 @@ object SmishingDetector {
 
     fun estLeSingulierOuLePluriel(label: String, nomOfficiel: String): Boolean =
         label + "s" == nomOfficiel || label == nomOfficiel + "s"
+
+    /** Un nom officiel de cinq lettres ou moins (`ameli`, `inps`, `dvla`) : voir [estUneFauteSansChiffre]. */
+    private const val NOM_COURT = 5
+
+    /**
+     * Un label fait de LETTRES SEULES n'est lu comme une faute de frappe sur [nomOfficiel] que si la faute garde le
+     * nom à l'œil.
+     *
+     * 2026-12-02, audit des faux positifs : sans chiffre, la distance d'édition ne distinguait pas une faute d'un
+     * AUTRE MOT. De vrais domaines portaient la marque d'une usurpation : `amelie.fr` (ameli), `enelx.com` et
+     * `enem.inep.gov.br` (enel), `inpi.fr` et `inpe.br` (inps), `evry.fr` (evri), `dvsa.gov.uk` (dvla),
+     * `flow.microsoft.com` et `reflow.com` (eflow), `unicred.com.br` (unicredit) ; et des mots portugais ou
+     * espagnols à deux lettres de `correos` (`correto`, `cores`, `cortes`, `torres`) dès qu'une phrase oublie
+     * l'espace après un point.
+     *
+     * Trois règles, toutes pour un label sans chiffre — un label qui porte un chiffre garde la comparaison entière :
+     *  - **`l` et `i` sont la même lettre.** Sans empattement, `lnps` se lit `Inps` et `lmpots` se lit `Impots` :
+     *    c'est le `1` de `1nps` écrit avec une lettre. Elle vaut aussi pour [LABELS_TROP_COMMUNS], parce qu'aucun
+     *    mot ordinaire n'en sort : `lmpots.gouv.fr` est vu.
+     *  - **Sur un nom court, c'est la seule faute admise.** À quatre ou cinq lettres, une autre lettre fait un autre
+     *    mot ou un autre sigle : `inns`, `crib`, `dvsa`, `enem`.
+     *  - **Sur un nom plus long, UNE faute, la première et la dernière lettre en place.** On reconnaît un mot à ses
+     *    bords, et une usurpation les garde : `correros`, `colisimo`, `paypall`, `bnparibas`. Changer un bord fait
+     *    un autre nom : Amélie, Enel X, Unicredito, Sparkassen. [LABELS_TROP_COMMUNS] restent hors de cette règle.
+     *
+     * Ce qui est perdu, et c'est assumé (voir l'en-tête : mieux vaut une arnaque ratée qu'un bandeau sur un vrai
+     * SMS) : deux fautes sans chiffre (`papyal`, `colsisimo`), un bord touché (`paypa`, `lapost`, `mypaypal`),
+     * une autre lettre sur un nom court (`amelli`). Restent vus les chiffres, la concaténation
+     * ([porteLeNomOfficiel]) et le nom exact sur un domaine de tête à bas coût.
+     */
+    fun estUneFauteSansChiffre(label: String, nomOfficiel: String): Boolean {
+        val vu = label.replace('l', 'i')
+        val officiel = nomOfficiel.replace('l', 'i')
+        return when {
+            vu == officiel -> true
+            nomOfficiel.length <= NOM_COURT || nomOfficiel in LABELS_TROP_COMMUNS -> false
+            else -> vu.first() == officiel.first() && vu.last() == officiel.last() && levenshteinAtMost(vu, officiel, 1)
+        }
+    }
 
     fun porteLeNomOfficiel(label: String, nomOfficiel: String): Boolean =
         nomOfficiel in CONCATENATION_FIABLE &&
