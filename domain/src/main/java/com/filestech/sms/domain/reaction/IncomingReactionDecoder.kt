@@ -64,6 +64,18 @@ object IncomingReactionDecoder {
          * `false` pour [Kind.EmojiOnly] (pas de preview).
          */
         val wasTruncated: Boolean = false,
+        /**
+         * `true` pour `Reacted <emoji> to an image` / `Loved an attachment`… : la réaction vise
+         * une pièce jointe, le caller la pose sur le dernier message sortant AVEC pièce jointe,
+         * et non sur le dernier message tout court. `a movie` et `an audio message` aussi.
+         */
+        val toAttachment: Boolean = false,
+        /**
+         * Avec [toAttachment] : `true` pour `… an image`, `false` pour `… an attachment`, `… a movie`
+         * et `… an audio message`. Le caller vise alors un message dont les pièces jointes sont des
+         * images fixes, ou non (cf. [isTapbackImage]).
+         */
+        val toImage: Boolean = false,
     ) {
         enum class Kind { Tapback, EmojiOnly }
     }
@@ -90,10 +102,14 @@ object IncomingReactionDecoder {
     private const val EMOJI_ONLY_MAX_UNITS: Int = 16
 
     /**
-     * v1.5.1 — defensive cap on decoder input length. A Tapback always fits in a single
-     * UCS-2 SMS segment (70 chars) ; even with the longest preview SMS Tech emits, the
-     * body stays under 100 chars. We accept up to [MAX_DECODE_INPUT_LENGTH] to be lenient
-     * with multi-cluster emojis but reject anything longer outright. This neutralises a
+     * v1.5.1 — defensive cap on decoder input length. iPhones used to cut a Tapback's quote
+     * at 50 chars + `…` so it fit in a single UCS-2 SMS segment (70 chars). Since iOS 26
+     * (Sept 2025), iPhones and Google Messages quote the whole message over SMS, across
+     * several segments. In one inspected Messages history (`chat.db`, a single user, so a
+     * limited sample), the longest SMS Tapback an iPhone recognised was 299 chars (5 SMS);
+     * Tapbacks over 400 chars only went over RCS or iMessage, never SMS. So 400 still covers
+     * every SMS Tapback observed, and SMS Tech never sends one longer. We accept up to
+     * [MAX_DECODE_INPUT_LENGTH] and reject anything longer outright. This neutralises a
      * theoretical ReDoS on [TAPBACK_WITH_PREVIEW_REGEX] : an attacker sending a multi-part
      * SMS like `Reacted ❤️ to «aaaa…` (no closing guillemet, 3000 chars) would otherwise
      * force the regex engine into catastrophic backtracking on the non-greedy quantifier.
@@ -106,7 +122,13 @@ object IncomingReactionDecoder {
      */
     fun decode(body: String): DecodedReaction? {
         if (body.length > MAX_DECODE_INPUT_LENGTH) return null
-        val trimmed = body.trim()
+        // iOS sépare parfois les mots par une espace insécable, que `\s` ne reconnaît pas : les
+        // motifs lisent [trimmed], où elles sont des espaces. La citation, elle, est prise dans
+        // [brut] aux mêmes positions (remplacement caractère pour caractère) : elle reste telle
+        // qu'envoyée, et la comparaison au message stocké (`forQuoteMatch`, LIKE SQL) la voit
+        // avec les mêmes caractères que lui.
+        val brut = body.trim()
+        val trimmed = body.replace('\u00A0', ' ').replace('\u202F', ' ').trim()
         if (trimmed.isEmpty()) return null
 
         // v1.8.1 — French readable WITH sender name prefix :
@@ -118,7 +140,7 @@ object IncomingReactionDecoder {
         // "Réagi par X à votre message" as if it started with a name.
         READABLE_FR_NAMED_WITH_PREVIEW_REGEX.matchEntire(trimmed)?.let { m ->
             val emoji = m.groupValues[2].trim()
-            val rawPreview = m.groupValues[3]
+            val rawPreview = m.citation(3, brut)
             val wasTruncated = rawPreview.trimEnd().endsWith(TRUNCATION_MARKER)
             val preview = rawPreview.removeSuffix(TRUNCATION_MARKER).trim()
             if (emoji.isEmpty() || preview.isEmpty()) return null
@@ -146,7 +168,7 @@ object IncomingReactionDecoder {
         // `Réagi par <emoji> à votre message : «<preview>»`.
         READABLE_FR_WITH_PREVIEW_REGEX.matchEntire(trimmed)?.let { m ->
             val emoji = m.groupValues[1].trim()
-            val rawPreview = m.groupValues[2]
+            val rawPreview = m.citation(2, brut)
             val wasTruncated = rawPreview.trimEnd().endsWith(TRUNCATION_MARKER)
             val preview = rawPreview.removeSuffix(TRUNCATION_MARKER).trim()
             if (emoji.isEmpty() || preview.isEmpty()) return null
@@ -183,7 +205,7 @@ object IncomingReactionDecoder {
         if (trimmed.contains('»') || trimmed.lastIndexOf('"') > 0) {
             EMOJI_WITH_QUOTE_REGEX.matchEntire(trimmed)?.let { m ->
                 val emoji = m.groupValues[1]
-                val rawPreview = m.groupValues[2]
+                val rawPreview = m.citation(2, brut)
                 if (emoji.isEmpty() || emoji.none { isLikelyEmojiChar(it) }) return@let
                 val wasTruncated = rawPreview.trimEnd().endsWith(TRUNCATION_MARKER)
                 val preview = rawPreview.removeSuffix(TRUNCATION_MARKER).trim()
@@ -202,7 +224,7 @@ object IncomingReactionDecoder {
         // so v1.8.1+ messages match the new (preferred) format first.
         READABLE_FR_LEGACY_WITH_PREVIEW_REGEX.matchEntire(trimmed)?.let { m ->
             val emoji = m.groupValues[1].trim()
-            val rawPreview = m.groupValues[2]
+            val rawPreview = m.citation(2, brut)
             val wasTruncated = rawPreview.trimEnd().endsWith(TRUNCATION_MARKER)
             val preview = rawPreview.removeSuffix(TRUNCATION_MARKER).trim()
             if (emoji.isEmpty() || preview.isEmpty()) return null
@@ -223,11 +245,43 @@ object IncomingReactionDecoder {
             )
         }
 
+        // Apple, reaction to an attachment : `Reacted 😬 to an image` / `Loved an attachment`,
+        // `… a movie`, `… an audio message` (the last two are read like `an attachment`).
+        // No preview : the caller binds it to the most recent outgoing message with an
+        // attachment, or stores the SMS as text when there is none ("Liked an image" typed
+        // by hand in a conversation without attachments stays a message).
+        APPLE_ATTACHMENT_REGEX.matchEntire(trimmed)?.let { m ->
+            val emoji = m.groupValues[1].ifEmpty { APPLE_VERB_EMOJI.getValue(m.groupValues[2]) }
+            if (emoji.all { it.code < 128 }) return null
+            return DecodedReaction(
+                emoji = emoji,
+                previewPrefix = null,
+                kind = DecodedReaction.Kind.Tapback,
+                toAttachment = true,
+                toImage = m.groupValues[3] == "image",
+            )
+        }
+
+        // Apple, the six classic Tapbacks : `Loved “<message>”`, `Laughed at “<message>”`…
+        APPLE_CLASSIC_REGEX.matchEntire(trimmed)?.let { m ->
+            val emoji = APPLE_VERB_EMOJI.getValue(m.groupValues[1])
+            val rawPreview = m.citation(2, brut)
+            val wasTruncated = rawPreview.trimEnd().endsWith(TRUNCATION_MARKER)
+            val preview = rawPreview.removeSuffix(TRUNCATION_MARKER).trim()
+            if (preview.isEmpty()) return null
+            return DecodedReaction(
+                emoji = emoji,
+                previewPrefix = preview,
+                kind = DecodedReaction.Kind.Tapback,
+                wasTruncated = wasTruncated,
+            )
+        }
+
         // Tapback with preview : `Reacted <emoji> to «<preview>»`. The `«` and `»` are
         // the Unicode guillemets that SMS Tech emits (forces UCS-2 single-segment).
         TAPBACK_WITH_PREVIEW_REGEX.matchEntire(trimmed)?.let { m ->
             val emoji = m.groupValues[1].trim()
-            val rawPreview = m.groupValues[2]
+            val rawPreview = m.citation(2, brut)
             // v1.6.2 — capture si l'encoder a tronqué (marker `…` en queue). Le caller
             // utilise ce flag pour choisir entre match exact et match préfixe.
             val wasTruncated = rawPreview.trimEnd().endsWith(TRUNCATION_MARKER)
@@ -240,6 +294,9 @@ object IncomingReactionDecoder {
                 wasTruncated = wasTruncated,
             )
         }
+
+        // Google Messages (or Samsung) : `👍 to “<message>”`.
+        decodeEmojiToQuote(trimmed, brut)?.let { return it }
 
         // Tapback without preview : `Reacted <emoji>` (original message had no text body,
         // e.g. voice MMS / image-only). Caller matches the most recent outgoing message
@@ -277,6 +334,35 @@ object IncomingReactionDecoder {
     }
 
     /**
+     * Le groupe [index] lu dans [brut] plutôt que dans le texte normalisé : la citation telle
+     * qu'envoyée, espaces insécables comprises. Même longueur des deux côtés, donc mêmes positions.
+     */
+    private fun MatchResult.citation(index: Int, brut: String): String =
+        groups[index]?.range?.let { brut.substring(it) }.orEmpty()
+
+    /**
+     * Google Messages (or Samsung) : `👍 to “<message>”`, the whole message quoted, new lines
+     * included. Same emoji guard as the compact `<emoji> «…»` form, so a sentence like
+     * `Talk to “Bob”` is never read as a reaction ; and the caller still requires a sent
+     * message matching the quote, or the SMS stays text. Fast path : skip the regex unless the
+     * body ends with a closing quote.
+     */
+    private fun decodeEmojiToQuote(trimmed: String, brut: String): DecodedReaction? {
+        if (trimmed.last() !in CLOSING_QUOTES) return null
+        val m = EMOJI_TO_QUOTE_REGEX.matchEntire(trimmed) ?: return null
+        val emoji = m.groupValues[1]
+        val rawPreview = m.citation(2, brut)
+        val preview = rawPreview.removeSuffix(TRUNCATION_MARKER).trim()
+        if (emoji.none { isLikelyEmojiChar(it) } || preview.isEmpty()) return null
+        return DecodedReaction(
+            emoji = emoji,
+            previewPrefix = preview,
+            kind = DecodedReaction.Kind.Tapback,
+            wasTruncated = rawPreview.trimEnd().endsWith(TRUNCATION_MARKER),
+        )
+    }
+
+    /**
      * Pure-emoji heuristic — no third-party emoji regex dep. Accepted iff :
      *   - non-empty, no whitespace anywhere (a sentence with an emoji is rejected),
      *   - length ≤ [EMOJI_ONLY_MAX_UNITS] UTF-16 units (≈ 2 ZWJ clusters max),
@@ -307,9 +393,51 @@ object IncomingReactionDecoder {
      * should still survive.
      */
     private val TAPBACK_WITH_PREVIEW_REGEX = Regex(
-        """^Reacted\s+(.+?)\s+to\s+[«"](.+?)[»"]$""",
+        """^Reacted\s+(.+?)\s+to\s+[«"“](.+?)[»"”]$""",
         RegexOption.DOT_MATCHES_ALL,
     )
+
+    /** Apple's six classic Tapback verbs, and the emoji each stands for. */
+    private val APPLE_VERB_EMOJI: Map<String, String> = mapOf(
+        "Loved" to "❤️",
+        "Liked" to "👍",
+        "Disliked" to "👎",
+        "Laughed at" to "😂",
+        "Emphasized" to "‼️",
+        "Questioned" to "❓",
+    )
+
+    /**
+     * `Loved “<message>”` — what iOS sends over SMS for a classic Tapback. Seen in a real
+     * Messages history (`chat.db`) for all six verbs, always with curly quotes.
+     */
+    private val APPLE_CLASSIC_REGEX = Regex(
+        """^(Loved|Liked|Disliked|Laughed at|Emphasized|Questioned)\s+[“"«](.+?)[”"»]$""",
+        RegexOption.DOT_MATCHES_ALL,
+    )
+
+    /**
+     * `Reacted <emoji> to an image` / `Loved an attachment` — iOS reacting to a picture or a file.
+     * A real Messages history (`chat.db`) shows `an image`, `a movie` and `an audio message`,
+     * the last two over SMS too ; `an attachment` was never seen there but is kept.
+     */
+    private val APPLE_ATTACHMENT_REGEX = Regex(
+        """^(?:Reacted\s+(\S+)\s+to|(Loved|Liked|Disliked|Laughed at|Emphasized|Questioned))\s+""" +
+            """(?:an\s+(image|attachment)|a\s+movie|an\s+audio\s+message)$""",
+    )
+
+    /**
+     * `👍 to “<message>”` — what Google Messages (or Samsung) sends for a reaction over SMS. In a
+     * real Messages history (`chat.db`) the emoji arrives wrapped in U+200B (`​👍​ to “…”`) ; the
+     * receiver's `stripInvisibleChars` removes it before decoding.
+     */
+    private val EMOJI_TO_QUOTE_REGEX = Regex(
+        """^(\S+)\s+to\s+[“"«](.+?)[”"»]$""",
+        RegexOption.DOT_MATCHES_ALL,
+    )
+
+    /** Closing quotes accepted by the quoted forms, for the [EMOJI_TO_QUOTE_REGEX] fast path. */
+    private const val CLOSING_QUOTES: String = "”\"»"
 
     /**
      * Matches `Reacted <emoji>` with no trailing `to «…»` segment. The capture group

@@ -789,4 +789,41 @@ class MigrationTest {
             assertThat(c.getString(0)).isEqualTo("+33600000002;+33600000003")
         }
     }
+
+    /** 2026-12-02 — la réaction de l'auteur arrive nulle ; `reaction_emoji` reste tel quel. */
+    @Test
+    fun migrate15To16_ajouteLaReactionDeLAuteur_nulleSurLExistant() {
+        helper.createDatabase(TEST_DB, 15).use { db ->
+            db.execSQL(
+                """
+                INSERT INTO conversations
+                    (id, thread_id, addresses_csv, display_name, last_message_at,
+                     last_message_preview, unread_count, pinned, archived, muted, in_vault)
+                VALUES (1, 7, '+33600000001', 'Alice', 1700000000000, 'a', 0, 0, 0, 0, 0)
+                """.trimIndent(),
+            )
+            db.execSQL(
+                """
+                INSERT INTO messages
+                    (id, conversation_id, telephony_uri, address, body, type, direction, date,
+                     date_sent, read, starred, status, attachments_count, reaction_emoji)
+                VALUES (1, 1, NULL, '+33600000001', 'salut', 0, 0, 1700000000000, NULL, 1, 0, 4, 0, '❤️')
+                """.trimIndent(),
+            )
+        }
+
+        val db = helper.runMigrationsAndValidate(TEST_DB, 16, true, Migrations.MIGRATION_15_16)
+
+        db.query("SELECT reaction_emoji, author_reaction_emoji FROM messages WHERE id = 1").use { c ->
+            assertThat(c.moveToFirst()).isTrue()
+            assertThat(c.getString(0)).isEqualTo("❤️")
+            assertThat(c.isNull(1)).isTrue()
+        }
+        // Contrôle positif : la colonne s'écrit et se relit.
+        db.execSQL("UPDATE messages SET author_reaction_emoji = '👍' WHERE id = 1")
+        db.query("SELECT author_reaction_emoji FROM messages WHERE id = 1").use { c ->
+            assertThat(c.moveToFirst()).isTrue()
+            assertThat(c.getString(0)).isEqualTo("👍")
+        }
+    }
 }
