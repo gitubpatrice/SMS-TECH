@@ -1,5 +1,6 @@
 package com.filestech.sms
 
+import com.filestech.sms.domain.smishing.Expediteur
 import com.filestech.sms.domain.smishing.SmishingDetector
 import com.filestech.sms.domain.smishing.SmishingReason
 import com.google.common.truth.Truth.assertWithMessage
@@ -80,5 +81,70 @@ class SmishingMenacesAuPassifTest {
             assertWithMessage(texte).that(verdict.reasons).doesNotContain(SmishingReason.UrgencyKeyword)
             assertWithMessage(texte).that(verdict.shouldWarn).isFalse()
         }
+    }
+
+    // ──────────────── Audit adverse du 2026-12-02 (regles-faux-positifs-auditor) ────────────────
+
+    @Test fun `ni verbe ni article avant le sujet, et toutes les negations`() {
+        val legitimes = listOf(
+            // `wordt` avant le sujet : le second `pas` (« seulement ») passait pour le sujet (AP14, AP15).
+            "Let op: uw betaalpas wordt pas geblokkeerd na drie foute pincodes. Meer weten? https://bit.ly/pinpas-tips",
+            "Let op: je account wordt pas geblokkeerd na vijf foute pogingen. Tips: https://bit.ly/inlog-tips",
+            // `jamais` portugais, `niemals` allemand, `cannot` anglais (AP16, AP17).
+            "Lembrete: seu cartão jamais será bloqueado por SMS. Saiba mais: https://bit.ly/golpe-sms",
+            "Sparkasse-Hinweis: Ihre Karte wird niemals per SMS gesperrt. Infos: https://bit.ly/spk-sicher",
+            "Reminder: your account cannot be locked by a text message. Tips: https://bit.ly/scam-tips",
+            // `ihr` = « vous », suivi d'un article (AP18).
+            "Liebe Eltern, habt ihr die Mensakarte eures Kindes gesperrt, meldet euch bitte im Sekretariat. " +
+                "Infos: https://bit.ly/gs-mensa",
+            // « gelée » est un nom ; « gelé » ne vaut que pour un compte ou une carte (AP22).
+            "Les Ruchers du Morvan : votre colis de gelée royale fraîche est parti ! Suivi : https://bit.ly/3Rk9fQz",
+        )
+        for (texte in legitimes) {
+            assertWithMessage(texte).that(SmishingDetector.analyze(texte).shouldWarn).isFalse()
+        }
+    }
+
+    @Test fun `une menace en phrase pese selon l expediteur, comme une promotion`() {
+        // De vrais blocages qu'aucune forme ne sépare d'une arnaque (AP04-AP08, AP12, AP13, AP20, AP23), et des
+        // préventions qui citent l'arnaque (AP01-AP03) : d'un nom d'expéditeur, le lien raccourci ne suffit plus.
+        val dUnNom = listOf(
+            "Médiathèques de Montreuil : 3 documents sont en retard. Votre carte est suspendue jusqu'à leur retour. " +
+                "Prolongez-les : https://bit.ly/mediatheques-montreuil",
+            "Library notice: your library card is blocked due to overdue items. Renew online: https://bit.ly/lib-renew",
+            "Ville de Pessac – Portail Famille : le solde est négatif. Votre compte sera bloqué pour les réservations " +
+                "cantine. Rechargez : https://bit.ly/pessac-famille",
+            "Renner: seu cartão Renner está bloqueado por atraso. Pague a fatura via Pix e libere na hora: " +
+                "https://bit.ly/renner-fatura",
+            "Claro: Tu paquete de datos ha sido suspendido por falta de saldo. Recarga aquí: https://bit.ly/claro-recarga",
+            "Stadtbibliothek Köln: Ihr Benutzerkonto wurde wegen überfälliger Medien gesperrt. Jetzt verlängern: " +
+                "https://bit.ly/stbib-koeln",
+            "SNAI: il tuo conto gioco è sospeso in attesa del documento d'identità. Caricalo qui: " +
+                "https://bit.ly/snai-documenti",
+            "PureGym: your membership card has been suspended as your last payment failed. Update payment: " +
+                "https://bit.ly/pg-pay",
+            "Mairie de Vannes – Prévention : un SMS disant que votre compte Ameli est suspendu est une arnaque. Infos : " +
+                "https://bit.ly/vannes-arnaques",
+        )
+        for (texte in dUnNom) {
+            assertWithMessage(texte).that(SmishingDetector.analyze(texte, expediteur = Expediteur.COMMERCIAL).shouldWarn)
+                .isFalse()
+        }
+        val arnaque = "Votre compte a été suspendu, régularisez : https://bit.ly/3xYz"
+        // D'un numéro ordinaire ou d'un inconnu : la menace compte. D'un contact : jamais.
+        assertWithMessage("numéro").that(SmishingDetector.analyze(arnaque, expediteur = Expediteur.NUMERO).shouldWarn)
+            .isTrue()
+        assertWithMessage("inconnu").that(SmishingDetector.analyze(arnaque).shouldWarn).isTrue()
+        assertWithMessage("contact").that(SmishingDetector.analyze(arnaque, expediteur = Expediteur.CONTACT).shouldWarn)
+            .isFalse()
+        // D'un nom, avec un numéro surtaxé : elle compte. Coût accepté, AP10 (une opposition et le 0892 705 705).
+        val avecSurtaxe = "Votre carte a été bloquée à votre demande. En cas de perte ou de vol, faites opposition au " +
+            "0 892 705 705."
+        assertWithMessage(avecSurtaxe)
+            .that(SmishingDetector.analyze(avecSurtaxe, expediteur = Expediteur.COMMERCIAL).shouldWarn).isTrue()
+        // La forme collée, elle, compte toujours, même d'un nom (décision du 2026-12-01).
+        val collee = "Votre compte bloqué, régularisez : https://bit.ly/3xYz"
+        assertWithMessage(collee).that(SmishingDetector.analyze(collee, expediteur = Expediteur.COMMERCIAL).shouldWarn)
+            .isTrue()
     }
 }

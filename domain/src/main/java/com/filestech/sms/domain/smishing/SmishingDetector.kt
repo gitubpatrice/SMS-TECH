@@ -91,8 +91,9 @@ object SmishingDetector {
 
     /**
      * @param expediteur qui envoie le message (2026-12-01, décision de Patrice) : il ne décide QUE si une PROMOTION
-     *   (une [DERNIERES_CHANCES] avec [MARQUEURS_DE_REMISE], ou un [MOTS_DE_PROMOTION]) compte comme urgence, cf.
-     *   [urgenceCompte]. [Expediteur.INCONNU] par défaut : le comportement d'avant, sans rien perdre.
+     *   (une [DERNIERES_CHANCES] avec [MARQUEURS_DE_REMISE], ou un [MOTS_DE_PROMOTION]) ou, depuis le 2026-12-02, une
+     *   menace écrite en phrase ([MENACES_AU_PASSIF]) compte comme urgence, cf. [urgenceCompte].
+     *   [Expediteur.INCONNU] par défaut : le comportement d'avant, sans rien perdre.
      */
     fun analyze(
         body: String,
@@ -375,34 +376,57 @@ object SmishingDetector {
      * gesperrt », « Su cuenta ha sido bloqueada », « Your card has been blocked ». Mesuré le jour même : 40 formes de
      * ce genre, dans les sept langues, passaient toutes avec un lien raccourci.
      *
-     * Les mêmes paires sujet / participe que la liste (plus l'anglais), et trois exigences :
+     * Les mêmes paires sujet / participe que la liste (plus l'anglais), et ces exigences :
      *  - un possessif de la DEUXIÈME personne devant le sujet, à deux mots près (« your bank account ») : « Mon compte
      *    est bloqué, tu peux m'aider ? » n'est pas une menace ;
+     *  - ni verbe ni article entre le possessif et le sujet : dans « uw betaalpas wordt pas geblokkeerd na drie foute
+     *    pincodes » (seulement après trois codes faux), le second `pas` passait sinon pour le sujet, et dans « habt ihr
+     *    die Mensakarte eures Kindes gesperrt », `ihr` veut dire « vous » ;
      *  - au plus quatre mots entre le sujet et le participe, sans ponctuation : la phrase suivante ne compte pas ;
-     *  - aucune négation parmi eux ni parmi les mots avant le sujet (« n'est pas », « nicht », « non », « no », « não »,
-     *    « niet », « not », « isn't »), ni le `pas` néerlandais, qui veut dire « seulement » : dans « uw pas wordt pas
-     *    geblokkeerd na drie foute pincodes », le second `pas` passait sinon pour le sujet.
-     * « débloqué », « entsperrt », « desbloqueada », « unblocked » ne sont pas le participe : il est à frontière gauche.
+     *  - aucune négation parmi eux ni avant le sujet (« n'est pas », « nicht », « niemals », « non », « no », « jamás »,
+     *    « não », « jamais », « niet », « not », « isn't », « cannot »), ni le `pas` néerlandais (« seulement »).
+     * « débloqué », « entsperrt », « desbloqueada », « unblocked » ne sont pas le participe : il suit un séparateur.
+     * « gelé » ne vaut que pour un compte ou une carte : « votre colis de gelée royale ».
+     *
+     * **Elle pèse selon l'expéditeur, comme une promotion** ([urgenceCompte]). L'audit adverse du jour même a construit 24
+     * SMS légitimes qu'elle rendait rouges avec un vrai second indice, dont douze vrais blocages qu'aucune forme ne
+     * sépare d'une arnaque : la carte de la médiathèque, le compte de la cantine, la carte d'un magasin, le forfait
+     * d'un opérateur, la salle de sport, un renouvellement de carte avec un `0892`. Ils viennent d'un nom d'expéditeur
+     * ou d'un numéro court ; l'arnaque, d'un numéro ordinaire. Rien n'est perdu par rapport à avant : ces phrases
+     * n'étaient pas vues du tout. Les formes collées de [URGENCY_KEYWORDS] comptent toujours, elles.
      */
-    private val MENACES_AU_PASSIF: List<Regex> = listOf(
-        // possessifs | sujets | participes | négations
-        listOf("votre|ton|ta", "compte|carte|colis", "bloqu[ée]e?s?|suspendue?s?|gel[ée]e?s?", "n|ne|pas|plus|jamais"),
-        listOf("ihr|ihre|dein|deine", "\\p{L}*(?:konto|karte)", "gesperrt", "nicht|kein|keine|nie"),
-        listOf("suo|sua|tuo|tua", "conto|carta|pacco", "bloccat[oa]|sospes[oa]", "non|mai"),
-        listOf("su|tu", "cuenta|tarjeta|paquete", "bloquead[oa]|suspendid[oa]|retenid[oa]", "no|nunca|ya"),
+    private val MENACES_AU_PASSIF: List<Regex> = run {
+        val nonFr = "n|ne|pas|plus|jamais"
         listOf(
-            "sua|seu|tua|teu", "conta|cart[ãa]o|encomenda|cpf|benef[íi]cio",
-            "bloquead[oa]|suspens[oa]|retid[oa]|taxad[oa]", "n[ãa]o|nunca",
-        ),
-        listOf("uw|je|jouw", "\\p{L}*(?:rekening|pas)|account", "geblokkeerd|opgeschort", "niet|geen|nooit|pas"),
-        listOf("your", "account|card", "locked|suspended|blocked", "not|never|no|t"),
-    ).map { (possessifs, sujets, participes, negations) ->
-        val sep = """[\s\p{Z}'’\-]+"""
-        Regex(
-            """(?<!\p{L})(?:$possessifs)(?:$sep(?!(?:$negations)(?!\p{L}))\p{L}+){0,2}?$sep(?:$sujets)(?!\p{L})""" +
-                """(?:$sep(?!(?:$negations)(?!\p{L}))\p{L}+){0,4}?$sep(?:$participes)(?!\p{L})""",
-        )
+            // possessifs | sujets | participes | négations
+            listOf("votre|ton|ta", "compte|carte", "bloqu[ée]e?s?|suspendue?s?|gel[ée]e?s?", nonFr),
+            listOf("votre|ton|ta", "colis", "bloqu[ée]e?s?|suspendue?s?", nonFr),
+            listOf("ihr|ihre|dein|deine", "\\p{L}*(?:konto|karte)", "gesperrt", "nicht|kein|keine|nie|niemals|keinesfalls"),
+            listOf("suo|sua|tuo|tua", "conto|carta|pacco", "bloccat[oa]|sospes[oa]", "non|mai"),
+            listOf("su|tu", "cuenta|tarjeta|paquete", "bloquead[oa]|suspendid[oa]|retenid[oa]", "no|nunca|ya|jam[áa]s"),
+            listOf(
+                "sua|seu|tua|teu", "conta|cart[ãa]o|encomenda|cpf|benef[íi]cio",
+                "bloquead[oa]|suspens[oa]|retid[oa]|taxad[oa]", "n[ãa]o|nunca|jamais",
+            ),
+            listOf("uw|je|jouw", "\\p{L}*(?:rekening|pas)|account", "geblokkeerd|opgeschort", "niet|geen|nooit|pas"),
+            listOf("your", "account|card", "locked|suspended|blocked", "not|never|no|t|cannot"),
+        ).map { (possessifs, sujets, participes, negations) ->
+            val sep = """[\s\p{Z}'’\-]+"""
+            val avant = """$sep(?!(?:$negations|$AVANT_LE_SUJET)(?!\p{L}))\p{L}+"""
+            val apres = """$sep(?!(?:$negations)(?!\p{L}))\p{L}+"""
+            Regex(
+                """(?<!\p{L})(?:$possessifs)(?:$avant){0,2}?$sep(?:$sujets)""" +
+                    """(?:$apres){0,4}?$sep(?:$participes)(?!\p{L})""",
+            )
+        }
     }
+
+    /** Les auxiliaires et les articles des sept langues, jamais entre le possessif et le sujet ([MENACES_AU_PASSIF]). */
+    private const val AVANT_LE_SUJET =
+        "est|a|été|ete|sera|va|être|etre|ist|wird|wurde|hat|habt|hast|è|e|ha|stato|stata|sarà|está|esta|sido|será|" +
+            "foi|é|teve|is|wordt|werd|zijn|was|has|been|be|will|are|were|had|" +
+            "der|die|das|den|dem|des|ein|eine|einer|eines|eure|eures|euer|le|la|les|l|un|une|il|lo|el|los|las|o|os|as|" +
+            "um|uma|het|een|the|an"
 
     /**
      * 2026-12-01 (question posée à GPT et Gemini, puis mesurée) — la DERNIÈRE chance, jamais l'avant-dernière.
@@ -456,16 +480,19 @@ object SmishingDetector {
         ),
     )
 
-    /** Ce que dit le texte : rien, une promotion seule, ou une MENACE (compte bloqué, colis taxé, vérifiez vos données…). */
-    private enum class Urgence { AUCUNE, PROMOTION, MENACE }
+    /**
+     * Ce que dit le texte : rien, une promotion seule, une MENACE (compte bloqué, colis taxé, vérifiez vos données…), ou
+     * une menace écrite en phrase ([MENACES_AU_PASSIF]), qui pèse comme une promotion selon l'expéditeur.
+     */
+    private enum class Urgence { AUCUNE, PROMOTION, MENACE, MENACE_EN_PHRASE }
 
     private fun urgenceDe(lowerBody: String): Urgence = when {
         URGENCY_KEYWORDS.any { kw -> lowerBody.contains(kw) } -> Urgence.MENACE
         MOTS_URGENCE_EN_CONTEXTE.any { it.containsMatchIn(lowerBody) } -> Urgence.MENACE
         MOTS_URGENCE_A_FRONTIERE.any { it.containsMatchIn(lowerBody) } -> Urgence.MENACE
-        MENACES_AU_PASSIF.any { it.containsMatchIn(lowerBody) } -> Urgence.MENACE
         DERNIERES_CHANCES.any { it.containsMatchIn(lowerBody) } ->
             if (MARQUEURS_DE_REMISE.any { it.containsMatchIn(lowerBody) }) Urgence.PROMOTION else Urgence.MENACE
+        MENACES_AU_PASSIF.any { it.containsMatchIn(lowerBody) } -> Urgence.MENACE_EN_PHRASE
         MOTS_DE_PROMOTION.any { it.containsMatchIn(lowerBody) } -> Urgence.PROMOTION
         else -> Urgence.AUCUNE
     }
@@ -480,12 +507,15 @@ object SmishingDetector {
      * Ce qui est perdu, en connaissance de cause : une arnaque qui n'emploie qu'une promotion (une dernière chance AVEC
      * remise, des points qui expirent) et un lien raccourci, sans faux domaine ni numéro surtaxé, envoyée sous un nom
      * usurpé, depuis un numéro court loué, depuis le numéro usurpé d'un contact ou par le téléphone infecté d'un contact.
+     *
+     * 2026-12-02 — une MENACE_EN_PHRASE ([MENACES_AU_PASSIF]) pèse comme une PROMOTION : « Votre carte est suspendue »
+     * de la médiathèque, avec son lien raccourci, n'affiche pas le bandeau ; de la part d'un numéro ordinaire, si.
      */
     private fun urgenceCompte(urgence: Urgence, expediteur: Expediteur, autreIndiceFort: Boolean): Boolean =
         when (urgence) {
             Urgence.AUCUNE -> false
             Urgence.MENACE -> true
-            Urgence.PROMOTION -> when (expediteur) {
+            Urgence.PROMOTION, Urgence.MENACE_EN_PHRASE -> when (expediteur) {
                 Expediteur.NUMERO, Expediteur.INCONNU -> true
                 Expediteur.COMMERCIAL -> autreIndiceFort
                 Expediteur.CONTACT -> false

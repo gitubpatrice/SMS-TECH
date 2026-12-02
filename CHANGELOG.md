@@ -113,6 +113,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ### Fixed
 
+- **Scam threats written as a sentence went unseen.** The scam detector knew "compte bloqué" or "Konto gesperrt",
+  but not "Votre compte a été suspendu", "Ihr Konto wurde vorübergehend gesperrt", "Su cuenta ha sido bloqueada" or
+  "Your card has been blocked": 38 such forms, in the seven languages, passed with a shortened link. They now count
+  when they speak to the reader ("votre", "Ihr", "su", "sua", "uw", "your"…) with no negation in between: "Mon
+  compte est bloqué, tu peux m'aider ?", "Votre compte n'est pas bloqué", "Votre compte a été débloqué" or "uw pas
+  wordt pas geblokkeerd na drie foute pincodes" (only after three wrong PINs) stay ordinary messages. Real services
+  write the same sentence (a library card suspended for overdue books, a school canteen account, a store card), so
+  it weighs like a promotion: from an ordinary number it counts, from a sender name or a short number only next to
+  a fake domain or a premium-rate number, from a contact never.
 - **Real SMS from public services and verification codes shown as scams.** Any number from 3200 to 3699 counted as a
   French premium-rate short number. These four-digit numbers are, per ARCEP decision 2021-0532, general-purpose
   short numbers: ordinary call rate, a service surcharge capped at €0.667 a minute and often none. Public services
