@@ -172,9 +172,11 @@ class ArriveesDuProfilPrincipalWorker @AssistedInject constructor(
          * Une seule à la fois : si une confirmation attend déjà, elle confirmera aussi celle-ci. Si elle tourne, la
          * nouvelle se met à sa suite (`APPEND_OR_REPLACE`), car elle a pu lire avant cette suppression.
          *
-         * Ce qui n'est pas couvert, comme avant : un processus tué entre la passe et cette programmation perd la
-         * suppression en attente (en mémoire). La passe suivante, quelle qu'elle soit, la reconstate deux fois — le
-         * démarrage du processus relit, puis la passe relit.
+         * Ce qui n'est pas couvert, comme avant ce changement (l'attente vit en mémoire, cf.
+         * `TelephonySyncManager.pendingDeletion`) : un processus tué entre la passe et cette programmation perd la
+         * suppression en attente, et un fournisseur illisible n'est pas relu plus tard. La passe suivante, quand elle
+         * vient (un SMS, une écriture, l'ouverture de l'application), reprend tout. Rendre l'attente durable est à
+         * faire à part (relecture GPT).
          */
         private suspend fun programmerLaConfirmation(context: Context) {
             runCatchingCancellable {

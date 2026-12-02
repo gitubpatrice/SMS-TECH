@@ -212,8 +212,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
   sent or received no longer triggers it; a deletion still does, at the next sync, and a full check runs at least
   once a day anyway. A deletion is applied once seen twice, and in a secondary profile nothing guaranteed a second
   sync: a message deleted in the primary profile could stay shown there, its notification too, until the next SMS
-  or the next opening of the app. A confirming sync is now scheduled a minute later at the earliest (Android may run
-  it later). Measured on an Android 16 emulator with two users, before and after.
+  or the next opening of the app. The app now schedules a confirming sync for a minute later at the earliest (Android
+  may run it later). It does not cover everything: if the app is stopped before scheduling it, or Android's store
+  cannot be read, the deletion waits for the next sync as before. Measured on an Android 16 emulator with two users,
+  before and after.
 
 - **Quotation marks that never showed.** Straight quotes left unescaped in Android strings are removed when the
   app is built: "I am OK" message sent read I am OK message sent, and the same in 21 other strings in English,

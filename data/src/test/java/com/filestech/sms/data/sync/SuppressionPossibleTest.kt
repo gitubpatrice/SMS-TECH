@@ -58,8 +58,9 @@ class SuppressionPossibleTest {
         // Le plus récent supprimé PUIS un nouveau reçu, entre deux passes : il reprend le même identifiant, et
         // l'empreinte ne bouge pas. Le rapprochement ne le voyait pas non plus — l'identifiant existe de nouveau.
         assertThat(possible(SmsFingerprint(count = 10, maxId = 20))).isFalse()
-        // Un ancien supprimé, compensé au même instant par une restauration à identifiant explicite dans un trou
-        // (relecture GPT) : même empreinte. Retardé seulement, la relecture complète suivante compare tout.
+        // Un ancien supprimé, compensé au même instant par une restauration à identifiant explicite dans un AUTRE
+        // trou (relecture GPT) : même empreinte. Retardé seulement : la relecture complète suivante voit l'absence.
+        // (Au MÊME identifiant, c'est l'identifiant redonné ci-dessus, que le rapprochement ne voit pas non plus.)
         assertThat(possible(SmsFingerprint(count = 10, maxId = 20))).isFalse()
     }
 }
