@@ -37,11 +37,11 @@ class SmishingMenacesAuPassifTest {
             "Tu paquete está retenido", "Su cuenta ha sido suspendida",
             // Portugais du Brésil (« tua », « teu » : le tutoiement du Sud et du Portugal)
             "Sua conta está bloqueada", "Seu cartão está bloqueado", "Sua conta foi suspensa",
-            "Sua encomenda está retida", "Seu cartão foi suspenso", "Sua encomenda foi taxada", "Seu CPF está suspenso",
-            "Seu benefício foi suspenso", "Tua conta foi bloqueada", "Teu cartão foi bloqueado",
+            "Sua encomenda está retida", "Seu cartão foi suspenso", "Sua encomenda internacional foi taxada",
+            "Seu CPF está suspenso", "Seu benefício foi suspenso", "Tua conta está bloqueada", "Teu cartão está suspenso",
             // Néerlandais
             "Uw rekening is tijdelijk geblokkeerd", "Uw pas wordt geblokkeerd", "Uw account is opgeschort",
-            "Uw betaalpas is geblokkeerd", "Je rekening is geblokkeerd", "Jouw account is geblokkeerd",
+            "Uw betaalpas is geblokkeerd", "Je rekening wordt tijdelijk geblokkeerd", "Jouw account wordt opgeschort",
             // Anglais
             "Your account is locked", "Your card has been blocked", "Your account is suspended", "Your card is blocked",
             "Your bank account is locked", "Your Amazon Prime account is suspended",
@@ -73,6 +73,7 @@ class SmishingMenacesAuPassifTest {
             "Votre compte est à jour. Les cartes bloquées se débloquent en agence",
             "Votre compte de fidélité vous attend, avec 500 points et une carte cadeau bloquée",
             "Votre compte fidélité vous offre une carte cadeau bloquée jusqu'à Noël",
+            "Votre colis est arrivé, retrait suspendu le dimanche",
         )
         for (texte in legitimes) {
             val verdict = alerte(texte)
