@@ -3,19 +3,19 @@
 # dépôt Maven n'a pas servie : téléchargement interrompu, 404 ou 429 passagers, erreur 5xx. Toute autre erreur
 # (lint, test, compilation) échoue aussitôt, avec le code de Gradle.
 #
-# Pourquoi : les 1er et 2 décembre 2026, trois runs ont échoué à l'étape Lint — la première à résoudre les
-# dépendances de test — sur « Could not find io.mockk:mockk:1.14.12 » (deux fois) puis « Could not GET …
-# nativeruntime-dist-compat-1.0.20.jar », alors que les mêmes versions passaient avant et après. Le cache Gradle
-# (`actions/cache`, clé tirée des fichiers de build) n'est jamais réenregistré quand il est trouvé à l'identique :
-# ce qui lui manque est retéléchargé chez Maven Central à CHAQUE run, et une panne passagère du dépôt rougit la CI
-# sans défaut dans le code.
+# Pourquoi : les 1er et 2 décembre 2026, cinq runs ont échoué sur une dépendance que le dépôt n'a pas servie
+# (« Could not find io.mockk:mockk:1.14.12 », « Could not GET … nativeruntime-dist-compat-1.0.20.jar », « could not
+# resolve plugin artifact … ksp »), alors que les mêmes versions passaient avant et après. La cause qui les rendait
+# FRÉQUENTS (un cache Gradle partagé par deux jobs, enregistré incomplet) est corrigée par `setup-gradle` ; il reste
+# des téléchargements légitimes — une version nouvelle, une PR, la version précédente du test de mise à jour — et
+# une panne passagère du dépôt ne doit pas rougir la CI sans défaut dans le code.
 #
 # Réglages : GRADLE_REPRISE_ESSAIS (3 par défaut), GRADLE_REPRISE_ATTENTE en secondes (60 par défaut).
 set -uo pipefail
 
 essais="${GRADLE_REPRISE_ESSAIS:-3}"
 attente="${GRADLE_REPRISE_ATTENTE:-60}"
-motif='Could not (GET|HEAD|download|resolve all (files|dependencies)|find [^ ]+:[^ ]+:[^ ]+)|Received status code (408|429|5[0-9][0-9])|Read timed out|Connection reset'
+motif='Could not (GET|HEAD|download|resolve all (files|dependencies)|find [^ ]+:[^ ]+:[^ ]+)|[Cc]ould not resolve plugin artifact|Received status code (408|429|5[0-9][0-9])|Read timed out|Connection reset'
 
 code=1
 for essai in $(seq 1 "$essais"); do

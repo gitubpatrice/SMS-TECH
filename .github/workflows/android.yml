@@ -54,14 +54,14 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Cache Gradle
-        uses: actions/cache@v6
-        with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties', 'gradle/libs.versions.toml') }}
-          restore-keys: gradle-${{ runner.os }}-
+      # 2026-12-02 — le cache Gradle passe par `setup-gradle`. Avec `actions/cache`, les deux jobs partageaient UNE
+      # clé, tirée des fichiers de build : le 1er décembre, le job instrumenté a fini le premier et l'a enregistrée
+      # sans les dépendances des tests unitaires ; trouvée ensuite à l'identique, elle n'était plus jamais
+      # complétée, et chaque run de `main` retéléchargeait mockk chez Maven Central (quatre runs rougis, « Could
+      # not find io.mockk:mockk:1.14.12 »). `setup-gradle` tient une entrée par job, écrite depuis `main` seulement
+      # et lue partout ailleurs.
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
 
       # 2026-11-27 — Robolectric télécharge ses images d'Android (`android-all-instrumented`, une par niveau d'API
       # des tests) depuis Maven Central au premier test, hors du cache de Gradle : dans `~/.m2`. Ce jour-là, Maven
@@ -142,14 +142,8 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Cache Gradle
-        uses: actions/cache@v6
-        with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties', 'gradle/libs.versions.toml') }}
-          restore-keys: gradle-${{ runner.os }}-
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
 
       - name: Make gradlew executable
         run: chmod +x ./gradlew
