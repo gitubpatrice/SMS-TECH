@@ -42,8 +42,12 @@ import com.filestech.sms.domain.model.MessageDirection
  *  - une adresse recopiée d'un AUTRE téléphone par une restauration d'avant la 1.27.10 (`BackupService.toLocalRow`) :
  *    là où un message d'ici tient son identifiant, sa ligne est retirée, comme le rapprochement des suppressions
  *    retire déjà celles dont l'identifiant n'existe pas ici ;
+ *  - une date posée APRÈS coup sur une ligne du fournisseur qui n'en avait pas : la ligne d'ici porte l'heure de son
+ *    import, et sera réimportée une fois si l'écart dépasse la minute ;
  *  - le travail de douze heures (`TelephonySyncWorker`) garde son propre import, hors du verrou de synchronisation,
- *    comme avant : il ne lit rien sous le curseur, et la passe suivante de ce gestionnaire répare ce qu'il a laissé.
+ *    comme avant : il ne lit rien sous le curseur, la passe suivante de ce gestionnaire répare ce qu'il a laissé, et il
+ *    n'avance le curseur que si personne ne l'a déplacé depuis sa lecture (`curseurApresLImport`, relecture GPT : il
+ *    réécrivait sinon l'ancien maximum par-dessus un curseur redescendu).
  */
 internal object IdentifiantsRedonnes {
 

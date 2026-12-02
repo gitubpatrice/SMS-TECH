@@ -209,11 +209,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
   received made the next SMS never shown nor notified, and the deleted one stayed shown in its place; deleting every
   SMS lost all the following ones, until their ids passed the old ones. The app now recognises an id given to another
   message (another sender, text or direction, a date more than a minute apart, or for a received SMS another network
-  time), removes the old message the way it removes any message deleted elsewhere, and imports the new one; after
-  every SMS is deleted, it reads the next ones from the first id. A message in the vault is never removed: it only
-  loses its link to Android's copy, which would otherwise make deleting it delete someone else's message. Such
-  leftovers among the fifty latest SMS are repaired at the next sync. Two identical messages from the same person
-  within a minute can still be taken for one.
+  time), removes the old message the way it removes any message deleted elsewhere, and imports the new one; once the
+  deletion of every SMS is confirmed, it reads the next ones from the first id. A message in the vault is never
+  removed: it only loses its link to Android's copy, which would otherwise make deleting it delete someone else's
+  message. Such leftovers among the fifty latest SMS are repaired at the next sync. Two identical messages from the
+  same person within a minute can still be taken for one.
   Measured on an Android 16 emulator with two users.
 - **No full re-read of every SMS after each change.** Every sync checked all messages for deletions made in another
   app or profile, reading every SMS id of Android's store and of the app. In a secondary profile, any write to the

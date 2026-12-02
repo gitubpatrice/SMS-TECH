@@ -17,10 +17,12 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * 2026-12-02 — **un identifiant de SMS redonné, et le Coffre.** La séquence de
- * `TelephonySyncManager.rattraperLesIdentifiantsRedonnes`, rejouée sur une vraie base : les adresses dont la ligne
- * locale est un message effacé du système passent par `deleteByTelephonyUris`, qui épargne le Coffre dans sa requête
- * même ; ce qui reste est au Coffre et n'est que détaché ; le nouveau message prend alors l'adresse (index unique).
+ * 2026-12-02 — **un identifiant de SMS redonné, et le Coffre** : le contrat du DAO sur lequel repose
+ * `TelephonySyncManager.rattraperLesIdentifiantsRedonnes`, sur une vraie base. Les adresses dont la ligne locale est un
+ * message effacé du système passent par `deleteByTelephonyUris`, qui épargne le Coffre dans sa requête même ; ce qui
+ * reste est au Coffre et n'est que détaché ; le nouveau message prend alors l'adresse (index unique). Le gestionnaire
+ * lui-même (transaction, curseur, notifications) est mesuré sur émulateur, pas ici (relecture GPT : cette KDoc disait
+ * le contraire).
  */
 @RunWith(AndroidJUnit4::class)
 class IdentifiantRedonneCoffreDaoTest {

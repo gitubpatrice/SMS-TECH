@@ -909,7 +909,8 @@ class TelephonySyncManager @Inject constructor(
      * 2026-12-02 (relecture GPT) — **un fournisseur vidé** : le SMS suivant y reprend l'identifiant 1, sous le curseur.
      * Le curseur passe à [IdentifiantsRedonnes.CURSEUR_FOURNISSEUR_VIDE] quand [IdentifiantsRedonnes.fournisseurVide]
      * le prouve. L'empreinte d'abord, qui ne coûte rien : la liste complète n'est lue que sur un fournisseur qui se dit
-     * vide.
+     * vide. Les adresses comptées sont celles hors du Coffre : [MessageDao.listMirroredTelephonyUris] l'exclut dans sa
+     * requête, et une ligne du Coffre garde la sienne sans copie système (relecture GPT).
      */
     private suspend fun noterUnFournisseurVide() {
         runCatchingCancellable {
