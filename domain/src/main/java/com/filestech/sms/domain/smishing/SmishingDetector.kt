@@ -969,6 +969,11 @@ object SmishingDetector {
             // CITE — un bandeau rouge sur une mise en garde contre l'arnaque. Ce qui est perdu, et c'est
             // assumé : un nom officiel caché dans le seul chemin d'un hôte quelconque.
             if (estDansLeChemin(lowerBody, match.range.first)) return@forEach
+            // 2026-12-02 (second audit des faux positifs) — un jeton suivi de `@` est le nom d'une BOÎTE aux lettres,
+            // pas un hôte : `john.engle@acme.com` (lu comme engie), `sarah.amell@gmail.com` (ameli),
+            // `marie.laporte@gmail.com`. Sauf derrière le `//` d'un schéma : dans `https://paypa1.fr@site.com`, c'est
+            // l'appât d'une arnaque, et il reste vu. Ce qui est perdu : une boîte nommée comme un faux domaine.
+            if (estUnNomDeBoite(lowerBody, match.range)) return@forEach
             if (DOMAINES_OFFICIELS.contains(host)) return@forEach // domaine exact = légitime
             // Skip tokens qui ne ressemblent pas à un host plausible (au moins
             // 1 point, donc DOMAIN_LIKE_REGEX déjà filtre, mais on cap les
@@ -1103,9 +1108,10 @@ object SmishingDetector {
     // ⚠️ 2026-12-01 (audit adverse du portugais du Brésil) — le suffixe générique `bank` ne compte PAS dans la
     // longueur : `nubank` (six lettres, donc tolérance 2) attrapait toute banque en « deux caractères + bank »
     // — c6bank, webank, inbank, snsbank, pibank, et le sous-domaine `bank.` de Barclays —, y compris sur leurs
-    // propres alertes de fraude. Ce qui distingue une banque est ce qui PRÉCÈDE « bank ». `nubamk` reste vu
-    // (distance 1) ; `nubnak` (une transposition, distance 2) ne l'est plus, ni les fautes à distance 2 de
-    // `rabobank`, `caixabank`, `postbank`, `volksbank`.
+    // propres alertes de fraude. Ce qui distingue une banque est ce qui PRÉCÈDE « bank ». `nub4nk` reste vu
+    // (distance 1) ; `nub4nq` (distance 2) ne l'est plus, ni `r4b0bank` à distance 2 de `rabobank`, ni de même pour
+    // `caixabank`, `postbank`, `volksbank`. Cette tolérance ne vaut plus que pour un label qui porte un chiffre :
+    // sans chiffre, voir [estUneFauteSansChiffre] (2026-12-02), où `nubamk` reste vu (un `n` pour un `m`).
     fun distanceToleree(nomOfficiel: String): Int =
         if (nomOfficiel.removeSuffix("bank").length <= 5) 1 else 2
 
@@ -1178,6 +1184,10 @@ object SmishingDetector {
         return apresUneBarre && !apresDeuxBarres
     }
 
+    /** Le jeton [plage] précède un `@` sans suivre le `//` d'un schéma : c'est le nom d'une boîte aux lettres. */
+    private fun estUnNomDeBoite(texte: String, plage: IntRange): Boolean =
+        texte.getOrNull(plage.last + 1) == '@' && !texte.startsWith("//", plage.first - 2)
+
     fun estLeSingulierOuLePluriel(label: String, nomOfficiel: String): Boolean =
         label + "s" == nomOfficiel || label == nomOfficiel + "s"
 
@@ -1196,38 +1206,63 @@ object SmishingDetector {
      * espagnols à deux lettres de `correos` (`correto`, `cores`, `cortes`, `torres`) dès qu'une phrase oublie
      * l'espace après un point.
      *
-     * Trois règles, toutes pour un label sans chiffre — un label qui porte un chiffre garde la comparaison entière :
+     * Le lien d'un SMS se LIT, il ne se tape pas : seule compte la ressemblance à l'œil. Trois règles, toutes pour un
+     * label sans chiffre — un label qui porte un chiffre garde la comparaison entière :
      *  - **`l` et `i` sont la même lettre.** Sans empattement, `lnps` se lit `Inps` et `lmpots` se lit `Impots` :
      *    c'est le `1` de `1nps` écrit avec une lettre. Elle vaut aussi pour [LABELS_TROP_COMMUNS], parce qu'aucun
-     *    mot ordinaire n'en sort : `lmpots.gouv.fr` est vu.
+     *    mot ordinaire n'en sort (balayage de dictionnaires des sept langues) : `lmpots.gouv.fr` est vu.
      *  - **Sur un nom court, c'est la seule faute admise.** À quatre ou cinq lettres, une autre lettre fait un autre
      *    mot ou un autre sigle : `inns`, `crib`, `dvsa`, `enem`.
-     *  - **Sur un nom plus long, UNE faute, la première et la dernière lettre en place.** On reconnaît un mot à ses
-     *    bords, et une usurpation les garde : `correros`, `colisimo`, `paypall`, `bnparibas`. Changer un bord fait
-     *    un autre nom : Amélie, Enel X, Unicredito, Sparkassen. [LABELS_TROP_COMMUNS] restent hors de cette règle.
+     *  - **Sur un nom plus long, la première et la dernière lettre en place, et une lettre du nom répétée
+     *    (`correros`, `colisssimo`, `paypall`), une lettre double réduite à une seule (`colisimo`, `bnparibas`,
+     *    `postofice`) ou un `n` pour un `m` (`nubamk`)** : ce que l'œil ne voit pas. Balayées contre des
+     *    dictionnaires des sept langues (environ quinze millions de formes), ces trois fautes ne rencontrent que deux
+     *    formes rares, `correoes` et `correros`. On reconnaît un mot à ses bords, et changer un bord fait un autre
+     *    nom : Amélie, Enel X, Unicredito, Sparkassen. Une autre lettre REMPLACÉE, ou une lettre étrangère au
+     *    nom, aussi : Lacoste et Laporte contre `laposte` (le second audit du même jour : une promotion Lacoste
+     *    affichait le bandeau rouge sans aucun lien raccourci, sa remise comptant à côté du faux domaine),
+     *    `imposte` (les impôts, en italien), `papai` (papa, en portugais), `correas`, `corretos`, `corremos`.
+     *    [LABELS_TROP_COMMUNS] restent hors de cette règle.
      *
      * Ce qui est perdu, et c'est assumé (voir l'en-tête : mieux vaut une arnaque ratée qu'un bandeau sur un vrai
-     * SMS) : deux fautes sans chiffre (`papyal`, `colsisimo`), un bord touché (`paypa`, `lapost`, `mypaypal`),
-     * une autre lettre sur un nom court (`amelli`). Restent vus les chiffres, la concaténation
-     * ([porteLeNomOfficiel]) et le nom exact sur un domaine de tête à bas coût. Ce qui peut encore être touché : un
-     * nom propre égal à un nom officiel à `l` pour `i` près (`eister` pour elster, `royalmall` pour royalmail, ce
-     * dernier déjà signalé avant), et une faute intérieure qui est un mot (`correas` pour correos) ; il leur faut un
-     * second indice.
+     * SMS) : une autre lettre remplacée sans chiffre (`bradezco`, `mercadolivfe`), une lettre retirée qui n'était
+     * pas double (`commerzbnk`), deux fautes (`papyal`, `colsisimo`), un bord touché (`paypa`, `lapost`,
+     * `mypaypal`), une autre lettre sur un nom court (`amelli`). Restent vus les chiffres, la concaténation
+     * ([porteLeNomOfficiel]) et le nom exact sur un domaine de tête à bas coût. Ce qui peut encore être touché,
+     * avec un second indice : un nom propre
+     * égal à un nom officiel à `l` pour `i` près (`engle` pour engie, `eister` pour elster, `royalmall` pour
+     * royalmail, déjà signalé avant), et une lettre double réduite qui fait un mot (`coreos` pour correos).
      *
      * Les noms officiels de trois lettres restent hors de cette règle : [containsTyposquattedDomain] ne lui passe pas
      * un label sans chiffre de moins de quatre caractères, et c'est voulu — `lci.fr`, la chaîne d'information, est
      * `lcl` à `l` pour `i` près.
      */
-    fun estUneFauteSansChiffre(label: String, nomOfficiel: String): Boolean {
-        val vu = label.replace('l', 'i')
-        val officiel = nomOfficiel.replace('l', 'i')
-        return when {
-            vu == officiel -> true
-            nomOfficiel.length <= NOM_COURT || nomOfficiel in LABELS_TROP_COMMUNS -> false
-            else -> vu.firstOrNull() == officiel.firstOrNull() && vu.lastOrNull() == officiel.lastOrNull() &&
-                levenshteinAtMost(vu, officiel, 1)
-        }
+    fun estUneFauteSansChiffre(label: String, nomOfficiel: String): Boolean = when {
+        label.replace('l', 'i') == nomOfficiel.replace('l', 'i') -> true
+        nomOfficiel.length <= NOM_COURT || nomOfficiel in LABELS_TROP_COMMUNS -> false
+        label.firstOrNull() != nomOfficiel.firstOrNull() || label.lastOrNull() != nomOfficiel.lastOrNull() -> false
+        else -> uneLettreDuNomRepetee(label, nomOfficiel) || uneLettreDoubleReduite(label, nomOfficiel) ||
+            unNPourUnM(label, nomOfficiel)
     }
+
+    /** [label] est [nomOfficiel] avec UN `n` à la place d'un `m`, ou l'inverse (`nubamk`) : une bosse de moins. */
+    private fun unNPourUnM(label: String, nomOfficiel: String): Boolean {
+        if (label.length != nomOfficiel.length) return false
+        val differences = label.indices.filter { label[it] != nomOfficiel[it] }
+        return differences.size == 1 && setOf(label[differences[0]], nomOfficiel[differences[0]]) == setOf('m', 'n')
+    }
+
+    /** [label] est [nomOfficiel] avec UNE lettre de plus, qui est déjà une lettre du nom : `correros`, `paypall`. */
+    private fun uneLettreDuNomRepetee(label: String, nomOfficiel: String): Boolean =
+        label.length == nomOfficiel.length + 1 &&
+            label.indices.any { i -> label[i] in nomOfficiel && label.removeRange(i, i + 1) == nomOfficiel }
+
+    /** [label] est [nomOfficiel] avec UNE lettre double réduite à une seule : `colisimo`, `bnparibas`. */
+    private fun uneLettreDoubleReduite(label: String, nomOfficiel: String): Boolean =
+        nomOfficiel.length == label.length + 1 &&
+            nomOfficiel.indices.any { i ->
+                nomOfficiel[i] == nomOfficiel.getOrNull(i + 1) && nomOfficiel.removeRange(i, i + 1) == label
+            }
 
     fun porteLeNomOfficiel(label: String, nomOfficiel: String): Boolean =
         nomOfficiel in CONCATENATION_FIABLE &&

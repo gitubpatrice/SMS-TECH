@@ -125,13 +125,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 - **Real websites taken for fake ones.** The scam detector reads an address close to an official name as an
   imitation. Without a digit, "close" often meant another real name: amelie.fr (ameli), inpi.fr and inpe.br (inps),
   enelx.com (enel), evry.fr (evri), dvsa.gov.uk (dvla), flow.microsoft.com (eflow), unicred.com.br (unicredit),
-  Deutsche Post's own deutsche-post.de, and Portuguese or Spanish words near "correos" when a sentence misses its
-  space after a full stop ("correto.Obrigado"). An address without a digit now counts only for a single typo (a
-  letter added, dropped or changed) inside a name of six letters or more, its first and last letters in place
-  ("correros", "colisimo", "paypall"), or for an "l" written for an "i" ("lnps"), which now also catches "lmpots"
-  for impots. Of 328 legitimate addresses and words tried, 59 were flagged and 6 still are. Addresses with a digit
-  ("paypa1", "1mpots") are unchanged; two typos without a digit ("papyal") or a first or last letter changed
-  ("paypa") are no longer caught.
+  Deutsche Post's own deutsche-post.de, lacoste.com (laposte: a Lacoste promotion showed the red banner with no
+  shortened link), e-mail addresses (marie.laporte@…), and Portuguese or Spanish words near "correos" when a
+  sentence misses its space after a full stop ("correto.Obrigado"). Without a digit, an address now counts only for
+  what the eye does not see: an "l" written for an "i" ("lnps", which now also catches "lmpots" for impots), or,
+  inside a name of six letters or more with its first and last letters in place, a letter of the name repeated
+  ("correros", "paypall"), a double letter made single ("colisimo") or an "n" for an "m" ("nubamk"). What comes
+  before an "@" is a mailbox, not a website. Of 328 legitimate addresses and words tried, 59 were flagged and 1
+  still is. Addresses with a digit ("paypa1", "1mpots") are unchanged; another letter changed without a digit
+  ("bradezco") is no longer caught.
 - **Real SMS from public services and verification codes shown as scams.** Any number from 3200 to 3699 counted as a
   French premium-rate short number. These four-digit numbers are, per ARCEP decision 2021-0532, general-purpose
   short numbers: ordinary call rate, a service surcharge capped at €0.667 a minute and often none. Public services
