@@ -29,7 +29,7 @@ import java.text.Normalizer
  * c'est le prix de ne jamais proposer 12345678 dans « code de retrait du colis 12345678 : 4821 ».
  *
  * Mesuré le 2026-11-28 sur un corpus de 213 messages construits dans les cinq langues par un audit adverse, porté le
- * 2026-12-02 à 335 avec le portugais du Brésil et le néerlandais (`src/test/resources/code-de-verification/`, cf.
+ * 2026-12-02 à 360 avec le portugais du Brésil et le néerlandais (`src/test/resources/code-de-verification/`, cf.
  * `CodeDeVerificationCorpusTest`).
  */
 internal object CodeDeVerification {
@@ -72,11 +72,20 @@ internal object CodeDeVerification {
      * [CHIFFRES_INTERCALES_MAX] chiffres de forme inconnue les séparent : dans « code : 48 29 13 pour la commande
      * 12345678 », le vrai code a une forme non reconnue, et 12345678 ne doit pas prendre sa place. Ne comptent pas
      * les chiffres d'un nombre reconnu comme autre chose ([nonCodes], cf. [estAutreChose]) ; « 3D Secure »,
-     * « valable 10 min » passent. Une annonce faible ne lie que le nombre qui la suit en [LIEN_SERRE].
+     * « valable 10 min » passent.
+     *
+     * Une annonce faible ne lie que le nombre qui la suit en [LIEN_SERRE], et jamais un nombre en deux groupes de
+     * quatre, la forme d'un téléphone (« desbloqueio de senha: 4002 0022 », « wachtwoord: 0900-0024 »). « token »
+     * veut au moins [CHIFFRES_TOKEN] chiffres, ceux des tokens bancaires : « Token no: 1047 » est un ticket de file,
+     * « Token amount: 25000 » un acompte. Une senha peut n'en avoir que quatre.
      */
     private fun lie(plat: String, original: String, a: Plage, c: Plage, nonCodes: List<Plage>): Boolean {
         if (ANNONCE_FAIBLE.matches(plat.substring(a.debut, a.fin))) {
-            return c.debut >= a.fin && c.debut - a.fin <= PORTEE && LIEN_SERRE.matches(plat.substring(a.fin, c.debut))
+            val nombre = plat.substring(c.debut, c.fin)
+            val chiffresMin = if (plat.startsWith("token", a.debut)) CHIFFRES_TOKEN else LONGUEUR_MIN
+            return c.debut >= a.fin && c.debut - a.fin <= PORTEE &&
+                LIEN_SERRE.matches(plat.substring(a.fin, c.debut)) &&
+                !EN_DEUX_GROUPES_DE_QUATRE.matches(nombre) && nombre.count(Char::isDigit) >= chiffresMin
         }
         val (de, a2) = when {
             c.debut >= a.fin -> a.fin to c.debut
@@ -243,19 +252,25 @@ internal object CodeDeVerification {
 
     /**
      * Un numéro à appeler : un verbe d'appel juste avant, à un pronom ou une préposition près (« appelez le 3900 »,
-     * « call us at », « ligue para 4004-0001 », « bel 0900-1234 »). Des verbes seulement, suivis directement de leur
-     * numéro : « sur votre téléphone : 482913 », « Passcode for the call: 482913 », « naast de bel: 4829 » annoncent
-     * bien un code. « composer » veut l'article du téléphone (« composez le 3900 ») : « Code portail à composer :
-     * 4821 », « composez 4821 » sont des digicodes.
+     * « call me at », « ligue para 4004-0001 », « bel mij op 0900-1234 »), ou un indicatif entre parenthèses, la forme
+     * brésilienne (« (11) 3003-4070 »). Des verbes seulement, suivis directement de leur numéro : « sur votre
+     * téléphone : 482913 », « Passcode for the call: 482913 », « naast de bel: 4829 » annoncent bien un code.
+     * « composer » veut l'article du téléphone (« composez le 3900 ») : « Code portail à composer : 4821 »,
+     * « composez 4821 » sont des digicodes.
      */
     private fun estUnNumeroAAppeler(plat: String, p: Plage): Boolean =
-        APPEL.containsMatchIn(plat.substring(maxOf(0, p.debut - FENETRE_APPEL), p.debut))
+        plat.substring(maxOf(0, p.debut - FENETRE_APPEL), p.debut).let {
+            APPEL.containsMatchIn(it) || INDICATIF.containsMatchIn(it)
+        }
 
     /** Au plus ce nombre de caractères entre l'annonce et le code, dans un sens ou dans l'autre. */
     private const val PORTEE = 40
 
     /** À partir de ce nombre de chiffres entre l'annonce et le candidat, le candidat n'est plus lié. */
     private const val CHIFFRES_INTERCALES_MAX = 3
+
+    /** Les chiffres d'un token bancaire, au moins (cf. [lie]). */
+    private const val CHIFFRES_TOKEN = 6
 
     /** Au-delà de cette longueur, le texte n'est pas analysé (un SMS de code tient en un ou deux segments). */
     private const val LONGUEUR_MAX_ANALYSEE = 480
@@ -316,6 +331,9 @@ internal object CodeDeVerification {
             ":?" +
             ")(?:$BLANC|-)*",
     )
+
+    /** « 4002 0022 », « 0900-0024 » : la forme d'un téléphone, jamais liée à une annonce faible (cf. [lie]). */
+    private val EN_DEUX_GROUPES_DE_QUATRE = Regex("[0-9]{4}[^0-9][0-9]{4}")
     private val TAN = Regex("\\b(?:TAN|mTAN|smsTAN|mobileTAN)\\b")
 
     /** Code postal, indicatif (« area code »), code guichet britannique (« sort code »). */
@@ -356,9 +374,12 @@ internal object CodeDeVerification {
     )
     private val APPEL = Regex(
         "\\b(?:(?:appel(?:ez|er)|call|dial|chiam(?:a|are|ate|aci)|llam(?:a|ar|e|anos)|lig(?:ue|ar)|bel(?:len)?)" +
-            "(?:(?:$BLANC|-)+(?:nous|us|ons|nos|le|au|at|on|al|il|para|op|o)){0,2}|" +
+            "(?:(?:$BLANC|-)+(?:nous|moi|us|me|ons|mij|nos|le|au|at|on|al|il|para|op|o)){0,2}|" +
             "compos(?:ez|er)$BLANC+(?:le|au))$BLANC*$",
     )
+
+    /** L'indicatif d'un téléphone, de deux ou trois chiffres entre parenthèses, collé au numéro ou à un blanc près. */
+    private val INDICATIF = Regex("\\([0-9]{2,3}\\)$BLANC?$")
     private val MASQUE_AVANT = Regex("(?:[*•·]|\\.\\.|xx)$BLANC?$")
     private val MASQUE_APRES = Regex("^$BLANC?(?:[*•·]|xx)")
 }

@@ -1,6 +1,7 @@
 ## Audit adverse du 2026-12-02 (regles-faux-positifs-auditor) sur l'ajout de « senha », « token », « wachtwoord » et
-## des numéros à appeler : 40 SMS légitimes que la première version de la règle rendait faux. Puis 20 vrais SMS
-## à annonce faible (SC), qui mesurent ce que coûte le lien serré de ces annonces.
+## des numéros à appeler : 40 SMS légitimes que la première version de la règle rendait faux. Puis 22 vrais SMS
+## à annonce faible (SC), qui mesurent ce que coûte le lien serré de ces annonces. Puis les cas de la relecture GPT
+## (RG) : pronom entre le verbe d'appel et le numéro, indicatif brésilien entre parenthèses.
 ## Mot de passe, Wi-Fi, file d'attente, référence : « senha » ne lie pas un nombre éloigné ou placé avant.
 AF01§null§Sua senha expirou, renove no app ou na Central 4004 0001
 AF02§null§Itaú: senha bloqueada, fale com a Central 4004 4828
@@ -70,3 +71,29 @@ SC19§482913§Use o token 482913 para confirmar
 SC20§482913§Itaú: token 482913 - não compartilhe
 SC21§482913§Sua senha temporária é: 482913
 SC22§4829§Sua senha de acesso é: 4829
+RG01§null§Não recebeu o código, ligue (11) 3003-4070
+RG02§null§Código bloqueado, dúvidas (11) 3456-7890
+RG03§null§No code yet, call me at 8000 1234
+RG04§null§Code werkt niet, bel mij op 0900-1234
+RG05§null§Pas reçu de code, appelez-moi au 3900
+RG06§482913§Seu código (válido por 10 min) é 482913
+## Seconde passe de l'audit (AG) : formes serrées qui ne sont pas un code, téléphone après « verbe : ».
+AG01§null§Token amount: 25000 received for your flat booking, thank you
+AG02§null§Bradesco informa - desbloqueio de senha: 4002 0022
+AG03§null§Vragen over uw wachtwoord: 0900-0024
+AG04§null§Dica de segurança: nunca use a senha 1234 nem sua data de nascimento
+AG05§null§Your token number is 1047, please wait for your turn at counter 3
+AG06§null§Token no: 1047. Please proceed to counter 3 when called.
+AG07§null§Suporte ao token: 4004 0001
+AG08§null§Itaú Atendimento<NL>Esqueceu a senha<NL>4004 4828
+AG09§null§Wachtwoordhulp: 0900-0024
+AG10§null§Crie sua senha e 1000 pontos serão seus
+AG11§null§Your token balance is 2500, redeem it in store
+AG12§482913§Seu código é 482913, em caso de dúvidas ligue para: 4004 0001
+AG13§null§Código bloqueado, ligue para: 4004 0001
+AG14§null§Code PIN bloqué : composez 3900 depuis votre mobile
+AG15§4829§Votre code PIN est 4829, en cas de perte composez 3900
+AG16§482913§Uw inlogcode is 482913, bij vragen bel ons: 0900-0024
+AG17§null§Pincode vergeten, bel ons: 0900-0024
+AG18§null§Your passcode has expired, please call: 8000 1234
+AG19§4829§Tu PIN es 4829, si tienes dudas llama al: 1004
