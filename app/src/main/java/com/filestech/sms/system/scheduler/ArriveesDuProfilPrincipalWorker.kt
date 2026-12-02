@@ -68,6 +68,7 @@ class ArriveesDuProfilPrincipalWorker @AssistedInject constructor(
             runCatchingCancellable { arrivees.importerEtNotifier(raison) }
                 .onSuccess { if (it > 0) Timber.i("Arrivees au profil principal : %d notification(s)", it) }
                 .onFailure { Timber.w(it, "Arrivees au profil principal : passe en echec") }
+            if (arrivees.suppressionsEnAttente()) programmerLaConfirmation(applicationContext)
         } finally {
             // Arrêtée en cours de route, la passe laisse quand même une observation derrière elle.
             withContext(NonCancellable) { assurerLObservation(applicationContext, observation) }
@@ -83,6 +84,10 @@ class ArriveesDuProfilPrincipalWorker @AssistedInject constructor(
         internal const val OBSERVATION_B = "arrivees-profil-principal-observation-b"
         private const val RELECTURE_SMS = "arrivees-profil-principal-sms-relecture"
         private const val PASSE_DEMARRAGE = "arrivees-profil-principal-demarrage"
+        private const val CONFIRMATION = "arrivees-profil-principal-confirmation-suppressions"
+
+        /** La seconde constatation d'une suppression, cf. [programmerLaConfirmation]. */
+        const val CONFIRMATION_MS: Long = 60_000L
         private const val ETIQUETTE = "arrivees-profil-principal"
 
         /** La relecture après un SMS : le principal écrit le message avant `SMS_RECEIVED`, sauf s'il échoue. */
@@ -149,6 +154,23 @@ class ArriveesDuProfilPrincipalWorker @AssistedInject constructor(
                         .await()
                 }
             }.onFailure { Timber.w(it, "Observation du stockage partage non armee") }
+        }
+
+        /**
+         * 2026-12-02 (relecture GPT du point L4) — une suppression faite dans le profil principal est vue une première
+         * fois par la passe que son écriture déclenche, et n'est appliquée qu'à la passe suivante. Rien ne garantissait
+         * qu'elle vienne (aucun SMS, l'application jamais ouverte) : le message effacé restait affiché, sa notification
+         * aussi. Une passe de confirmation est donc programmée [CONFIRMATION_MS] plus tard, par WorkManager : le
+         * processus est gelé dix secondes après la passe (mesuré, Android 16), et une minuterie interne attendrait le
+         * dégel. Mise à la suite d'une confirmation en cours plutôt qu'écartée (`APPEND_OR_REPLACE`) : celle-ci peut
+         * elle-même laisser une nouvelle suppression en attente.
+         */
+        private fun programmerLaConfirmation(context: Context) {
+            val confirmation = requeteDePasse("confirmation des suppressions")
+                .setInitialDelay(CONFIRMATION_MS, TimeUnit.MILLISECONDS)
+                .build()
+            WorkManager.getInstance(context)
+                .enqueueUniqueWork(CONFIRMATION, ExistingWorkPolicy.APPEND_OR_REPLACE, confirmation)
         }
 
         private fun requeteDePasse(raison: String) = OneTimeWorkRequestBuilder<ArriveesDuProfilPrincipalWorker>()

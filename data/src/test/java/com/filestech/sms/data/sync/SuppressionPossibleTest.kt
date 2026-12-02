@@ -39,11 +39,14 @@ class SuppressionPossibleTest {
         assertThat(possible(SmsFingerprint(count = 11, maxId = 22))).isTrue()
     }
 
-    @Test fun `sans empreinte de depart, ou illisible, on relit`() {
+    @Test fun `sans empreinte de depart, illisible ou vide, on relit`() {
         // Un processus qui démarre n'a pas d'empreinte : il relit une fois.
         assertThat(possible(SmsFingerprint(count = 10, maxId = 20), depuis = null)).isTrue()
-        // Une requête qui échoue rend (0, 0) : lu comme une baisse, l'erreur va du côté sûr.
+        // Une requête qui échoue rend (0, 0), comme un fournisseur vide : les deux font relire, même deux fois de
+        // suite (relecture GPT), le chemin complet distingue l'un de l'autre.
         assertThat(possible(SmsFingerprint(count = 0, maxId = 0))).isTrue()
+        assertThat(possible(SmsFingerprint(count = 0, maxId = 0), depuis = SmsFingerprint(count = 0, maxId = 0)))
+            .isTrue()
     }
 
     @Test fun `un ecart que rien n explique relit aussi`() {
@@ -51,9 +54,12 @@ class SuppressionPossibleTest {
         assertThat(possible(SmsFingerprint(count = 11, maxId = 22))).isTrue()
     }
 
-    @Test fun `l angle mort ecrit, l identifiant du plus recent redonne`() {
+    @Test fun `les angles morts ecrits`() {
         // Le plus récent supprimé PUIS un nouveau reçu, entre deux passes : il reprend le même identifiant, et
         // l'empreinte ne bouge pas. Le rapprochement ne le voyait pas non plus — l'identifiant existe de nouveau.
+        assertThat(possible(SmsFingerprint(count = 10, maxId = 20))).isFalse()
+        // Un ancien supprimé, compensé au même instant par une restauration à identifiant explicite dans un trou
+        // (relecture GPT) : même empreinte. Retardé seulement, la relecture complète suivante compare tout.
         assertThat(possible(SmsFingerprint(count = 10, maxId = 20))).isFalse()
     }
 }

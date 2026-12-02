@@ -139,6 +139,16 @@ class TelephonySyncManager @Inject constructor(
     @Volatile private var empreinteRapprochee: TelephonyReader.SmsFingerprint? = null
 
     /**
+     * 2026-12-02 (relecture GPT du point L4) — une suppression vue une première fois attend sa seconde constatation
+     * ([pendingDeletion]), et rien ne garantit qu'une passe vienne : dans un profil secondaire qui ne reçoit plus rien
+     * et qu'on n'ouvre pas, le message effacé dans le profil principal restait affiché, sa notification aussi.
+     * L'appelant qui le peut programme alors une passe de confirmation (`ArriveesDuProfilPrincipalWorker`). Pas une
+     * minuterie dans ce processus : Android le gèle dix secondes après la passe (mesuré, Android 16), et elle ne
+     * partirait qu'au dégel.
+     */
+    fun aDesSuppressionsEnAttente(): Boolean = pendingDeletion.isNotEmpty()
+
+    /**
      * Called from [com.filestech.sms.MainApplication.onCreate]. Idempotent — the `started` guard
      * keeps repeated calls (Application instances on configuration change, defensive call from
      * `TelephonySyncWorker.doWork`) cheap.

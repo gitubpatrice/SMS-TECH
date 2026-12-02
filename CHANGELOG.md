@@ -205,8 +205,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
   store, a message read or sent in the primary profile included, starts a sync. The check now runs only when a
   deletion may have happened since the last one: Android numbers each new SMS after the highest id, so with no
   deletion the message count and the highest id grow together, which a one-millisecond query tells. A message read,
-  sent or received no longer triggers it; a deletion still does, at the next sync. Measured on an Android 16
-  emulator with two users, before and after.
+  sent or received no longer triggers it; a deletion still does, at the next sync. A deletion is applied once seen
+  twice, and in a secondary profile nothing guaranteed a second sync: a message deleted in the primary profile could
+  stay shown there, its notification too, until the next SMS or the next opening of the app. A confirming sync now
+  follows a minute later. Measured on an Android 16 emulator with two users, before and after.
 
 - **Quotation marks that never showed.** Straight quotes left unescaped in Android strings are removed when the
   app is built: "I am OK" message sent read I am OK message sent, and the same in 21 other strings in English,

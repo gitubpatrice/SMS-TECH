@@ -52,19 +52,25 @@ internal object DeletionReconciliation {
      * entre deux empreintes** ([TelephonyReader.snapshotSmsFingerprint]) ? `false` permet de sauter le rapprochement,
      * qui relit TOUS les identifiants de SMS, de la base comme du fournisseur.
      *
-     * La table `sms` d'AOSP (`_id INTEGER PRIMARY KEY`) numérote chaque insertion « plus grand identifiant + 1 ». Sans
-     * suppression, le nombre de lignes et le plus grand identifiant montent donc exactement du même écart ; supprimer
-     * une ligne rompt l'égalité, ou fait baisser le plus grand identifiant. Un message lu, envoyé ou reçu ne relance
-     * plus la relecture : dans un profil secondaire, chaque écriture du profil principal déclenchait une passe, et
-     * chaque passe la relisait entière.
+     * La table `sms` d'AOSP (`_id INTEGER PRIMARY KEY`) numérote chaque insertion « plus grand identifiant + 1 ».
+     * Quand toutes les insertions sont ainsi numérotées et visibles de cet utilisateur, le nombre de lignes et le plus
+     * grand identifiant montent donc du même écart ; supprimer une ligne rompt l'égalité, ou fait baisser le plus
+     * grand identifiant. Un message lu, envoyé ou reçu ne relance plus la relecture : dans un profil secondaire, chaque
+     * écriture du profil principal déclenchait une passe, et chaque passe la relisait entière.
      *
-     * Ce que l'égalité ne voit pas : des identifiants supprimés EN HAUT de la table puis redonnés à de nouveaux
-     * messages. Le rapprochement ne le voyait pas non plus — l'identifiant existe de nouveau. Une empreinte illisible
-     * vaut `(0, 0)` : lue comme une baisse, elle fait relire, l'erreur va du côté sûr. Sans empreinte de départ
+     * Toute autre forme d'écart (une ligne invisible pour cet utilisateur, filtrée par `sub_id`, qui prend un
+     * identifiant) fait relire : l'erreur va du côté sûr. Un fournisseur vu vide aussi, parce qu'une lecture
+     * impossible rend la même empreinte `(0, 0)` : le chemin complet sait les distinguer. Sans empreinte de départ
      * ([avant] `null`, un processus qui démarre), on relit.
+     *
+     * Deux angles morts, écrits et testés : des identifiants supprimés EN HAUT de la table puis redonnés à de nouveaux
+     * messages (le rapprochement ne le voyait pas non plus, l'identifiant existe de nouveau) ; une suppression
+     * compensée au même instant par une insertion à identifiant EXPLICITE dans un trou (une restauration de
+     * sauvegarde). Cette seconde suppression n'est que retardée : la relecture complète suivante (une autre
+     * suppression, un processus qui démarre) compare des listes entières et la trouve.
      */
     fun suppressionPossible(avant: TelephonyReader.SmsFingerprint?, apres: TelephonyReader.SmsFingerprint): Boolean =
-        avant == null || apres.maxId < avant.maxId ||
+        avant == null || apres.count == 0 || apres.maxId < avant.maxId ||
             (apres.count - avant.count).toLong() != apres.maxId - avant.maxId
 
     /**
