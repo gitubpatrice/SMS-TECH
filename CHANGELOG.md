@@ -204,6 +204,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 - **Secondary profiles: no system call on the main thread per SMS.** Deciding whether to import an SMS received by
   the primary profile asked the system for the SMS role on the main thread, for every SMS. The primary profile now
   stops on a local check, and the rest runs in the background.
+- **No full re-read of every SMS after each change.** Every sync checked all messages for deletions made in another
+  app or profile, reading every SMS id of Android's store and of the app. In a secondary profile, any write to the
+  store, a message read or sent in the primary profile included, starts a sync. The check now runs only when a
+  deletion may have happened since the last one: Android numbers each new SMS after the highest id, so with no
+  deletion the message count and the highest id grow together, which a one-millisecond query tells. A message read,
+  sent or received no longer triggers it; a deletion still does, at the next sync, and a full check runs at least
+  once a day anyway. A deletion is applied once seen twice, and in a secondary profile nothing guaranteed a second
+  sync: a message deleted in the primary profile could stay shown there, its notification too, until the next SMS
+  or the next opening of the app. The app now schedules a confirming sync for a minute later at the earliest (Android
+  may run it later). It does not cover everything: if the app is stopped before scheduling it, or Android's store
+  cannot be read, the deletion waits for the next sync as before. Measured on an Android 16 emulator with two users,
+  before and after.
 
 - **Quotation marks that never showed.** Straight quotes left unescaped in Android strings are removed when the
   app is built: "I am OK" message sent read I am OK message sent, and the same in 21 other strings in English,
