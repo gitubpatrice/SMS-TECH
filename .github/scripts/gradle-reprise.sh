@@ -10,11 +10,18 @@
 # des téléchargements légitimes — une version nouvelle, une PR, la version précédente du test de mise à jour — et
 # une panne passagère du dépôt ne doit pas rougir la CI sans défaut dans le code.
 #
-# Réglages : GRADLE_REPRISE_ESSAIS (3 par défaut), GRADLE_REPRISE_ATTENTE en secondes (60 par défaut).
+# L'attente croît à chaque essai (1 min, puis 2). Sur un 429 (« Too Many Requests »), elle part de 3 min (3, puis
+# 6) : Maven Central limite le débit par adresse, et les runners de GitHub partagent les leurs. Le 2 décembre, les
+# trois essais à 60 s d'intervalle d'un même run sont tous tombés dans la fenêtre de la limite, sur un fichier de
+# 165 Mo (`nativeruntime-dist-compat`, de Robolectric).
+#
+# Réglages : GRADLE_REPRISE_ESSAIS (3 par défaut), GRADLE_REPRISE_ATTENTE et GRADLE_REPRISE_ATTENTE_429 en secondes
+# (60 et 180 par défaut).
 set -uo pipefail
 
 essais="${GRADLE_REPRISE_ESSAIS:-3}"
 attente="${GRADLE_REPRISE_ATTENTE:-60}"
+attente_429="${GRADLE_REPRISE_ATTENTE_429:-180}"
 motif='Could not (GET|HEAD|download|resolve all (files|dependencies)|find [^ ]+:[^ ]+:[^ ]+)|[Cc]ould not resolve plugin artifact|Received status code (408|429|5[0-9][0-9])|Read timed out|Connection reset'
 
 code=1
@@ -30,10 +37,15 @@ for essai in $(seq 1 "$essais"); do
     rm -f "$journal"
     exit "$code"
   fi
+  if grep -qE 'status code 429' "$journal"; then
+    pause=$((attente_429 * essai))
+  else
+    pause=$((attente * essai))
+  fi
   rm -f "$journal"
   if [ "$essai" -lt "$essais" ]; then
-    echo "::warning::Dépendance non servie par le dépôt Maven (essai $essai/$essais) : nouvel essai dans ${attente} s."
-    sleep "$attente"
+    echo "::warning::Dépendance non servie par le dépôt Maven (essai $essai/$essais) : nouvel essai dans ${pause} s."
+    sleep "$pause"
   fi
 done
 echo "::error::Dépendance toujours non servie après $essais essais."

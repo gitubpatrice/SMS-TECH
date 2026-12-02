@@ -31,7 +31,8 @@ jobs:
   build:
     name: Build & verify
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # 2026-12-02 — 45 min (au lieu de 30) : une étape relancée par `gradle-reprise.sh` sur un 429 attend 3 puis 6 min.
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
         with:
