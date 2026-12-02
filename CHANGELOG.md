@@ -84,8 +84,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
   native speaker (the store listing and TRANSLATING.md say so). Formal "u" on screen, "je" in the safety SMS the
   user sends to their own contacts, as the other languages do. The scam detector learns Dutch scam wording
   (blocked account, expiring DigiD or bank card, suspicious transaction, undelivered parcel) and the official
-  domains of the Dutch tax office, DigiD, CJIB, PostNL, Rabobank and ABN AMRO. The privacy policy and the terms
-  open in English for Dutch readers. New store listing `nl-NL`.
+  domains of the Dutch tax office, DigiD, CJIB, PostNL, Rabobank and ABN AMRO. "Copy the code" and the warning
+  before sending a code read "wachtwoord" when the code follows it closely ("uw wachtwoord is 482913"), and no
+  longer take for a code a year after "maart" or "mei", nor the end of a card "eindigend op" or "met eindcijfers"
+  1234. The privacy policy and the terms open in English for
+  Dutch readers. New store listing `nl-NL`.
 - **Brazilian Portuguese.** A seventh language, and the last one planned: written by the maintainer with
   machine assistance, not yet reviewed by a native speaker (the store listing and TRANSLATING.md say so). "Você"
   on screen and in the safety SMS, the register of Brazilian software. A phone set to Portuguese from Portugal
@@ -101,8 +104,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
   (the ordinary wording of a bill reminder, in Portuguese and Spanish). Five more go with the fixes below (short
   numbers, "penúltima chance", the Google Maps link), and five with the sender rule below (a discounted last
   chance or expiring points with a shortened link, from a shop). The one that remains, an operator asking to
-  "update your details" through a shortened link, is the very wording of phishing and stays flagged. The privacy
-  policy and the terms open in English for Brazilian readers. New store listing `pt-BR`.
+  "update your details" through a shortened link, is the very wording of phishing and stays flagged. "Copy the
+  code" and the warning before sending a code read "senha" and "token" (not "chave": a Pix key is a phone number
+  or a CPF), only when the code follows them closely ("senha: 482913", "sua senha de acesso é 4829"): these words
+  mostly come in messages without a code (a password changed, the Wi-Fi, a queue ticket). They no longer take for
+  a code a year after "outubro", the end of a card ("cartão final 1234", "terminado em") or an amount in reais. The privacy policy and the terms open in English for Brazilian readers.
+  New store listing `pt-BR`.
 
 ### Fixed
 
@@ -161,6 +168,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
   It now says "Unlock your phone to copy the code". Its other refusals stay silent on purpose: in the decoy session,
   saying why would reveal the session; a conversation deleted or moved to the vault has no notification left. The
   phone's lock state is also no longer awaited twice in a row.
+- **"Copy the code" offered a number to call.** "Your PIN is blocked: dial the PUK code or call 3900" offered to
+  copy 3900. A number right after a calling verb ("call", "dial", "appelez", "composez le", "chiama", "llama",
+  "ligue", "bel", with "us at", "para" and the like) is no longer taken for a code, in any language. A door code
+  stays one ("Digicode : composez 4821"), and so does a code after a label ("Passcode for the call: 482913").
 - **Times after a change of time zone.** The date and time formatters were kept for the language and the 12/24-hour
   setting only: after travelling, an open screen kept showing times, "today" and "yesterday" in the time zone of
   departure until the app was restarted. They now follow the phone's time zone as soon as it changes.

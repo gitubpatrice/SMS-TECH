@@ -1,0 +1,72 @@
+## Audit adverse du 2026-12-02 (regles-faux-positifs-auditor) sur l'ajout de « senha », « token », « wachtwoord » et
+## des numéros à appeler : 40 SMS légitimes que la première version de la règle rendait faux. Puis 20 vrais SMS
+## à annonce faible (SC), qui mesurent ce que coûte le lien serré de ces annonces.
+## Mot de passe, Wi-Fi, file d'attente, référence : « senha » ne lie pas un nombre éloigné ou placé avant.
+AF01§null§Sua senha expirou, renove no app ou na Central 4004 0001
+AF02§null§Itaú: senha bloqueada, fale com a Central 4004 4828
+AF03§null§Clínica Vida: sua senha do portal foi alterada, dúvidas (11) 3456-7890
+AF04§null§Senha bloqueada, ligue para (11) 3003-4070
+AF05§null§Senha bloqueada, ligue já 4004 0001
+AF06§null§Poupatempo: sua senha de atendimento é 1047, aguarde ser chamado no painel.
+AF07§null§DETRAN: senha 0157 chamada, dirija-se ao guichê 12
+AF08§null§Bradesco: senha cadastrada com sucesso para agência 1234 conta 56789-0
+AF09§null§Retire seu pedido 12345678 na loja usando a senha enviada por e-mail
+AF10§null§Claro: sua senha foi alterada com sucesso, protocolo 20261234
+AF11§null§Receita Federal: crie sua senha para a declaração do IRPF 2026 no app
+AF12§null§Bem-vindo ao Hotel Mar! Seu quarto é o 1205 e a senha do Wi-Fi está no cartão
+AF13§null§Sua senha do cartão de finais 1234 foi bloqueada
+AF14§null§Portal do Aluno: senha redefinida para a matrícula 20261234
+AF15§null§Mãe, a senha do wifi é a mesma, tô no apê 1205
+AF16§null§Você tem 1500 pontos Livelo, acesse com sua senha e resgate
+AF17§null§Ative seu token na agência 1234 ou pelo app
+AF18§null§Seu cartão e a senha serão entregues no CEP 01310100
+## « wachtwoord »
+AF19§null§Uw wachtwoord is geblokkeerd, bel direct 0900-0024
+AF20§null§KPN: uw wachtwoord is gewijzigd, bel gratis 0800-0402 als u dit niet was
+AF21§null§Wachtwoord geblokkeerd, bel ons via 0900-0024
+AF22§null§Ziggo: het wachtwoord van uw account met klantnummer 12345678 is gewijzigd
+AF23§null§Welkom! Uw kamer is 1205, het wifi-wachtwoord staat op uw sleutelkaart.
+AF24§null§Uw nieuwe wachtwoord is per brief verstuurd naar 1234 AB Utrecht
+AF25§null§Je wachtwoord is sinds 2019 niet gewijzigd, pas het aan in de app
+AF26§null§Je bestelling 12345678 staat klaar, het wachtwoord voor de kluis volgt per mail
+## « token » : marque de gratitude, ticket de file, acompte
+AF27§null§As a token of our appreciation, we've added 2500 bonus points to your account
+AF28§null§Your token number for OPD is 1047. Please wait for your turn.
+AF29§null§Token amount of Rs. 5000 received for your booking, thank you
+AF30§null§Token transfer of 1500 USDT completed
+## Un numéro à appeler écarté ne doit pas laisser un autre nombre seul candidat
+AF31§4821§Gate code: dial 4821, then go to unit 1205
+AF32§4821§Bienvenue ! Code d'entrée : composez 4821, chambre 1205 au 12e étage
+## Une annonce faible ne doit pas mettre un téléphone en concurrence avec le vrai code
+AF33§482913§Código de segurança: 482913. Nunca informe sua senha, dúvidas 4004 4828
+AF34§482913§Uw inlogcode is 482913. Deel nooit uw wachtwoord, bel bij twijfel 0900-0024
+## Un nom n'est pas un verbe d'appel ; « composer » sans article est un digicode
+AF35§482913§Your doctor is ready. Passcode for the call: 482913
+AF36§4821§Code portail à composer : 4821
+AF37§4821§Digicode : composez 4821 puis la touche clé
+AF38§4829§Deurcode naast de bel: 4829
+AF39§4829§Codice per le chiamate: 4829
+AF40§4829§Votre code confidentiel, à donner quand vous nous appelez : 4829
+## Vrais SMS à annonce faible : le coût du lien serré
+SC01§482913§Sua senha provisória para o primeiro acesso é 482913
+SC02§482913§Sua nova senha do app é 482913
+SC03§482913§Seu token de segurança: 482913
+SC04§482913§Token BB: 482913. Não compartilhe.
+SC05§482913§Uw tijdelijke wachtwoord voor Mijn KPN is 482913
+SC06§482913§Your one-time token for login is 482913
+SC07§482913§482913 é sua senha temporária. Não compartilhe.
+SC08§482913§Senha temporária: 482913 (válida por 10 min)
+SC09§482913§Sua senha de 6 dígitos é 482913
+SC10§482913§Seu token Bradesco é 482913
+SC11§482913§Token de acesso ao app: 482913
+SC12§482913§Wachtwoord voor eenmalig gebruik: 482913
+SC13§4829§Senha para saque: 4829
+SC14§482913§Your token for Acme Bank is 482913
+SC15§482913§Seu token: 482913. Válido por 5 minutos.
+SC16§482913§Sua senha temporaria e 482913
+SC17§482913§SENHA PROVISORIA: 482913
+SC18§482913§Je eenmalige wachtwoord is: 482913
+SC19§482913§Use o token 482913 para confirmar
+SC20§482913§Itaú: token 482913 - não compartilhe
+SC21§482913§Sua senha temporária é: 482913
+SC22§4829§Sua senha de acesso é: 4829

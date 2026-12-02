@@ -6,9 +6,11 @@ import org.junit.jupiter.api.Test
 /**
  * 2026-11-28 — [CodeDeVerification] sur le corpus d'un audit adverse : 213 messages construits dans les cinq langues
  * (vrais codes, fins de carte, références, numéros courts, codes promo, codes postaux, dates, montants, taux,
- * années…), rangés dans `src/test/resources/code-de-verification/`, une ligne par message :
- * `identifiant§attendu§message`, `attendu` valant `null` quand aucun bouton n'est voulu ; `<NL>`, `<NBSP>` et
- * `<NNBSP>` y écrivent un saut de ligne, une insécable et une insécable fine.
+ * années…), puis le 2026-12-02 122 de plus : portugais du Brésil, néerlandais et « token » (`ptnl.txt`), et l'audit
+ * adverse de ces ajouts (`ptnl-adverse.txt`), rangés dans
+ * `src/test/resources/code-de-verification/`, une ligne par message : `identifiant§attendu§message`, `attendu`
+ * valant `null` quand aucun bouton n'est voulu ; `<NL>`, `<NBSP>` et `<NNBSP>` y écrivent un saut de ligne, une
+ * insécable et une insécable fine.
  *
  * L'exigence est asymétrique, comme le coût d'une erreur :
  * - **jamais un mauvais nombre** sur un message qui annonce un code ;
@@ -51,8 +53,10 @@ class CodeDeVerificationCorpusTest {
     }
 
     private companion object {
-        val FICHIERS = listOf("existants", "adverse", "couts", "fn", "fp", "rien", "extra", "annees", "tan")
-        const val TAILLE_DU_CORPUS = 213
+        val FICHIERS = listOf(
+            "existants", "adverse", "couts", "fn", "fp", "rien", "extra", "annees", "tan", "ptnl", "ptnl-adverse",
+        )
+        const val TAILLE_DU_CORPUS = 335
 
         /**
          * Boutons de trop, rares, et sans danger : le nombre copié est affiché dans la notification, et plusieurs sont
@@ -63,22 +67,34 @@ class CodeDeVerificationCorpusTest {
          *   des identifiants ;
          * - « Code promo : -20% jusqu'à fin 2026 » (F76), « Kennwort: Ferienlager 2024 » (F78), « Le code de la
          *   porte a changé en 2024 » (F91) : une année ;
-         * - « Composez le code PUK ou appelez le 3900 » (F97) : un numéro court, seul nombre de sa phrase.
+         * - « sua senha de atendimento é 1047 » (AF06), « senha 0157 chamada » (AF07) : un ticket de file d'attente,
+         *   écrit exactement comme un code (« sua senha de acesso é 4829 »).
+         *
+         * « Composez le code PUK ou appelez le 3900 » (F97) en était un jusqu'au 2026-12-02 : un nombre juste après un
+         * verbe d'appel n'est plus un code.
          */
-        val FAUX_POSITIFS_CONNUS = listOf("F35", "F37", "F38", "F76", "F78", "F83", "F84", "F91", "F97")
+        val FAUX_POSITIFS_CONNUS = listOf("F35", "F37", "F38", "F76", "F78", "F83", "F84", "F91", "AF06", "AF07")
 
         /**
          * Boutons absents, comme avant la fonction : plusieurs nombres dans la phrase du code (fin de carte, colis,
          * référence, montant, IBAN : W04-W08, W17-W19, W28-W29, W61, W65-W66, W81-W82, P09, C02, C05, C14, W10, W90,
-         * E04, T04, C29), annonce à plus de 40 caractères (W46-W48), formats non couverts (« 48 29 13 »,
+         * E04, T04, C29, NL06), annonce à plus de 40 caractères (W46-W48, AF40), formats non couverts (« 48 29 13 »,
          * « G482913 », « 482.913 », « 482913 1/2 », « pushTAN », carte « XX1234 » : W50b-W54, W62, W51), identifiant
          * alphanumérique juste après l'annonce (C07), date du jour dans la phrase (W55), « maison » lu comme le mois
          * de mai (W56), code écrit comme une plage d'années (Y05).
+         *
+         * Depuis le 2026-12-02 :
+         * - un numéro à appeler entre l'annonce et le code (BR36, AF31, AF32) : ses chiffres séparent l'annonce du
+         *   code, sinon « composez 4821, chambre 1205 » rendrait 1205 ;
+         * - une annonce faible hors de sa forme serrée (cf. `CodeDeVerification.LIEN_SERRE`) : trois mots ou plus
+         *   avant le code (SC01, SC05, SC11, SC12, SC14), le code avant l'annonce (SC07), un chiffre entre les deux
+         *   (SC09). Ces messages n'avaient pas de bouton avant cette date non plus.
          */
         val MANQUES_CONNUS = listOf(
             "P09", "W04", "W05", "W17", "W18", "W29", "W07", "W06", "W08", "W28", "W81", "W82", "W10", "W90", "C02",
             "C05", "C07", "C14", "C29", "W46", "W47", "W48", "W50b", "W51", "W52", "W53", "W54", "W55", "W56", "W61",
-            "W62", "W19", "W65", "W66", "T04", "E04", "Y05",
+            "W62", "W19", "W65", "W66", "T04", "E04", "Y05", "NL06", "BR36", "AF31", "AF32", "AF40", "SC01", "SC05",
+            "SC07", "SC09", "SC11", "SC12", "SC14",
         )
     }
 }
