@@ -1,5 +1,7 @@
 package com.filestech.sms.data.sync
 
+import com.filestech.sms.data.sms.TelephonyReader
+
 /**
  * v1.27.2 (audit Codex du 2026-08-05, C-03 / C-04) — **la décision d'effacer**, isolée du monde.
  *
@@ -44,6 +46,26 @@ internal object DeletionReconciliation {
      * dizaines de milliers de messages ne bloque pas la synchronisation.
      */
     const val MAX_PROBES_PER_PASS = 300
+
+    /**
+     * 2026-12-02 (point L4 de l'audit de la 1.32.0) — **une suppression a-t-elle pu avoir lieu dans le fournisseur
+     * entre deux empreintes** ([TelephonyReader.snapshotSmsFingerprint]) ? `false` permet de sauter le rapprochement,
+     * qui relit TOUS les identifiants de SMS, de la base comme du fournisseur.
+     *
+     * La table `sms` d'AOSP (`_id INTEGER PRIMARY KEY`) numérote chaque insertion « plus grand identifiant + 1 ». Sans
+     * suppression, le nombre de lignes et le plus grand identifiant montent donc exactement du même écart ; supprimer
+     * une ligne rompt l'égalité, ou fait baisser le plus grand identifiant. Un message lu, envoyé ou reçu ne relance
+     * plus la relecture : dans un profil secondaire, chaque écriture du profil principal déclenchait une passe, et
+     * chaque passe la relisait entière.
+     *
+     * Ce que l'égalité ne voit pas : des identifiants supprimés EN HAUT de la table puis redonnés à de nouveaux
+     * messages. Le rapprochement ne le voyait pas non plus — l'identifiant existe de nouveau. Une empreinte illisible
+     * vaut `(0, 0)` : lue comme une baisse, elle fait relire, l'erreur va du côté sûr. Sans empreinte de départ
+     * ([avant] `null`, un processus qui démarre), on relit.
+     */
+    fun suppressionPossible(avant: TelephonyReader.SmsFingerprint?, apres: TelephonyReader.SmsFingerprint): Boolean =
+        avant == null || apres.maxId < avant.maxId ||
+            (apres.count - avant.count).toLong() != apres.maxId - avant.maxId
 
     /**
      * @param toDelete les URI dont l'absence est **prouvée individuellement et confirmée** sur deux

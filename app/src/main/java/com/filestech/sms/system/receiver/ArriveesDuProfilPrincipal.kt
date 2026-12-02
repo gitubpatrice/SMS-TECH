@@ -66,16 +66,12 @@ class ArriveesDuProfilPrincipal @Inject constructor(
     /** Deux passes (un SMS et un MMS rapprochés) ne lisent pas le même repère : la seconde attend la première. */
     private val verrou = Mutex()
 
-    /**
-     * @param apresUneEcriture la passe vient de l'observation du stockage partagé (une écriture, n'importe laquelle) :
-     *   sans le rapprochement des suppressions, cf. [TelephonySyncManager.synchroniserMaintenant] (2026-12-02, L4).
-     * @return le nombre de notifications posées.
-     */
-    suspend fun importerEtNotifier(raison: String, apresUneEcriture: Boolean = false): Int = verrou.withLock {
+    /** @return le nombre de notifications posées. */
+    suspend fun importerEtNotifier(raison: String): Int = verrou.withLock {
         passeDesArrivees(
             repere = settings.flow.first().advanced.arriveesNotifieesJusqua,
             maintenant = System.currentTimeMillis(),
-            synchroniser = { synchro.synchroniserMaintenant(raison, rapprocherLesSuppressions = !apresUneEcriture) },
+            synchroniser = { synchro.synchroniserMaintenant(raison) },
             plusGrandId = messageDao::plusGrandId,
             candidats = messageDao::recusNonLusEntre,
             aEcarter = ecartement::doitEcarter,

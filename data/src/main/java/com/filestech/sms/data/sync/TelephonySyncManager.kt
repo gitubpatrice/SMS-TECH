@@ -131,6 +131,14 @@ class TelephonySyncManager @Inject constructor(
     @Volatile private var pendingDeletion: Set<String> = emptySet()
 
     /**
+     * 2026-12-02 (L4) — l'empreinte du fournisseur ([TelephonyReader.snapshotSmsFingerprint]) prise juste avant la
+     * dernière lecture complète. [reconcileDeletions] ne relit pas tout tant qu'aucune suppression n'a pu avoir lieu
+     * depuis ([DeletionReconciliation.suppressionPossible]). Mémoire de processus comme [pendingDeletion] : un
+     * processus qui démarre relit une fois.
+     */
+    @Volatile private var empreinteRapprochee: TelephonyReader.SmsFingerprint? = null
+
+    /**
      * Called from [com.filestech.sms.MainApplication.onCreate]. Idempotent — the `started` guard
      * keeps repeated calls (Application instances on configuration change, defensive call from
      * `TelephonySyncWorker.doWork`) cheap.
@@ -174,19 +182,8 @@ class TelephonySyncManager @Inject constructor(
      * 2026-11-27 (issue #98, profil secondaire) — la synchronisation de [requestSync], mais ATTENDUE : l'appelant lit
      * ce qu'elle a importé dès son retour (`ArriveesDuProfilPrincipal`, qui notifie les arrivées d'un profil
      * secondaire).
-     *
-     * @param rapprocherLesSuppressions 2026-12-02 (point L4 de l'audit de la 1.32.0) — `false` pour la passe qu'une
-     *   ÉCRITURE dans le stockage partagé déclenche : tout, sauf [reconcileDeletions], qui relit TOUS les
-     *   identifiants de SMS, du fournisseur et de la base. Le fournisseur prévient chaque utilisateur de chaque
-     *   écriture : un message lu, envoyé ou reçu dans le profil principal relançait donc cette lecture entière dans
-     *   le profil secondaire. Une suppression faite ailleurs n'est appliquée qu'après deux passes complètes qui la
-     *   constatent ; elles restent au prochain SMS reçu (sa passe, puis sa relecture), au démarrage de l'utilisateur
-     *   et à l'ouverture de l'application (la synchronisation de douze heures, elle, n'a jamais rapproché). Le message
-     *   effacé dans le profil principal quitte donc le profil secondaire à ce moment-là, plus à l'écriture suivante.
-     *   Les imports, eux, restent : ils sont incrémentaux, et cette passe rattrape un SMS que l'application du profil
-     *   principal écrit après `SMS_RECEIVED` (mesuré sur émulateur Android 16 à deux utilisateurs).
      */
-    suspend fun synchroniserMaintenant(reason: String, rapprocherLesSuppressions: Boolean = true) {
+    suspend fun synchroniserMaintenant(reason: String) {
         if (!hasReadSmsPermission()) {
             Timber.i("synchroniserMaintenant(%s) skipped — no READ_SMS", reason)
             return
@@ -194,7 +191,7 @@ class TelephonySyncManager @Inject constructor(
         // Dans la portée de l'application, comme [requestSync] : l'arrêt du travail qui attend (WorkManager) ne coupe
         // pas une synchronisation partagée en plein import, qui laissait l'état « en cours » affiché (relecture
         // Claude, M3).
-        appScope.async(io) { runSync(reason = reason, rapprocherLesSuppressions = rapprocherLesSuppressions) }.await()
+        appScope.async(io) { runSync(reason = reason) }.await()
     }
 
     /**
@@ -245,7 +242,7 @@ class TelephonySyncManager @Inject constructor(
         return debut
     }
 
-    private suspend fun runSync(reason: String, rapprocherLesSuppressions: Boolean = true) = withContext(io) {
+    private suspend fun runSync(reason: String) = withContext(io) {
         if (syncMutex.isLocked) {
             // A sync is already in-flight; the new call will await its turn. We log here so the
             // logcat shows back-pressure, not silent waits.
@@ -494,11 +491,7 @@ class TelephonySyncManager @Inject constructor(
                     filsPourLesSms ?: filsDeGroupe.lire().orEmpty().also { filsPourLesSms = it }
                 }
             }
-            if (rapprocherLesSuppressions) {
-                reconcileDeletions()
-            } else {
-                Timber.i("runSync(%s) : rapprochement des suppressions laisse a la synchronisation complete", reason)
-            }
+            reconcileDeletions()
             _state.value = State.Idle
         }
     }
@@ -702,9 +695,23 @@ class TelephonySyncManager @Inject constructor(
     private suspend fun reconcileDeletions() {
         if (!hasReadSmsPermission()) return
         runCatching {
+            // 2026-12-02 (point L4 de l'audit de la 1.32.0) — rien à relire si aucune suppression n'a pu avoir lieu
+            // depuis la dernière lecture complète, et si aucune n'attend sa seconde constatation. Chaque écriture
+            // dans le stockage partagé (un message lu, envoyé, reçu) déclenchait cette relecture entière, du
+            // fournisseur et de la base, jusque dans chaque profil secondaire.
+            val empreinte = telephonyReader.snapshotSmsFingerprint()
+            if (pendingDeletion.isEmpty() &&
+                !DeletionReconciliation.suppressionPossible(empreinteRapprochee, empreinte)
+            ) {
+                empreinteRapprochee = empreinte
+                return@runCatching
+            }
             val mirrored = messageDao.listMirroredTelephonyUris()
                 .filter { it.startsWith(SMS_URI_PREFIX) }
-            if (mirrored.isEmpty()) return@runCatching
+            if (mirrored.isEmpty()) {
+                empreinteRapprochee = empreinte
+                return@runCatching
+            }
             // v1.27.2 (audit Codex du 2026-08-05, P-09) — GARDE-FOU 2, RÉÉCRIT.
             //
             // Il refusait toute suppression sur une lecture vide, parce que `readAllSmsIds()`
@@ -715,6 +722,9 @@ class TelephonySyncManager @Inject constructor(
                 Timber.w("reconcileDeletions: lecture du fournisseur impossible — rien supprime")
                 return@runCatching
             }
+            // L'empreinte précède la lecture : une suppression faite entre les deux se verra à la passe suivante.
+            empreinteRapprochee = empreinte
+            Timber.i("reconcileDeletions: lecture complete (%d SMS au fournisseur)", empreinte.count)
             // v1.27.2 (audit Codex du 2026-08-05, P-09) — GARDE-FOU 5 : PROPORTIONNALITÉ,
             // **CONFIRMÉE PAR UNE SECONDE LECTURE** au lieu d'un refus définitif.
             //
