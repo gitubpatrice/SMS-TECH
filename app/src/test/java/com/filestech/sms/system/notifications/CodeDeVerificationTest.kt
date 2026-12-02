@@ -10,8 +10,9 @@ import java.util.stream.Stream
 
 /**
  * 2026-11-28 — le code à usage unique d'un SMS, pour le bouton « Copier » de sa notification. Des formes réelles
- * dans les cinq langues de l'app, puis des messages qui ressemblent à un code sans en être un : un bouton de trop
- * coûterait peu, mais la règle doit tenir les pièges courants (code postal, carte, date, montant, téléphone).
+ * dans les cinq premières langues de l'app (le portugais et le néerlandais sont dans le corpus, `ptnl.txt`), puis
+ * des messages qui ressemblent à un code sans en être un : un bouton de trop coûterait peu, mais la règle doit
+ * tenir les pièges courants (code postal, carte, date, montant, téléphone).
  */
 class CodeDeVerificationTest {
 
@@ -77,6 +78,14 @@ class CodeDeVerificationTest {
     fun `un texte trop long n'est pas analyse`() {
         assertThat(CodeDeVerification.dans("Votre code est 482913. " + "a".repeat(LONG))).isNull()
         assertThat(CodeDeVerification.dans("code 1234 ".repeat(LONG))).isNull()
+    }
+
+    @Test
+    fun `une annonce faible ne porte pas au-dela de 40 caracteres`() {
+        // La forme serrée (« senha: ») admet des blancs et des tirets en nombre ; la portée, elle, reste celle d'un
+        // code ordinaire.
+        assertThat(CodeDeVerification.dans("Senha:" + " ".repeat(10) + "482913")).isEqualTo("482913")
+        assertThat(CodeDeVerification.dans("Senha:" + " ".repeat(40) + "482913")).isNull()
     }
 
     @Test

@@ -1,0 +1,63 @@
+## Portugais du Brésil, néerlandais, « token » (2026-12-02) : les annonces « senha », « token », « wachtwoord »,
+## et ce qui les entoure dans ces langues (mois, fins de carte, réais). « chave » (la clé Pix : un téléphone, un CPF)
+## n'annonce pas un code.
+BR01§482913§Seu código de verificação é 482913. Não compartilhe com ninguém.
+BR02§482913§Seu código do WhatsApp: 482-913. Não compartilhe esse código.
+BR03§482913§Sua senha temporária é 482913. Altere-a no primeiro acesso.
+BR04§4829§Itaú: sua senha de acesso é 4829. Nunca a informe por telefone.
+BR05§482913§Seu token é 482913. Válido por 5 minutos.
+BR06§482913§Bradesco: token 482913 para confirmar a transação. Não informe a ninguém.
+BR07§482913§Token 482913 para o Pix de R$ 1.500,00 para JOAO SILVA. Não compartilhe.
+BR08§482913§Nubank: o código para entrar na sua conta é 482913
+BR09§482913§Senha: 482913
+BR10§482913§482913 é o seu código de confirmação. Cartão final 1234.
+BR11§482913§Use a senha 482913 para liberar o cartão final 1234
+BR12§482913§Seu código para a compra de 1500 reais é 482913
+BR13§null§O código de segurança do cartão terminado em 1234 foi bloqueado.
+BR20§null§Sua chave Pix 12345678 foi cadastrada com sucesso.
+BR21§null§Ganhe 1000 tokens na sua primeira compra!
+BR22§null§Nunca informe a senha do cartão final 1234 por telefone.
+BR23§null§Sua senha expira em 10 de outubro de 2026.
+BR24§null§Seu código promocional expira em 10 de outubro de 2026.
+BR25§null§Confirme com sua senha a compra de 1500 reais na loja.
+BR26§null§Deixe sua resenha e ganhe 1000 pontos!
+BR27§null§Sua senha de atendimento é A123. Aguarde ser chamado.
+BR28§null§Senha do Wi-Fi: casa2024
+BR29§null§Sua senha foi alterada em 12/03/2026. Se não foi você, ligue 4004-0001.
+BR30§null§Senha bloqueada? Ligue para 4004 0001
+BR31§null§Seu token foi bloqueado, ligue para 4004-0001
+BR32§null§CEP 01310-100: seu pedido foi entregue.
+BR33§null§Código postal 01310100
+BR34§null§Seu código foi usado em uma compra de BRL 1500
+BR35§482913§Ligue para 4004-0001 e informe o código 482913
+BR36§482913§Senha (dúvidas: ligue 4004-0001): 482913
+BR37§482913§Código de acesso Hotel Isabel 482913
+BR38§null§Escreva sua resenha: 1000 pontos de bônus
+NL01§482913§Uw verificatiecode is 482913. Deel deze code met niemand.
+NL02§482913§Je eenmalige wachtwoord is 482913
+NL03§4829§Uw tijdelijke wachtwoord: 4829. Wijzig het na het inloggen.
+NL04§482913§Rabobank: uw inlogcode is 482913. Deel deze nooit.
+NL05§482913§482913 is je WhatsApp-code. Deel deze code niet.
+NL06§482913§ING: de bevestigingscode voor uw betaling van € 25,00 is 482913
+NL07§482913§Wachtwoord: 482913
+NL08§482913§Gebruik wachtwoord 482913 voor uw kaart eindigend op 1234
+NL09§4829§Je pakketcode is 4829. Toon deze code bij het afhalen.
+NL20§null§Uw code verloopt op 10 maart 2026.
+NL21§null§Uw code verloopt op 1 mei 2026.
+NL22§null§Uw wachtwoord is gewijzigd voor de kaart eindigend op 1234.
+NL23§null§Uw code verloopt op 10 mrt. 2026
+NL24§null§Wachtwoord vergeten? Bel 0900 1234.
+NL25§null§Je wachtwoord moet minstens 8 tekens bevatten.
+NL26§null§Wifi-wachtwoord: zomer2024
+NL27§null§Wachtwoord gewijzigd op 12-03-2026.
+NL28§null§Uw code verloopt op 10 oktober 2026.
+NL29§null§Postcode 1234 AB: uw pakket is bezorgd.
+NL30§null§Uw pincode voor de pas met eindcijfers 1234 is gewijzigd.
+NL31§null§Uw pincode voor de pas die eindigt op 1234 is gewijzigd.
+NL32§null§Wachtwoord geblokkeerd, bel 0900-1234
+K01§482913§Your token is 482913. Do not share it.
+K02§null§Earn 1000 tokens when you sign up today!
+K03§null§Token sale ends 31 December 2026
+K04§null§Your passcode has expired, please call us at 8000 1234
+K05§482913§Enter this code on your phone: 482913
+K06§null§Tokens: 1500 available in your wallet
