@@ -23,6 +23,7 @@ import com.filestech.sms.domain.model.PhoneAddress
 import com.filestech.sms.domain.model.PhoneAddress.Companion.toCsv
 import com.filestech.sms.domain.reaction.IncomingReactionDecoder
 import com.filestech.sms.domain.reaction.IncomingReactionDecoder.DecodedReaction.Kind
+import com.filestech.sms.domain.reaction.isTapbackImage
 import com.filestech.sms.domain.repository.ContactRepository
 import com.filestech.sms.domain.repository.OutgoingMessageMirror
 import kotlinx.coroutines.CoroutineDispatcher
@@ -272,16 +273,21 @@ class ConversationMirror @Inject constructor(
     }
 
     /**
-     * v1.4.1 — tries to apply an incoming reaction back to an outgoing message we
-     * previously sent to [address]. Returns `true` when a target outgoing message was
-     * found and its `reaction_emoji` was updated ; `false` when no match exists (caller
-     * then falls back to inserting the body as a plain incoming SMS).
+     * v1.4.1 — tries to apply an incoming reaction back to a message of the conversation
+     * with [address]. Returns the applied reaction when a target was found ; `null` when no
+     * match exists (caller then falls back to inserting the body as a plain incoming SMS).
+     *
+     * A quoted reaction may target OUR message (its `reaction_emoji` is set) or THEIR own
+     * message — iPhones and Google Messages let a sender react to what they wrote — in which
+     * case `author_reaction_emoji` is set on the incoming row. The other shapes (no quote,
+     * `an image`, bare emoji) still target our sent messages only.
      *
      * Lookup strategy depends on [kind] :
      *   - [com.filestech.sms.domain.reaction.IncomingReactionDecoder.DecodedReaction
      *     .Kind.Tapback] — verbose `Reacted <emoji> [to «…»]` shape. Always safe to
-     *     bind to ANY recent outgoing in the conversation. Match either by body
-     *     prefix (when [bodyPrefix] is non-null) or by "most recent outgoing"
+     *     bind to ANY recent message in the conversation. Match by quote (when
+     *     [bodyPrefix] is non-null), our messages first, then theirs (cf. [cibleDeCitation]),
+     *     or by "most recent outgoing"
      *     (when the remote reacted to a message with no text body, voice / image).
      *   - [com.filestech.sms.domain.reaction.IncomingReactionDecoder.DecodedReaction
      *     .Kind.EmojiOnly] — bare emoji SMS, ambiguous with a real one-emoji message.
@@ -291,8 +297,8 @@ class ConversationMirror @Inject constructor(
      *
      * The conversation is resolved via exact-CSV match, then suffix-8 fallback (covers
      * the `+33` vs `06` representation drift between provider and SMS Tech). We do NOT
-     * call [ensureConversation] here — the reaction cannot target anything we haven't
-     * sent, so a missing conv is a fast-fail.
+     * call [ensureConversation] here — a reaction targets an existing message, so a
+     * missing conv is a fast-fail.
      *
      * No side-effect on `conversations.lastMessagePreview` / `unreadCount` : a reaction
      * is a metadata update on an existing row, not a new message.
@@ -334,6 +340,18 @@ class ConversationMirror @Inject constructor(
          *     résiduelle inhérente au protocole SMS-based Tapback.
          */
         wasTruncated: Boolean = false,
+        /**
+         * `true` pour une réaction d'iPhone à une pièce jointe (`Loved an image`,
+         * `Loved an attachment`) : cible = dernier sortant AVEC pièce jointe du même genre
+         * ([toImage]) parmi les [TAPBACK_FALLBACK_LOOKUP_LIMIT] derniers ; aucun → `null`, et
+         * le SMS est enregistré comme texte.
+         */
+        toAttachment: Boolean = false,
+        /**
+         * Avec [toAttachment] : `true` pour `an image` (le message visé n'a que des images
+         * fixes), `false` pour `an attachment` (tout le reste), cf. [isTapbackImage].
+         */
+        toImage: Boolean = false,
     ): ReactionApplied? = withContext(io) {
         val addr = PhoneAddress.of(address)
         if (addr.normalized.isEmpty()) return@withContext null
@@ -356,33 +374,16 @@ class ConversationMirror @Inject constructor(
             ?: return@withContext null
         val target = when (kind) {
             Kind.Tapback -> {
-                if (bodyPrefix != null) {
-                    val normalizedPrefix = bodyPrefix.collapseWhitespace()
-                    val recentOutgoing = messageDao.findRecentOutgoingForConversation(
+                if (toAttachment) {
+                    messageDao.findRecentOutgoingForConversation(
                         conversationId = existing.id,
                         limit = TAPBACK_FALLBACK_LOOKUP_LIMIT,
-                    )
-                    if (!wasTruncated) {
-                        // v1.6.2 — match EXACT (body normalisé == prefix). Élimine
-                        // l'ambiguïté quand plusieurs OUTGOING partagent un préfixe
-                        // court ("Hello" ≠ "Hello world"). Itère le plus récent en
-                        // premier ; comme la liste DAO est ORDER BY date DESC, le
-                        // firstOrNull retourne le plus récent EXACT match — en pratique
-                        // le seul, sauf duplicate identique rare.
-                        recentOutgoing.firstOrNull { entity ->
-                            entity.body.collapseWhitespace() == normalizedPrefix
-                        }
-                    } else {
-                        // v1.4.1 / v1.6.2 — body tronqué : match préfixe inévitable.
-                        // SQL LIKE rapide d'abord (cas mono-ligne), fallback Kotlin
-                        // si le body OUTGOING contient des newlines (l'encoder
-                        // normalise les whitespace mais pas le DAO).
-                        val escaped = escapeForSqlLike(bodyPrefix)
-                        messageDao.findMostRecentOutgoingByBodyPrefix(existing.id, escaped)
-                            ?: recentOutgoing.firstOrNull { entity ->
-                                entity.body.collapseWhitespace().startsWith(normalizedPrefix)
-                            }
+                    ).firstOrNull { entity ->
+                        entity.attachmentsCount > 0 &&
+                            isTapbackImage(attachmentDao.findForMessage(entity.id).map { it.mimeType }) == toImage
                     }
+                } else if (bodyPrefix != null) {
+                    messageDao.cibleDeCitation(existing.id, bodyPrefix, wasTruncated, TAPBACK_FALLBACK_LOOKUP_LIMIT)
                 } else {
                     messageDao.findMostRecentOutgoing(existing.id)
                 }
@@ -393,32 +394,18 @@ class ConversationMirror @Inject constructor(
                 messageDao.findMostRecentOutgoingAfter(existing.id, sinceMs)
             }
         } ?: return@withContext null
-        messageDao.setReaction(target.id, emoji)
+        // Leur réaction : `reaction_emoji` sur notre message, `author_reaction_emoji` sur le leur.
+        if (target.direction == MessageDirection.INCOMING) {
+            messageDao.setAuthorReaction(target.id, emoji)
+        } else {
+            messageDao.setReaction(target.id, emoji)
+        }
         ReactionApplied(
             conversationId = existing.id,
             targetMessageId = target.id,
             targetBody = target.body,
         )
     }
-
-    /**
-     * Escapes the three SQL LIKE wildcards (`%`, `_`, `\`) so a body containing them
-     * is matched literally. Mirrors the `ESCAPE '\'` clause in the DAO query.
-     */
-    private fun escapeForSqlLike(input: String): String =
-        input
-            .replace("""\""", """\\""")
-            .replace("""%""", """\%""")
-            .replace("""_""", """\_""")
-
-    /**
-     * v1.6.2 — collapse de tout whitespace (espaces multiples, tabs, newlines `\n` `\r`,
-     * U+2028, U+2029, etc.) en un espace simple + trim. Utilisé pour le fallback de fold
-     * Tapback : l'encoder normalise déjà côté envoyeur, on doit le faire aussi côté
-     * receveur pour comparer le previewPrefix au body OUTGOING d'origine.
-     */
-    private fun String.collapseWhitespace(): String =
-        this.replace(Regex("\\s+"), " ").trim()
 
     // v1.6.2 — la constante TAPBACK_FALLBACK_LOOKUP_LIMIT vit dans le companion
     // principal en bas du fichier (Kotlin n'accepte qu'un seul companion par classe).
@@ -1648,6 +1635,81 @@ class ConversationMirror @Inject constructor(
         const val TAPBACK_FALLBACK_LOOKUP_LIMIT = 50
     }
 }
+
+/**
+ * v1.6.2 — collapse de tout whitespace (espaces multiples, tabs, newlines `\n` `\r`,
+ * U+2028, U+2029, etc.) en un espace simple + trim. Utilisé pour le fallback de fold
+ * Tapback : l'encoder normalise déjà côté envoyeur, on doit le faire aussi côté
+ * receveur pour comparer le previewPrefix au body OUTGOING d'origine.
+ */
+private fun String.collapseWhitespace(): String =
+    // NBSP et espace fine insécable comptent comme espaces, des deux côtés : un iPhone en met
+    // parfois entre les mots, un corps français les garde souvent (« Ça va ? »). Le décodeur
+    // laisse la citation telle quelle ; c'est ici, à la comparaison, qu'elles s'équivalent.
+    this.replace(WHITESPACE_RUNS, " ").trim()
+
+/** Suites d'espaces, NBSP et espace fine insécable comprises : cf. [collapseWhitespace]. Compilée une fois. */
+private val WHITESPACE_RUNS = Regex("[\\s\\u00A0\\u202F]+")
+
+/**
+ * Texte comparable entre une citation reçue et un corps sortant stocké :
+ * [collapseWhitespace], sans les marques de direction LRM, RLM et ALM (U+200E, U+200F,
+ * U+061C). L'arabe, l'hébreu et le persan les emploient dans un texte ordinaire ; la
+ * réception (`stripInvisibleChars`) les retire de la citation qu'un iPhone renvoie, alors
+ * que notre corps sortant les garde. Les autres invisibles ne sont pas traités : aucune
+ * langue ne les emploie dans un message ordinaire.
+ */
+private fun String.forQuoteMatch(): String =
+    this.replace(DIRECTION_MARKS, "").collapseWhitespace()
+
+/** LRM, RLM, ALM : cf. [forQuoteMatch]. */
+private val DIRECTION_MARKS = Regex("[\\u200E\\u200F\\u061C]")
+
+/**
+ * Le message visé par une réaction citée ([bodyPrefix], `…` final retiré par le décodeur si
+ * [wasTruncated]), dans la conversation [conversationId].
+ *
+ * **Nos messages d'abord** : on réagit d'ordinaire à ce qu'on a reçu, donc le correspondant
+ * à NOS messages. Fenêtre de nos [limite] derniers envois (`TAPBACK_FALLBACK_LOOKUP_LIMIT`),
+ * comme avant que les siens comptent : une conversation où il écrit beaucoup ne repousse pas
+ * nos messages hors de portée. Puis, citation coupée, le LIKE SQL sur nos envois
+ * plus anciens. **Les siens ensuite**, même fenêtre : un iPhone ou Google Messages laisse
+ * réagir à son propre message (`👍 to “son message”`), cas plus rare.
+ *
+ * Dans chaque fenêtre, le plus récent d'abord : match EXACT (v1.6.2, « Hello » ≠ « Hello
+ * world »), tenté aussi quand la citation finit par `…` — un iPhone cite le message entier, et
+ * « On verra… » ne doit pas aller à un « On verra demain » plus récent —, puis, citation
+ * coupée seulement, match préfixe (v1.4.1).
+ */
+private suspend fun MessageDao.cibleDeCitation(
+    conversationId: Long,
+    bodyPrefix: String,
+    wasTruncated: Boolean,
+    limite: Int,
+): MessageEntity? {
+    val prefixe = bodyPrefix.forQuoteMatch()
+    val citation = if (wasTruncated) "$prefixe…" else prefixe
+    fun List<MessageEntity>.cible(): MessageEntity? =
+        firstOrNull { it.body.forQuoteMatch() == citation }
+            ?: if (wasTruncated) firstOrNull { it.body.forQuoteMatch().startsWith(prefixe) } else null
+
+    // Paresseux : le LIKE SQL ne part que si la fenêtre récente n'a rien donné.
+    suspend fun anciensEnvois(): MessageEntity? =
+        if (wasTruncated) findMostRecentOutgoingByBodyPrefix(conversationId, escapeForSqlLike(bodyPrefix)) else null
+    return findRecentOutgoingForConversation(conversationId, limite).cible()
+        ?: anciensEnvois()
+        ?: findRecentIncomingForConversation(conversationId, limite).cible()
+}
+
+/**
+ * Escapes the three SQL LIKE wildcards (`%`, `_`, `\`) so a body containing them
+ * is matched literally. Mirrors the `ESCAPE '\'` clause in the DAO query.
+ */
+private fun escapeForSqlLike(input: String): String =
+    input
+        .replace("""\""", """\\""")
+        .replace("""%""", """\%""")
+        .replace("""_""", """\_""")
 
 /**
  * v1.26.1 (audit H13) — nombre minimal de chiffres exigé pour rapprocher deux écritures

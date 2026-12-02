@@ -502,7 +502,7 @@
     <string name="settings_reaction_format_fr">Lesbares Französisch</string>
     <string name="settings_reaction_format_fr_hint">„Réagi par ❤️ à votre message : «preview»“. Natürlich und verständlich für jeden französischsprachigen Android-Empfänger. Wird von SMS Tech als native Reaktion erkannt.</string>
     <string name="settings_reaction_format_en">Tapback (iMessage-kompatibel)</string>
-    <string name="settings_reaction_format_en_hint">„Reacted ❤️ to «preview»“. Wird von iMessage (iPhone) und neueren Versionen von Google Messages automatisch als native Reaktionsblase erkannt. Für französischsprachige Empfänger weniger natürlich.</string>
+    <string name="settings_reaction_format_en_hint">„Reacted ❤️ to «Nachricht»“. Die ganze Nachricht wird zitiert, eine Reaktion auf eine lange Nachricht kann daher mehrere SMS kosten. Wird von iMessage (iPhone) und neueren Versionen von Google Messages automatisch als native Reaktionsblase erkannt. Für französischsprachige Empfänger weniger natürlich.</string>
     <string name="settings_reaction_format_emoji">Nur Emoji</string>
     <string name="settings_reaction_format_emoji_hint">„❤️“ allein. Sauberer auf älteren SMS-Apps, aber der Empfänger verliert jeden Zusammenhang — er kann nicht erkennen, auf welche Nachricht Sie reagiert haben.</string>
     <!-- v1.9.0 — compact emoji + quote -->

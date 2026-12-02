@@ -146,6 +146,53 @@ class IncomingReactionDecoderTest {
         assertThat(IncomingReactionDecoder.decode(justOver)).isNull()
     }
 
+    @Test fun `decode stays fast on a malicious body just under the cap`() {
+        // Many ` to “` and no closing quote : the worst case for the two lazy groups.
+        val malicious = "Reacted ❤️" + " to “a".repeat(64)
+        assertThat(malicious.length).isLessThan(400)
+        val start = System.currentTimeMillis()
+        assertThat(IncomingReactionDecoder.decode(malicious)).isNull()
+        assertThat(System.currentTimeMillis() - start).isLessThan(200L)
+    }
+
+    /**
+     * Pire cas de chaque motif cité, juste sous le plafond de 400, sans guillemet fermant : les
+     * motifs d'iOS et de Google Messages sont nouveaux, les motifs français viennent de `main`.
+     */
+    @Test fun `every quoted pattern stays fast on a malicious body just under the cap`() {
+        val malicious = listOf(
+            "👍" + " to “a".repeat(65),
+            "Loved “" + "a ".repeat(195),
+            "X a réagi par ❤️" + " à votre message : «a".repeat(18),
+            "Réagi par ❤️" + " à votre message : «a".repeat(18),
+            "J'ai réagi par ❤️" + " à : «a".repeat(54),
+            "❤️ «" + "a".repeat(390),
+            // Une longue suite d'espaces que `\s+` et `(.+?)` se disputent : le pire cas des
+            // motifs gourmands, que le plafond borne (cf. MAX_DECODE_INPUT_LENGTH).
+            "Reacted" + " ".repeat(380) + "x",
+            "Reacted x" + " ".repeat(380) + "y",
+            "Réagi par" + " ".repeat(380) + "x",
+            "X a réagi par" + " ".repeat(380) + "x",
+            "J'ai réagi par" + " ".repeat(380) + "x",
+            "Reacted" + "\n \t".repeat(128) + "x",
+        )
+        for (body in malicious) {
+            assertThat(body.length).isLessThan(400)
+            val start = System.currentTimeMillis()
+            assertThat(IncomingReactionDecoder.decode(body)).isNull()
+            assertThat(System.currentTimeMillis() - start).isLessThan(200L)
+        }
+    }
+
+    @Test fun `decodes an iPhone reaction quoting a long message in full`() {
+        // iOS quotes the whole message : a reaction to a 380-character message is that long,
+        // and still fits under the cap.
+        val long = "x".repeat(380)
+        val result = IncomingReactionDecoder.decode("Loved “$long”")
+        assertThat(result!!.previewPrefix).isEqualTo(long)
+        assertThat(result.wasTruncated).isFalse()
+    }
+
     @Test fun `decode accepts a realistic Tapback close to the cap`() {
         // A real Tapback with the longest preview SMS Tech ever emits stays under
         // 100 chars — confirm the cap doesn't reject legitimate inputs.
@@ -153,5 +200,115 @@ class IncomingReactionDecoderTest {
         val result = IncomingReactionDecoder.decode(realistic)
         assertThat(result).isNotNull()
         assertThat(result!!.emoji).isEqualTo("❤️")
+    }
+
+    // ──────────────── Apple's SMS fallback formats (iOS → us) ────────────────
+
+    @Test fun `decodes Apple Reacted form with curly quotes`() {
+        val result = IncomingReactionDecoder.decode("Reacted 😤 to “Also can you react to me?”")
+        assertThat(result).isNotNull()
+        assertThat(result!!.emoji).isEqualTo("😤")
+        assertThat(result.previewPrefix).isEqualTo("Also can you react to me?")
+        assertThat(result.wasTruncated).isFalse()
+        assertThat(result.kind).isEqualTo(IncomingReactionDecoder.DecodedReaction.Kind.Tapback)
+    }
+
+    @Test fun `decodes Apple classic verbs`() {
+        val disliked = IncomingReactionDecoder.decode("Disliked “message”")
+        assertThat(disliked!!.emoji).isEqualTo("👎")
+        assertThat(disliked.previewPrefix).isEqualTo("message")
+        assertThat(disliked.kind).isEqualTo(IncomingReactionDecoder.DecodedReaction.Kind.Tapback)
+
+        val laughed = IncomingReactionDecoder.decode("Laughed at “x”")
+        assertThat(laughed!!.emoji).isEqualTo("😂")
+        assertThat(laughed.previewPrefix).isEqualTo("x")
+    }
+
+    @Test fun `decodes Apple reactions to an image without a preview`() {
+        val reacted = IncomingReactionDecoder.decode("Reacted 😬 to an image")
+        assertThat(reacted!!.emoji).isEqualTo("😬")
+        assertThat(reacted.previewPrefix).isNull()
+        assertThat(reacted.toAttachment).isTrue()
+        assertThat(reacted.kind).isEqualTo(IncomingReactionDecoder.DecodedReaction.Kind.Tapback)
+
+        val loved = IncomingReactionDecoder.decode("Loved an image")
+        assertThat(loved!!.emoji).isEqualTo("❤️")
+        assertThat(loved.previewPrefix).isNull()
+        assertThat(loved.toAttachment).isTrue()
+        assertThat(loved.toImage).isTrue()
+        // Les autres formes ne visent pas une image.
+        assertThat(IncomingReactionDecoder.decode("Loved “x”")!!.toAttachment).isFalse()
+
+        val attachment = IncomingReactionDecoder.decode("Reacted 🙏 to an attachment")
+        assertThat(attachment!!.emoji).isEqualTo("🙏")
+        assertThat(attachment.toAttachment).isTrue()
+        assertThat(attachment.toImage).isFalse()
+        assertThat(IncomingReactionDecoder.decode("Liked an attachment")!!.emoji).isEqualTo("👍")
+    }
+
+    @Test fun `decodes Apple reactions to a movie or an audio message like an attachment`() {
+        // Formes relevées dans un historique Messages réel (`chat.db`), y compris en SMS.
+        mapOf(
+            "Loved a movie" to "❤️",
+            "Reacted 🔥 to a movie" to "🔥",
+            "Liked an audio message" to "👍",
+            "Reacted 💯 to an audio message" to "💯",
+        ).forEach { (body, emoji) ->
+            val decoded = IncomingReactionDecoder.decode(body)
+            assertThat(decoded!!.emoji).isEqualTo(emoji)
+            assertThat(decoded.previewPrefix).isNull()
+            assertThat(decoded.toAttachment).isTrue()
+            assertThat(decoded.toImage).isFalse()
+        }
+        assertThat(IncomingReactionDecoder.decode("Loved a moviegoer")).isNull()
+    }
+
+    @Test fun `ignores Reacted to an image without an emoji`() {
+        assertThat(IncomingReactionDecoder.decode("Reacted to an image")).isNull()
+    }
+
+    @Test fun `tolerates non-breaking spaces from iOS, and keeps them in the quote`() {
+        // Espaces entre les mots du motif ; la citation reste telle qu'envoyée, la comparaison
+        // au message stocké les tient pour des espaces des deux côtés.
+        val result = IncomingReactionDecoder.decode("Loved\u00A0“see you\u00A0soon”")
+        assertThat(result!!.emoji).isEqualTo("❤️")
+        assertThat(result.previewPrefix).isEqualTo("see you\u00A0soon")
+    }
+
+    @Test fun `a French quote keeps its narrow no-break space`() {
+        val result = IncomingReactionDecoder.decode("Reacted 👍 to «Ça va\u202F?»")
+        assertThat(result!!.previewPrefix).isEqualTo("Ça va\u202F?")
+    }
+
+    @Test fun `plain sentence starting with a verb is not a reaction`() {
+        assertThat(IncomingReactionDecoder.decode("Loved the movie")).isNull()
+    }
+
+    @Test fun `decodes Apple classic verb with guillemets (non-English locales)`() {
+        val result = IncomingReactionDecoder.decode("Loved «x»")
+        assertThat(result!!.emoji).isEqualTo("❤️")
+        assertThat(result.previewPrefix).isEqualTo("x")
+    }
+
+    // ──────────────── Google Messages (or Samsung) : `👍 to “…”` ────────────────
+
+    @Test fun `decodes Google Messages emoji to quote with the whole message`() {
+        val result = IncomingReactionDecoder.decode("👍 to “text here\nwith full newline quoted as well”")
+        assertThat(result!!.emoji).isEqualTo("👍")
+        assertThat(result.previewPrefix).isEqualTo("text here\nwith full newline quoted as well")
+        assertThat(result.kind).isEqualTo(IncomingReactionDecoder.DecodedReaction.Kind.Tapback)
+        assertThat(result.wasTruncated).isFalse()
+        assertThat(result.toAttachment).isFalse()
+    }
+
+    @Test fun `decodes Google Messages form with other quotes and emoji`() {
+        assertThat(IncomingReactionDecoder.decode("❤️ to \"ok\"")!!.emoji).isEqualTo("❤️")
+        assertThat(IncomingReactionDecoder.decode("😂 to «ok»")!!.previewPrefix).isEqualTo("ok")
+    }
+
+    @Test fun `a sentence with to and a quote is not a reaction`() {
+        assertThat(IncomingReactionDecoder.decode("Talk to “Bob”")).isNull()
+        assertThat(IncomingReactionDecoder.decode("été to “x”")).isNull()
+        assertThat(IncomingReactionDecoder.decode("👍 to “”")).isNull()
     }
 }

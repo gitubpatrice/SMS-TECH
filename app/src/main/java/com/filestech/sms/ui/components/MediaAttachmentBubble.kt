@@ -171,7 +171,7 @@ fun MediaAttachmentBubble(
                 )
             }
             BubbleReactionOverlay(
-                reactionEmoji = message.reactionEmoji,
+                reactionEmoji = message.combinedReactions,
                 isOutgoing = isOut,
                 onRemoveReaction = onRemoveReaction,
             ) {

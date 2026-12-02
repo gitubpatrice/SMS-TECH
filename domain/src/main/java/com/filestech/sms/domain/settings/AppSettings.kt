@@ -153,10 +153,10 @@ data class SendingSettings(
      *     Format français lisible que tout destinataire Android francophone
      *     comprend immédiatement. Décodé par SMS Tech (regex FR) pour afficher
      *     la bulle de réaction native. Default v1.8.0–v1.14.3.
-     *   - [ReactionFormat.TAPBACK_EN] : `"Reacted ❤️ to «aperçu»"`. Format
-     *     Apple/Google Tapback détecté nativement par iMessage (iPhone) et
-     *     Google Messages récent qui l'affichent comme une bulle réaction
-     *     visuelle attachée au message d'origine. Conserve la compat iPhone.
+     *   - [ReactionFormat.TAPBACK_EN] : `"Reacted ❤️ to “message”"`, le format
+     *     qu'iOS envoie lui-même en repli SMS et qu'il replie en Tapback attaché au
+     *     message d'origine (message cité en entier). Guillemets `“ ”` ou `« »` selon
+     *     la langue de l'app.
      *   - [ReactionFormat.EMOJI_ONLY] : `"❤️"` seul. Plus propre sur apps SMS
      *     legacy mais le destinataire perd tout contexte du message d'origine.
      *
