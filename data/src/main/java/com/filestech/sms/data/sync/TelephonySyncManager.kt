@@ -874,19 +874,25 @@ class TelephonySyncManager @Inject constructor(
         telephonyReader.readSmsSince(sinceId = maxOf(0L, depart - IdentifiantsRedonnes.FENETRE)) { examines += it }
         val adresses = examines.mapNotNull { it.entity.telephonyUri }
         val locaux = adresses.chunked(SQLITE_HOST_PARAM_LIMIT).flatMap { messageDao.findByTelephonyUris(it) }
-        val identite = phoneIdentity.snapshot()
-        val decision = IdentifiantsRedonnes.decide(examines, locaux, depart, identite::key)
+        val decision = IdentifiantsRedonnes.decide(examines, locaux, depart)
         if (decision.aRetirer.isNotEmpty()) {
-            val retirees = retirerLesLignes(decision.aRetirer)
-            val auCoffre = decision.aRetirer.chunked(SQLITE_HOST_PARAM_LIMIT)
-                .flatMap { messageDao.findByTelephonyUris(it) }
-            auCoffre.forEach { messageDao.detacherDuSysteme(it.id) }
             val nouveaux = decision.aImporter.filterNot { estBloque(it.address) }
-            if (nouveaux.isNotEmpty()) mirror.bulkImportFromTelephony(nouveaux, fils())
+            val filsDesSms = if (nouveaux.isEmpty()) emptyMap() else fils()
+            var detachees = 0
+            // Retrait, détachement et import dans UNE transaction (relecture GPT) : un échec entre le retrait et
+            // l'import perdait le nouveau message pour de bon — sous le curseur, et sans plus d'ancienne ligne pour
+            // prouver le remplacement à la passe suivante.
+            val retirees = retirerLesLignes(decision.aRetirer) {
+                val auCoffre = decision.aRetirer.chunked(SQLITE_HOST_PARAM_LIMIT)
+                    .flatMap { messageDao.findByTelephonyUris(it) }
+                auCoffre.forEach { messageDao.detacherDuSysteme(it.id) }
+                detachees = auCoffre.size
+                if (nouveaux.isNotEmpty()) mirror.bulkImportFromTelephony(nouveaux, filsDesSms)
+            }
             Timber.i(
                 "Identifiants SMS redonnes : %d ligne(s) retiree(s), %d detachee(s) au coffre, %d importee(s)",
                 retirees,
-                auCoffre.size,
+                detachees,
                 nouveaux.size,
             )
         }
@@ -902,9 +908,10 @@ class TelephonySyncManager @Inject constructor(
      * Le Coffre est épargné dans la requête même ([MessageDao.deleteByTelephonyUris]). Extrait le 2026-12-02 de
      * [reconcileDeletions], que [rattraperLesIdentifiantsRedonnes] partage.
      *
+     * @param ensuite exécuté dans la MÊME transaction, après le retrait : tout ou rien.
      * @return le nombre de lignes retirées.
      */
-    private suspend fun retirerLesLignes(gone: List<String>): Int {
+    private suspend fun retirerLesLignes(gone: List<String>, ensuite: suspend () -> Unit = {}): Int {
         var removed = 0
         var retires: List<com.filestech.sms.data.local.db.dao.MessageRef> = emptyList()
         database.withTransaction {
@@ -948,8 +955,14 @@ class TelephonySyncManager @Inject constructor(
                     }
                 }
             }
+            ensuite()
         }
-        if (removed > 0) notifications.cancelForMessages(retires.groupBy({ it.conversationId }, { it.id }))
+        // Après la transaction, et au mieux : une annulation de notification qui échoue ne défait rien.
+        if (removed > 0) {
+            val parConversation = retires.groupBy({ it.conversationId }, { it.id })
+            runCatchingCancellable { notifications.cancelForMessages(parConversation) }
+                .onFailure { Timber.w(it, "Notifications des messages retires non annulees") }
+        }
         return removed
     }
 
