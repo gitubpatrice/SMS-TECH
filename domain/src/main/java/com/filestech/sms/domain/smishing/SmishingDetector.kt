@@ -377,6 +377,21 @@ object SmishingDetector {
      * ce genre, dans les sept langues, passaient toutes avec un lien raccourci ; 38 sont faites de ces paires, et la
      * règle les voit. Les deux autres (« Ihr Paket wird zurückgehalten », « Your parcel is on hold ») n'en sont pas.
      *
+     * Le même jour, le vocabulaire que son audit avait vu manquer (`SmishingMenacesVocabulaireTest`), mais seulement ce
+     * qu'un second audit adverse, sur 80 SMS légitimes construits pour le prendre en défaut, n'a pas su retourner :
+     * l'`account` italien et allemand, l'Online-Banking, « espace client » et « chave Pix » (les deux mots ensemble). Et
+     * « in sospeso », « en attente » en italien, n'est plus « suspendu ». REJETÉS, mesurés :
+     *  - l'accès, dans les sept langues : c'est d'abord le vocabulaire de l'accès PHYSIQUE (« votre accès au parking
+     *    sera bloqué pendant les travaux », « Ihr Zugang zur Tiefgarage », la salle de sport), écrit d'un numéro
+     *    ordinaire par une résidence ou un club : 41 des 80 messages, qu'aucune forme ne sépare d'une arnaque ;
+     *  - « limité », « limited » : le nom (« dans la limite des stocks »), l'adjectif (« édition limitée »), la raison
+     *    sociale britannique (« your account with Acme Limited ») ;
+     *  - « on hold » : le colis qui attend à l'accueil d'une résidence, le forfait de voyage, la parcelle de terrain ;
+     *  - « espace » seul : l'espace d'un exposant, « bloqué » veut dire réservé ;
+     *  - cinq mots avant le participe en allemand et en néerlandais : la phrase qui énonce une règle (« deine
+     *    Mitgliedskarte wird nach zwei offenen Beiträgen gesperrt »). « Ihr Konto wurde aufgrund verdächtiger
+     *    Aktivitäten vorübergehend gesperrt » reste donc ratée.
+     *
      * Les mêmes paires sujet / participe que la liste (plus l'anglais), et ces exigences :
      *  - un possessif de la DEUXIÈME personne devant le sujet, à deux mots près (« your bank account ») : « Mon compte
      *    est bloqué, tu peux m'aider ? » n'est pas une menace ;
@@ -400,16 +415,28 @@ object SmishingDetector {
      */
     private val MENACES_AU_PASSIF: List<Regex> = run {
         val nonFr = "n|ne|pas|plus|jamais"
+        // « in sospeso » veut dire « en attente » (un certificat à fournir, un paiement à valider), pas « suspendu ».
+        val pasEnAttente = "(?<![\\s\\p{Z}]in[\\s\\p{Z}])"
         listOf(
-            FormePassive("votre|ton|ta", "compte|carte", "bloqu[ée]e?s?|suspendue?s?|gel[ée]e?s?", nonFr),
+            FormePassive(
+                possessifs = "votre|ton|ta",
+                sujets = "compte|carte|espace[\\s\\p{Z}]+client",
+                participes = "bloqu[ée]e?s?|suspendue?s?|gel[ée]e?s?",
+                negations = nonFr,
+            ),
             FormePassive("votre|ton|ta", "colis", "bloqu[ée]e?s?|suspendue?s?", nonFr),
             FormePassive(
                 possessifs = "ihr|ihre|dein|deine",
-                sujets = "\\p{L}*(?:konto|karte)",
+                sujets = "\\p{L}*(?:konto|karte|banking)|account",
                 participes = "gesperrt",
                 negations = "nicht|kein|keine|nie|niemals|keinesfalls",
             ),
-            FormePassive("suo|sua|tuo|tua", "conto|carta|pacco", "bloccat[oa]|sospes[oa]", "non|mai"),
+            FormePassive(
+                possessifs = "suo|sua|tuo|tua",
+                sujets = "conto|carta|pacco|account",
+                participes = "bloccat[oa]|${pasEnAttente}sospes[oa]",
+                negations = "non|mai",
+            ),
             FormePassive(
                 possessifs = "su|tu",
                 sujets = "cuenta|tarjeta|paquete",
@@ -418,7 +445,7 @@ object SmishingDetector {
             ),
             FormePassive(
                 possessifs = "sua|seu|tua|teu",
-                sujets = "conta|cart[ãa]o|encomenda|cpf|benef[íi]cio",
+                sujets = "conta|cart[ãa]o|encomenda|cpf|benef[íi]cio|chave[\\s\\p{Z}]+pix",
                 participes = "bloquead[oa]|suspens[oa]|retid[oa]|taxad[oa]",
                 negations = "n[ãa]o|nunca|jamais",
             ),

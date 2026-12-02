@@ -121,7 +121,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
   wordt pas geblokkeerd na drie foute pincodes" (only after three wrong PINs) stay ordinary messages. Real services
   write the same sentence (a library card suspended for overdue books, a school canteen account, a store card), so
   it weighs like a promotion: from an ordinary number it counts, from a sender name or a short number only next to
-  a fake domain or a premium-rate number, from a contact never.
+  a fake domain or a premium-rate number, from a contact never. It also knows the Italian and German "account",
+  "Online-Banking", "espace client" and "chave Pix", and no longer reads the Italian "in sospeso" (pending) as
+  suspended. An adversarial review of 80 legitimate messages turned down the rest of the planned words: "accès",
+  "Zugang", "access" and their twins are first of all the access to a car park or a gym, "limité" is also a noun
+  and an adjective, "on hold" is a parcel at a front desk.
 - **Real SMS from public services and verification codes shown as scams.** Any number from 3200 to 3699 counted as a
   French premium-rate short number. These four-digit numbers are, per ARCEP decision 2021-0532, general-purpose
   short numbers: ordinary call rate, a service surcharge capped at €0.667 a minute and often none. Public services
