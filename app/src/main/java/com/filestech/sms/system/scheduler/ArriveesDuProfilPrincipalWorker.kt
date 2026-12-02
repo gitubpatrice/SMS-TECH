@@ -35,7 +35,9 @@ import java.util.concurrent.TimeUnit
  * - [apresUnSms] : par `SMS_RECEIVED` — une passe urgente PAR SMS, puis une relecture ([RELECTURE_SMS_MS]) si le
  *   principal a tardé à écrire le message ;
  * - l'observation du stockage ([assurerLObservation]) : à chaque changement de `content://mms-sms/`, le seul signal
- *   d'un MMS reçu par le principal (il y écrit sa copie) ;
+ *   d'un MMS reçu par le principal (il y écrit sa copie). Toute écriture la déclenche, un message lu dans le profil
+ *   principal aussi : depuis le 2026-12-02 (L4), elle synchronise sans le rapprochement des suppressions, qui relit
+ *   tous les identifiants de SMS ;
  * - [apresUnDemarrage] : au démarrage de l'utilisateur, pour ce qui est arrivé pendant qu'il était arrêté.
  *
  * # L'observation ne doit jamais s'éteindre
@@ -63,7 +65,7 @@ class ArriveesDuProfilPrincipalWorker @AssistedInject constructor(
         try {
             if (observation != null) assurerLObservation(applicationContext, observation)
             val raison = observation?.let { "stockage modifie" } ?: inputData.getString(CLE_RAISON) ?: "signal"
-            runCatchingCancellable { arrivees.importerEtNotifier(raison) }
+            runCatchingCancellable { arrivees.importerEtNotifier(raison, apresUneEcriture = observation != null) }
                 .onSuccess { if (it > 0) Timber.i("Arrivees au profil principal : %d notification(s)", it) }
                 .onFailure { Timber.w(it, "Arrivees au profil principal : passe en echec") }
         } finally {

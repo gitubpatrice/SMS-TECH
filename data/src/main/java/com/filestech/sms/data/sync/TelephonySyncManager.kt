@@ -174,8 +174,19 @@ class TelephonySyncManager @Inject constructor(
      * 2026-11-27 (issue #98, profil secondaire) — la synchronisation de [requestSync], mais ATTENDUE : l'appelant lit
      * ce qu'elle a importé dès son retour (`ArriveesDuProfilPrincipal`, qui notifie les arrivées d'un profil
      * secondaire).
+     *
+     * @param rapprocherLesSuppressions 2026-12-02 (point L4 de l'audit de la 1.32.0) — `false` pour la passe qu'une
+     *   ÉCRITURE dans le stockage partagé déclenche : tout, sauf [reconcileDeletions], qui relit TOUS les
+     *   identifiants de SMS, du fournisseur et de la base. Le fournisseur prévient chaque utilisateur de chaque
+     *   écriture : un message lu, envoyé ou reçu dans le profil principal relançait donc cette lecture entière dans
+     *   le profil secondaire. Une suppression faite ailleurs n'est appliquée qu'après deux passes complètes qui la
+     *   constatent ; elles restent au prochain SMS reçu (sa passe, puis sa relecture), au démarrage de l'utilisateur
+     *   et à l'ouverture de l'application (la synchronisation de douze heures, elle, n'a jamais rapproché). Le message
+     *   effacé dans le profil principal quitte donc le profil secondaire à ce moment-là, plus à l'écriture suivante.
+     *   Les imports, eux, restent : ils sont incrémentaux, et cette passe rattrape un SMS que l'application du profil
+     *   principal écrit après `SMS_RECEIVED` (mesuré sur émulateur Android 16 à deux utilisateurs).
      */
-    suspend fun synchroniserMaintenant(reason: String) {
+    suspend fun synchroniserMaintenant(reason: String, rapprocherLesSuppressions: Boolean = true) {
         if (!hasReadSmsPermission()) {
             Timber.i("synchroniserMaintenant(%s) skipped — no READ_SMS", reason)
             return
@@ -183,7 +194,7 @@ class TelephonySyncManager @Inject constructor(
         // Dans la portée de l'application, comme [requestSync] : l'arrêt du travail qui attend (WorkManager) ne coupe
         // pas une synchronisation partagée en plein import, qui laissait l'état « en cours » affiché (relecture
         // Claude, M3).
-        appScope.async(io) { runSync(reason = reason) }.await()
+        appScope.async(io) { runSync(reason = reason, rapprocherLesSuppressions = rapprocherLesSuppressions) }.await()
     }
 
     /**
@@ -234,7 +245,7 @@ class TelephonySyncManager @Inject constructor(
         return debut
     }
 
-    private suspend fun runSync(reason: String) = withContext(io) {
+    private suspend fun runSync(reason: String, rapprocherLesSuppressions: Boolean = true) = withContext(io) {
         if (syncMutex.isLocked) {
             // A sync is already in-flight; the new call will await its turn. We log here so the
             // logcat shows back-pressure, not silent waits.
@@ -483,7 +494,11 @@ class TelephonySyncManager @Inject constructor(
                     filsPourLesSms ?: filsDeGroupe.lire().orEmpty().also { filsPourLesSms = it }
                 }
             }
-            reconcileDeletions()
+            if (rapprocherLesSuppressions) {
+                reconcileDeletions()
+            } else {
+                Timber.i("runSync(%s) : rapprochement des suppressions laisse a la synchronisation complete", reason)
+            }
             _state.value = State.Idle
         }
     }

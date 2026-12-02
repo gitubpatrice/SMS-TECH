@@ -200,6 +200,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 - **Secondary profiles: no system call on the main thread per SMS.** Deciding whether to import an SMS received by
   the primary profile asked the system for the SMS role on the main thread, for every SMS. The primary profile now
   stops on a local check, and the rest runs in the background.
+- **Secondary profiles: no full re-read of every SMS at each change.** Any write to Android's message store, a
+  message read or sent in the primary profile included, starts a pass in a secondary profile. That pass also checked
+  every message for deletions made elsewhere, reading all SMS ids each time. It now imports and notifies as before
+  (it still catches an SMS the primary profile's app writes late), and leaves deletions to the full passes: the next
+  SMS received, the user's start and opening the app. A message deleted in the primary profile now leaves the
+  secondary one at that moment. Measured on an Android 16 emulator with two users, before and after.
 
 - **Quotation marks that never showed.** Straight quotes left unescaped in Android strings are removed when the
   app is built: "I am OK" message sent read I am OK message sent, and the same in 21 other strings in English,
