@@ -97,3 +97,7 @@ AG16§482913§Uw inlogcode is 482913, bij vragen bel ons: 0900-0024
 AG17§null§Pincode vergeten, bel ons: 0900-0024
 AG18§null§Your passcode has expired, please call: 8000 1234
 AG19§4829§Tu PIN es 4829, si tienes dudas llama al: 1004
+RG07§null§Codice bloccato, chiamami al 3900
+RG08§null§Código bloqueado, llámame al 3900
+RG09§null§Wachtwoordhulp: 482913. Bewaar dit nummer voor uw dossier.
+RG10§null§Senhas salvas: 1500

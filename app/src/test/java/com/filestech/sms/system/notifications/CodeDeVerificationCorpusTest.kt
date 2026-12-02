@@ -6,7 +6,7 @@ import org.junit.jupiter.api.Test
 /**
  * 2026-11-28 — [CodeDeVerification] sur le corpus d'un audit adverse : 213 messages construits dans les cinq langues
  * (vrais codes, fins de carte, références, numéros courts, codes promo, codes postaux, dates, montants, taux,
- * années…), puis le 2026-12-02 147 de plus : portugais du Brésil, néerlandais et « token » (`ptnl.txt`), et l'audit
+ * années…), puis le 2026-12-02 151 de plus : portugais du Brésil, néerlandais et « token » (`ptnl.txt`), et l'audit
  * adverse de ces ajouts (`ptnl-adverse.txt`), rangés dans
  * `src/test/resources/code-de-verification/`, une ligne par message : `identifiant§attendu§message`, `attendu`
  * valant `null` quand aucun bouton n'est voulu ; `<NL>`, `<NBSP>` et `<NNBSP>` y écrivent un saut de ligne, une
@@ -56,7 +56,7 @@ class CodeDeVerificationCorpusTest {
         val FICHIERS = listOf(
             "existants", "adverse", "couts", "fn", "fp", "rien", "extra", "annees", "tan", "ptnl", "ptnl-adverse",
         )
-        const val TAILLE_DU_CORPUS = 360
+        const val TAILLE_DU_CORPUS = 364
 
         /**
          * Boutons de trop, rares, et sans danger : le nombre copié est affiché dans la notification, et plusieurs sont

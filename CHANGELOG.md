@@ -170,8 +170,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
   phone's lock state is also no longer awaited twice in a row.
 - **"Copy the code" offered a number to call.** "Your PIN is blocked: dial the PUK code or call 3900" offered to
   copy 3900. A number right after a calling verb ("call", "dial", "appelez", "composez le", "chiama", "llama",
-  "ligue", "bel", with "us at", "para" and the like) is no longer taken for a code, in any language. A door code
-  stays one ("Digicode : composez 4821"), and so does a code after a label ("Passcode for the call: 482913").
+  "ligue", "bel", with "us at", "para" and the like) or an area code in brackets ("(11) 3003-4070") is no longer
+  taken for a code. A door code stays one ("Digicode : composez 4821"), and so does a code after a label
+  ("Passcode for the call: 482913").
 - **Times after a change of time zone.** The date and time formatters were kept for the language and the 12/24-hour
   setting only: after travelling, an open screen kept showing times, "today" and "yesterday" in the time zone of
   departure until the app was restarted. They now follow the phone's time zone as soon as it changes.

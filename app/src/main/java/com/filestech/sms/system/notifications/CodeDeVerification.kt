@@ -29,7 +29,7 @@ import java.text.Normalizer
  * c'est le prix de ne jamais proposer 12345678 dans « code de retrait du colis 12345678 : 4821 ».
  *
  * Mesuré le 2026-11-28 sur un corpus de 213 messages construits dans les cinq langues par un audit adverse, porté le
- * 2026-12-02 à 360 avec le portugais du Brésil et le néerlandais (`src/test/resources/code-de-verification/`, cf.
+ * 2026-12-02 à 364 avec le portugais du Brésil et le néerlandais (`src/test/resources/code-de-verification/`, cf.
  * `CodeDeVerificationCorpusTest`).
  */
 internal object CodeDeVerification {
@@ -302,10 +302,12 @@ internal object CodeDeVerification {
 
     /**
      * 2026-12-02 — portugais du Brésil, néerlandais, et l'anglais « token » des banques brésiliennes (cf. [lie]).
-     * « senha » sans « resenha » (un avis), « desenha » ; « token » au singulier (« 1000 tokens » est une récompense).
-     * Pas « chave » : la clé Pix est un téléphone, un CPF, une adresse.
+     * « senha » seule (ni « resenha », un avis, ni « desenha », ni « senhas ») ; « token » au singulier (« 1000
+     * tokens » est une récompense) ; « wachtwoord » en fin de mot (« wifi-wachtwoord », « toegangswachtwoord »), pas
+     * en tête (« wachtwoordhulp », « wachtwoordherstel »). Pas « chave » : la clé Pix est un téléphone, un CPF, une
+     * adresse.
      */
-    private val MOTS_FAIBLES = listOf("\\bsenha", "\\btoken\\b", "wachtwoord")
+    private val MOTS_FAIBLES = listOf("\\bsenha\\b", "\\btoken\\b", "wachtwoord(?![a-z])")
     private val ANNONCE_FAIBLE = Regex(MOTS_FAIBLES.joinToString("|"))
     private val MOTS = Regex(
         (
@@ -373,7 +375,7 @@ internal object CodeDeVerification {
             "final|termina(?:do|da|ndo) em|eindigend op|eindigt op|eindcijfers?)$BLANC*:?$BLANC*$",
     )
     private val APPEL = Regex(
-        "\\b(?:(?:appel(?:ez|er)|call|dial|chiam(?:a|are|ate|aci)|llam(?:a|ar|e|anos)|lig(?:ue|ar)|bel(?:len)?)" +
+        "\\b(?:(?:appel(?:ez|er)|call|dial|chiam(?:a|are|ate|aci|ami)|llam(?:a|ar|e|anos|ame)|lig(?:ue|ar)|bel(?:len)?)" +
             "(?:(?:$BLANC|-)+(?:nous|moi|us|me|ons|mij|nos|le|au|at|on|al|il|para|op|o)){0,2}|" +
             "compos(?:ez|er)$BLANC+(?:le|au))$BLANC*$",
     )
