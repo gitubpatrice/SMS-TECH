@@ -3,6 +3,7 @@ package com.filestech.sms.data.sync
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
+import android.os.SystemClock
 import androidx.core.content.ContextCompat
 import androidx.room.withTransaction
 import com.filestech.sms.core.result.runCatchingCancellable
@@ -137,6 +138,9 @@ class TelephonySyncManager @Inject constructor(
      * processus qui démarre relit une fois.
      */
     @Volatile private var empreinteRapprochee: TelephonyReader.SmsFingerprint? = null
+
+    /** `SystemClock.elapsedRealtime()` de la dernière relecture complète, cf. [RELECTURE_COMPLETE_MAX_MS]. */
+    @Volatile private var instantRelectureComplete: Long = 0L
 
     /**
      * 2026-12-02 (relecture GPT du point L4) — une suppression vue une première fois attend sa seconde constatation
@@ -709,8 +713,13 @@ class TelephonySyncManager @Inject constructor(
             // depuis la dernière lecture complète, et si aucune n'attend sa seconde constatation. Chaque écriture
             // dans le stockage partagé (un message lu, envoyé, reçu) déclenchait cette relecture entière, du
             // fournisseur et de la base, jusque dans chaque profil secondaire.
+            // Une relecture complète au moins toutes les [RELECTURE_COMPLETE_MAX_MS] de vie du processus, quoi que dise
+            // l'empreinte : le filet de ses angles morts (relecture GPT), qu'un processus qui redémarre relit de toute
+            // façon.
             val empreinte = telephonyReader.snapshotSmsFingerprint()
-            if (pendingDeletion.isEmpty() &&
+            val maintenant = SystemClock.elapsedRealtime()
+            val relectureDue = maintenant - instantRelectureComplete > RELECTURE_COMPLETE_MAX_MS
+            if (pendingDeletion.isEmpty() && !relectureDue &&
                 !DeletionReconciliation.suppressionPossible(empreinteRapprochee, empreinte)
             ) {
                 empreinteRapprochee = empreinte
@@ -719,7 +728,10 @@ class TelephonySyncManager @Inject constructor(
             val mirrored = messageDao.listMirroredTelephonyUris()
                 .filter { it.startsWith(SMS_URI_PREFIX) }
             if (mirrored.isEmpty()) {
+                // Plus aucune ligne à rapprocher : une suppression en attente n'a plus d'objet (relecture GPT).
+                pendingDeletion = emptySet()
                 empreinteRapprochee = empreinte
+                instantRelectureComplete = maintenant
                 return@runCatching
             }
             // v1.27.2 (audit Codex du 2026-08-05, P-09) — GARDE-FOU 2, RÉÉCRIT.
@@ -734,6 +746,7 @@ class TelephonySyncManager @Inject constructor(
             }
             // L'empreinte précède la lecture : une suppression faite entre les deux se verra à la passe suivante.
             empreinteRapprochee = empreinte
+            instantRelectureComplete = maintenant
             Timber.i("reconcileDeletions: lecture complete (%d SMS au fournisseur)", empreinte.count)
             // v1.27.2 (audit Codex du 2026-08-05, P-09) — GARDE-FOU 5 : PROPORTIONNALITÉ,
             // **CONFIRMÉE PAR UNE SECONDE LECTURE** au lieu d'un refus définitif.
@@ -885,6 +898,9 @@ class TelephonySyncManager @Inject constructor(
 
         /** 2026-11-19 (issue #98) — cf. [copierMmsRecusSousVerrou]. */
         const val MARGE_VERIFICATION_MS = 30L * 1_000L
+
+        /** 2026-12-02 — la plus longue durée, dans un même processus, sans relecture complète des SMS. */
+        const val RELECTURE_COMPLETE_MAX_MS = 24L * 60L * 60L * 1_000L
 
         /** 2026-11-19 (issue #98) — cf. [curseurDeDepart] ; la même fenêtre que la copie (`CopieMmsRecus.FENETRE_MS`). */
         const val RELECTURE_A_LA_MISE_A_JOUR_MS = CopieMmsRecus.FENETRE_MS

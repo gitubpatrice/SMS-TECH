@@ -66,8 +66,9 @@ internal object DeletionReconciliation {
      * Deux angles morts, écrits et testés : des identifiants supprimés EN HAUT de la table puis redonnés à de nouveaux
      * messages (le rapprochement ne le voyait pas non plus, l'identifiant existe de nouveau) ; une suppression
      * compensée au même instant par une insertion à identifiant EXPLICITE dans un trou (une restauration de
-     * sauvegarde). Cette seconde suppression n'est que retardée : la relecture complète suivante (une autre
-     * suppression, un processus qui démarre) compare des listes entières et la trouve.
+     * sauvegarde). Cette seconde suppression n'est que retardée : la relecture complète suivante compare des listes
+     * entières et la trouve — une autre suppression, un processus qui démarre, et au plus tard au bout d'un jour
+     * (`TelephonySyncManager.RELECTURE_COMPLETE_MAX_MS`).
      */
     fun suppressionPossible(avant: TelephonyReader.SmsFingerprint?, apres: TelephonyReader.SmsFingerprint): Boolean =
         avant == null || apres.count == 0 || apres.maxId < avant.maxId ||
