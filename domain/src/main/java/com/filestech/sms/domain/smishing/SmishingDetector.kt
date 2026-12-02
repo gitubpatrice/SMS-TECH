@@ -370,6 +370,41 @@ object SmishingDetector {
     )
 
     /**
+     * 2026-12-02 — la menace AU PASSIF. [URGENCY_KEYWORDS] ne connaît que la forme collée (« compte bloqué », « konto
+     * gesperrt ») ; l'arnaque écrit une phrase : « Votre compte a été suspendu », « Ihr Konto wurde vorübergehend
+     * gesperrt », « Su cuenta ha sido bloqueada », « Your card has been blocked ». Mesuré le jour même : 40 formes de
+     * ce genre, dans les sept langues, passaient toutes avec un lien raccourci.
+     *
+     * Les mêmes paires sujet / participe que la liste (plus l'anglais), et trois exigences :
+     *  - un possessif de la DEUXIÈME personne devant le sujet, à deux mots près (« your bank account ») : « Mon compte
+     *    est bloqué, tu peux m'aider ? » n'est pas une menace ;
+     *  - au plus quatre mots entre le sujet et le participe, sans ponctuation : la phrase suivante ne compte pas ;
+     *  - aucune négation parmi eux ni parmi les mots avant le sujet (« n'est pas », « nicht », « non », « no », « não »,
+     *    « niet », « not », « isn't »), ni le `pas` néerlandais, qui veut dire « seulement » : dans « uw pas wordt pas
+     *    geblokkeerd na drie foute pincodes », le second `pas` passait sinon pour le sujet.
+     * « débloqué », « entsperrt », « desbloqueada », « unblocked » ne sont pas le participe : il est à frontière gauche.
+     */
+    private val MENACES_AU_PASSIF: List<Regex> = listOf(
+        // possessifs | sujets | participes | négations
+        listOf("votre|ton|ta", "compte|carte|colis", "bloqu[ée]e?s?|suspendue?s?|gel[ée]e?s?", "n|ne|pas|plus|jamais"),
+        listOf("ihr|ihre|dein|deine", "\\p{L}*(?:konto|karte)", "gesperrt", "nicht|kein|keine|nie"),
+        listOf("suo|sua|tuo|tua", "conto|carta|pacco", "bloccat[oa]|sospes[oa]", "non|mai"),
+        listOf("su|tu", "cuenta|tarjeta|paquete", "bloquead[oa]|suspendid[oa]|retenid[oa]", "no|nunca|ya"),
+        listOf(
+            "sua|seu|tua|teu", "conta|cart[ãa]o|encomenda|cpf|benef[íi]cio",
+            "bloquead[oa]|suspens[oa]|retid[oa]|taxad[oa]", "n[ãa]o|nunca",
+        ),
+        listOf("uw|je|jouw", "\\p{L}*(?:rekening|pas)|account", "geblokkeerd|opgeschort", "niet|geen|nooit|pas"),
+        listOf("your", "account|card", "locked|suspended|blocked", "not|never|no|t"),
+    ).map { (possessifs, sujets, participes, negations) ->
+        val sep = """[\s\p{Z}'’\-]+"""
+        Regex(
+            """(?<!\p{L})(?:$possessifs)(?:$sep(?!(?:$negations)(?!\p{L}))\p{L}+){0,2}?$sep(?:$sujets)(?!\p{L})""" +
+                """(?:$sep(?!(?:$negations)(?!\p{L}))\p{L}+){0,4}?$sep(?:$participes)(?!\p{L})""",
+        )
+    }
+
+    /**
      * 2026-12-01 (question posée à GPT et Gemini, puis mesurée) — la DERNIÈRE chance, jamais l'avant-dernière.
      * Cherchées en sous-chaîne, ces formules vivaient dans « avant-dernière chance », « vorletzte Chance »,
      * « voorlaatste kans », « penultima possibilità », « penúltima oportunidad », « penúltima chance » — des
@@ -428,6 +463,7 @@ object SmishingDetector {
         URGENCY_KEYWORDS.any { kw -> lowerBody.contains(kw) } -> Urgence.MENACE
         MOTS_URGENCE_EN_CONTEXTE.any { it.containsMatchIn(lowerBody) } -> Urgence.MENACE
         MOTS_URGENCE_A_FRONTIERE.any { it.containsMatchIn(lowerBody) } -> Urgence.MENACE
+        MENACES_AU_PASSIF.any { it.containsMatchIn(lowerBody) } -> Urgence.MENACE
         DERNIERES_CHANCES.any { it.containsMatchIn(lowerBody) } ->
             if (MARQUEURS_DE_REMISE.any { it.containsMatchIn(lowerBody) }) Urgence.PROMOTION else Urgence.MENACE
         MOTS_DE_PROMOTION.any { it.containsMatchIn(lowerBody) } -> Urgence.PROMOTION
