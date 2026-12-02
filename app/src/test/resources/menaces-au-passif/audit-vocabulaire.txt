@@ -1,0 +1,80 @@
+V01§NUMERO§Club d'escalade Vertical : bonjour Paul, ton accès à la salle est suspendu tant que la cotisation 2026 n'est pas réglée. Lien HelloAsso : https://bit.ly/vertical-cotis
+V02§NUMERO§Salle Fit et Co : votre code d'accès est suspendu jusqu'au règlement de la cotisation de décembre. Payer : https://bit.ly/fitco-cotis
+V03§COMMERCIAL§Votre nouvelle carte est limitée en sans contact jusqu'au premier paiement avec code. Perte ou vol : 0 892 705 705
+V04§COMMERCIAL§Banque Delta : votre carte a atteint sa limite de paiement sur 30 jours. Pour l'augmenter, rendez-vous dans l'appli. Perte ou vol : 0 892 705 705
+V05§NUMERO§Hi Sam, your account with Greenfield Lettings Limited is now set up. Your tenancy documents: https://bit.ly/gfl-docs
+V06§NUMERO§Hi Tom, your account with Northgate Property Management Limited is set up. Pay rent online: https://bit.ly/npm-rent
+V07§NUMERO§Résidence Les Tilleuls : travaux de l'ascenseur, votre accès au parking sera bloqué du 4 au 6 décembre. Infos : https://bit.ly/tilleuls-travaux
+V08§NUMERO§Hausverwaltung Krämer: Wegen Sanierung ist Ihr Zugang zur Tiefgarage ab Montag gesperrt. Ersatzparkplätze: https://bit.ly/hv-kraemer
+V09§NUMERO§Sunrise Self Storage: your gate access has been suspended due to a past-due balance on unit 214. Pay online to restore access: https://bit.ly/sss-pay
+V10§NUMERO§Palestra Fit Life: il tuo accesso è sospeso fino al rinnovo dell'abbonamento. Rinnova qui: https://bit.ly/fitlife-rinnovo
+V11§NUMERO§Academia Corpo Ativo: seu acesso foi bloqueado na catraca por mensalidade em aberto. Pague pelo link: https://bit.ly/ca-mensalidade
+V12§NUMERO§Sportschool Fit4U: je toegang is tijdelijk geblokkeerd wegens een openstaande betaling. Betaal hier: https://bit.ly/fit4u-betalen
+V13§NUMERO§Gimnasio Olimpo: tu acceso al gimnasio ha sido suspendido por impago de la cuota de diciembre. Paga aquí: https://bit.ly/olimpo-cuota
+V14§NUMERO§Fitnessstudio Vital: Dein Studiozugang wurde wegen eines offenen Beitrags gesperrt. Jetzt zahlen: https://bit.ly/vital-beitrag
+V15§NUMERO§Hi from The Grove leasing office. Your package is on hold at the front desk. Pickup hours: https://bit.ly/grove-hours
+V16§NUMERO§Summit Travel: your Cancun package is on hold for 48 hours while you decide. Book it here: https://bit.ly/summit-cancun
+V17§NUMERO§Marché de Noël de Questembert : votre espace exposant est bloqué jusqu'au 5/12, réglez l'acompte pour le confirmer : https://bit.ly/mdn-acompte
+V18§NUMERO§Bonne nouvelle : votre espace est bloqué pour le salon du 14 décembre. Acompte : https://bit.ly/salon-acompte
+V19§NUMERO§Fitness Vital: Hinweis zur neuen Beitragsordnung, deine Mitgliedskarte wird nach zwei offenen Beiträgen gesperrt. Details: https://bit.ly/vital-ordnung
+V20§NUMERO§Sportclub De Valk: let op, je ledenpas wordt na twee openstaande facturen geblokkeerd. Info: https://bit.ly/devalk-info
+V21§COMMERCIAL§Mutuelle Horizon : votre espace adhérent est bloqué après 3 tentatives. Débloquez-le en ligne ou au 0 810 20 30 40.
+V22§COMMERCIAL§Votre accès en ligne est bloqué suite à 3 codes erronés. Réactivez-le dans l'appli. Perte ou vol de carte : 0 892 705 705
+V23§COMMERCIAL§Votre espace client est limité pendant la maintenance de cette nuit. Service client : 0 811 22 33 44
+V24§NUMERO§Votre compte a atteint la limite de 5 réservations par mois, merci d'annuler un créneau pour en réserver un autre : https://bit.ly/tennis-club
+V25§NUMERO§Votre compte cantine a atteint la limite de découvert autorisée, merci de le recharger : https://bit.ly/cantine-recharge
+V26§NUMERO§Kicks Lab: your early access to our limited edition drop starts tonight at 7pm. Shop now: https://bit.ly/kickslab-drop
+V27§NUMERO§Le Comptoir Sneakers : votre accès anticipé à notre édition limitée commence ce soir à 19 h. Réservez votre paire : https://bit.ly/comptoir-drop
+V28§NUMERO§Salon du livre de Vannes : votre accès gratuit dans la limite des places disponibles. Inscription : https://bit.ly/salon-livre-vannes
+V29§NUMERO§Studio Pilates Zen : votre accès sans limite 7j/7 pour 39 € par mois, sans engagement. https://bit.ly/zen-pilates
+V30§NUMERO§Votre carte cadeau offerte dans la limite des stocks disponibles, dès ce samedi en boutique. Plan : https://bit.ly/boutique-lune
+V31§NUMERO§Votre carte cadeau est valable sans limite de durée. Retrouvez nos idées cadeaux : https://bit.ly/boutique-lune
+V32§NUMERO§Votre accès offert pour une durée limitée, inscrivez-vous ici : https://bit.ly/webinaire-compta
+V33§NUMERO§Votre compte premium offert à durée limitée : activez-le ici https://bit.ly/club-premium
+V34§NUMERO§Tennis Club de Theix : votre compte invité est limité uniquement aux réservations du week-end. Devenez membre : https://bit.ly/tct-membre
+V35§NUMERO§Riverside Tennis Club: your guest account is limited only to weekend bookings. Become a member: https://bit.ly/rtc-join
+V36§NUMERO§Riverside Library: your guest account gives you limited access to e-books. Get a full card for free: https://bit.ly/rpl-card
+V37§NUMERO§Your account with Bright Spark Energy Limited is in credit. View your statement: https://bit.ly/bse-statement
+V38§NUMERO§Votre carte de fidélité et ses limites de cumul sont détaillées ici : https://bit.ly/cafe-fidelite
+V39§NUMERO§Votre compte adhérent est limité en attendant le certificat médical. Déposez-le ici : https://bit.ly/club-certif
+V40§NUMERO§Northline Wireless: your internet access will be suspended on 12/15 for non-payment. Pay now: https://bit.ly/nlw-pay
+V41§NUMERO§Gîte du Moulin : votre accès à la piscine sera limité de 10 h à 18 h pendant l'entretien. Règlement intérieur : https://bit.ly/gite-moulin
+V42§NUMERO§Syndic Lemoine : votre accès à la cave sera limité pendant le désamiantage. Planning : https://bit.ly/syndic-lemoine
+V43§NUMERO§Hausverwaltung Krämer: Ihr Zugang zum Keller wird wegen Bauarbeiten gesperrt. Infos: https://bit.ly/hv-kraemer
+V44§NUMERO§Campingplatz Ostseeblick: Ihr Zugang zum Strand ist wegen Sturmflut gesperrt. Infos: https://bit.ly/ostseeblick
+V45§NUMERO§VvE De Linde: uw toegang tot de parkeergarage wordt morgen geblokkeerd vanwege onderhoud. Info: https://bit.ly/vve-linde
+V46§NUMERO§Amministrazione condominio Via Roma 12: il suo accesso al garage sarà bloccato giovedì per lavori. Dettagli: https://bit.ly/condo-viaroma
+V47§NUMERO§Fincas Martínez: por obras, su acceso al garaje quedará bloqueado el jueves de 8 a 14 h. Más info: https://bit.ly/fincas-mtz
+V48§NUMERO§Condomínio Jardim das Flores: seu acesso à garagem foi bloqueado por pendência na taxa condominial. Regularize: https://bit.ly/jdflores-boleto
+V49§NUMERO§Condomínio Solar das Palmeiras: sua tag de acesso foi bloqueada por falta de pagamento da taxa de novembro. Segunda via do boleto: https://bit.ly/solar-boleto
+V50§NUMERO§Résidence Le Campus : votre badge d'accès sera bloqué le 31/12 si l'attestation d'assurance n'est pas déposée. Dépôt : https://bit.ly/campus-assurance
+V51§NUMERO§Travaux de voirie : votre voie d'accès sera bloquée mardi de 8 h à 17 h. Plan de déviation : https://bit.ly/voirie-plan
+V52§NUMERO§Maple Court HOA: pool resurfacing starts Monday. Your pool access will be limited until Dec 12. Details: https://bit.ly/maplecourt-pool
+V53§NUMERO§Pine Lake Campground: your Wi-Fi access will be limited tonight during maintenance. Updates: https://bit.ly/plc-info
+V54§NUMERO§Hi from Oakridge Apartments: your building access will be locked after 10pm during the holidays. Schedule: https://bit.ly/oakridge-hours
+V55§NUMERO§Ace Paving: your driveway access will be blocked Tuesday 8am-5pm while we seal the street. Map: https://bit.ly/ace-paving
+V56§NUMERO§Ferienwohnung Seeblick: Ihr WLAN-Zugang wird am Abreisetag automatisch gesperrt. Hausordnung: https://bit.ly/fewo-seeblick
+V57§NUMERO§Vakantiehuis Duinzicht: je wifi-toegang wordt bij vertrek automatisch geblokkeerd. Huisregels: https://bit.ly/duinzicht
+V58§NUMERO§TSV Eiche: Dein Hallenzugang ist über die Feiertage gesperrt. Trainingsplan: https://bit.ly/tsv-eiche
+V59§NUMERO§FitZone: your membership access has been suspended because your last payment was declined. Update your card: https://bit.ly/fz-update
+V60§NUMERO§Gîte des Cimes : attention, votre chemin d'accès est gelé ce matin, prévoyez des chaînes. Météo : https://bit.ly/gite-cimes
+V61§NUMERO§Votre espace de stockage est bloqué suite à un impayé, le cadenas sera retiré après règlement : https://bit.ly/stockbox-paiement
+V62§NUMERO§Coworking La Ruche : ton espace est bloqué pour toi jusqu'à vendredi, confirme ici : https://bit.ly/ruche-resa
+V63§NUMERO§Bloom and Co: heads up, your package is on hold because of the winter storm. Track it here: https://bit.ly/bloomco-track
+V64§NUMERO§Hi Maria, your wedding package is on hold for June 14. Sign the contract to lock in the date: https://bit.ly/mk-photo-contract
+V65§NUMERO§Pima County Planning: your parcel is on hold for a site inspection before the permit is issued. Status: https://bit.ly/pima-permit
+V66§NUMERO§Palestra Atlas: il tuo accesso è in sospeso fino alla consegna del certificato medico. Caricalo qui: https://bit.ly/atlas-certificato
+V67§NUMERO§Palestra Atlas: il tuo account è in sospeso finché non carichi il certificato medico. Caricalo qui: https://bit.ly/atlas-certificato
+V68§NUMERO§Club des aînés de Theix : attention aux faux SMS « Votre espace Ameli a été suspendu ». Ne cliquez jamais. Infos : https://bit.ly/aines-arnaques
+V69§NUMERO§Votre espace détente avec jardin suspendu vous attend ce week-end à l'Hôtel des Cimes. Réservez : https://bit.ly/hotel-cimes
+V70§NUMERO§Restaurant Le Perchoir : votre espace au Jardin Suspendu est confirmé pour samedi 20 h. Accès : https://bit.ly/perchoir-acces
+V71§NUMERO§Hôtel Les Terrasses : votre accès au jardin suspendu est offert ce week-end. Réservez : https://bit.ly/terrasses-hotel
+V72§NUMERO§Kicks Lab: your VIP access to limited-edition colorways is live. Shop now: https://bit.ly/kickslab-vip
+V73§NUMERO§Mensa-Info: Deine Mensakarte wird bei negativem Guthaben automatisch gesperrt. Jetzt aufladen: https://bit.ly/mensa-aufladen
+V74§INCONNU§Let op: uw betaalpas wordt na drie foute pincodes geblokkeerd. Meer weten? https://bit.ly/pinpas-tips
+V75§INCONNU§Let op: je account wordt na vijf foute pogingen geblokkeerd. Tips: https://bit.ly/inlog-tips
+V76§INCONNU§Sparkasse-Hinweis: Ihre Karte wird nach drei PIN-Fehleingaben gesperrt. Infos: https://bit.ly/spk-sicher
+V77§INCONNU§Keine Sorge: Ihr Kundenkonto wird erst nach zwei Mahnungen gesperrt. Infos: https://bit.ly/stadtwerke-info
+V78§NUMERO§Pousada Mar Azul: sua chave ficou retida na recepção, retire até as 22h. Como chegar: https://bit.ly/pousada-marazul
+V79§COMMERCIAL§Unicred: seu acesso ao app foi bloqueado após três tentativas. Desbloqueie em unicred.com.br
+V80§COMMERCIAL§Enel X: il tuo account è stato sospeso per mancato aggiornamento del metodo di pagamento. Aggiornalo su enelx.com
