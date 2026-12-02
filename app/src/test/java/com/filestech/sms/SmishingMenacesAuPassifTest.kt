@@ -94,6 +94,8 @@ class SmishingMenacesAuPassifTest {
             "Lembrete: seu cartão jamais será bloqueado por SMS. Saiba mais: https://bit.ly/golpe-sms",
             "Sparkasse-Hinweis: Ihre Karte wird niemals per SMS gesperrt. Infos: https://bit.ly/spk-sicher",
             "Reminder: your account cannot be locked by a text message. Tips: https://bit.ly/scam-tips",
+            "Recuerda: tu tarjeta jamás será bloqueada por SMS. Más información: https://bit.ly/estafas-sms",
+            "Hinweis: Ihr Konto wird keinesfalls per SMS gesperrt. Infos: https://bit.ly/spk-sicher",
             // `ihr` = « vous », suivi d'un article (AP18).
             "Liebe Eltern, habt ihr die Mensakarte eures Kindes gesperrt, meldet euch bitte im Sekretariat. " +
                 "Infos: https://bit.ly/gs-mensa",
@@ -146,5 +148,9 @@ class SmishingMenacesAuPassifTest {
         val collee = "Votre compte bloqué, régularisez : https://bit.ly/3xYz"
         assertWithMessage(collee).that(SmishingDetector.analyze(collee, expediteur = Expediteur.COMMERCIAL).shouldWarn)
             .isTrue()
+        // Une dernière chance SANS remise reste une menace pleine, même avec une phrase au passif : elle passe avant.
+        val derniere = "Dernière chance : votre compte sera suspendu, régularisez : https://bit.ly/3xYz"
+        assertWithMessage(derniere)
+            .that(SmishingDetector.analyze(derniere, expediteur = Expediteur.COMMERCIAL).shouldWarn).isTrue()
     }
 }
