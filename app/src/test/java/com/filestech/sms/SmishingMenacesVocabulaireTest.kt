@@ -36,9 +36,11 @@ class SmishingMenacesVocabulaireTest {
     @Test fun `le vocabulaire retenu garde les gardes de la regle`() {
         val legitimes = listOf(
             // Les deux mots ensemble : « espace » seul, « chave » seule ne sont pas le sujet.
-            "Votre espace exposant est bloqué jusqu'au 5/12", "Sua chave ficou retida na recepção",
+            "Votre espace exposant est bloqué jusqu'au 5/12",
+            "Sua chave ficou retida na recepção",
             // Négation, première personne
-            "Votre espace client n'est pas bloqué", "Mon espace client est bloqué, tu peux m'aider ?",
+            "Votre espace client n'est pas bloqué",
+            "Mon espace client est bloqué, tu peux m'aider ?",
             "Ihr Online-Banking ist nicht gesperrt",
             // « in sospeso » : en attente, pas suspendu
             "Il tuo account è in sospeso fino alla consegna del certificato medico",
@@ -54,9 +56,14 @@ class SmishingMenacesVocabulaireTest {
     @Test fun `le vocabulaire rejete reste rate`() {
         // L'accès (physique d'abord), « limité », « on hold », cinq mots avant le participe : voir le KDoc de la règle.
         val ratees = listOf(
-            "Votre accès a été suspendu", "Ihr Zugang wurde gesperrt", "Seu acesso foi bloqueado",
-            "Your access was suspended", "Votre compte PayPal a été limité", "Your PayPal account is limited",
-            "Your parcel is on hold", "Ihr Konto wurde aufgrund verdächtiger Aktivitäten vorübergehend gesperrt",
+            "Votre accès a été suspendu",
+            "Ihr Zugang wurde gesperrt",
+            "Seu acesso foi bloqueado",
+            "Your access was suspended",
+            "Votre compte PayPal a été limité",
+            "Your PayPal account is limited",
+            "Your parcel is on hold",
+            "Ihr Konto wurde aufgrund verdächtiger Aktivitäten vorübergehend gesperrt",
         )
         for (texte in ratees) {
             assertWithMessage(texte).that(alerte(texte).reasons).doesNotContain(SmishingReason.UrgencyKeyword)
