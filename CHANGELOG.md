@@ -121,7 +121,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
   wordt pas geblokkeerd na drie foute pincodes" (only after three wrong PINs) stay ordinary messages. Real services
   write the same sentence (a library card suspended for overdue books, a school canteen account, a store card), so
   it weighs like a promotion: from an ordinary number it counts, from a sender name or a short number only next to
-  a fake domain or a premium-rate number, from a contact never.
+  a fake domain or a premium-rate number, from a contact never. It also knows the Italian and German "account",
+  "Online-Banking", "espace client" and "chave Pix", and no longer reads the Italian "in sospeso" (pending) as
+  suspended. An adversarial review of 80 legitimate messages turned down the rest of the planned words: "accès",
+  "Zugang", "access" and their twins are first of all the access to a car park or a gym, "limité" is also a noun
+  and an adjective, "on hold" is a parcel at a front desk.
 - **Real websites taken for fake ones.** The scam detector reads an address close to an official name as an
   imitation. Without a digit, "close" often meant another real name: amelie.fr (ameli), inpi.fr and inpe.br (inps),
   enelx.com (enel), evry.fr (evri), dvsa.gov.uk (dvla), flow.microsoft.com (eflow), unicred.com.br (unicredit),
