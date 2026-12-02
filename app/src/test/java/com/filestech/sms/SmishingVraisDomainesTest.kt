@@ -143,6 +143,10 @@ class SmishingVraisDomainesTest {
         assertThat(faute("aposte", "laposte")).isFalse()
         assertThat(faute("laposta", "laposte")).isFalse()
         assertThat(faute("iapooste", "laposte")).isFalse()
+        // Une faute admise ailleurs ne l'est plus si elle touche un bord : inversion, `n` pour `m`.
+        assertThat(faute("apypal", "paypal")).isFalse()
+        assertThat(faute("paypla", "paypal")).isFalse()
+        assertThat(faute("mubank", "nubank")).isFalse()
         // Les noms trop communs restent hors de la règle des noms longs.
         assertThat(faute("impotts", "impots")).isFalse()
         assertThat(faute("postnnl", "postnl")).isFalse()
