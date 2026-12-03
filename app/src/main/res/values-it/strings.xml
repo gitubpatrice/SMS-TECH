@@ -927,6 +927,7 @@
     <!-- v1.28.3 — un SMS sortant qui echoue le disait a personne. -->
     <string name="send_failure_notification_title">Messaggio non inviato</string>
     <string name="send_failure_notification_body">Il suo messaggio a %1$s non ha potuto essere inviato.</string>
+    <string name="send_failure_notification_body_airplane">Il suo messaggio a %1$s non ha potuto essere inviato: la modalità aereo è attiva. La disattivi, poi invii di nuovo il messaggio.</string>
     <string name="send_failure_notification_unknown_recipient">un contatto</string>
     <!-- v1.28.3 — la sauvegarde ne transporte aucune piece jointe ; on le dit au lieu de le taire. -->
     <string name="backup_restore_without_attachments">%1$d di questi sono tornati senza il loro allegato, che i backup non trasportano.</string>

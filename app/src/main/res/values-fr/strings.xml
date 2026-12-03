@@ -915,6 +915,7 @@
     <!-- v1.28.3 — un SMS sortant qui echoue le disait a personne. -->
     <string name="send_failure_notification_title">Message non envoyé</string>
     <string name="send_failure_notification_body">Votre message à %1$s n\'a pas pu être envoyé.</string>
+    <string name="send_failure_notification_body_airplane">Votre message à %1$s n\'a pas pu être envoyé : le mode avion est activé. Désactivez-le, puis renvoyez le message.</string>
     <string name="send_failure_notification_unknown_recipient">un contact</string>
     <!-- v1.28.3 — la sauvegarde ne transporte aucune piece jointe ; on le dit au lieu de le taire. -->
     <string name="backup_restore_without_attachments">Dont %1$d sans leur pièce jointe, que les sauvegardes ne transportent pas.</string>
