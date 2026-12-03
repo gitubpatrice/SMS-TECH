@@ -36,7 +36,12 @@ class EchecEnModeAvionTest {
     private val reglages = mockk<SettingsRepository>()
     private val visibilite = mockk<CorrespondentVisibilityPolicy>()
     private var verdict = CorrespondentVisibilityPolicy.Verdict.NOMMER
+    private lateinit var notifier: OutgoingFailureNotifier
 
+    /**
+     * Le notifier est créé ici, mode avion COUPÉ, comme le singleton de l'appli, créé bien avant le premier échec :
+     * une version qui lirait le réglage une fois pour toutes à la création ferait échouer les tests « activé ».
+     */
     @Before
     fun preparer() {
         shadowOf(contexte as Application).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
@@ -44,6 +49,8 @@ class EchecEnModeAvionTest {
         coEvery { reglages.hydratedOrNull() } returns AppSettings()
         coEvery { visibilite.verdictPour(any(), any()) } answers { verdict }
         coEvery { visibilite.ecranVerrouille() } returns CorrespondentVisibilityPolicy.EcranVerrouille.PRIVE
+        modeAvion(false)
+        notifier = OutgoingFailureNotifier(contexte, visibilite, reglages)
     }
 
     private fun modeAvion(actif: Boolean) {
@@ -51,7 +58,6 @@ class EchecEnModeAvionTest {
     }
 
     private fun notificationDEchec(): Notification {
-        val notifier = OutgoingFailureNotifier(contexte, visibilite, reglages)
         runBlocking { notifier.notifierEchec(MESSAGE, ADRESSE, CONVERSATION) }
         return shadowOf(nm).activeNotifications.single().notification
     }
@@ -86,6 +92,18 @@ class EchecEnModeAvionTest {
         val anonyme = contexte.getString(R.string.send_failure_notification_unknown_recipient)
         assertThat(n.texte()).isEqualTo(contexte.getString(R.string.send_failure_notification_body_airplane, anonyme))
         assertThat(n.texte()).doesNotContain(ADRESSE)
+    }
+
+    @Test
+    fun `le reglage est relu a chaque echec - le meme notifier suit le mode avion`() {
+        assertThat(notificationDEchec().texte())
+            .isEqualTo(contexte.getString(R.string.send_failure_notification_body, ADRESSE))
+        modeAvion(true)
+        assertThat(notificationDEchec().texte())
+            .isEqualTo(contexte.getString(R.string.send_failure_notification_body_airplane, ADRESSE))
+        modeAvion(false)
+        assertThat(notificationDEchec().texte())
+            .isEqualTo(contexte.getString(R.string.send_failure_notification_body, ADRESSE))
     }
 
     private companion object {
