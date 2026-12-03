@@ -113,6 +113,17 @@ jobs:
       - name: Unit tests
         run: bash .github/scripts/gradle-reprise.sh testDebugUnitTest --no-daemon
 
+      # Un `testDebugUnitTest` vert ne prouve pas qu'un seul test a tourné : après le passage à
+      # JUnit 6, Notes Tech a eu une CI verte sans qu'aucun test soit découvert. SMS Tech est en
+      # JUnit 6 ; les rapports XML font foi, module par module (chacun a des tests aujourd'hui).
+      - name: Unit tests were actually executed
+        run: |
+          status=0
+          for module in app data domain core; do
+            python3 .github/scripts/check-test-results.py "$module/build/test-results/testDebugUnitTest" || status=1
+          done
+          exit $status
+
       # Le filet instrumenté (tests de migration Room sur le chemin SQLCipher réel + preuve du
       # correctif SEC-CRIT de la clé nulle) doit au minimum compiler à chaque push. L'exécution
       # sur émulateur est un job séparé — `connectedAndroidTest` EFFACE les données de l'appareil
@@ -189,6 +200,12 @@ jobs:
             adb shell cmd role add-role-holder android.app.role.SMS com.filestech.sms.debug
             adb shell dumpsys role | grep -A2 "android.app.role.SMS"
             ./gradlew :app:connectedDebugAndroidTest --no-daemon
+
+      # Le lanceur des tests instrumentés compte comme réussi un test sauté par une précondition
+      # (`assume`) : seuls les marqueurs `skipped` des rapports XML les distinguent, et une suite
+      # vide paraît verte aussi.
+      - name: Instrumented tests were actually executed
+        run: python3 .github/scripts/check-test-results.py app/build/outputs/androidTest-results/connected/debug
 
       - name: Upload instrumentation report
         if: always()
