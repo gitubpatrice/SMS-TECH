@@ -1,6 +1,6 @@
 # Politique de confidentialité — SMS Tech
 
-_Dernière mise à jour : 6 novembre 2026_ · 🇬🇧 [English](PRIVACY.md) · 🇩🇪 [Deutsch](PRIVACY.de.md) · 🇮🇹 [Italiano](PRIVACY.it.md) · 🇪🇸 [Español](PRIVACY.es.md)
+_Dernière mise à jour : 7 décembre 2026_ · 🇬🇧 [English](PRIVACY.md) · 🇩🇪 [Deutsch](PRIVACY.de.md) · 🇮🇹 [Italiano](PRIVACY.it.md) · 🇪🇸 [Español](PRIVACY.es.md)
 
 > **Versions de référence.** Les versions française et anglaise de cette politique font foi. Les
 > traductions allemande, italienne et espagnole sont fournies à titre d'information ; en cas de
@@ -11,7 +11,10 @@ Haltaya**. Voir aussi les [conditions d'utilisation](TERMS.fr.md).
 
 ## Ce que nous collectons
 
-**Rien.** SMS Tech ne collecte, ne transmet ni n'agrège aucune donnée personnelle.
+**Rien.** SMS Tech ne collecte ni n'agrège aucune donnée personnelle, et n'envoie rien au
+développeur. Un message ne quitte votre téléphone que si vous l'envoyez, ou par une fonction que
+vous avez activée ou confirmée : les fonctions d'urgence et le signalement au 33700, décrits
+ci-dessous.
 
 Aucun SDK d'analytique, aucun rapporteur de crash, aucun endpoint de télémétrie, aucun identifiant
 publicitaire, aucune bibliothèque de fingerprinting. Le binaire ne contient aucun code de pistage
@@ -70,18 +73,43 @@ de SMS. Le développeur ne les reçoit jamais.
 - Aucune de ces fonctions ne s'exécute dans la session leurre ouverte par le code panique.
 - Ces messages sont des SMS ordinaires : votre opérateur peut les facturer selon votre forfait.
 
+## Signalement d'un SMS d'arnaque au 33700 (France)
+
+Le 33700 est le service des opérateurs mobiles français contre les SMS indésirables. Sur un SMS reçu
+sur une carte SIM française (outre-mer compris), le menu ⋮ du message et la fenêtre « Pourquoi cet
+avertissement ? » du bandeau « Possiblement frauduleux » proposent **Signaler au 33700**. Rien ne
+part tout seul :
+
+- Une confirmation dit d'abord ce qui va partir. Ce n'est qu'après votre confirmation que SMS Tech
+  envoie le texte de ce SMS au 33700, par la carte SIM qui l'a reçu, sans votre signature.
+- Le 33700 demande ensuite le numéro de l'expéditeur, puis la date et l'heure de réception du
+  message. SMS Tech prépare ces trois réponses au-dessus de la zone de saisie ; chacune ne part que
+  si vous la touchez et l'envoyez vous-même. Les réponses préparées ne sont gardées qu'en mémoire,
+  jamais écrites sur le téléphone, et disparaissent après « Terminé », au bout de 24 heures, ou si
+  Android arrête l'application.
+- Le signalement et les réponses sont des SMS ordinaires : ils passent par le réseau de votre
+  opérateur jusqu'au 33700, qui les traite selon les conditions des opérateurs. Le développeur ne
+  les reçoit jamais. La conversation avec le 33700 reste dans SMS Tech comme les autres, et vous
+  pouvez la supprimer.
+- Selon la CNIL, le 33700 est gratuit chez Bouygues Telecom, Orange et SFR ; chez les autres
+  opérateurs, chaque SMS peut être facturé comme un SMS ordinaire. Hors de France métropolitaine,
+  Android peut d'abord demander s'il faut envoyer vers un numéro court susceptible d'être payant.
+- Non proposé dans le coffre, dans la session leurre, ni pour un MMS ou un message que vous avez
+  envoyé.
+
 ## Permissions
 
 Voir [PERMISSIONS.md](PERMISSIONS.md) pour la justification de chaque permission.
 
 ## Vos droits
 
-Aucune donnée personnelle ne quittant votre appareil, il n'y a rien à consulter, rectifier ou
-supprimer auprès d'un système distant. Pour effacer vos données dans SMS Tech : désinstallez
-l'application (Android purge ses données automatiquement) ou utilisez **Réglages → Supprimer
-toutes mes données**, qui efface la base chiffrée, les alias Keystore, les pièces jointes en
-cache et les PDF exportés. Les messages conservés par la messagerie système d'Android se gèrent
-depuis Android ou depuis toute application de SMS.
+Le développeur ne reçoit aucune donnée personnelle de l'application : il n'y a rien à consulter,
+rectifier ou supprimer de son côté. Un signalement que vous avez envoyé au 33700 est conservé par ce
+service, selon les conditions des opérateurs. Pour effacer vos données dans SMS Tech : désinstallez
+l'application (Android purge ses données automatiquement) ou utilisez **Réglages → Supprimer toutes
+mes données**, qui efface la base chiffrée, les alias Keystore, les pièces jointes en cache et les
+PDF exportés. Les messages conservés par la messagerie système d'Android se gèrent depuis Android ou
+depuis toute application de SMS.
 
 ## Contact
 
