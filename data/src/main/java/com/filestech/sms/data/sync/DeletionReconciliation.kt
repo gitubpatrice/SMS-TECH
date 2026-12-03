@@ -66,7 +66,7 @@ internal object DeletionReconciliation {
      * Deux angles morts, écrits et testés :
      *  - un identifiant supprimé puis REDONNÉ à un autre message — en haut de la table par le fournisseur, ou par une
      *    restauration qui écrit l'identifiant elle-même. Le rapprochement ne le voit pas non plus (l'identifiant
-     *    existe de nouveau), ni l'import (il est sous le curseur) : défaut à part, non corrigé ici ;
+     *    existe de nouveau), ni l'import (il est sous le curseur) : [IdentifiantsRedonnes] le rattrape avant l'import ;
      *  - une suppression compensée au même instant par une insertion à identifiant explicite dans un AUTRE trou.
      *    Celle-là n'est que retardée : la relecture complète suivante compare des listes entières et la trouve —
      *    une autre suppression, un processus qui démarre, et au plus tard au bout d'un jour

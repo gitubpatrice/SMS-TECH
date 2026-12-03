@@ -60,7 +60,7 @@ class SuppressionPossibleTest {
         assertThat(possible(SmsFingerprint(count = 10, maxId = 20))).isFalse()
         // Un ancien supprimé, compensé au même instant par une restauration à identifiant explicite dans un AUTRE
         // trou (relecture GPT) : même empreinte. Retardé seulement : la relecture complète suivante voit l'absence.
-        // (Au MÊME identifiant, c'est l'identifiant redonné ci-dessus, que le rapprochement ne voit pas non plus.)
+        // (Au MÊME identifiant, c'est l'identifiant redonné ci-dessus : `IdentifiantsRedonnes` le rattrape.)
         assertThat(possible(SmsFingerprint(count = 10, maxId = 20))).isFalse()
     }
 }

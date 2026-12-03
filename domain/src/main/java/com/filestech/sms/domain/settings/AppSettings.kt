@@ -395,6 +395,11 @@ data class AdvancedSettings(
      * `_ID > lastSyncedSmsId` to read only new rows, which keeps every open instant (no full
      * scan after the first run). `0L` means "never synced yet", so the first sync after a
      * fresh install copies everything.
+     *
+     * 2026-12-02 — `-1L` means "synced, and the provider was seen EMPTY": the next SMS takes id 1, which
+     * a cursor left at the old highest id would never read. Not `0L`, which would reopen the first sync
+     * (`IdentifiantsRedonnes.CURSEUR_FOURNISSEUR_VIDE`). The manager also lowers the cursor when the
+     * latest SMS were deleted, since Android gives their ids to the next ones.
      */
     val lastSyncedSmsId: Long = 0L,
     /**

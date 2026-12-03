@@ -200,4 +200,21 @@ class DeletionReconciliationTest {
         )
         assertThat(d.toDelete).isEmpty()
     }
+
+    /**
+     * 2026-12-02 (relecture GPT de `IdentifiantsRedonnes`) — une adresse vue absente une fois, puis REDONNÉE à un
+     * autre message avant la seconde passe, est vivante : ni effacée, ni gardée en attente — sans quoi la suppression
+     * suivante de ce nouveau message compterait pour la seconde constatation de l'ancien.
+     */
+    @Test
+    fun `une adresse en attente puis redonnee sort de l attente sans etre effacee`() {
+        val d = DeletionReconciliation.decide(
+            mirrored = MIROIR,
+            aliveUris = lectureComplete(),
+            pending = setOf("${P}42"),
+            probe = sondeHonnete(emptySet()),
+        )
+        assertThat(d.toDelete).isEmpty()
+        assertThat(d.nextPending).isEmpty()
+    }
 }

@@ -254,8 +254,12 @@ class TelephonySyncWorker @AssistedInject constructor(
             imported += filtered.size
         }
         if (maxSeen > sinceId) {
-            settings.update { it.copy(advanced = it.advanced.copy(lastSyncedSmsId = maxSeen)) }
-            Timber.i("Sync: imported %d rows, cursor advanced to %d", imported, maxSeen)
+            var curseurEcrit = sinceId
+            settings.update { s ->
+                curseurEcrit = curseurApresLImport(s.advanced.lastSyncedSmsId, lu = sinceId, vu = maxSeen)
+                s.copy(advanced = s.advanced.copy(lastSyncedSmsId = curseurEcrit))
+            }
+            Timber.i("Sync: imported %d rows up to %d, cursor now %d", imported, maxSeen, curseurEcrit)
         }
     }
 
@@ -358,3 +362,16 @@ class TelephonySyncWorker @AssistedInject constructor(
         }
     }
 }
+
+/**
+ * 2026-12-02 (relecture GPT) — le curseur SMS à écrire après l'import de ce worker, qui a lu [lu] et vu jusqu'à [vu].
+ *
+ * Il avance seulement si personne ne l'a déplacé depuis sa lecture ([actuel] == [lu]). Ce worker tourne hors du verrou
+ * de `TelephonySyncManager`, qui peut l'avoir REDESCENDU entre-temps : sous le plus grand identifiant d'un fournisseur
+ * dont le haut a été supprimé, ou à -1 sur un fournisseur vidé (`IdentifiantsRedonnes`). Réécrire l'ancien maximum
+ * par-dessus remettait sous le curseur le SMS suivant, qui reprend un identifiant rendu — perdu. S'il a bougé, il
+ * reste tel quel : la passe suivante du gestionnaire relit ce qu'il faut, et ce que ce worker a déjà importé est écarté
+ * par l'index unique.
+ */
+internal fun curseurApresLImport(actuel: Long, lu: Long, vu: Long): Long =
+    if (actuel == lu && vu > lu) vu else actuel

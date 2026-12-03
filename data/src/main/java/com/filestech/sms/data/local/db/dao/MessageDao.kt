@@ -109,6 +109,13 @@ interface MessageDao {
     suspend fun findByTelephonyUri(uri: String): MessageEntity?
 
     /**
+     * 2026-12-02 — nos lignes qui portent ces adresses système, Coffre compris (cf.
+     * `IdentifiantsRedonnes`). L'appelant découpe au-delà de 999 paramètres.
+     */
+    @Query("SELECT * FROM messages WHERE telephony_uri IN (:uris)")
+    suspend fun findByTelephonyUris(uris: List<String>): List<MessageEntity>
+
+    /**
      * 2026-11-10 (issue #87) — retire à une ligne son lien vers la base SMS d'Android, quand ce lien désigne
      * une ligne système qui n'existe plus (cf. `ConversationMirror.insererApresEcritureSysteme`). Le message
      * reste ; seule disparaît une adresse qui, sinon, ferait effacer chez Android le message d'un autre.
