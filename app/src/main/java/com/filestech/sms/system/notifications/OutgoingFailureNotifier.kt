@@ -70,6 +70,8 @@ class OutgoingFailureNotifier @Inject constructor(
     private val visibilite: CorrespondentVisibilityPolicy,
     // 2026-11-15 (v1.30.1) — le verrou de l'app décide de l'action « Renvoyer », cf. [notifierEchec].
     private val settings: SettingsRepository,
+    // 2026-12-04 — le tap ouvre la conversation : l'intent porte le jeton de navigation, cf. [intentionOuvrir].
+    private val intentToken: NotificationIntentToken,
 ) : com.filestech.sms.domain.notification.NotificationDEchecDEnvoi {
 
     /**
@@ -138,9 +140,7 @@ class OutgoingFailureNotifier @Inject constructor(
         val ouvrir = PendingIntent.getActivity(
             context,
             idNotification,
-            Intent(context, MainActivity::class.java).apply {
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-            },
+            intentionOuvrir(messageId, conversationId),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
 
@@ -174,6 +174,35 @@ class OutgoingFailureNotifier @Inject constructor(
 
         runCatching { NotificationManagerCompat.from(context).notify(idNotification, notif) }
             .onFailure { Timber.w(it, "Notification d'echec d'envoi non postee pour %d", messageId) }
+    }
+
+    /**
+     * 2026-12-04 — **le tap ouvre la conversation du message**, plus seulement l'appli (Patrice : « ça me paraît
+     * plus pertinent ») : c'est là qu'on renvoie un MMS, qu'on touche la bulle rouge d'un SMS, qu'on voit ce qui
+     * n'est pas parti. Même chemin que le tap d'un message reçu (`IncomingMessageNotifier`) : action
+     * [IncomingMessageNotifier.ACTION_OPEN_CONVERSATION], conversation, et le jeton qui authentifie l'intent (audit
+     * H2, `MainActivity` est exportée) ; `AppRoot` le vérifie, attend le déverrouillage, refuse la session leurre, et
+     * le Coffre fermé ne montre rien (H1).
+     *
+     * `data` propre au message : `filterEquals` ignore les extras (F19). Sans lui, cette intention et celle du tap d'un
+     * message reçu — même action, même composant — ne différeraient que par le `requestCode`, et le second
+     * `FLAG_UPDATE_CURRENT` réécrirait la conversation du premier.
+     *
+     * Conversation inconnue (ligne illisible), ou jeton illisible : l'appli s'ouvre, comme avant.
+     */
+    private suspend fun intentionOuvrir(messageId: Long, conversationId: Long?): Intent {
+        val base = Intent(context, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        }
+        val conversation = conversationId?.takeIf { it > 0L } ?: return base
+        val jeton = runCatchingCancellable { intentToken.current() }
+            .onFailure { Timber.w(it, "Echec d'envoi : jeton illisible, le tap ouvrira l'appli") }
+            .getOrNull() ?: return base
+        return base
+            .setAction(IncomingMessageNotifier.ACTION_OPEN_CONVERSATION)
+            .setData("smstech://notification/failure/$messageId".toUri())
+            .putExtra(IncomingMessageNotifier.EXTRA_CONVERSATION_ID, conversation)
+            .putExtra(NotificationIntentToken.EXTRA_NAV_TOKEN, jeton)
     }
 
     // v1.28.3 — `data` distinct par message, leçon de F19 : `PendingIntent.filterEquals`
@@ -280,13 +309,26 @@ class OutgoingFailureNotifier @Inject constructor(
             .getOrDefault(CorrespondentVisibilityPolicy.Verdict.TAIRE)
     }
 
-    /** Une notification d'échec d'ENVOI : sans étiquette, dans la plage [NOTIF_ID_BASE] et sur le canal des échecs. */
-    private fun estUnEchecDEnvoi(sbn: android.service.notification.StatusBarNotification): Boolean =
-        sbn.tag == null &&
-            sbn.id in NOTIF_ID_BASE until NOTIF_ID_BASE + PLAGE_IDS &&
-            NotificationCompat.getChannelId(sbn.notification) == NotificationChannelInitializer.CHANNEL_FAILED
+    internal companion object {
+        /** Une notification d'échec d'ENVOI : sans étiquette, dans la plage [NOTIF_ID_BASE] et sur le canal des échecs. */
+        fun estUnEchecDEnvoi(sbn: android.service.notification.StatusBarNotification): Boolean =
+            sbn.tag == null &&
+                sbn.id in NOTIF_ID_BASE until NOTIF_ID_BASE + PLAGE_IDS &&
+                NotificationCompat.getChannelId(sbn.notification) == NotificationChannelInitializer.CHANNEL_FAILED
 
-    private companion object {
+        /**
+         * 2026-12-04 — la notification d'échec d'envoi d'un message de [conversationId]. Lue par
+         * `IncomingMessageNotifier.cancelAllForConversation`, l'entonnoir qui retire les notifications d'une conversation
+         * (ouverte, passée au Coffre, supprimée) : il ne retirait que celles des messages REÇUS, étiquetées par
+         * conversation, et l'échec d'envoi — sans étiquette — restait dans le volet, nom compris, après le passage au
+         * Coffre. Depuis que son tap ouvre la conversation, il aurait aussi mené à une conversation supprimée. Une
+         * notification sans conversation connue (posée avant la v1.30.1) n'est pas reconnue : elle reste, comme avant.
+         */
+        fun estUnEchecDEnvoiDe(sbn: android.service.notification.StatusBarNotification, conversationId: Long): Boolean =
+            estUnEchecDEnvoi(sbn) &&
+                sbn.notification.extras?.takeIf { it.containsKey(CLE_CONVERSATION) }
+                    ?.getLong(CLE_CONVERSATION) == conversationId
+
         /**
          * Plage dédiée, à la manière de [MmsFailureNotifier] : entrant = 1xx, envoyé = 2xx,
          * appel de sécurité = 5xx, urgence = 7xx, échec MMS = 80 000. Celle-ci prend 90 000 pour

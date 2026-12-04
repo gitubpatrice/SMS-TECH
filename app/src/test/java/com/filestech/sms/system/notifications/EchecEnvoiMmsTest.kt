@@ -50,7 +50,7 @@ class EchecEnvoiMmsTest {
         coEvery { visibilite.verdictPour(any(), any()) } answers { verdict }
         coEvery { visibilite.ecranVerrouille() } returns CorrespondentVisibilityPolicy.EcranVerrouille.PRIVE
         modeAvion(false)
-        notifier = OutgoingFailureNotifier(contexte, visibilite, reglages)
+        notifier = OutgoingFailureNotifier(contexte, visibilite, reglages, mockk(relaxed = true))
     }
 
     private fun modeAvion(actif: Boolean) {

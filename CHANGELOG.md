@@ -122,6 +122,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
   notification, nor from its bubble, so the text says to send it again from the conversation. For a group MMS, the
   members are listed separated by commas. As for an SMS, a late report on a message already marked as failed posts
   nothing.
+- **Tapping a failed SMS or MMS notification opens its conversation**, where the message can be sent again, instead
+  of the conversation list. It goes through the same checks as a received message: the app must be unlocked, nothing
+  opens in the decoy session, and a locked vault shows nothing. If the conversation cannot be read, the app opens as
+  before. The notification of a failed send now also goes away when its conversation is opened, moved to the vault
+  or deleted, like those of received messages: it used to stay, with the contact's name, after a move to the vault.
 
 ### Fixed
 
