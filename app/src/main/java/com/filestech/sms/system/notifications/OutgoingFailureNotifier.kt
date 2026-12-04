@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
+import android.provider.Settings
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
@@ -75,6 +76,18 @@ class OutgoingFailureNotifier @Inject constructor(
     }
 
     /**
+     * 2026-12-03 — **le mode avion se dit.** Un utilisateur dont chaque SMS échouait (courriel du 3-12) avait mis son
+     * téléphone en mode avion sans s'en rendre compte ; la notification ne disait que « impossible d'envoyer ».
+     *
+     * Le réglage d'Android est lu au moment de l'échec, pas le code d'erreur : selon le fabricant, un envoi refusé en
+     * mode avion rend `RESULT_ERROR_RADIO_OFF` ou un échec générique. Avec les appels Wi-Fi, un SMS peut partir en
+     * mode avion : il n'échoue pas, et cette notification n'est pas postée. Illisible : le texte d'avant.
+     */
+    private fun modeAvionActif(): Boolean = runCatching {
+        Settings.Global.getInt(context.contentResolver, Settings.Global.AIRPLANE_MODE_ON, 0) != 0
+    }.getOrDefault(false)
+
+    /**
      * @param messageId id Room du message en échec — porté par l'action « Renvoyer ».
      * @param destinataire adresse brute, soumise à [CorrespondentVisibilityPolicy].
      * @param conversationId conversation à laquelle la ligne est rattachée, quand on la connaît :
@@ -97,7 +110,12 @@ class OutgoingFailureNotifier @Inject constructor(
             CorrespondentVisibilityPolicy.Verdict.ANONYMISER -> anonyme
             CorrespondentVisibilityPolicy.Verdict.NOMMER -> destinataire.orEmpty()
         }
-        val corps = context.getString(R.string.send_failure_notification_body, cible)
+        val texte = if (modeAvionActif()) {
+            R.string.send_failure_notification_body_airplane
+        } else {
+            R.string.send_failure_notification_body
+        }
+        val corps = context.getString(texte, cible)
         val idNotification = NOTIF_ID_BASE + notificationIdFor(messageId) % PLAGE_IDS
 
         val ouvrir = PendingIntent.getActivity(

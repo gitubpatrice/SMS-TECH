@@ -110,6 +110,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
   mostly come in messages without a code (a password changed, the Wi-Fi, a queue ticket). They no longer take for
   a code a year after "outubro", the end of a card ("cartão final 1234", "terminado em") or an amount in reais. The privacy policy and the terms open in English for Brazilian readers.
   New store listing `pt-BR`.
+- **A failed SMS says when airplane mode is on** (after an e-mail). A user whose every SMS failed had put the
+  phone in airplane mode without noticing, and the notification only said the message could not be sent. If
+  airplane mode is on when an SMS fails, the notification now says so, and to turn it off before sending again.
+  The app reads Android's airplane mode setting, not the error code, which differs between manufacturers. With
+  Wi-Fi calling an SMS can leave in airplane mode: it does not fail, and nothing changes. A failed MMS still has
+  no notification, only "Not sent" under its bubble.
 
 ### Fixed
 

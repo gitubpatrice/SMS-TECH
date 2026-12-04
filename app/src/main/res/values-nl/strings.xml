@@ -918,6 +918,7 @@
     <!-- v1.28.3 — un SMS sortant qui echoue le disait a personne. -->
     <string name="send_failure_notification_title">Bericht niet verzonden</string>
     <string name="send_failure_notification_body">Uw bericht aan %1$s kon niet worden verzonden.</string>
+    <string name="send_failure_notification_body_airplane">Uw bericht aan %1$s kon niet worden verzonden: de vliegtuigmodus staat aan. Zet deze uit en verstuur het bericht dan opnieuw.</string>
     <string name="send_failure_notification_unknown_recipient">een contact</string>
     <!-- v1.28.3 — la sauvegarde ne transporte aucune piece jointe ; on le dit au lieu de le taire. -->
     <string name="backup_restore_without_attachments">Daarvan %1$d zonder bijlage, want back-ups bevatten geen bijlagen.</string>

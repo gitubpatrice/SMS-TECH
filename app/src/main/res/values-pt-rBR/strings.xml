@@ -936,6 +936,7 @@
     <!-- v1.28.3 — un SMS sortant qui echoue le disait a personne. -->
     <string name="send_failure_notification_title">Mensagem não enviada</string>
     <string name="send_failure_notification_body">Não foi possível enviar sua mensagem para %1$s.</string>
+    <string name="send_failure_notification_body_airplane">Não foi possível enviar sua mensagem para %1$s: o modo avião está ativado. Desative-o e envie a mensagem novamente.</string>
     <string name="send_failure_notification_unknown_recipient">um contato</string>
     <!-- v1.28.3 — la sauvegarde ne transporte aucune piece jointe ; on le dit au lieu de le taire. -->
     <string name="backup_restore_without_attachments">Destas, %1$d sem o anexo, que os backups não transportam.</string>

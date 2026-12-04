@@ -911,6 +911,7 @@
     <!-- v1.28.3 — un SMS sortant qui echoue le disait a personne. -->
     <string name="send_failure_notification_title">Nachricht nicht gesendet</string>
     <string name="send_failure_notification_body">Ihre Nachricht an %1$s konnte nicht gesendet werden.</string>
+    <string name="send_failure_notification_body_airplane">Ihre Nachricht an %1$s konnte nicht gesendet werden: Der Flugmodus ist aktiviert. Deaktivieren Sie ihn und senden Sie die Nachricht dann erneut.</string>
     <string name="send_failure_notification_unknown_recipient">einen Kontakt</string>
     <!-- v1.28.3 — la sauvegarde ne transporte aucune piece jointe ; on le dit au lieu de le taire. -->
     <string name="backup_restore_without_attachments">%1$d davon kamen ohne ihren Anhang zurück, den Sicherungen nicht mitführen.</string>
