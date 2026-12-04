@@ -383,9 +383,9 @@ private fun Remerciement() {
         // Un émoji garde ses couleurs quelle que soit la couleur du texte. 2026-12-04 (Patrice), comme dans Notes
         // Tech : des mains EN OR (« remplace le gris par la couleur or », « les mains couleur OR pas blanche ») — elles
         // étaient blanches au contour gris depuis le 2026-11-18. Trois calques :
-        // - la silhouette dans un or plus profond, dessinée tout autour d'elle-même : le contour ;
+        // - la silhouette presque noire, dessinée tout autour d'elle-même : le contour ;
         // - l'émoji ramené à l'or, son relief gardé en ors plus clairs et plus sombres (cf. [versLaTeinte]) ;
-        // - la jointure des mains : un trait de l'or du contour au milieu, limité à la forme de l'émoji (`DstIn`).
+        // - la jointure des mains : un trait presque noir au milieu, limité à la forme de l'émoji (`DstIn`).
         //   Toutes les polices dessinent 🙏 symétrique, les mains jointes au centre.
         // Un or par fond, choisi sur la luminance de la surface réelle (comme `SemanticColors` de Notes Tech) : sur
         // fond clair un or clair se fondrait dans le fond, sur fond sombre l'or foncé tournerait au brun.
@@ -445,17 +445,18 @@ private const val MAINS_JOINTES = "🙏"
 private val EPAISSEUR_DU_CONTOUR = 1.5.dp
 private const val DIRECTIONS = 12
 
-/** De combien le contour et le trait sont plus sombres que l'or des mains : 0 le même or, 1 le noir. */
-private const val ASSOMBRISSEMENT_DU_CONTOUR = 0.35f
+/** De combien le contour et le trait sont plus sombres que l'or des mains : 0 le même or, 1 le noir — presque noir
+ * (Patrice, 2026-12-04 : « met le contour presque noir plutôt que or foncé »). */
+private const val ASSOMBRISSEMENT_DU_CONTOUR = 0.85f
 
 /** La largeur du trait entre les deux mains, de l'or du contour. */
 private val SEPARATION = 1.dp
 
 /** La part d'or la plus sombre que garde le fond — ses traits intérieurs : 0 garderait le noir, 1 un or uni. */
-private const val PLANCHER = 0.45f
+private const val PLANCHER = 0.65f
 
-/** Les deux ors des mains, les mêmes que Notes Tech : or foncé (dark goldenrod) sur fond clair, or clair sur sombre. */
-private val OR_SUR_CLAIR = Color(0xFFB8860B)
+/** Les deux ors des mains, les mêmes que Notes Tech : or vif (goldenrod, éclairci le 2026-12-04) sur fond clair, or clair sur sombre. */
+private val OR_SUR_CLAIR = Color(0xFFDAA520)
 private val OR_SUR_SOMBRE = Color(0xFFE0B84A)
 
 /** Le seuil de luminance sous lequel la surface est sombre — celui de Notes Tech (0,5 serait le milieu arithmétique). */
