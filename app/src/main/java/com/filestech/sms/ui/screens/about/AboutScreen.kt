@@ -80,6 +80,8 @@ import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -378,16 +380,17 @@ private fun Remerciement() {
             .border(width = 1.dp, color = MaterialTheme.colorScheme.outlineVariant, shape = forme)
             .padding(horizontal = 16.dp, vertical = 12.dp),
     ) {
-        // Un émoji garde ses couleurs quelle que soit la couleur du texte. 2026-11-18 (Patrice), comme dans Notes
-        // Tech : des mains BLANCHES au contour gris — la teinte unique gris foncé d'avant faisait lourd —, et un trait
-        // entre les deux mains. Trois calques :
-        // - la silhouette en gris, dessinée tout autour d'elle-même : le contour ;
-        // - l'émoji ramené près du blanc, ses traits intérieurs gardés pâles (cf. [versLeBlanc]) ;
-        // - la jointure des mains, effacée avec les autres traits : un trait gris au milieu, limité à la forme de
-        //   l'émoji (`DstIn`). Toutes les polices dessinent 🙏 symétrique, les mains jointes au centre.
-        // Gris moyen dans les deux thèmes : `outline` est ici le gris clair du cadre, trop pâle pour un contour, et le
-        // gris du texte secondaire à pleine force est le gris foncé qui faisait lourd.
-        val contour = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = OPACITE_DU_CONTOUR)
+        // Un émoji garde ses couleurs quelle que soit la couleur du texte. 2026-12-04 (Patrice), comme dans Notes
+        // Tech : des mains EN OR (« remplace le gris par la couleur or », « les mains couleur OR pas blanche ») — elles
+        // étaient blanches au contour gris depuis le 2026-11-18. Trois calques :
+        // - la silhouette dans un or plus profond, dessinée tout autour d'elle-même : le contour ;
+        // - l'émoji ramené à l'or, son relief gardé en ors plus clairs et plus sombres (cf. [versLaTeinte]) ;
+        // - la jointure des mains : un trait de l'or du contour au milieu, limité à la forme de l'émoji (`DstIn`).
+        //   Toutes les polices dessinent 🙏 symétrique, les mains jointes au centre.
+        // Un or par fond, choisi sur la luminance de la surface réelle (comme `SemanticColors` de Notes Tech) : sur
+        // fond clair un or clair se fondrait dans le fond, sur fond sombre l'or foncé tournerait au brun.
+        val or = if (MaterialTheme.colorScheme.surface.luminance() < SEUIL_DE_FOND_SOMBRE) OR_SUR_SOMBRE else OR_SUR_CLAIR
+        val contour = lerp(or, Color.Black, ASSOMBRISSEMENT_DU_CONTOUR)
         Text(
             text = MAINS_JOINTES,
             fontSize = 22.sp,
@@ -397,7 +400,7 @@ private fun Remerciement() {
                     val epaisseur = EPAISSEUR_DU_CONTOUR.toPx()
                     val zone = Rect(-epaisseur, -epaisseur, size.width + epaisseur, size.height + epaisseur)
                     val pinceauDuContour = Paint().apply { colorFilter = ColorFilter.tint(contour, BlendMode.SrcIn) }
-                    val pinceauDuFond = Paint().apply { colorFilter = ColorFilter.colorMatrix(versLeBlanc(PLANCHER)) }
+                    val pinceauDuFond = Paint().apply { colorFilter = ColorFilter.colorMatrix(versLaTeinte(or, PLANCHER)) }
                     val pinceauDuMasque = Paint().apply { blendMode = BlendMode.DstIn }
                     val milieu = size.width / 2
                     val decalages = (0 until DIRECTIONS).map { i ->
@@ -438,33 +441,45 @@ private fun Remerciement() {
 /** Mains jointes, U+1F64F (source en UTF-8). */
 private const val MAINS_JOINTES = "🙏"
 
-/** Le contour gris : épaisseur, force, et directions dans lesquelles il est dessiné autour de l'émoji. */
+/** Le contour : épaisseur, et directions dans lesquelles il est dessiné autour de l'émoji. */
 private val EPAISSEUR_DU_CONTOUR = 1.5.dp
-private const val OPACITE_DU_CONTOUR = 0.6f
 private const val DIRECTIONS = 12
 
-/** La largeur du trait entre les deux mains, du gris du contour. */
+/** De combien le contour et le trait sont plus sombres que l'or des mains : 0 le même or, 1 le noir. */
+private const val ASSOMBRISSEMENT_DU_CONTOUR = 0.35f
+
+/** La largeur du trait entre les deux mains, de l'or du contour. */
 private val SEPARATION = 1.dp
 
-/** Le gris le plus foncé que garde le fond — ses traits intérieurs, pâles : 0 garderait le noir, 1 un blanc uni. */
-private const val PLANCHER = 0.72f
+/** La part d'or la plus sombre que garde le fond — ses traits intérieurs : 0 garderait le noir, 1 un or uni. */
+private const val PLANCHER = 0.45f
+
+/** Les deux ors des mains, les mêmes que Notes Tech : or foncé (dark goldenrod) sur fond clair, or clair sur sombre. */
+private val OR_SUR_CLAIR = Color(0xFFB8860B)
+private val OR_SUR_SOMBRE = Color(0xFFE0B84A)
+
+/** Le seuil de luminance sous lequel la surface est sombre — celui de Notes Tech (0,5 serait le milieu arithmétique). */
+private const val SEUIL_DE_FOND_SOMBRE = 0.35f
 
 /**
- * Matrice qui ramène une image près du BLANC en gardant son relief, pâle : chaque pixel prend sa luminance (poids de
- * `ColorMatrix.setToSaturation(0)`), resserrée dans [[plancher], 1] — le clair devient blanc, les traits sombres un
- * gris clair. L'alpha est gardé : la forme reste celle de l'émoji.
+ * Matrice qui ramène une image à [teinte] en gardant son relief : chaque pixel prend sa luminance (poids de
+ * `ColorMatrix.setToSaturation(0)`), resserrée dans [[plancher], 1], multipliée par la teinte — le clair devient la
+ * teinte elle-même, les traits sombres une teinte plus sombre. Le blanc pour teinte redonne les mains du 2026-11-18,
+ * blanches aux traits gris pâle. L'alpha est gardé : la forme reste celle de l'émoji.
  *
  * ⚠️ La colonne de décalage est en unités 0-255, comme la lit la `ColorMatrix` d'Android (Compose transmet les valeurs
  * telles quelles).
  */
-internal fun versLeBlanc(plancher: Float): ColorMatrix {
+internal fun versLaTeinte(teinte: Color, plancher: Float): ColorMatrix {
     val etendue = 1f - plancher
     val valeurs = FloatArray(COLONNES * LIGNES)
+    val canaux = floatArrayOf(teinte.red, teinte.green, teinte.blue)
     for (ligne in 0 until LIGNE_ALPHA) {
-        valeurs[ligne * COLONNES] = LUM_R * etendue
-        valeurs[ligne * COLONNES + 1] = LUM_G * etendue
-        valeurs[ligne * COLONNES + 2] = LUM_B * etendue
-        valeurs[ligne * COLONNES + COLONNE_DECALAGE] = plancher * MAX_8_BITS
+        val canal = canaux[ligne]
+        valeurs[ligne * COLONNES] = LUM_R * etendue * canal
+        valeurs[ligne * COLONNES + 1] = LUM_G * etendue * canal
+        valeurs[ligne * COLONNES + 2] = LUM_B * etendue * canal
+        valeurs[ligne * COLONNES + COLONNE_DECALAGE] = plancher * MAX_8_BITS * canal
     }
     // Ligne A : l'alpha d'entrée, inchangé.
     valeurs[LIGNE_ALPHA * COLONNES + LIGNE_ALPHA] = 1f
