@@ -245,6 +245,7 @@
     <string name="emergency_i_am_ok_done">Bericht “Het gaat goed” verzonden.</string>
     <string name="emergency_i_am_ok_reset_only">Wachttijd gereset. Geen sms verzonden.</string>
     <string name="emergency_i_am_ok_send_failed">Wachttijd gereset, maar geen enkel contact heeft de sms ontvangen. Probeer het opnieuw of neem zelf contact met hen op.</string>
+    <string name="emergency_i_am_ok_send_failed_airplane">Wachttijd gereset, maar geen enkel contact heeft de sms ontvangen: de vliegtuigmodus staat aan. Zet deze uit en neem dan zelf contact met hen op.</string>
     <string name="settings_send_i_am_ok_sms_title">Sms “Het gaat goed” verzenden bij reset</string>
     <string name="settings_send_i_am_ok_sms_desc">Als u na een vals alarm op “Het gaat goed” tikt, wordt ook een korte sms naar uw Safety call-contacten gestuurd om te laten weten dat het vals alarm was.</string>
     <!-- v1.14.5 — strings emergency_dry_run_* removed (button "Test without sending" deleted). -->
@@ -656,6 +657,7 @@
         <item quantity="other">Noodbericht verzonden naar %1$d contacten — locatie niet beschikbaar.</item>
     </plurals>
     <string name="emergency_triggered_all_failed">Verzenden van het noodbericht mislukt (%1$d). Controleer uw standaard-sms-app.</string>
+    <string name="emergency_triggered_all_failed_airplane">Verzenden van het noodbericht mislukt (%1$d): de vliegtuigmodus staat aan. Zet deze uit en houd de knop dan opnieuw ingedrukt.</string>
     <string name="emergency_setup_enable_title">Noodmodus inschakelen</string>
     <string name="emergency_setup_enable_desc">Als deze aan staat, verschijnt er een noodknop in het speciale scherm. Houd die 3 seconden ingedrukt om een sms naar uw noodcontacten te sturen, met uw locatie als die is ingeschakeld en beschikbaar.</string>
     <string name="emergency_setup_template_title">Berichtsjabloon</string>

@@ -241,6 +241,7 @@
     <string name="emergency_i_am_ok_done">Message « Je vais bien » envoyé.</string>
     <string name="emergency_i_am_ok_reset_only">Cooldown réinitialisé. Aucun SMS envoyé.</string>
     <string name="emergency_i_am_ok_send_failed">Cooldown réinitialisé, mais aucun contact n\'a reçu le SMS. Réessayez ou contactez-les manuellement.</string>
+    <string name="emergency_i_am_ok_send_failed_airplane">Cooldown réinitialisé, mais aucun contact n\'a reçu le SMS : le mode avion est activé. Désactivez-le, puis contactez-les manuellement.</string>
     <string name="settings_send_i_am_ok_sms_title">Envoyer un SMS « Je vais bien » au reset</string>
     <string name="settings_send_i_am_ok_sms_desc">Quand vous appuyez sur « Je vais bien » après un déclenchement par erreur, envoie aussi un SMS court à vos contacts Safety call pour leur indiquer qu\'il s\'agissait d\'une fausse alerte.</string>
     <!-- v1.14.5 — strings emergency_dry_run_* retirées (bouton « Tester sans envoyer » supprimé). -->
@@ -655,6 +656,7 @@
         <item quantity="many">Urgence envoyée à %1$d contacts — position indisponible.</item>
     </plurals>
     <string name="emergency_triggered_all_failed">Échec de l\'envoi (%1$d). Vérifiez votre app SMS par défaut.</string>
+    <string name="emergency_triggered_all_failed_airplane">Échec de l\'envoi (%1$d) : le mode avion est activé. Désactivez-le, puis maintenez de nouveau le bouton.</string>
     <string name="emergency_setup_enable_title">Activer le mode urgence</string>
     <string name="emergency_setup_enable_desc">Quand activé, un bouton URGENCE apparaît dans l\'écran dédié. Maintenez 3 secondes pour envoyer un SMS à vos contacts d\'urgence, avec votre position si elle est activée et disponible.</string>
     <string name="emergency_setup_template_title">Modèle de message</string>

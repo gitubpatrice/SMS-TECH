@@ -54,6 +54,7 @@ import com.filestech.sms.domain.usecase.TriggerEmergencyUseCase
 import com.filestech.sms.system.emergency.EmergencyCallHelper
 import com.filestech.sms.system.emergency.EmergencyNumbers
 import com.filestech.sms.system.safety.rememberSafetyMessageTexts
+import com.filestech.sms.system.settings.modeAvionActif
 import com.filestech.sms.ui.components.BanniereRoleSmsManquant
 import com.filestech.sms.ui.components.EmergencyHoldButton
 import com.filestech.sms.ui.components.SmsTechSnackbarHost
@@ -682,6 +683,20 @@ private fun MessagePreviewCard(
     }
 }
 
+/**
+ * 2026-12-04 — le texte d'une alerte dont AUCUN SMS n'est parti. En mode avion, il le dit (Patrice, 4-12) :
+ * « Vérifiez votre app SMS par défaut » envoyait la personne chercher au mauvais endroit, au pire moment. La suite
+ * qu'il propose (maintenir de nouveau le bouton) est possible tout de suite : une alerte dont rien n'est parti rend
+ * son marqueur (`TriggerEmergencyUseCase`), le délai d'une minute ne la bloque plus.
+ *
+ * @param avion le réglage d'Android, lu par l'appelant au moment de l'échec ([modeAvionActif]).
+ */
+internal fun texteAlerteSansEnvoi(resources: android.content.res.Resources, avion: Boolean, echecs: Int): String =
+    resources.getString(
+        if (avion) R.string.emergency_triggered_all_failed_airplane else R.string.emergency_triggered_all_failed,
+        echecs,
+    )
+
 private suspend fun handleTriggerResult(
     result: TriggerEmergencyUseCase.Result,
     snackbarHost: SnackbarHostState,
@@ -700,9 +715,7 @@ private suspend fun handleTriggerResult(
                 ""
             }
             if (result.sent == 0 && result.failed > 0) {
-                snackbarHost.showError(
-                    ctx.getString(R.string.emergency_triggered_all_failed, result.failed),
-                )
+                snackbarHost.showError(texteAlerteSansEnvoi(ctx.resources, modeAvionActif(ctx), result.failed))
             } else if (!result.hadLocation) {
                 // Succès partiel — SMS partis mais sans géoloc.
                 snackbarHost.showError(
