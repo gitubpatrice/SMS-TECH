@@ -93,7 +93,7 @@ class ActionsSelonVerrouTest {
         io = Dispatchers.Unconfined,
     )
 
-    private fun echecs() = OutgoingFailureNotifier(contexte, visibilite, reglages)
+    private fun echecs() = OutgoingFailureNotifier(contexte, visibilite, reglages, mockk(relaxed = true))
 
     private fun posterMessage(texte: String = "Bonjour") =
         runBlocking { messages().notifyIncoming(ADRESSE, texte, MESSAGE, CONVERSATION) }

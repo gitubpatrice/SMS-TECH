@@ -691,7 +691,9 @@ class IncomingMessageNotifier @Inject constructor(
         val tag = conversationTag(conversationId)
         runCatching {
             for (sbn in nm.activeNotifications) {
-                if (sbn.tag == tag) {
+                // 2026-12-04 — et l'échec d'envoi d'un message de cette conversation, sans étiquette (cf.
+                // [OutgoingFailureNotifier.estUnEchecDEnvoiDe]) : il restait après le passage au Coffre.
+                if (sbn.tag == tag || OutgoingFailureNotifier.estUnEchecDEnvoiDe(sbn, conversationId)) {
                     nm.cancel(sbn.tag, sbn.id)
                 }
             }

@@ -5,6 +5,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.telephony.SmsManager
+import com.filestech.sms.core.result.runCatchingCancellable
 import com.filestech.sms.data.local.datastore.SettingsRepository
 import com.filestech.sms.data.local.db.dao.MessageDao
 import com.filestech.sms.data.mms.MmsSender
@@ -15,6 +16,7 @@ import com.filestech.sms.di.ApplicationScope
 import com.filestech.sms.domain.model.MessageStatus
 import com.filestech.sms.domain.model.SendErrorCode
 import com.filestech.sms.domain.repository.OutgoingMessageMirror
+import com.filestech.sms.system.notifications.OutgoingFailureNotifier
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.first
@@ -36,7 +38,9 @@ import javax.inject.Inject
  *
  * On failure :
  *   1. Flip Room to FAILED (keeping `mmsSystemId` so the next retry can purge the stale row).
- *   2. Delete the system OUTBOX row.
+ *   2. Since 2026-12-04, post the send-failure notification, only if that write took
+ *      (cf. [ecrireEtAnnoncerEchecMms]).
+ *   3. Delete the system OUTBOX row.
  *
  * Always (regardless of outcome): delete the transient PDU file the OS no longer needs.
  *
@@ -56,6 +60,9 @@ class MmsSentReceiver : BroadcastReceiver() {
     @Inject lateinit var messageDaoLazy: dagger.Lazy<MessageDao>
 
     @Inject lateinit var settings: SettingsRepository
+
+    /** 2026-12-04 — annonce l'échec d'envoi (cf. [ecrireEtAnnoncerEchecMms]). `Lazy` comme le miroir : fil principal. */
+    @Inject lateinit var echecNotifierLazy: dagger.Lazy<OutgoingFailureNotifier>
 
     @Inject @ApplicationScope lateinit var scope: CoroutineScope
 
@@ -161,7 +168,10 @@ class MmsSentReceiver : BroadcastReceiver() {
         }
 
         Timber.w("MMS sent failed for id=%d code=%d", localId, rc)
-        mirrorLazy.get().updateOutgoingStatus(localId, MessageStatus.FAILED, errorCode = rc)
+        ecrireEtAnnoncerEchecMms(localId, rc, mirrorLazy.get()) { id ->
+            val ligne = runCatchingCancellable { messageDaoLazy.get().findById(id) }.getOrNull()
+            echecNotifierLazy.get().notifierEchec(id, ligne?.address, ligne?.conversationId, mms = true)
+        }
         if (mmsSystemId > 0L) {
             // Important : on garde `mmsSystemId` côté Room pour que le prochain retry puisse
             // purger cette row stale avant d'en insérer une nouvelle (audit F2 idempotence).
@@ -170,6 +180,25 @@ class MmsSentReceiver : BroadcastReceiver() {
                 .onFailure { Timber.w(it, "delete(%d) failed", mmsSystemId) }
         }
     }
+}
+
+/**
+ * 2026-12-04 — **l'échec d'un MMS sortant est écrit, puis annoncé** : seule la ligne « Non envoyé » sous la bulle le
+ * disait, et l'utilisateur dont l'appli était fermée ne l'apprenait qu'en rouvrant le fil. Même règle que pour un SMS
+ * (`SmsSentReceiver`) : on n'annonce QUE si l'écriture a pris. Elle est monotone, donc un accusé tardif sur une ligne
+ * déjà en échec, ou sur une ligne disparue, n'écrit rien et ne repose pas de notification.
+ *
+ * @return l'écriture a pris.
+ */
+internal suspend fun ecrireEtAnnoncerEchecMms(
+    localId: Long,
+    code: Int,
+    miroir: OutgoingMessageMirror,
+    annoncer: suspend (Long) -> Unit,
+): Boolean {
+    val ecrit = miroir.updateOutgoingStatus(localId, MessageStatus.FAILED, errorCode = code)
+    if (ecrit) annoncer(localId)
+    return ecrit
 }
 
 /** Ce que devient un MMS sortant au retour d'Android. */
