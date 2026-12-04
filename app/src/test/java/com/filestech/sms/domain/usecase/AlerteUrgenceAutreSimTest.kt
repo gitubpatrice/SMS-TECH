@@ -269,4 +269,61 @@ class AlerteUrgenceAutreSimTest {
         )
         assertThat(expediteur.sims).containsExactly(11, 11)
     }
+
+    // 2026-12-04 — une alerte dont RIEN n'est parti rend son marqueur (Patrice, 4-12), comme le Safety Call rend son
+    // créneau : le bouton redevient utilisable sur-le-champ, et le bandeau « Je vais bien » n'apparaît pas.
+
+    private suspend fun FakeSettings.marqueur(): Pair<Long, Long> =
+        flow.first().security.emergency.let { it.lastTriggeredAt to it.monotonicLastTriggeredAt }
+
+    @Test
+    fun `rien n'est parti, sur aucune SIM - le marqueur est rendu`() = runTest {
+        val reglages = reglagesUrgence()
+
+        val resultat = urgence(Radio(echec = setOf(11, 22)), Expediteur(), reglages)()
+
+        assertThat(resultat).isEqualTo(
+            TriggerEmergencyUseCase.Result.Triggered(sent = 0, failed = 2, hadLocation = false, parAutreSim = 0),
+        )
+        assertThat(reglages.marqueur()).isEqualTo(0L to 0L)
+    }
+
+    @Test
+    fun `une alerte partie garde son marqueur`() = runTest {
+        val reglages = reglagesUrgence()
+
+        urgence(Radio(), Expediteur(), reglages)()
+
+        assertThat(reglages.marqueur().first).isGreaterThan(0L)
+    }
+
+    /** Un message remis à la radio, encore sans verdict, peut partir : le délai anti-répétition doit tenir. */
+    @Test
+    fun `un message encore sans verdict garde le marqueur`() = runTest {
+        val reglages = reglagesUrgence()
+
+        urgence(Radio(muette = setOf(11)), Expediteur(), reglages)()
+
+        assertThat(reglages.marqueur().first).isGreaterThan(0L)
+    }
+
+    /** Le marqueur a changé de mains pendant l'attente du verdict : rien n'est parti, mais il n'est plus à rendre. */
+    @Test
+    fun `un marqueur change pendant l'attente n'est pas efface`() = runTest {
+        val reglages = reglagesUrgence()
+        val autreMain: suspend () -> Unit = {
+            reglages.update { s ->
+                s.copy(
+                    security = s.security.copy(
+                        emergency = s.security.emergency.copy(lastTriggeredAt = 42L, monotonicLastTriggeredAt = 4242L),
+                    ),
+                )
+            }
+        }
+
+        val resultat = urgence(Radio(echec = setOf(11, 22), pendantLAttente = autreMain), Expediteur(), reglages)()
+
+        assertThat((resultat as TriggerEmergencyUseCase.Result.Triggered).sent).isEqualTo(0)
+        assertThat(reglages.marqueur()).isEqualTo(42L to 4242L)
+    }
 }

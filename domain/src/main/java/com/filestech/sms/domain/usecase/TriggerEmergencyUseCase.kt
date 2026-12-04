@@ -144,6 +144,7 @@ class TriggerEmergencyUseCase @Inject constructor(
         })
         val sent = bilan.parties + bilan.sansVerdict
         val failed = invalides + bilan.echouees
+        if (sent == 0) rendreLeMarqueur(triggeredAtWall)
 
         Timber.i(
             "TriggerEmergencyUseCase: TRIGGER done — sent=%d failed=%d hadLocation=%s",
@@ -155,6 +156,33 @@ class TriggerEmergencyUseCase @Inject constructor(
             hadLocation = hadLocation,
             parAutreSim = bilan.parAutreSim,
         )
+    }
+
+    /**
+     * 2026-12-04 — **une alerte dont RIEN n'est parti rend son marqueur** (Patrice, 4-12), comme le Safety Call rend
+     * son créneau depuis la 1.27.2. Gardé, il bloquait le bouton une minute sous « Envoyé à l'instant », au moment
+     * précis où la personne, son mode avion coupé, voulait recommencer ; et le bandeau « Je vais bien » proposait
+     * pendant trente minutes de rassurer des proches qui n'avaient rien reçu.
+     *
+     * Aucun risque de double alerte : rien n'est en vol, un message remis à la radio et encore sans verdict compte
+     * parmi les envoyés. Seulement s'il est encore le nôtre : un « Je vais bien » ou un effacement de panique a pu
+     * le changer pendant l'attente, et l'état n'est plus à nous. Le couple wall + mono est effacé ensemble, comme
+     * le fait [IAmOkUseCase].
+     */
+    private suspend fun rendreLeMarqueur(pose: Long) {
+        settings.update { s ->
+            val urgence = s.security.emergency
+            if (urgence.lastTriggeredAt != pose) {
+                s
+            } else {
+                s.copy(
+                    security = s.security.copy(
+                        emergency = urgence.copy(lastTriggeredAt = 0L, monotonicLastTriggeredAt = 0L),
+                    ),
+                )
+            }
+        }
+        Timber.i("TriggerEmergencyUseCase: rien n'est parti, marqueur rendu s'il etait le sien")
     }
 
     sealed interface Result {
