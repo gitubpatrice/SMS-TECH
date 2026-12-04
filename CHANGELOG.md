@@ -114,8 +114,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
   phone in airplane mode without noticing, and the notification only said the message could not be sent. If
   airplane mode is on when an SMS fails, the notification now says so, and to turn it off before sending again.
   The app reads Android's airplane mode setting, not the error code, which differs between manufacturers. With
-  Wi-Fi calling an SMS can leave in airplane mode: it does not fail, and nothing changes. A failed MMS still has
-  no notification, only "Not sent" under its bubble.
+  Wi-Fi calling an SMS can leave in airplane mode: it does not fail, and nothing changes.
+- **A failed MMS is notified too.** Only "Not sent" under its bubble said so: with the app closed, the user learned
+  it on reopening the conversation, if ever. A failed MMS now gets the notification of a failed SMS, with the same
+  privacy rules (nothing for a vault conversation or in the decoy session, the recipient hidden when previews are
+  hidden), and it says when airplane mode is on. It has no Retry button: an MMS cannot be resent from a
+  notification, nor from its bubble, so the text says to send it again from the conversation. For a group MMS, the
+  members are listed separated by commas. As for an SMS, a late report on a message already marked as failed posts
+  nothing.
 
 ### Fixed
 

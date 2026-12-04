@@ -14,6 +14,8 @@ import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import com.filestech.sms.MainActivity
 import com.filestech.sms.R
+import com.filestech.sms.core.ext.stripInvisibleChars
+import com.filestech.sms.core.ext.stripMmsAddressSuffix
 import com.filestech.sms.core.result.runCatchingCancellable
 import com.filestech.sms.data.local.datastore.SettingsRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -57,6 +59,10 @@ import javax.inject.Singleton
  *   PEUT-ÊTRE atteint son destinataire — ne passent pas par ici, et l'écran continue d'exiger une
  *   confirmation pour ceux-là. Une action à une tape ne doit jamais court-circuiter un
  *   avertissement de doublon.
+ * - **2026-12-04 — un MMS sortant en échec passe aussi par ici** (`MmsSentReceiver`) : jusque-là,
+ *   seule la ligne « Non envoyé » sous sa bulle le disait. Même canal, même politique, même plage
+ *   d'identifiants (SMS et MMS partagent la table des messages) ; son propre texte, et jamais
+ *   « Renvoyer » (cf. [notifierEchec]).
  */
 @Singleton
 class OutgoingFailureNotifier @Inject constructor(
@@ -92,8 +98,16 @@ class OutgoingFailureNotifier @Inject constructor(
      * @param destinataire adresse brute, soumise à [CorrespondentVisibilityPolicy].
      * @param conversationId conversation à laquelle la ligne est rattachée, quand on la connaît :
      *   elle fait foi avant l'adresse (audit global A-01).
+     * @param mms 2026-12-04 — un MMS, appelé par `MmsSentReceiver` : son texte, et **jamais** « Renvoyer ». Le
+     *   renvoi d'un MMS n'existe pas (`RetrySendUseCase` le refuse, `MmsRetryUnsupported`) : le bouton promettrait un
+     *   geste que l'appli refuse. Le texte dit où refaire l'envoi.
      */
-    suspend fun notifierEchec(messageId: Long, destinataire: String?, conversationId: Long? = null) {
+    suspend fun notifierEchec(
+        messageId: Long,
+        destinataire: String?,
+        conversationId: Long? = null,
+        mms: Boolean = false,
+    ) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             if (ContextCompat.checkSelfPermission(
                     context,
@@ -108,12 +122,15 @@ class OutgoingFailureNotifier @Inject constructor(
         val cible = when (visibilite.verdictPour(destinataire, conversationId)) {
             CorrespondentVisibilityPolicy.Verdict.TAIRE -> return
             CorrespondentVisibilityPolicy.Verdict.ANONYMISER -> anonyme
-            CorrespondentVisibilityPolicy.Verdict.NOMMER -> destinataire.orEmpty()
+            // 2026-12-04 — un MMS de groupe est UNE ligne, dont l'adresse est la liste des membres (« a;b »).
+            CorrespondentVisibilityPolicy.Verdict.NOMMER -> adresseAffichee(destinataire.orEmpty()).ifEmpty { anonyme }
         }
-        val texte = if (modeAvionActif()) {
-            R.string.send_failure_notification_body_airplane
-        } else {
-            R.string.send_failure_notification_body
+        val avion = modeAvionActif()
+        val texte = when {
+            mms && avion -> R.string.send_failure_notification_body_mms_airplane
+            mms -> R.string.send_failure_notification_body_mms
+            avion -> R.string.send_failure_notification_body_airplane
+            else -> R.string.send_failure_notification_body
         }
         val corps = context.getString(texte, cible)
         val idNotification = NOTIF_ID_BASE + notificationIdFor(messageId) % PLAGE_IDS
@@ -143,11 +160,15 @@ class OutgoingFailureNotifier @Inject constructor(
                     putLong(CLE_MESSAGE, messageId)
                     destinataire?.let { putString(CLE_DESTINATAIRE, it) }
                     conversationId?.let { putLong(CLE_CONVERSATION, it) }
+                    // 2026-12-04 — pour que [reposerUne] ne lui ajoute jamais « Renvoyer ».
+                    putBoolean(CLE_MMS, mms)
                 },
             )
             .also { b ->
                 // Sous verrou, pas de « Renvoyer » : le receveur le refuserait (il envoie un message).
-                if (!verrouAppActif(settings.hydratedOrNull())) b.addAction(actionRenvoyer(messageId, idNotification))
+                if (renvoyerPropose(mms, verrouAppActif(settings.hydratedOrNull()))) {
+                    b.addAction(actionRenvoyer(messageId, idNotification))
+                }
             }
             .build()
 
@@ -233,8 +254,9 @@ class OutgoingFailureNotifier @Inject constructor(
             return false
         }
         val renvoyerActuel = NotificationCompat.getActionCount(sbn.notification) > 0
-        // Ancienne version sans extras : on ne peut que retirer l'action, jamais la refaire.
-        val renvoyerVoulu = !verrouApp && (messageId != null || renvoyerActuel)
+        // Ancienne version sans extras : on ne peut que retirer l'action, jamais la refaire. Un MMS n'en a jamais.
+        val mms = extras?.getBoolean(CLE_MMS, false) == true
+        val renvoyerVoulu = renvoyerPropose(mms, verrouApp) && (messageId != null || renvoyerActuel)
         val ligneActuelle = NotificationCompat.getSubText(sbn.notification)?.toString()
         if (renvoyerVoulu == renvoyerActuel && ligneActuelle == sousTexte) return false
         if (attendre) delay(IncomingMessageNotifier.INTERVALLE_REPOSE_MS)
@@ -279,5 +301,27 @@ class OutgoingFailureNotifier @Inject constructor(
         const val CLE_MESSAGE = "com.filestech.sms.notif.echec.message"
         const val CLE_DESTINATAIRE = "com.filestech.sms.notif.echec.destinataire"
         const val CLE_CONVERSATION = "com.filestech.sms.notif.echec.conversation"
+
+        /** 2026-12-04 — l'échec est celui d'un MMS : jamais de « Renvoyer », cf. [notifierEchec]. */
+        const val CLE_MMS = "com.filestech.sms.notif.echec.mms"
     }
 }
+
+/**
+ * 2026-12-04 — « Renvoyer » est-il proposé ? Jamais pour un MMS (son renvoi n'existe pas), jamais sous le verrou de
+ * l'app (le receveur le refuserait). Une seule règle pour la pose ([OutgoingFailureNotifier.notifierEchec]) et la
+ * repose : la seconde ne doit pas rendre à un MMS le bouton que la première lui a refusé.
+ */
+private fun renvoyerPropose(mms: Boolean, verrouApp: Boolean): Boolean = !mms && !verrouApp
+
+/**
+ * 2026-12-04 — l'adresse telle que la notification l'affiche. Un MMS de groupe est une seule ligne dont l'adresse est
+ * la liste des membres séparés par `;` : ils sont affichés séparés par une virgule. Chacun perd, comme l'expéditeur
+ * d'un MMS reçu (`MmsFailureNotifier`), ses caractères invisibles puis le suffixe de passerelle `/TYPE=PLMN` — les
+ * invisibles d'abord, un RLO glissé dans le suffixe empêcherait de le reconnaître. Sans membre lisible : vide, et
+ * l'appelant retombe sur le libellé anonyme.
+ */
+internal fun adresseAffichee(adresse: String): String = adresse.split(';')
+    .map { it.stripInvisibleChars().stripMmsAddressSuffix().trim() }
+    .filter { it.isNotEmpty() }
+    .joinToString(", ")
