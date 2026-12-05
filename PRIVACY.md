@@ -1,6 +1,6 @@
 # Privacy Policy — SMS Tech
 
-_Last updated: 7 December 2026_ · 🇫🇷 [Français](PRIVACY.fr.md) · 🇩🇪 [Deutsch](PRIVACY.de.md) · 🇮🇹 [Italiano](PRIVACY.it.md) · 🇪🇸 [Español](PRIVACY.es.md)
+_Last updated: 5 December 2026_ · 🇫🇷 [Français](PRIVACY.fr.md) · 🇩🇪 [Deutsch](PRIVACY.de.md) · 🇮🇹 [Italiano](PRIVACY.it.md) · 🇪🇸 [Español](PRIVACY.es.md)
 
 > **Reference versions.** The English and [French](PRIVACY.fr.md) versions of this policy are both
 > authoritative. The German, Italian and Spanish translations are provided for information; in case

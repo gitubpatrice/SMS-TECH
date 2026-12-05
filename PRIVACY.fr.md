@@ -1,6 +1,6 @@
 # Politique de confidentialité — SMS Tech
 
-_Dernière mise à jour : 7 décembre 2026_ · 🇬🇧 [English](PRIVACY.md) · 🇩🇪 [Deutsch](PRIVACY.de.md) · 🇮🇹 [Italiano](PRIVACY.it.md) · 🇪🇸 [Español](PRIVACY.es.md)
+_Dernière mise à jour : 5 décembre 2026_ · 🇬🇧 [English](PRIVACY.md) · 🇩🇪 [Deutsch](PRIVACY.de.md) · 🇮🇹 [Italiano](PRIVACY.it.md) · 🇪🇸 [Español](PRIVACY.es.md)
 
 > **Versions de référence.** Les versions française et anglaise de cette politique font foi. Les
 > traductions allemande, italienne et espagnole sont fournies à titre d'information ; en cas de

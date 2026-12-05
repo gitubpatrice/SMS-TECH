@@ -1,6 +1,6 @@
 # Datenschutzerklärung — SMS Tech
 
-_Zuletzt aktualisiert: 7. Dezember 2026_ · 🇬🇧 [English](PRIVACY.md) · 🇫🇷 [Français](PRIVACY.fr.md) · 🇮🇹 [Italiano](PRIVACY.it.md) · 🇪🇸 [Español](PRIVACY.es.md)
+_Zuletzt aktualisiert: 5. Dezember 2026_ · 🇬🇧 [English](PRIVACY.md) · 🇫🇷 [Français](PRIVACY.fr.md) · 🇮🇹 [Italiano](PRIVACY.it.md) · 🇪🇸 [Español](PRIVACY.es.md)
 
 > **Übersetzung.** Diese deutsche Fassung ist eine Übersetzung, die zur Information bereitgestellt
 > wird. Verbindlich sind die [englische](PRIVACY.md) und die [französische](PRIVACY.fr.md) Fassung
