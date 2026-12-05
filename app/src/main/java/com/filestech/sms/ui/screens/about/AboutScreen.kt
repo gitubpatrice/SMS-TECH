@@ -351,12 +351,12 @@ private fun PrivacyCard() {
  * 2026-11-15 (Patrice) — le remerciement, encadré d'une bordure gris clair pour le séparer de « Créée par » et des
  * mentions qui suivent, et précédé de mains jointes.
  *
- * Les mains jointes sont une image en or au contour brun, celle de Patrice (2026-12-05), la même que dans Notes Tech
- * et Agenda Tech. Elle remplace l'émoji 🙏, blanc puis doré, qu'une matrice de couleur teintait et qu'un contour
- * dessiné entourait (2026-11-18 au 12-04). Transparente autour des mains, elle tient sur un fond clair comme sur un
- * sombre ; 128 px dans `drawable-nodpi`, quatre fois les 32 dp où elle s'affiche. Décorative — sans description, un
- * lecteur d'écran ne lit que le texte. La bordure suit le thème (`outlineVariant` : gris clair en clair, discret en
- * sombre), comme les séparateurs de cet écran.
+ * Les mains jointes sont une image, celle de Patrice (2026-12-05) : des mains en or au contour brun devant un cœur
+ * doré, la même que dans Notes Tech et Agenda Tech. Elle remplace l'émoji 🙏, blanc puis doré, qu'une matrice de
+ * couleur teintait et qu'un contour dessiné entourait (2026-11-18 au 12-04). Transparente autour, elle tient sur
+ * un fond clair comme sur un sombre ; 128 px dans `drawable-nodpi`, quatre fois les 32 dp où elle s'affiche.
+ * Décorative — sans description, un lecteur d'écran ne lit que le texte. La bordure suit le thème
+ * (`outlineVariant` : gris clair en clair, discret en sombre), comme les séparateurs de cet écran.
  */
 @Composable
 private fun Remerciement() {
