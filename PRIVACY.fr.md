@@ -81,7 +81,8 @@ avertissement ? » du bandeau « Possiblement frauduleux » proposent **Signaler
 part tout seul :
 
 - Une confirmation dit d'abord ce qui va partir. Ce n'est qu'après votre confirmation que SMS Tech
-  envoie le texte de ce SMS au 33700, par la carte SIM qui l'a reçu, sans votre signature.
+  envoie le texte de ce SMS au 33700, par la carte SIM qui l'a reçu (par la SIM des SMS d'Android si
+  elle n'est pas connue), sans votre signature.
 - Le 33700 demande ensuite le numéro de l'expéditeur, puis la date et l'heure de réception du
   message. SMS Tech prépare ces trois réponses au-dessus de la zone de saisie ; chacune ne part que
   si vous la touchez et l'envoyez vous-même. Les réponses préparées ne sont gardées qu'en mémoire,

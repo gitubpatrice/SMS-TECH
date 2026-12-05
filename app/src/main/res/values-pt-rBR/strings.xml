@@ -1068,7 +1068,7 @@
     <string name="about_feat_groups_label">Grupos</string>
     <string name="about_feat_groups_desc">Grupos com nome e MMS em grupo. Uma mensagem enviada a várias pessoas mostra seus destinatários.</string>
     <string name="about_feat_translate_label">Tradução delegada</string>
-    <string name="about_feat_translate_desc">Toque e segure → “Traduzir” delega ao app de tradução instalado (Google Tradutor, DeepL, Aves Translate FLOSS…) via Intent do sistema. Nenhum modelo incluído.</string>
+    <string name="about_feat_translate_desc">⋮ ao lado de uma mensagem → “Traduzir” delega ao app de tradução instalado (Google Tradutor, DeepL, Aves Translate FLOSS…) via Intent do sistema. Nenhum modelo incluído.</string>
     <string name="about_feat_block_label">Bloqueio sincronizado</string>
     <string name="about_feat_block_desc">Importação automática dos números bloqueados no Telefone / Samsung Messages. Limpeza retroativa. As conversas bloqueadas têm sua própria pasta.</string>
     <string name="about_feat_search_label">Busca FTS</string>
@@ -1101,7 +1101,7 @@
     <string name="about_help_block_step2">Toque e segure uma conversa na lista → Bloquear (mantém o histórico)</string>
     <string name="about_help_block_step3">O número é adicionado à lista de bloqueio do sistema, compartilhada com o app Telefone</string>
     <string name="about_help_translate_title">Traduzir uma mensagem recebida</string>
-    <string name="about_help_translate_step1">Toque e segure o balão → “Traduzir”</string>
+    <string name="about_help_translate_step1">Toque em ⋮ ao lado do balão → “Traduzir”</string>
     <string name="about_help_translate_step2">Um seletor é aberto com todos os apps de tradução instalados</string>
     <string name="about_help_translate_step3">Escolha Google Tradutor, DeepL, Aves Translate (FLOSS) ou outro</string>
     <string name="about_help_translate_step4">Se nenhum estiver instalado, uma mensagem convida você a instalar um</string>

@@ -1050,7 +1050,7 @@
     <string name="about_feat_groups_label">Groepen</string>
     <string name="about_feat_groups_desc">Groepen met een naam en groeps-MMS. Een bericht aan meerdere personen toont de ontvangers.</string>
     <string name="about_feat_translate_label">Vertalen via een andere app</string>
-    <string name="about_feat_translate_desc">Lang indrukken → “Vertalen” geeft de tekst door aan uw geïnstalleerde vertaalapp (Google Translate, DeepL, Aves Translate FLOSS …) via een systeem-Intent. Er is geen vertaalmodel ingebouwd.</string>
+    <string name="about_feat_translate_desc">⋮ naast een bericht → “Vertalen” geeft de tekst door aan uw geïnstalleerde vertaalapp (Google Translate, DeepL, Aves Translate FLOSS …) via een systeem-Intent. Er is geen vertaalmodel ingebouwd.</string>
     <string name="about_feat_block_label">Gesynchroniseerd blokkeren</string>
     <string name="about_feat_block_desc">Automatisch importeren van geblokkeerde nummers uit Telefoon / Samsung Messages. Opschonen met terugwerkende kracht. Geblokkeerde gesprekken hebben een eigen map.</string>
     <string name="about_feat_search_label">FTS-zoeken</string>
@@ -1083,7 +1083,7 @@
     <string name="about_help_block_step2">Houd een gesprek in de lijst ingedrukt → Blokkeren (de geschiedenis blijft bewaard)</string>
     <string name="about_help_block_step3">Het nummer wordt toegevoegd aan de blokkeerlijst van het systeem, die wordt gedeeld met de app Telefoon</string>
     <string name="about_help_translate_title">Een ontvangen bericht vertalen</string>
-    <string name="about_help_translate_step1">Houd de ballon ingedrukt → “Vertalen”</string>
+    <string name="about_help_translate_step1">Tik op ⋮ naast de ballon → “Vertalen”</string>
     <string name="about_help_translate_step2">Er opent een keuzelijst met alle geïnstalleerde vertaalapps</string>
     <string name="about_help_translate_step3">Kies Google Translate, DeepL, Aves Translate (FLOSS) of een andere</string>
     <string name="about_help_translate_step4">Als er geen is geïnstalleerd, wordt u voorgesteld er een te installeren</string>

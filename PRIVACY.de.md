@@ -84,7 +84,8 @@ der Nachricht und das Fenster „Warum diese Warnung?“ des Banners „Möglich
 **An 33700 melden** an. Nichts wird von selbst gesendet:
 
 - Eine Bestätigung zeigt zuerst, was gesendet wird. Erst nach Ihrer Bestätigung sendet SMS Tech den
-  Text dieser SMS an 33700, über die SIM-Karte, die sie empfangen hat, ohne Ihre Signatur.
+  Text dieser SMS an 33700, über die SIM-Karte, die sie empfangen hat (über die SMS-SIM von
+  Android, wenn diese nicht bekannt ist), ohne Ihre Signatur.
 - 33700 fragt danach die Nummer des Absenders ab, dann Datum und Uhrzeit des Empfangs. SMS Tech
   bereitet diese drei Antworten über dem Eingabefeld vor; jede wird nur gesendet, wenn Sie sie
   antippen und selbst senden. Die vorbereiteten Antworten werden nur im Arbeitsspeicher gehalten,

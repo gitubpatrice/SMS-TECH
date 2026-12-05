@@ -1054,7 +1054,7 @@
     <string name="about_feat_groups_label">Grupos</string>
     <string name="about_feat_groups_desc">Grupos con nombre y MMS de grupo. Un mensaje enviado a varias personas muestra sus destinatarios.</string>
     <string name="about_feat_translate_label">Traducción delegada</string>
-    <string name="about_feat_translate_desc">Pulsación larga → «Traducir» delega en la app de traducción que tenga instalada (Google Traductor, DeepL, Aves Translate FLOSS…) mediante un Intent del sistema. No se incluye ningún modelo.</string>
+    <string name="about_feat_translate_desc">⋮ junto a un mensaje → «Traducir» delega en la app de traducción que tenga instalada (Google Traductor, DeepL, Aves Translate FLOSS…) mediante un Intent del sistema. No se incluye ningún modelo.</string>
     <string name="about_feat_block_label">Bloqueo sincronizado</string>
     <string name="about_feat_block_desc">Importación automática de los números bloqueados en Teléfono / Samsung Messages. Limpieza retroactiva. Las conversaciones bloqueadas tienen su propia carpeta.</string>
     <string name="about_feat_search_label">Búsqueda FTS</string>
@@ -1087,7 +1087,7 @@
     <string name="about_help_block_step2">Mantenga pulsada una conversación en la lista → Bloquear (conserva el historial)</string>
     <string name="about_help_block_step3">El número se añade a la lista de bloqueados del sistema, compartida con la app Teléfono</string>
     <string name="about_help_translate_title">Traducir un mensaje recibido</string>
-    <string name="about_help_translate_step1">Mantenga pulsado el globo → «Traducir»</string>
+    <string name="about_help_translate_step1">Toque ⋮ junto al globo → «Traducir»</string>
     <string name="about_help_translate_step2">Se abre una lista con todas las apps de traducción instaladas</string>
     <string name="about_help_translate_step3">Elija Google Traductor, DeepL, Aves Translate (FLOSS) u otra</string>
     <string name="about_help_translate_step4">Si no tiene ninguna, un mensaje le invita a instalar una</string>

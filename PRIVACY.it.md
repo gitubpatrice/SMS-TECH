@@ -86,7 +86,8 @@ finestra «Perché questo avviso?» dell'avviso «Forse fraudolento» propongono
 Nulla parte da solo:
 
 - Una conferma indica prima che cosa partirà. Solo dopo la sua conferma SMS Tech invia il testo di
-  quell'SMS al 33700, dalla SIM che lo ha ricevuto, senza la sua firma.
+  quell'SMS al 33700, dalla SIM che lo ha ricevuto (dalla SIM degli SMS di Android se questa non
+  è nota), senza la sua firma.
 - Il 33700 chiede poi il numero del mittente, quindi la data e l'ora di ricezione del messaggio.
   SMS Tech prepara queste tre risposte sopra il campo di scrittura; ciascuna parte solo se lei la
   tocca e la invia. Le risposte preparate sono tenute solo in memoria, mai scritte sul telefono, e
