@@ -245,6 +245,7 @@
     <string name="emergency_i_am_ok_done">Nachricht „Mir geht es gut“ gesendet.</string>
     <string name="emergency_i_am_ok_reset_only">Sperrzeit zurückgesetzt. Keine SMS gesendet.</string>
     <string name="emergency_i_am_ok_send_failed">Sperrzeit zurückgesetzt, aber kein Kontakt hat die SMS erhalten. Versuchen Sie es erneut oder melden Sie sich selbst bei ihnen.</string>
+    <string name="emergency_i_am_ok_send_failed_airplane">Sperrzeit zurückgesetzt, aber kein Kontakt hat die SMS erhalten: Der Flugmodus ist aktiviert. Deaktivieren Sie ihn und melden Sie sich dann selbst bei ihnen.</string>
     <string name="settings_send_i_am_ok_sms_title">SMS „Mir geht es gut“ beim Zurücksetzen senden</string>
     <string name="settings_send_i_am_ok_sms_desc">Wenn Sie nach einem Fehlalarm auf „Mir geht es gut“ tippen, wird zusätzlich eine kurze SMS an Ihre Safety-Call-Kontakte gesendet, die mitteilt, dass es ein Fehlalarm war.</string>
     <!-- v1.14.5 — strings emergency_dry_run_* removed (button "Test without sending" deleted). -->
@@ -650,6 +651,7 @@
         <item quantity="other">Notfall-SMS an %1$d Kontakte gesendet — Standort nicht verfügbar.</item>
     </plurals>
     <string name="emergency_triggered_all_failed">Senden der Notfall-SMS fehlgeschlagen (%1$d). Prüfen Sie Ihre Standard-SMS-App.</string>
+    <string name="emergency_triggered_all_failed_airplane">Senden der Notfall-SMS fehlgeschlagen (%1$d): Der Flugmodus ist aktiviert. Deaktivieren Sie ihn und halten Sie die Schaltfläche dann erneut gedrückt.</string>
     <string name="emergency_setup_enable_title">Notfallmodus aktivieren</string>
     <string name="emergency_setup_enable_desc">Wenn aktiviert, erscheint eine Notfall-Schaltfläche auf dem dafür vorgesehenen Bildschirm. 3 s halten, um eine SMS an Ihre Notfallkontakte zu senden – mit Ihrem Standort, sofern aktiviert und verfügbar.</string>
     <string name="emergency_setup_template_title">Nachrichtenvorlage</string>
@@ -911,6 +913,9 @@
     <!-- v1.28.3 — un SMS sortant qui echoue le disait a personne. -->
     <string name="send_failure_notification_title">Nachricht nicht gesendet</string>
     <string name="send_failure_notification_body">Ihre Nachricht an %1$s konnte nicht gesendet werden.</string>
+    <string name="send_failure_notification_body_airplane">Ihre Nachricht an %1$s konnte nicht gesendet werden: Der Flugmodus ist aktiviert. Deaktivieren Sie ihn und senden Sie die Nachricht dann erneut.</string>
+    <string name="send_failure_notification_body_mms">Ihre MMS an %1$s konnte nicht gesendet werden. Senden Sie sie aus der Unterhaltung erneut.</string>
+    <string name="send_failure_notification_body_mms_airplane">Ihre MMS an %1$s konnte nicht gesendet werden: Der Flugmodus ist aktiviert. Deaktivieren Sie ihn und senden Sie die MMS dann aus der Unterhaltung erneut.</string>
     <string name="send_failure_notification_unknown_recipient">einen Kontakt</string>
     <!-- v1.28.3 — la sauvegarde ne transporte aucune piece jointe ; on le dit au lieu de le taire. -->
     <string name="backup_restore_without_attachments">%1$d davon kamen ohne ihren Anhang zurück, den Sicherungen nicht mitführen.</string>

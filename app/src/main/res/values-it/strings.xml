@@ -250,6 +250,7 @@
     <string name="emergency_i_am_ok_done">Messaggio «Sto bene» inviato.</string>
     <string name="emergency_i_am_ok_reset_only">Tempo di attesa azzerato. Nessun SMS inviato.</string>
     <string name="emergency_i_am_ok_send_failed">Tempo di attesa azzerato, ma nessun contatto ha ricevuto l\'SMS. Riprovi o li contatti manualmente.</string>
+    <string name="emergency_i_am_ok_send_failed_airplane">Tempo di attesa azzerato, ma nessun contatto ha ricevuto l\'SMS: la modalità aereo è attiva. La disattivi, poi li contatti manualmente.</string>
     <string name="settings_send_i_am_ok_sms_title">Inviare l\'SMS «Sto bene» all\'azzeramento</string>
     <string name="settings_send_i_am_ok_sms_desc">Quando tocca «Sto bene» dopo un falso allarme, invia anche un breve SMS ai suoi contatti Safety call che segnala il falso allarme.</string>
     <!-- v1.14.5 — strings emergency_dry_run_* removed (button "Test without sending" deleted). -->
@@ -665,6 +666,7 @@
         <item quantity="many">Emergenza inviata a %1$d contatti — posizione non disponibile.</item>
     </plurals>
     <string name="emergency_triggered_all_failed">Invio dell\'emergenza non riuscito (%1$d). Controlli quale sia la sua app SMS predefinita.</string>
+    <string name="emergency_triggered_all_failed_airplane">Invio dell\'emergenza non riuscito (%1$d): la modalità aereo è attiva. La disattivi, poi tenga premuto di nuovo il pulsante.</string>
     <string name="emergency_setup_enable_title">Attiva la modalità emergenza</string>
     <string name="emergency_setup_enable_desc">Quando è attiva, un pulsante di emergenza compare nella schermata dedicata. Lo tenga premuto 3 s per inviare un SMS ai suoi contatti di emergenza, con la sua posizione se è attivata e disponibile.</string>
     <string name="emergency_setup_template_title">Modello di messaggio</string>
@@ -927,6 +929,9 @@
     <!-- v1.28.3 — un SMS sortant qui echoue le disait a personne. -->
     <string name="send_failure_notification_title">Messaggio non inviato</string>
     <string name="send_failure_notification_body">Il suo messaggio a %1$s non ha potuto essere inviato.</string>
+    <string name="send_failure_notification_body_airplane">Il suo messaggio a %1$s non ha potuto essere inviato: la modalità aereo è attiva. La disattivi, poi invii di nuovo il messaggio.</string>
+    <string name="send_failure_notification_body_mms">Il suo MMS a %1$s non ha potuto essere inviato. Lo invii di nuovo dalla conversazione.</string>
+    <string name="send_failure_notification_body_mms_airplane">Il suo MMS a %1$s non ha potuto essere inviato: la modalità aereo è attiva. La disattivi, poi invii di nuovo l\'MMS dalla conversazione.</string>
     <string name="send_failure_notification_unknown_recipient">un contatto</string>
     <!-- v1.28.3 — la sauvegarde ne transporte aucune piece jointe ; on le dit au lieu de le taire. -->
     <string name="backup_restore_without_attachments">%1$d di questi sono tornati senza il loro allegato, che i backup non trasportano.</string>

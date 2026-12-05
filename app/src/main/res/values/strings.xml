@@ -246,6 +246,7 @@
     <string name="emergency_i_am_ok_done">“I am OK” message sent.</string>
     <string name="emergency_i_am_ok_reset_only">Cooldown reset. No SMS sent.</string>
     <string name="emergency_i_am_ok_send_failed">Cooldown reset, but no contact received the SMS. Try again or contact them manually.</string>
+    <string name="emergency_i_am_ok_send_failed_airplane">Cooldown reset, but no contact received the SMS: airplane mode is on. Turn it off, then contact them manually.</string>
     <string name="settings_send_i_am_ok_sms_title">Send “I am OK” SMS on reset</string>
     <string name="settings_send_i_am_ok_sms_desc">When you tap “I am OK” after a false-alarm trigger, also send a short SMS to your safety-call contacts saying it was a false alert.</string>
     <!-- v1.14.5 — strings emergency_dry_run_* removed (button "Test without sending" deleted). -->
@@ -655,6 +656,7 @@
         <item quantity="other">Emergency sent to %1$d contacts — location unavailable.</item>
     </plurals>
     <string name="emergency_triggered_all_failed">Emergency send failed (%1$d). Check your default SMS app.</string>
+    <string name="emergency_triggered_all_failed_airplane">Emergency send failed (%1$d): airplane mode is on. Turn it off, then hold the button again.</string>
     <string name="emergency_setup_enable_title">Enable emergency mode</string>
     <string name="emergency_setup_enable_desc">When on, an emergency button appears in the dedicated screen. Hold 3s to send an SMS to your emergency contacts, with your location if enabled and available.</string>
     <string name="emergency_setup_template_title">Message template</string>
@@ -917,6 +919,9 @@
     <!-- v1.28.3 — un SMS sortant qui echoue le disait a personne. -->
     <string name="send_failure_notification_title">Message not sent</string>
     <string name="send_failure_notification_body">Your message to %1$s could not be sent.</string>
+    <string name="send_failure_notification_body_airplane">Your message to %1$s could not be sent: airplane mode is on. Turn it off, then send the message again.</string>
+    <string name="send_failure_notification_body_mms">Your MMS to %1$s could not be sent. Send it again from the conversation.</string>
+    <string name="send_failure_notification_body_mms_airplane">Your MMS to %1$s could not be sent: airplane mode is on. Turn it off, then send the MMS again from the conversation.</string>
     <string name="send_failure_notification_unknown_recipient">a contact</string>
     <!-- v1.28.3 — la sauvegarde ne transporte aucune piece jointe ; on le dit au lieu de le taire. -->
     <string name="backup_restore_without_attachments">%1$d of them came back without their attachment, which backups do not carry.</string>

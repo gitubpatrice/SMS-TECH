@@ -20,7 +20,7 @@ beyond editing an XML file.
 | `app/src/debug/res/values-<lang>/strings.xml` | debug-build app name only (see below) |
 | `fastlane/metadata/android/<locale>/` | the F-Droid / store listing |
 
-There are **920 keys**: 886 `<string>` and 34 `<plurals>`. No string is marked
+There are **933 keys**: 899 `<string>` and 34 `<plurals>`. No string is marked
 `translatable="false"`, and the app has no hardcoded text — everything you see on screen, **and
 every SMS it sends**, comes from these files.
 
@@ -198,5 +198,5 @@ pushing:
 
 ## Thank you
 
-Translating 920 strings is real work, and it is the difference between an app someone can use and
+Translating 933 strings is real work, and it is the difference between an app someone can use and
 one they close. It is appreciated.

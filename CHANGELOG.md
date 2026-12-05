@@ -110,8 +110,36 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
   mostly come in messages without a code (a password changed, the Wi-Fi, a queue ticket). They no longer take for
   a code a year after "outubro", the end of a card ("cartão final 1234", "terminado em") or an amount in reais. The privacy policy and the terms open in English for Brazilian readers.
   New store listing `pt-BR`.
+- **A failed SMS says when airplane mode is on** (after an e-mail). A user whose every SMS failed had put the
+  phone in airplane mode without noticing, and the notification only said the message could not be sent. If
+  airplane mode is on when an SMS fails, the notification now says so, and to turn it off before sending again.
+  The app reads Android's airplane mode setting, not the error code, which differs between manufacturers. With
+  Wi-Fi calling an SMS can leave in airplane mode: it does not fail, and nothing changes.
+- **A failed MMS is notified too.** Only "Not sent" under its bubble said so: with the app closed, the user learned
+  it on reopening the conversation, if ever. A failed MMS now gets the notification of a failed SMS, with the same
+  privacy rules (nothing for a vault conversation or in the decoy session, the recipient hidden when previews are
+  hidden), and it says when airplane mode is on. It has no Retry button: an MMS cannot be resent from a
+  notification, nor from its bubble, so the text says to send it again from the conversation. For a group MMS, the
+  members are listed separated by commas. As for an SMS, a late report on a message already marked as failed posts
+  nothing.
+- **Tapping a failed SMS or MMS notification opens its conversation**, where the message can be sent again, instead
+  of the conversation list. It goes through the same checks as a received message: the app must be unlocked, nothing
+  opens in the decoy session, and a locked vault shows nothing. If the conversation cannot be read, the app opens as
+  before. The notification of a failed send now also goes away when its conversation is opened, moved to the vault
+  or deleted, like those of received messages: it used to stay, with the contact's name, after a move to the vault.
+- **An emergency alert that could not be sent says when airplane mode is on.** When no emergency SMS left, the
+  screen said "Emergency send failed. Check your default SMS app.", which sends the person to look in the wrong
+  place. If airplane mode is on, it now says so, and to turn it off, then hold the button again. "I'm OK" does the
+  same when none of its SMS left. Each failed SMS already had its own notification saying airplane mode was on.
 
 ### Fixed
+
+- **An emergency alert that sent nothing still blocked the button and offered "I'm OK".** The one-minute delay
+  between two alerts was set even when no SMS had left (airplane mode, no network on any SIM): the button stayed
+  greyed out under "Just sent", right when the person wanted to try again, and for 30 minutes the "I'm OK" banner
+  offered to reassure contacts who had received nothing. When no SMS left, the alert now clears its mark, as the
+  Safety Call has released its slot since 1.27.2. A message handed to the network and still without an answer
+  counts as sent, so this never allows a second alert while the first may still arrive.
 
 - **Scam threats written as a sentence went unseen.** The scam detector knew "compte bloqué" or "Konto gesperrt",
   but not "Votre compte a été suspendu", "Ihr Konto wurde vorübergehend gesperrt", "Su cuenta ha sido bloqueada" or
