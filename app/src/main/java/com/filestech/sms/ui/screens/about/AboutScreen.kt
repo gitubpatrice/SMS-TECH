@@ -70,24 +70,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.ColorMatrix
-import androidx.compose.ui.graphics.Paint
-import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
-import androidx.compose.ui.graphics.drawscope.translate
-import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -95,9 +83,6 @@ import androidx.compose.ui.unit.sp
 import androidx.core.net.toUri
 import com.filestech.sms.BuildConfig
 import com.filestech.sms.R
-import kotlin.math.PI
-import kotlin.math.cos
-import kotlin.math.sin
 
 /**
  * v1.2.6: re-skinned to mirror the PDF Tech About screen design — centered icon header with a
@@ -366,9 +351,12 @@ private fun PrivacyCard() {
  * 2026-11-15 (Patrice) — le remerciement, encadré d'une bordure gris clair pour le séparer de « Créée par » et des
  * mentions qui suivent, et précédé de mains jointes.
  *
- * Les mains jointes sont l'émoji U+1F64F (Unicode 6.0, présent sur toutes les versions d'Android visées) : la
- * bibliothèque d'icônes Material n'en a pas. Il est décoratif — un lecteur d'écran ne lit que le texte. La bordure
- * suit le thème (`outlineVariant` : gris clair en clair, discret en sombre), comme les séparateurs de cet écran.
+ * Les mains jointes sont une image en or au contour brun, celle de Patrice (2026-12-05), la même que dans Notes Tech
+ * et Agenda Tech. Elle remplace l'émoji 🙏, blanc puis doré, qu'une matrice de couleur teintait et qu'un contour
+ * dessiné entourait (2026-11-18 au 12-04). Transparente autour des mains, elle tient sur un fond clair comme sur un
+ * sombre ; 128 px dans `drawable-nodpi`, quatre fois les 32 dp où elle s'affiche. Décorative — sans description, un
+ * lecteur d'écran ne lit que le texte. La bordure suit le thème (`outlineVariant` : gris clair en clair, discret en
+ * sombre), comme les séparateurs de cet écran.
  */
 @Composable
 private fun Remerciement() {
@@ -380,52 +368,10 @@ private fun Remerciement() {
             .border(width = 1.dp, color = MaterialTheme.colorScheme.outlineVariant, shape = forme)
             .padding(horizontal = 16.dp, vertical = 12.dp),
     ) {
-        // Un émoji garde ses couleurs quelle que soit la couleur du texte. 2026-12-04 (Patrice), comme dans Notes
-        // Tech : des mains EN OR (« remplace le gris par la couleur or », « les mains couleur OR pas blanche ») — elles
-        // étaient blanches au contour gris depuis le 2026-11-18. Trois calques :
-        // - la silhouette presque noire, dessinée tout autour d'elle-même : le contour ;
-        // - l'émoji ramené à l'or, son relief gardé en ors plus clairs et plus sombres (cf. [versLaTeinte]) ;
-        // - la jointure des mains : un trait presque noir au milieu, limité à la forme de l'émoji (`DstIn`).
-        //   Toutes les polices dessinent 🙏 symétrique, les mains jointes au centre.
-        // Un or par fond, choisi sur la luminance de la surface réelle (comme `SemanticColors` de Notes Tech) : sur
-        // fond clair un or clair se fondrait dans le fond, sur fond sombre l'or foncé tournerait au brun.
-        val or = if (MaterialTheme.colorScheme.surface.luminance() < SEUIL_DE_FOND_SOMBRE) OR_SUR_SOMBRE else OR_SUR_CLAIR
-        val contour = lerp(or, Color.Black, ASSOMBRISSEMENT_DU_CONTOUR)
-        Text(
-            text = MAINS_JOINTES,
-            fontSize = 22.sp,
-            modifier = Modifier
-                .clearAndSetSemantics {}
-                .drawWithCache {
-                    val epaisseur = EPAISSEUR_DU_CONTOUR.toPx()
-                    val zone = Rect(-epaisseur, -epaisseur, size.width + epaisseur, size.height + epaisseur)
-                    val pinceauDuContour = Paint().apply { colorFilter = ColorFilter.tint(contour, BlendMode.SrcIn) }
-                    val pinceauDuFond = Paint().apply { colorFilter = ColorFilter.colorMatrix(versLaTeinte(or, PLANCHER)) }
-                    val pinceauDuMasque = Paint().apply { blendMode = BlendMode.DstIn }
-                    val milieu = size.width / 2
-                    val decalages = (0 until DIRECTIONS).map { i ->
-                        val angle = 2 * PI * i / DIRECTIONS
-                        Offset((cos(angle) * epaisseur).toFloat(), (sin(angle) * epaisseur).toFloat())
-                    }
-                    onDrawWithContent {
-                        drawIntoCanvas { canvas ->
-                            decalages.forEach { decalage ->
-                                canvas.saveLayer(zone, pinceauDuContour)
-                                translate(decalage.x, decalage.y) { this@onDrawWithContent.drawContent() }
-                                canvas.restore()
-                            }
-                            canvas.saveLayer(zone, pinceauDuFond)
-                            drawContent()
-                            canvas.restore()
-                            canvas.saveLayer(zone, Paint())
-                            drawLine(contour, Offset(milieu, 0f), Offset(milieu, size.height), SEPARATION.toPx())
-                            canvas.saveLayer(zone, pinceauDuMasque)
-                            drawContent()
-                            canvas.restore()
-                            canvas.restore()
-                        }
-                    }
-                },
+        Image(
+            painter = painterResource(R.drawable.mains_jointes),
+            contentDescription = null,
+            modifier = Modifier.size(32.dp),
         )
         Spacer(Modifier.size(6.dp))
         Text(
@@ -437,65 +383,6 @@ private fun Remerciement() {
         )
     }
 }
-
-/** Mains jointes, U+1F64F (source en UTF-8). */
-private const val MAINS_JOINTES = "🙏"
-
-/** Le contour : épaisseur, et directions dans lesquelles il est dessiné autour de l'émoji. */
-private val EPAISSEUR_DU_CONTOUR = 1.5.dp
-private const val DIRECTIONS = 12
-
-/** De combien le contour et le trait sont plus sombres que l'or des mains : 0 le même or, 1 le noir — presque noir
- * (Patrice, 2026-12-04 : « met le contour presque noir plutôt que or foncé »). */
-private const val ASSOMBRISSEMENT_DU_CONTOUR = 0.85f
-
-/** La largeur du trait entre les deux mains, de l'or du contour. */
-private val SEPARATION = 1.dp
-
-/** La part d'or la plus sombre que garde le fond — ses traits intérieurs : 0 garderait le noir, 1 un or uni. */
-private const val PLANCHER = 0.65f
-
-/** Les deux ors des mains, les mêmes que Notes Tech : or vif (goldenrod, éclairci le 2026-12-04) sur fond clair, or clair sur sombre. */
-private val OR_SUR_CLAIR = Color(0xFFDAA520)
-private val OR_SUR_SOMBRE = Color(0xFFE0B84A)
-
-/** Le seuil de luminance sous lequel la surface est sombre — celui de Notes Tech (0,5 serait le milieu arithmétique). */
-private const val SEUIL_DE_FOND_SOMBRE = 0.35f
-
-/**
- * Matrice qui ramène une image à [teinte] en gardant son relief : chaque pixel prend sa luminance (poids de
- * `ColorMatrix.setToSaturation(0)`), resserrée dans [[plancher], 1], multipliée par la teinte — le clair devient la
- * teinte elle-même, les traits sombres une teinte plus sombre. Le blanc pour teinte redonne les mains du 2026-11-18,
- * blanches aux traits gris pâle. L'alpha est gardé : la forme reste celle de l'émoji.
- *
- * ⚠️ La colonne de décalage est en unités 0-255, comme la lit la `ColorMatrix` d'Android (Compose transmet les valeurs
- * telles quelles).
- */
-internal fun versLaTeinte(teinte: Color, plancher: Float): ColorMatrix {
-    val etendue = 1f - plancher
-    val valeurs = FloatArray(COLONNES * LIGNES)
-    val canaux = floatArrayOf(teinte.red, teinte.green, teinte.blue)
-    for (ligne in 0 until LIGNE_ALPHA) {
-        val canal = canaux[ligne]
-        valeurs[ligne * COLONNES] = LUM_R * etendue * canal
-        valeurs[ligne * COLONNES + 1] = LUM_G * etendue * canal
-        valeurs[ligne * COLONNES + 2] = LUM_B * etendue * canal
-        valeurs[ligne * COLONNES + COLONNE_DECALAGE] = plancher * MAX_8_BITS * canal
-    }
-    // Ligne A : l'alpha d'entrée, inchangé.
-    valeurs[LIGNE_ALPHA * COLONNES + LIGNE_ALPHA] = 1f
-    return ColorMatrix(valeurs)
-}
-
-// Poids de luminance d'Android (`ColorMatrix.setSaturation(0)`), et forme d'une matrice de couleur 4 × 5.
-private const val LUM_R = 0.213f
-private const val LUM_G = 0.715f
-private const val LUM_B = 0.072f
-private const val LIGNES = 4
-private const val COLONNES = 5
-private const val LIGNE_ALPHA = 3
-private const val COLONNE_DECALAGE = 4
-private const val MAX_8_BITS = 255f
 
 @Composable
 private fun BadgesFlow(badges: List<PrivacyBadge>) {
