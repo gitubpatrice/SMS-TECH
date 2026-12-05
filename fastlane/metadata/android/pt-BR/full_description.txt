@@ -9,10 +9,10 @@ O SMS Tech é um app de SMS / MMS para Android, sem anúncios e sem rastreadores
 <li>PIN de disfarce — um segundo PIN que abre o app no modo disfarce, em que o Cofre fica invisível e inacessível</li>
 <li>Modo de emergência — mantenha o botão pressionado por 3 s para enviar um SMS de alerta aos seus contatos do Safety call, com uma única localização GPS se você tiver permitido a localização; sem essa permissão, o SMS sai mesmo assim, só que sem coordenadas. Acesso rápido aos números de emergência do país em que o seu celular está conectado e atalhos na notificação da tela de bloqueio. Os números de emergência abrem no app Telefone, prontos para ligar: o Android só permite que ele ligue diretamente para eles</li>
 <li>Desbloqueio biométrico — impressão digital ou rosto, com um PIN de reserva que você mesmo define</li>
-<li>Resposta contextual — toque e segure uma mensagem, escolha “Responder”, e o campo de texto mostra uma minicitação: o destinatário vê a que você está respondendo</li>
-<li>Tradução delegada — toque e segure uma mensagem e escolha “Traduzir” para passar o texto ao app de tradução instalado (Google Tradutor, DeepL, Aves Translate…) por meio de um Intent do sistema. Nenhum modelo de tradução vem incluído, e o próprio SMS Tech não envia nada</li>
+<li>Resposta contextual — no menu ⋮ ao lado de uma mensagem, escolha “Responder”, e o campo de texto mostra uma minicitação: o destinatário vê a que você está respondendo</li>
+<li>Tradução delegada — no menu ⋮ ao lado de uma mensagem, escolha “Traduzir” para passar o texto ao app de tradução instalado (Google Tradutor, DeepL, Aves Translate…) por meio de um Intent do sistema. Nenhum modelo de tradução vem incluído, e o próprio SMS Tech não envia o texto a nenhum outro lugar</li>
 <li>Mensagens agendadas — escreva um SMS, escolha uma data e uma hora, e ele é enviado nesse momento, mesmo com o app fechado</li>
-<li>Números bloqueados em todo o sistema — na primeira abertura, o SMS Tech espelha a lista de bloqueio do sistema (app Telefone, Samsung Messages) e exclui retroativamente as conversas correspondentes; uma conversa que você bloqueia vai para uma pasta própria</li>
+<li>Números bloqueados em todo o sistema — o SMS Tech espelha a lista de bloqueio do sistema (app Telefone, Samsung Messages); bloquear não exclui nada: uma conversa bloqueada vai para uma pasta própria</li>
 <li>Anexos — Foto, Vídeo, Arquivo, Contato. As fotos são recodificadas automaticamente em JPEG para caber nos limites de MMS das operadoras. Toque em uma foto para vê-la no app (zoom, GIFs animados)</li>
 <li>Busca de texto completo em todas as conversas, com indexação FTS4</li>
 <li>Exportação de uma conversa em PDF</li>

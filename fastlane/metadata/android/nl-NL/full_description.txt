@@ -9,10 +9,10 @@ SMS Tech is een sms/mms-app voor Android zonder advertenties en zonder trackers.
 <li>Lok-PIN — een tweede PIN die de app opent in een lokweergave waarin de kluis onzichtbaar en ontoegankelijk blijft</li>
 <li>Noodmodus — houd de knop 3 s ingedrukt om een alarm-sms naar uw Safety call-contacten te sturen, met één GPS-locatie als u toegang tot uw locatie hebt gegeven; zonder die toestemming gaat de sms zonder coördinaten weg. Snelle toegang tot de noodnummers van het land van uw mobiele netwerk, en snelkoppelingen in de melding op het vergrendelscherm. De noodnummers openen in de app Telefoon, klaar om te bellen: Android laat alleen die app ze rechtstreeks bellen</li>
 <li>Biometrisch ontgrendelen — vingerafdruk of gezicht, met een PIN die u zelf instelt als terugvaloptie</li>
-<li>Antwoorden met citaat — houd een bericht ingedrukt, kies "Antwoorden" en uw invoerveld toont een klein citaat, zodat de ontvanger ziet waarop u antwoordt</li>
-<li>Vertalen via een andere app — houd een bericht ingedrukt en kies "Vertalen" om de tekst via een systeem-Intent door te geven aan de vertaalapp die u hebt geïnstalleerd (Google Translate, DeepL, Aves Translate …). Er is geen vertaalmodel ingebouwd; SMS Tech zelf stuurt niets weg</li>
+<li>Antwoorden met citaat — kies in het ⋮-menu naast een bericht "Antwoorden" en uw invoerveld toont een klein citaat, zodat de ontvanger ziet waarop u antwoordt</li>
+<li>Vertalen via een andere app — kies in het ⋮-menu naast een bericht "Vertalen" om de tekst via een systeem-Intent door te geven aan de vertaalapp die u hebt geïnstalleerd (Google Translate, DeepL, Aves Translate …). Er is geen vertaalmodel ingebouwd; SMS Tech zelf stuurt de tekst nergens anders heen</li>
 <li>Geplande berichten — schrijf een sms, kies een datum en tijd, en hij wordt op dat moment verzonden, ook als de app gesloten is</li>
-<li>Systeembrede geblokkeerde nummers — bij de eerste start neemt SMS Tech de blokkeerlijst van het systeem over (app Telefoon, Samsung Messages) en verwijdert de bijbehorende gesprekken; een gesprek dat u blokkeert, krijgt een eigen map</li>
+<li>Systeembrede geblokkeerde nummers — SMS Tech neemt de blokkeerlijst van het systeem over (app Telefoon, Samsung Messages); blokkeren verwijdert niets: een geblokkeerd gesprek krijgt een eigen map</li>
 <li>Bijlagen — Foto, Video, Bestand, Contact. Foto's worden automatisch als JPEG gecodeerd om binnen de MMS-limieten van providers te blijven. Tik op een foto om hem in de app te bekijken (zoomen, geanimeerde GIF's)</li>
 <li>Volledige tekstzoekfunctie in alle gesprekken, met FTS4-index</li>
 <li>Een gesprek als PDF exporteren</li>

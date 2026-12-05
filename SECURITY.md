@@ -83,6 +83,90 @@ the BIOMETRIC_WEAK class for fingerprint **OR** face).
 
 ## Audit history
 
+### v1.33.0 — Reporting a scam SMS to 33700 (France)
+
+**What changes.** 33700 is the service of the French mobile operators against unwanted SMS. On an SMS received on
+a French SIM, overseas departments included, the ⋮ menu of the message and the "Why this warning?" window of the
+scam banner offer "Report to 33700". This is the only feature of SMS Tech that sends the text of a received message
+to anyone, so it never acts on its own.
+
+**What leaves, and when.**
+- **Only after a confirmation** that says what will be sent. SMS Tech then sends the text of that SMS, unchanged
+  and without the user's signature, to 33700. The report is an ordinary SMS through the user's carrier; the developer
+  receives nothing.
+- **From the SIM that received the message**, whose country decides whether the button is offered (`simCountryIso`
+  of that SIM, not the network: the short number is handled by the operator of the SIM, so it works abroad with a
+  French SIM and not in France with a foreign one). A message without a known SIM, or stored with an invalid one
+  (-1, mostly after a restore), is checked and sent through Android's SMS SIM: the SIM checked is always the SIM
+  that sends. The app's own "default SIM" setting is not used: it could name a foreign SIM that was not checked.
+- **33700 then asks** for the sender's number, then the date and the time of reception. SMS Tech prepares these
+  answers above the message box; each one leaves only when the user sends it. They are kept in memory only, never
+  written to storage, and are gone after "Done", after 24 hours, when Android stops the app, or if the report itself
+  failed.
+
+**Guards.** Not offered in the vault, in the decoy session, nor for an MMS or a sent message; the conversation not
+yet loaded counts as in the vault. The send is not cancelled by leaving the screen (`NonCancellable`): a row marked
+sent with no SMS gone would mislead. While one report is leaving, the menu does not offer a second one.
+
+**Known limits.** Whether the overseas operators route 33700 could not be verified: if they do not, the network
+refuses after the send, the report shows as failed in the 33700 conversation and no answer is prepared. Outside
+mainland France, Android itself may first ask whether to send to a short number that may cost money.
+
+### v1.33.0 — An attachment can leave the app
+
+**What changes.** The ⋮ menu of a message with an attachment offers "Open with", "Share" and "Save" (Android asks
+where, through its document picker: no storage permission).
+
+**What protects it.**
+- **One exit path**, the one opening a file already used: a file of the app goes out through `FileProvider`, after
+  its canonical path is checked against the app's own folders, with read access granted to the receiving app only.
+  A `content://` address goes out only if it is a part of Android's MMS store (`content://mms/part/<n>`), the only
+  kind the app writes; any other is refused.
+- **Saved file name** built from the attachment's own name with path separators, control and Unicode format
+  characters removed, at most 100 characters. A save that fails deletes the empty document it created.
+- **Vault**: "Share" and "Save" ask for confirmation first, because the copy that leaves is no longer protected by
+  SMS Tech. Closing the vault dismisses the confirmations still open.
+
+**Known limit.** "Open with" from the vault asks nothing, like tapping a vault file, which already opened it in
+another app before this version; the other app gets the same read access.
+
+### v1.33.0 — Warnings before a code, a link or a "new number"
+
+Three warnings, each a confirmation or a banner, never a block: a legitimate message can meet every condition.
+
+- **A code just received, about to be sent.** "Send me the code you just got" is how accounts are taken over
+  and payments approved. When a message about to leave contains a verification code received less than 30 minutes ago in
+  another conversation, SMS Tech asks first. Codes from the vault are not looked at (excluded in the query itself).
+  If the received messages cannot be read, the message leaves as before; if the settings cannot be read, the check
+  counts as enabled. A text over 2,000 characters is not analysed.
+- **A link that disguises its address.** Tapping a link in a received message now asks first when the message
+  carries the scam banner, and, in any message, when the address mixes alphabets (a Cyrillic "а" in a Latin name),
+  is a numeric IP address, or hides the real name behind an "@". The window names where the link really leads,
+  without invisible characters and isolated left to right. As before, only web links (`http`, `https`) can be
+  tapped. Internationalized names are decoded by the app's own Punycode decoder, bounded (63 characters per label,
+  any overflow refused), because `java.net.IDN` leaves untouched a name using a letter newer than Unicode 3.2.
+- **"Hi Mum, I've got a new number."** A banner advising to call the usual number before sending money or a code
+  appears only when a real phone number that is not in the contacts started a one-to-one conversation, and a message
+  it sent at most 7 days later says in the first person that its number changed or its phone was lost or broken, or
+  speaks of a new number to a parent. Nothing is sent or blocked; when the contacts cannot be read, nothing is shown.
+
+The scam rules, including the new Dutch and Brazilian Portuguese wording, read at most the first 1,000 characters
+of a message and at most 20 links and 30 domains, which bounds the cost of their regular expressions. Every widening
+of a rule was checked by an adversarial review that looks for legitimate messages it would flag; the misses and
+false positives that remain are listed in the tests.
+
+### v1.33.0 — Failed sends are notified, and the notification opens the conversation
+
+**What changes.** A failed SMS or MMS gets a notification, which names airplane mode when it is on, and tapping it
+opens the conversation of the message.
+
+**What protects it.** The tap takes the path of a received message's notification: an immutable, explicit
+`PendingIntent`, one per message, carrying the app's navigation token, which the app checks before opening anything,
+behind its lock. The notification is removed when the conversation moves to the vault or is deleted. "Send again" is offered only for an
+SMS and never while the app is locked. An emergency alert that sent nothing now releases its anti-repeat mark, only
+if the mark is still the one it set: a message handed to the network and still without an answer counts as sent, so
+a second alert is never allowed while the first may still arrive.
+
 ### v1.32.0 — Copy a verification code from its notification
 
 **What changes.** When an SMS announces a one-time code, its notification offers "Copy 482913" first. Android 13

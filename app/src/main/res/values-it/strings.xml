@@ -1054,7 +1054,7 @@
     <string name="about_feat_groups_label">Gruppi</string>
     <string name="about_feat_groups_desc">Gruppi con nome e MMS di gruppo. Un messaggio inviato a più persone mostra i suoi destinatari.</string>
     <string name="about_feat_translate_label">Traduzione delegata</string>
-    <string name="about_feat_translate_desc">Pressione lunga → «Traduci» delega all\'app di traduzione che ha installato (Google Traduttore, DeepL, Aves Translate FLOSS…) tramite un Intent di sistema. Nessun modello incorporato.</string>
+    <string name="about_feat_translate_desc">⋮ accanto a un messaggio → «Traduci» delega all\'app di traduzione che ha installato (Google Traduttore, DeepL, Aves Translate FLOSS…) tramite un Intent di sistema. Nessun modello incorporato.</string>
     <string name="about_feat_block_label">Blocco sincronizzato</string>
     <string name="about_feat_block_desc">Importazione automatica dei numeri bloccati in Telefono / Samsung Messages. Pulizia retroattiva. Le conversazioni bloccate hanno una cartella a sé.</string>
     <string name="about_feat_search_label">Ricerca FTS</string>
@@ -1087,7 +1087,7 @@
     <string name="about_help_block_step2">Tenga premuta una conversazione nell\'elenco → Blocca (conserva la cronologia)</string>
     <string name="about_help_block_step3">Il numero viene aggiunto all\'elenco dei bloccati di sistema, condiviso con l\'app Telefono</string>
     <string name="about_help_translate_title">Tradurre un messaggio ricevuto</string>
-    <string name="about_help_translate_step1">Tenga premuta la bolla → «Traduci»</string>
+    <string name="about_help_translate_step1">Tocchi ⋮ accanto alla bolla → «Traduci»</string>
     <string name="about_help_translate_step2">Si apre un elenco con tutte le app di traduzione installate</string>
     <string name="about_help_translate_step3">Scelga Google Traduttore, DeepL, Aves Translate (FLOSS) o un\'altra</string>
     <string name="about_help_translate_step4">Se non ne ha nessuna, un messaggio la invita a installarne una</string>

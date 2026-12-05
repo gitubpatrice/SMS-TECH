@@ -1038,7 +1038,7 @@
     <string name="about_feat_groups_label">Gruppen</string>
     <string name="about_feat_groups_desc">Benannte Gruppen und Gruppen-MMS. Eine Nachricht an mehrere Personen zeigt ihre Empfänger.</string>
     <string name="about_feat_translate_label">Übersetzung über andere Apps</string>
-    <string name="about_feat_translate_desc">Lange drücken → \"Übersetzen\" übergibt an Ihre installierte Übersetzungs-App (Google Übersetzer, DeepL, Aves Translate FLOSS …) per System-Intent. Kein Modell mitgeliefert.</string>
+    <string name="about_feat_translate_desc">⋮ neben einer Nachricht → \"Übersetzen\" übergibt an Ihre installierte Übersetzungs-App (Google Übersetzer, DeepL, Aves Translate FLOSS …) per System-Intent. Kein Modell mitgeliefert.</string>
     <string name="about_feat_block_label">Synchronisiertes Blockieren</string>
     <string name="about_feat_block_desc">Automatischer Import der blockierten Nummern von Telefon / Samsung Messages. Rückwirkende Bereinigung. Blockierte Unterhaltungen haben einen eigenen Ordner.</string>
     <string name="about_feat_search_label">Volltextsuche</string>
@@ -1071,7 +1071,7 @@
     <string name="about_help_block_step2">Eine Unterhaltung in der Liste lange drücken → Blockieren (behält den Verlauf)</string>
     <string name="about_help_block_step3">Die Nummer wird der System-Blockliste hinzugefügt, die mit der Telefon-App geteilt wird</string>
     <string name="about_help_translate_title">Eine empfangene Nachricht übersetzen</string>
-    <string name="about_help_translate_step1">Die Sprechblase lange drücken → \"Übersetzen\"</string>
+    <string name="about_help_translate_step1">Neben der Sprechblase auf ⋮ tippen → \"Übersetzen\"</string>
     <string name="about_help_translate_step2">Eine Auswahl öffnet sich mit allen installierten Übersetzungs-Apps</string>
     <string name="about_help_translate_step3">Wählen Sie Google Übersetzer, DeepL, Aves Translate (FLOSS) oder eine andere</string>
     <string name="about_help_translate_step4">Ist keine installiert, lädt eine Meldung dazu ein, eine zu installieren</string>

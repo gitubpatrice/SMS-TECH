@@ -81,7 +81,8 @@ la ventana «¿Por qué este aviso?» del aviso «Posiblemente fraudulento» ofr
 33700**. Nada se envía por sí solo:
 
 - Una confirmación indica primero lo que se va a enviar. Solo después de que usted confirme, SMS
-  Tech envía el texto de ese SMS al 33700, desde la tarjeta SIM que lo recibió, sin su firma.
+  Tech envía el texto de ese SMS al 33700, desde la tarjeta SIM que lo recibió (desde la SIM de SMS
+  de Android si esta no se conoce), sin su firma.
 - El 33700 pide después el número del remitente, y luego la fecha y la hora de recepción del
   mensaje. SMS Tech prepara estas tres respuestas encima del campo de escritura; cada una solo se
   envía si usted la toca y la envía. Las respuestas preparadas solo se guardan en memoria, nunca se

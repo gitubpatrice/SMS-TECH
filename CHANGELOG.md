@@ -3,7 +3,7 @@
 All notable changes to SMS Tech will be documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow [SemVer](https://semver.org).
 
-## [Unreleased]
+## [1.33.0] — 2026-12-05
 
 ### Added
 
@@ -18,8 +18,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
   operators against unwanted SMS; the CNIL says it is free with Bouygues Telecom, Orange and SFR, and costs an
   ordinary SMS elsewhere, so the app does not call it free. On an SMS received on a French SIM, the ⋮ menu offers
   "Report to 33700", and so does the "Why this warning?" window of the scam banner. After a confirmation that says
-  what leaves, the text of the SMS is sent to 33700, without the user's signature, by the SIM that received it, and
-  the 33700 conversation opens on top of the reported one (Back returns to it, to delete or block the sender).
+  what leaves, the text of the SMS is sent to 33700, without the user's signature, by the SIM that received it (by
+  Android's SMS SIM when that one is not known, a stored -1 included), and the 33700 conversation opens on top of
+  the reported one (Back returns to it, to delete or block the sender).
   33700 then asks for the sender's number, the date and the time of reception: the three answers are ready above
   the message box, in the formats it expects (0612345678, 2604, 1210, overseas numbers in their national form too);
   tapping one puts it in the box, and the user sends it, also without signature. The criterion is the SIM, not the
@@ -212,6 +213,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
   privacy". The backup's message about a biometrics-only vault said the same. The English store listing quoted
   Settings → Send → "Confirm before send"; it is Sending → "Confirm before sending". The Spanish character counter
   wrote "seg." for SMS segments, which reads as seconds in Spanish; it now says "SMS".
+- **The store listing and the help described gestures and a deletion that no longer exist**, in every language.
+  Reply and Translate are in the ⋮ menu next to a message: a long press has selected the text since 1.28.6, yet the
+  store listing put both on a long press, and the help and the features list in About put Translate there. The
+  store listing also said that the system blocklist, once imported, deletes the matching conversations: nothing has
+  been deleted that way since 1.25.3, only by "Purge blocked conversations" in Settings. PERMISSIONS.md still said
+  the Phone permission served the emergency-number tiles, which have opened the dialer since 1.30.0; it serves
+  "Call a relative" only.
 - **Scam warnings on ordinary SMS, made visible by Portuguese.** "expire" was looked for inside words, so the
   Portuguese "antes que expirem" (before they expire) counted as urgency; it is now a whole word ("expired"
   included). A phone number written with a dot ("Ligue 4004.3535") was read as the French premium short number

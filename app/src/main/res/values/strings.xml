@@ -1048,7 +1048,7 @@
     <string name="about_feat_groups_label">Groups</string>
     <string name="about_feat_groups_desc">Named groups and group MMS. A message sent to several people shows its recipients.</string>
     <string name="about_feat_translate_label">Delegated translation</string>
-    <string name="about_feat_translate_desc">Long-press → \"Translate\" delegates to your installed translation app (Google Translate, DeepL, Aves Translate FLOSS …) via system Intent. No model bundled.</string>
+    <string name="about_feat_translate_desc">⋮ next to a message → \"Translate\" delegates to your installed translation app (Google Translate, DeepL, Aves Translate FLOSS …) via system Intent. No model bundled.</string>
     <string name="about_feat_block_label">Synchronized blocking</string>
     <string name="about_feat_block_desc">Auto-import of Phone / Samsung Messages blocked numbers. Retroactive purge. Blocked conversations have their own folder.</string>
     <string name="about_feat_search_label">FTS search</string>
@@ -1081,7 +1081,7 @@
     <string name="about_help_block_step2">Long-press a conversation in the list → Block (keeps history)</string>
     <string name="about_help_block_step3">The number is added to the system blocklist, shared with the Phone app</string>
     <string name="about_help_translate_title">Translate a received message</string>
-    <string name="about_help_translate_step1">Long-press the bubble → \"Translate\"</string>
+    <string name="about_help_translate_step1">Tap ⋮ next to the bubble → \"Translate\"</string>
     <string name="about_help_translate_step2">A picker opens with all installed translation apps</string>
     <string name="about_help_translate_step3">Choose Google Translate, DeepL, Aves Translate (FLOSS) or another</string>
     <string name="about_help_translate_step4">If none is installed, a message invites you to install one</string>

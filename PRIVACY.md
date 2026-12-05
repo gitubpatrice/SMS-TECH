@@ -77,7 +77,8 @@ French SIM (overseas departments included), the ⋮ menu of the message and the 
 window of the "Possibly fraudulent" banner offer **Report to 33700**. Nothing is sent on its own:
 
 - A confirmation first says what will leave. Only once you confirm does SMS Tech send the text of
-  that SMS to 33700, from the SIM that received it, without your signature.
+  that SMS to 33700, from the SIM that received it (from Android's SMS SIM if that one is not
+  known), without your signature.
 - 33700 then asks for the sender's number, then the date and the time you received the message.
   SMS Tech prepares these three answers above the message box; each one leaves only when you tap it
   and send it yourself. The prepared answers are kept in memory only, never written to storage, and
