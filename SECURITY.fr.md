@@ -89,6 +89,100 @@ v1.2.0 est livrée avec la classe BIOMETRIC_WEAK pour l'empreinte digitale **OU*
 
 ## Historique des audits
 
+### v1.33.0 — Signaler un SMS d'arnaque au 33700 (France)
+
+**Ce qui change.** Le 33700 est le service des opérateurs mobiles français contre les SMS indésirables. Sur un SMS
+reçu sur une SIM française, outre-mer compris, le menu ⋮ du message et la fenêtre « Pourquoi cet avertissement ? »
+du bandeau d'arnaque proposent « Signaler au 33700 ». C'est la seule fonction de SMS Tech qui envoie à quelqu'un le
+texte d'un message reçu : elle n'agit donc jamais d'elle-même.
+
+**Ce qui part, et quand.**
+- **Seulement après une confirmation** qui dit ce qui va partir. SMS Tech envoie alors le texte de ce SMS, tel quel
+  et sans la signature de l'utilisateur, au 33700. Le signalement est un SMS ordinaire, par l'opérateur de
+  l'utilisateur ; le développeur ne reçoit rien.
+- **Par la SIM qui a reçu le message**, dont le pays décide si le bouton est proposé (`simCountryIso` de cette SIM,
+  pas le réseau : le numéro court est traité par l'opérateur de la SIM, il marche donc à l'étranger avec une SIM
+  française, et pas en France avec une SIM étrangère). Un message sans SIM connue, ou rangé avec une SIM invalide
+  (-1, surtout après une restauration), est vérifié et envoyé par la SIM des SMS d'Android : la SIM vérifiée est
+  toujours celle qui envoie. Le réglage « SIM par défaut » de l'application n'y entre pas : il pourrait désigner une
+  SIM étrangère, qui n'a pas été vérifiée.
+- **Le 33700 demande ensuite** le numéro de l'expéditeur, puis la date et l'heure de réception. SMS Tech prépare ces
+  réponses au-dessus du champ de saisie ; chacune ne part que si l'utilisateur l'envoie. Elles sont gardées en
+  mémoire seulement, jamais écrites, et disparaissent après « Terminé », après 24 heures, quand Android arrête
+  l'application, ou si le signalement lui-même a échoué.
+
+**Garde-fous.** Rien n'est proposé au Coffre, dans la session leurre, ni pour un MMS ou un message envoyé ; une
+conversation pas encore chargée compte comme au Coffre. Quitter l'écran n'annule pas l'envoi (`NonCancellable`) :
+une ligne marquée envoyée sans SMS parti tromperait. Pendant qu'un signalement part, le menu n'en propose pas un
+second.
+
+**Limites connues.** Que les opérateurs d'outre-mer acheminent le 33700 n'a pu être vérifié : sinon, le réseau
+refuse après l'envoi, le signalement apparaît en échec dans la conversation du 33700 et aucune réponse n'est
+préparée. Hors de la métropole, Android lui-même peut d'abord demander s'il faut envoyer à un numéro court
+susceptible d'être payant.
+
+### v1.33.0 — Une pièce jointe peut sortir de l'application
+
+**Ce qui change.** Le menu ⋮ d'un message à pièce jointe propose « Ouvrir avec », « Partager » et « Enregistrer »
+(Android demande où, par son sélecteur de documents : aucune permission de stockage).
+
+**Ce qui la protège.**
+- **Un seul chemin de sortie**, celui qu'empruntait déjà l'ouverture d'un fichier : un fichier de l'application sort
+  par `FileProvider`, une fois son chemin canonique vérifié dans les dossiers de l'application, avec un droit de
+  lecture accordé à la seule application destinataire. Une adresse `content://` ne sort que si c'est une partie du
+  stockage des MMS d'Android (`content://mms/part/<n>`), la seule que l'application écrive ; toute autre est refusée.
+- **Le nom du fichier enregistré** reprend celui de la pièce jointe, sans séparateurs de chemin, caractères de
+  contrôle ni caractères de format Unicode, 100 caractères au plus. Un enregistrement qui échoue efface le document
+  vide qu'il avait créé.
+- **Coffre** : « Partager » et « Enregistrer » demandent d'abord confirmation, car la copie qui sort n'est plus
+  protégée par SMS Tech. Refermer le Coffre ferme les confirmations encore ouvertes.
+
+**Limite connue.** « Ouvrir avec » depuis le Coffre ne demande rien, comme le toucher d'un fichier du Coffre, qui
+l'ouvrait déjà dans une autre application avant cette version ; celle-ci reçoit le même droit de lecture.
+
+### v1.33.0 — Avertissements avant un code, un lien ou un « nouveau numéro »
+
+Trois avertissements, chacun une confirmation ou un bandeau, jamais un blocage : un message légitime peut remplir
+toutes les conditions.
+
+- **Un code tout juste reçu, sur le point d'être envoyé.** « Envoie-moi le code que tu viens de recevoir » est la
+  façon dont on prend le contrôle d'un compte ou dont on valide un paiement. Quand un message sur le point de partir contient un code de
+  vérification reçu il y a moins de 30 minutes dans une autre conversation, SMS Tech demande d'abord. Les codes du
+  Coffre ne sont pas lus (exclus dans la requête même). Si les messages reçus sont illisibles, le message part comme
+  avant ; si les réglages sont illisibles, la vérification compte comme active. Un texte de plus de 2 000 caractères
+  n'est pas analysé.
+- **Un lien qui déguise son adresse.** Avant d'ouvrir un lien d'un message reçu, SMS Tech demande désormais
+  confirmation quand le message porte le bandeau d'arnaque et, dans tout message, quand l'adresse mêle des alphabets
+  (un « а » cyrillique dans un nom latin), est une adresse IP numérique ou cache le vrai nom derrière un « @ ». La
+  fenêtre indique où mène réellement le lien, débarrassé des caractères invisibles et isolé dans le sens de lecture
+  de gauche à droite. Comme avant, seuls les liens web (`http`, `https`) peuvent être ouverts. Les noms
+  internationalisés sont convertis par le décodeur Punycode de l'application, borné
+  (63 caractères par mot, tout débordement refusé), parce que `java.net.IDN` rend intact un nom qui emploie une
+  lettre plus récente qu'Unicode 3.2.
+- **« Coucou maman, j'ai changé de numéro. »** Un bandeau qui conseille d'appeler le numéro habituel avant d'envoyer
+  de l'argent ou un code n'apparaît que si un vrai numéro de téléphone absent des contacts a commencé une conversation
+  à deux, et qu'un message qu'il a envoyé au plus 7 jours plus tard dit à la première personne avoir changé de
+  numéro, perdu ou cassé son téléphone, ou parle d'un nouveau numéro à un parent. Rien n'est envoyé ni bloqué ; si les contacts sont
+  illisibles, rien n'est affiché.
+
+Les règles d'arnaque, nouvelles formules néerlandaises et brésiliennes comprises, lisent au plus les 1 000 premiers
+caractères d'un message, au plus 20 liens et 30 domaines, ce qui borne le coût de leurs expressions régulières.
+Chaque élargissement d'une règle a été vérifié par une revue contradictoire qui cherche les messages légitimes
+qu'elle signalerait ; les faux négatifs et faux positifs qui restent sont listés dans les tests.
+
+### v1.33.0 — Un envoi raté est notifié, et la notification ouvre la conversation
+
+**Ce qui change.** Un SMS ou un MMS dont l'envoi échoue fait l'objet d'une notification, qui signale le mode avion
+quand il est activé ; la toucher ouvre la conversation du message.
+
+**Ce qui la protège.** Le toucher suit le chemin de la notification d'un message reçu : un `PendingIntent` immuable
+et explicite, un par message, qui porte le jeton de navigation de l'application, vérifié par celle-ci avant
+d'ouvrir quoi que ce soit, derrière son verrou. La notification est retirée quand la conversation passe au Coffre
+ou est supprimée. « Renvoyer » n'est proposé que pour un SMS, et jamais quand l'application est verrouillée. Une
+alerte d'urgence dont rien n'est parti rend désormais sa marque anti-répétition, seulement si cette marque est
+encore la sienne : un message remis au réseau et encore sans réponse compte comme envoyé, si bien qu'une seconde
+alerte n'est jamais permise tant que la première peut encore arriver.
+
 ### v1.32.0 — Copier un code de vérification depuis sa notification
 
 **Ce qui change.** Quand un SMS annonce un code à usage unique, sa notification propose d'abord « Copier 482913 ».
