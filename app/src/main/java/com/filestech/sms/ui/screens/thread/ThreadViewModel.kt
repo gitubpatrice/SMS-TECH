@@ -543,11 +543,11 @@ class ThreadViewModel @Inject constructor(
 
     /**
      * 2026-12-01 — le pays des SIM qui ont reçu les messages de ce fil, lu une fois par SIM et hors du fil principal.
-     * Un message sans SIM connue (`subId` nul) compte pour la SIM des SMS d'Android.
+     * Un message sans SIM connue ([simDuMessage] nulle) compte pour la SIM des SMS d'Android.
      */
     private fun lirePaysDesSims(messages: List<Message>) {
         val connues = _state.value.simFrancaise.keys
-        val aLire = messages.asSequence().filter { it.isIncoming }.map { it.subId }.distinct()
+        val aLire = messages.asSequence().filter { it.isIncoming }.map(::simDuMessage).distinct()
             .filter { it !in connues }.toList()
         if (aLire.isEmpty()) return
         viewModelScope.launch {
@@ -570,7 +570,7 @@ class ThreadViewModel @Inject constructor(
         !etat.signalement33700EnVol &&
             com.filestech.sms.domain.smishing.Signalement33700.proposable(
                 message = message,
-                simFrancaise = etat.simFrancaise[message.subId] == true,
+                simFrancaise = etat.simFrancaise[simDuMessage(message)] == true,
                 // Conversation pas encore chargée : comptée au Coffre, donc rien n'est proposé (refus par défaut).
                 auCoffre = etat.conversation?.inVault != false,
                 sessionLeurre = etat.isPanicDecoy,
@@ -615,7 +615,7 @@ class ThreadViewModel @Inject constructor(
         val numero = com.filestech.sms.domain.model.PhoneAddress.of(
             com.filestech.sms.domain.smishing.Signalement33700.NUMERO,
         )
-        val sim = message.subId ?: withContext(io) {
+        val sim = simDuMessage(message) ?: withContext(io) {
             com.filestech.sms.core.result.runCatchingCancellable { simsActives.simSmsDAndroid() }.getOrNull()
         }
         val issue = envoyer(recipients = listOf(numero), body = message.body, subId = sim, appendSignature = false)
@@ -623,6 +623,15 @@ class ThreadViewModel @Inject constructor(
         signalements33700.commencer(message.address, message.date, System.currentTimeMillis(), envoi)
         return (repo.findOrCreate(listOf(numero)) as? Outcome.Success)?.value?.id
     }
+
+    /**
+     * 2026-12-05 (audit avant la 1.33.0) — la SIM qui a reçu [message], `null` si elle est inconnue, -1
+     * (`INVALID_SUBSCRIPTION_ID`, surtout après une restauration) compris, comme `IncomingSubId` et `FamilleVerizon`.
+     * Le pays vérifié et la SIM qui envoie le signalement en viennent tous deux : lu tel quel, -1 faisait juger le pays
+     * sur la SIM par défaut d'Android en voix ou en données, alors que l'envoi partait par la SIM des SMS.
+     */
+    private fun simDuMessage(message: Message): Int? =
+        message.subId?.takeIf { it != android.telephony.SubscriptionManager.INVALID_SUBSCRIPTION_ID }
 
     /** 2026-12-01 — la conversation est-elle celle du 33700 (une seule adresse, le numéro court) ? */
     private fun estLeFilDu33700(conversation: com.filestech.sms.domain.model.Conversation?): Boolean =
