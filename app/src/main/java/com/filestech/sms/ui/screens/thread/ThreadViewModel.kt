@@ -1042,6 +1042,9 @@ class ThreadViewModel @Inject constructor(
      */
     private var piecesEnVol: Set<PendingAttachment> = emptySet()
 
+    /** 2026-12-06 — l'écran de la conversation est sous les yeux de l'utilisateur (cf. [onVisibilityChanged]). */
+    private var ecranVisible = true
+
     /**
      * 2026-12-06 — avec le réglage « Annuler l'envoi », laisse [DELAI_ANNULATION_S] secondes pour renoncer ; `true` si
      * l'envoi doit partir. Sans le réglage, `true` tout de suite.
@@ -1053,7 +1056,9 @@ class ThreadViewModel @Inject constructor(
      * pas par cet écran : ils ne sont jamais retardés.
      */
     private suspend fun laisserLeTempsDAnnuler(): Boolean {
-        if (!cachedSettings.value.sending.undoSend) return true
+        // 2026-12-06 (relecture GPT) — l'écran caché entre l'appui et ce point (lectures de la liste de blocage, des
+        // réglages…) : [envoyerSansAttendre] n'a trouvé aucun décompte à lâcher, et celui-ci tournerait sans personne.
+        if (!cachedSettings.value.sending.undoSend || !ecranVisible) return true
         val fin = CompletableDeferred<Boolean>()
         finDuDecompte = fin
         try {
@@ -1808,10 +1813,13 @@ class ThreadViewModel @Inject constructor(
             // visualise tout dans la bande du composeur et touche Envoyer quand il a fini.
             val estImage = mime.startsWith("image/")
             val enAttente = _state.value.pendingAttachments
+            // 2026-12-06 — le prochain message : sans les pièces d'un envoi commencé (décompte compris), qui partent
+            // dans le leur. Elles ne comptent pas dans le plafond et ne sont jamais recompressées.
+            val prochain = enAttente - piecesEnVol
             val draftLen = _state.value.draft.length.toLong()
-            val autres = enAttente.filterNot { it.mimeType.startsWith("image/") }.sumOf { it.sizeBytes } +
+            val autres = prochain.filterNot { it.mimeType.startsWith("image/") }.sumOf { it.sizeBytes } +
                 (if (estImage) 0L else file.length())
-            val nombreImages = enAttente.count { it.mimeType.startsWith("image/") } + (if (estImage) 1 else 0)
+            val nombreImages = prochain.count { it.mimeType.startsWith("image/") } + (if (estImage) 1 else 0)
             val part = if (nombreImages == 0) {
                 CARRIER_PAYLOAD_CAP_BYTES
             } else {
@@ -1825,26 +1833,22 @@ class ThreadViewModel @Inject constructor(
             val finalFile = if (estImage && file.length() > part) compressImage(file, part) ?: file else file
             // Les images deja en attente prennent leur nouvelle part. Une recompression qui
             // echoue laisse le fichier tel quel : la projection ci-dessous tranchera.
-            val reequilibrees = enAttente.map { pj ->
-                if (pj.mimeType.startsWith("image/") && pj.sizeBytes > part) {
-                    val reduite = compressImage(pj.file, part) ?: pj.file
-                    pj.copy(file = reduite, sizeBytes = reduite.length())
-                } else {
-                    pj
-                }
-            }
-            val projected = reequilibrees.sumOf { it.sizeBytes } + finalFile.length() + draftLen
+            val remplacees = reequilibrerLesImages(enAttente, piecesEnVol, part, ::compressImage)
+            val projected = prochain.sumOf { (remplacees[it] ?: it).sizeBytes } + finalFile.length() + draftLen
+            // 2026-12-06 — appliqué à la liste DU MOMENT, pas à celle lue avant les compressions : un envoi réussi
+            // entre-temps a retiré ses pièces, que l'ancienne liste remettait dans la bande, prêtes à repartir.
+            val avecLesReduites = { liste: List<PendingAttachment> -> liste.map { remplacees[it] ?: it } }
             if (projected > CARRIER_PAYLOAD_CAP_BYTES) {
                 runCatching { finalFile.delete() }
                 // Les images reequilibrees, elles, restent : leurs nouveaux fichiers sont valables
                 // et les anciens ont ete supprimes par la compression.
-                _state.update { it.copy(pendingAttachments = reequilibrees) }
+                _state.update { it.copy(pendingAttachments = avecLesReduites(it.pendingAttachments)) }
                 _events.tryEmit(Event.ShowSnackbar(snackAttachCapReached()))
                 return@launch
             }
             _state.update {
                 it.copy(
-                    pendingAttachments = reequilibrees + PendingAttachment(
+                    pendingAttachments = avecLesReduites(it.pendingAttachments) + PendingAttachment(
                         file = finalFile,
                         mimeType = mime,
                         displayName = displayName,
@@ -2668,6 +2672,7 @@ class ThreadViewModel @Inject constructor(
      * de l'entrant (cf. [ActiveConversationTracker]).
      */
     fun onVisibilityChanged(visible: Boolean) {
+        ecranVisible = visible
         if (visible) {
             activeConversationTracker.setActive(conversationId, owner = this)
         } else {

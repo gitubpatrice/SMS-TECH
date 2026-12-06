@@ -166,6 +166,33 @@ class AnnulerEnvoiTest {
         assertThat(vm.state.value.envoiDans).isNull()
     }
 
+    /**
+     * Relecture GPT du 2026-12-06 — l'écran caché AVANT que le décompte ne commence (entre l'appui et la fin des
+     * lectures qui le précèdent) : aucun décompte à lâcher, il aurait tourné sans personne pour l'annuler. Revenu à
+     * l'écran, le décompte reprend ses droits.
+     */
+    @Test
+    fun `ecran deja cache quand le decompte commencerait - l'envoi part aussitot`() = runTest(dispatcher) {
+        val vm = vm(annulerLEnvoi = true)
+
+        vm.onVisibilityChanged(false)
+        vm.updateDraft("Bonjour")
+        vm.send()
+        runCurrent()
+
+        envoisDeTexte(1)
+        assertThat(vm.state.value.envoiDans).isNull()
+
+        vm.onVisibilityChanged(true)
+        vm.updateDraft("Encore")
+        vm.send()
+        runCurrent()
+
+        assertThat(vm.state.value.envoiDans).isEqualTo(5)
+        envoisDeTexte(1)
+        vm.annulerEnvoi()
+    }
+
     @Test
     fun `un second appui pendant le decompte n'envoie pas deux fois`() = runTest(dispatcher) {
         val vm = vm(annulerLEnvoi = true)
