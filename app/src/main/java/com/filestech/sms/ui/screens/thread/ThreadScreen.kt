@@ -705,7 +705,10 @@ fun ThreadScreen(
                         // transporte maintenant. Auparavant ce test ne regardait que le texte, si
                         // bien qu'on pouvait programmer un message avec photo et voir partir le
                         // texte seul.
-                        canSchedule = state.draft.isNotBlank() || state.pendingAttachments.isNotEmpty(),
+                        // 2026-12-06 — grisé aussi pendant le décompte « Annuler l'envoi » et pendant un envoi :
+                        // le brouillon affiché est alors celui qui part (cf. `ThreadViewModel.scheduleSend`).
+                        canSchedule = state.envoiDans == null && !state.isSending &&
+                            (state.draft.isNotBlank() || state.pendingAttachments.isNotEmpty()),
                         onScheduleSend = {
                             menuOpen = false
                             scheduleStep = "date"
