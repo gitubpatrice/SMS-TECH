@@ -8,6 +8,7 @@ plugins {
 android {
     namespace = "com.filestech.sms.baselineprofile"
     compileSdk = 37
+    compileSdkMinor = 1
 
     defaultConfig {
         minSdk = 28 // Baseline Profile generation requires API 28+

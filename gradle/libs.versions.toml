@@ -12,8 +12,9 @@ java = "17"
 
 # AndroidX / Compose
 # 2026.11.01 (Compose 1.13) exige compileSdk 37.1 ou plus (checkDebugAarMetadata, PR Dependabot #103) :
-# a part, apres avoir verifie que la build F-Droid dispose de ce SDK.
-compose-bom = "2026.09.00"
+# passe a 37.1 le 2026-12-06 (PR #131, `compileSdkMinor = 1` dans les cinq modules). La recette F-Droid n'installe
+# aucun SDK : la plateforme vient du SDK de leur serveur ou du telechargement d'AGP (`fdroid build` local en WSL).
+compose-bom = "2026.11.01"
 core-ktx = "1.19.1"
 activity-compose = "1.13.0"
 lifecycle = "2.11.1"

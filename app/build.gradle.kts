@@ -55,7 +55,10 @@ android {
     // compileSdk 37 requis par les androidx récents (core-ktx 1.19, lifecycle 2.11,
     // compose-bom 2026.09, SQLCipher 4.19). targetSdk reste 35 : on compile contre
     // l'API 37 sans opter dans les changements de comportement des versions suivantes.
+    // 2026-12-06 — 37.1 : Compose 1.13 (compose-bom 2026.11.01) l'exige (checkDebugAarMetadata). Les cinq modules
+    // compilent contre la même API. Seule l'API de compilation change, pas targetSdk ni le comportement.
     compileSdk = 37
+    compileSdkMinor = 1
 
     defaultConfig {
         applicationId = "com.filestech.sms"
