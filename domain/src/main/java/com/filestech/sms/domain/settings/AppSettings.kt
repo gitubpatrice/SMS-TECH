@@ -71,6 +71,18 @@ data class SendingSettings(
     val convertToMmsAfterSegments: Int = 3,
     val mmsImageQuality: MmsImageQuality = MmsImageQuality.BALANCED,
     val deliveryReports: Boolean = false,
+    /**
+     * 2026-12-06 — **annuler l'envoi** : après « Envoyer », le message attend quelques secondes, avec un bouton pour
+     * l'annuler, avant de partir. Désactivé par défaut (décision de Patrice du 2026-12-06). Il vaut pour ce qui part
+     * de la conversation (texte, pièces jointes, vocal), jamais pour une alerte d'urgence, l'appel de sécurité, une
+     * réponse depuis la notification ou un envoi programmé, qui ne passent pas par elle.
+     */
+    val undoSend: Boolean = false,
+    /**
+     * 2026-12-06 — les **réponses rapides** de l'utilisateur ; `null` = celles de l'application, traduites. Cf.
+     * [ReponsesRapides], qui porte la règle de forme.
+     */
+    val quickReplies: List<String>? = null,
     // v1.28.3 (F26) — `retryFailedAutomatically` RETIRE. C'etait un champ fantome, comme
     // `blockShortCodes` avant lui (v1.3.5) : affiche, persiste, restitue — et jamais lu par le
     // moindre code de production. `RetrySendUseCase` ne consulte aucun reglage, et son unique

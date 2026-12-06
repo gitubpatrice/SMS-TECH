@@ -199,6 +199,7 @@ fun ThreadScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val playbackState by viewModel.playbackState.collectAsStateWithLifecycle()
+    val reponsesRapides by viewModel.reponsesRapides.collectAsStateWithLifecycle()
 
     // v1.26.1 (audit H1, suite de revue) — le Coffre s'est refermé alors qu'on est dans un de
     // ses fils : on ressort, au lieu de laisser un fil VIDE dont le bouton « Envoyer » ne fait
@@ -766,7 +767,16 @@ fun ThreadScreen(
                 // jointes et le vocal partent tous par elle. Rien du tout avec une seule SIM. Placée ici, comme
                 // la bande des pièces jointes, elle monte avec le clavier (`imePadding` du composeur).
                 ChoixDeSimComposeur(sims = state.sims, simEnvoi = state.simEnvoi, onChoisir = viewModel::choisirSim)
+                // 2026-12-06 — « Annuler l'envoi » : le décompte, au-dessus du composeur figé.
+                state.envoiDans?.let { secondes ->
+                    BandeauAnnulerEnvoi(secondes = secondes, onAnnuler = viewModel::annulerEnvoi)
+                }
                 ComposerBar(
+                    aides = AidesDeSaisie(
+                        fige = state.envoiDans != null,
+                        reponses = reponsesRapides,
+                        onReponse = viewModel::insererReponseRapide,
+                    ),
                     voice = state.voice,
                     playback = playbackState,
                     draft = state.draft,
@@ -1783,6 +1793,8 @@ private fun DestructiveConfirmDialog(
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalPermissionsApi::class)
 @Composable
 private fun ComposerBar(
+    /** 2026-12-06 — composeur figé (décompte « Annuler l'envoi ») et réponses rapides, cf. [AidesDeSaisie]. */
+    aides: AidesDeSaisie,
     voice: ThreadViewModel.VoiceState,
     playback: VoicePlaybackController.PlaybackState,
     draft: String,
@@ -1823,6 +1835,7 @@ private fun ComposerBar(
             // would be cancelled mid-gesture and the push-to-talk release event would be lost.
             ThreadViewModel.VoiceState.Idle,
             is ThreadViewModel.VoiceState.Recording -> ComposingRow(
+                aides = aides,
                 isRecording = voice is ThreadViewModel.VoiceState.Recording,
                 elapsedMs = (voice as? ThreadViewModel.VoiceState.Recording)?.elapsedMs ?: 0L,
                 amplitude = (voice as? ThreadViewModel.VoiceState.Recording)?.amplitude ?: 0,
@@ -1872,6 +1885,11 @@ private fun ComposerBar(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ComposingRow(
+    /**
+     * 2026-12-06 — figé (décompte « Annuler l'envoi ») : champ en lecture seule, pièce jointe impossible à ajouter,
+     * pas de réponse rapide. Sinon, l'éclair des réponses rapides au bout du champ.
+     */
+    aides: AidesDeSaisie,
     isRecording: Boolean,
     elapsedMs: Long,
     amplitude: Int,
@@ -1910,7 +1928,7 @@ private fun ComposingRow(
         // the user can attach a file before recording, or after dropping the recording, but not
         // mid-recording (a file pick would steal focus from the in-flight gesture).
         if (!isRecording) {
-            IconButton(onClick = onAttachClick) {
+            IconButton(onClick = onAttachClick, enabled = !aides.fige) {
                 Icon(
                     Icons.Outlined.AttachFile,
                     contentDescription = stringResource(R.string.action_attach),
@@ -1931,7 +1949,13 @@ private fun ComposingRow(
                         value = draft,
                         onValueChange = onDraftChanged,
                         modifier = Modifier.fillMaxWidth(),
+                        readOnly = aides.fige,
                         placeholder = { Text(stringResource(R.string.thread_compose_placeholder)) },
+                        trailingIcon = if (aides.reponses.isNotEmpty() && !aides.fige) {
+                            { BoutonReponsesRapides(aides.reponses, aides.onReponse) }
+                        } else {
+                            null
+                        },
                         maxLines = 5,
                         keyboardOptions = KeyboardOptions(
                             capitalization = KeyboardCapitalization.Sentences,

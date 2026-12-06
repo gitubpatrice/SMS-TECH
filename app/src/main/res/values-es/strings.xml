@@ -460,6 +460,8 @@
     <string name="settings_confirm_broadcast">Pedir confirmación antes de enviar</string>
     <string name="settings_confirm_send_title">¿Enviar este mensaje?</string>
     <string name="settings_delivery_reports">Informes de entrega</string>
+    <string name="settings_undo_send">Deshacer envío</string>
+    <string name="settings_undo_send_hint">Tras pulsar Enviar, un mensaje escrito en una conversación espera 5 segundos, con un botón para cancelarlo. Las alertas de emergencia y el Safety call nunca se retrasan.</string>
     <string name="settings_group_mms">MMS de grupo</string>
     <string name="settings_group_mms_hint">Un solo MMS para todos, y cada respuesta vuelve al grupo: todos los destinatarios ven los números de los demás y reciben sus respuestas. Los mensajes enviados desde un grupo salen entonces siempre como MMS, texto incluido. Desactivado: cada persona recibe un SMS aparte y solo le responde a usted. Configure «Mi número de teléfono» para que los mensajes de grupo recibidos puedan dejarle fuera de la lista de miembros.</string>
     <string name="settings_my_number">Mi número de teléfono</string>
@@ -963,6 +965,18 @@
     <!-- v1.14.8 ARCH-M2 — thread snackbars (i18n) — extracted from hardcoded VM strings. -->
     <string name="snack_thread_max_duration">Límite alcanzado: %1$d s</string>
     <string name="snack_thread_attach_sent">Archivo adjunto enviado</string>
+    <string name="thread_undo_send_countdown">Envío en %1$d s</string>
+    <string name="thread_undo_send_action">Deshacer</string>
+    <string name="thread_undo_send_cancelled">Mensaje no enviado</string>
+    <string name="settings_quick_replies">Respuestas rápidas</string>
+    <string name="settings_quick_replies_desc">Frases preparadas, ofrecidas al escribir y bajo «Responder» en las notificaciones.</string>
+    <string name="quick_replies_new_hint">Nueva frase</string>
+    <string name="quick_replies_reset">Restablecer las frases predeterminadas</string>
+    <string name="quick_replies_empty">Ninguna frase. Añada una abajo.</string>
+    <string name="quick_reply_default_1">OK</string>
+    <string name="quick_reply_default_2">Voy en camino</string>
+    <string name="quick_reply_default_3">Llamo en cuanto pueda</string>
+    <string name="quick_reply_default_4">¡Gracias!</string>
     <string name="snack_thread_attach_copy_failed">No se puede leer el archivo adjunto</string>
     <string name="snack_thread_attach_cap_reached">Límite del MMS alcanzado (280 KB). Quite un archivo adjunto o acorte el texto.</string>
     <string name="snack_thread_voice_sent">Mensaje de voz enviado</string>

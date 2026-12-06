@@ -58,6 +58,9 @@ internal fun threadViewModelDeTest(
     recusAilleurs: com.filestech.sms.domain.repository.MessagesRecusRepository = mockk {
         coEvery { recusAilleursDepuis(any(), any(), any()) } returns emptyList()
     },
+    /** 2026-12-06 — l'envoi d'un vocal et l'enregistreur, pour les tests du chemin vocal (relâchés sinon). */
+    sendVoiceMms: com.filestech.sms.domain.usecase.SendVoiceMmsUseCase = mockk(relaxed = true),
+    voiceRecorder: com.filestech.sms.data.voice.VoiceRecorder = mockk(relaxed = true),
     repo: ConversationRepository.() -> Unit = {},
 ): ThreadViewModel {
     val conversation = Conversation(
@@ -97,12 +100,12 @@ internal fun threadViewModelDeTest(
         savedStateHandle = etat,
         repo = depot,
         envoyer = envoyer,
-        sendVoiceMms = mockk(relaxed = true),
+        sendVoiceMms = sendVoiceMms,
         retrySend = mockk(relaxed = true),
         markRead = mockk(relaxed = true),
         segCounter = mockk(relaxed = true),
         exportPdf = mockk(relaxed = true),
-        voiceRecorder = mockk(relaxed = true),
+        voiceRecorder = voiceRecorder,
         playbackController = mockk(relaxed = true),
         settings = settings,
         blockNumber = mockk(relaxed = true),

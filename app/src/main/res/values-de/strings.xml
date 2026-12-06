@@ -454,6 +454,8 @@
     <string name="settings_confirm_broadcast">Vor dem Senden bestätigen</string>
     <string name="settings_confirm_send_title">Diese Nachricht senden?</string>
     <string name="settings_delivery_reports">Zustellberichte</string>
+    <string name="settings_undo_send">Senden rückgängig machen</string>
+    <string name="settings_undo_send_hint">Eine Nachricht aus einer Unterhaltung wartet nach „Senden“ 5 Sekunden, mit einer Schaltfläche zum Abbrechen. Notfallalarme und der Safety call werden nie verzögert.</string>
     <string name="settings_group_mms">Gruppen-MMS</string>
     <string name="settings_group_mms_hint">Eine MMS an alle, und jede Antwort kommt an die Gruppe zurück: Alle Empfänger sehen die Nummern der anderen und erhalten deren Antworten. Nachrichten aus einer Gruppe gehen dann immer als MMS, auch reiner Text. Ausgeschaltet: Jede Person erhält eine eigene SMS und antwortet nur Ihnen. Setzen Sie \"Meine Rufnummer\", damit empfangene Gruppennachrichten Sie aus der Mitgliederliste auslassen können.</string>
     <string name="settings_my_number">Meine Rufnummer</string>
@@ -946,6 +948,18 @@
     <!-- v1.14.8 ARCH-M2 — thread snackbars (i18n) — extracted from hardcoded VM strings. -->
     <string name="snack_thread_max_duration">Grenze erreicht: %1$d s</string>
     <string name="snack_thread_attach_sent">Anhang gesendet</string>
+    <string name="thread_undo_send_countdown">Senden in %1$d s</string>
+    <string name="thread_undo_send_action">Rückgängig</string>
+    <string name="thread_undo_send_cancelled">Nachricht nicht gesendet</string>
+    <string name="settings_quick_replies">Schnellantworten</string>
+    <string name="settings_quick_replies_desc">Fertige Sätze, angeboten im Eingabefeld und unter „Antworten“ in Benachrichtigungen.</string>
+    <string name="quick_replies_new_hint">Neuer Satz</string>
+    <string name="quick_replies_reset">Standardsätze wiederherstellen</string>
+    <string name="quick_replies_empty">Kein Satz. Fügen Sie unten einen hinzu.</string>
+    <string name="quick_reply_default_1">OK</string>
+    <string name="quick_reply_default_2">Bin unterwegs</string>
+    <string name="quick_reply_default_3">Ich rufe so bald wie möglich zurück</string>
+    <string name="quick_reply_default_4">Danke!</string>
     <string name="snack_thread_attach_copy_failed">Anhang kann nicht gelesen werden</string>
     <string name="snack_thread_attach_cap_reached">MMS-Grenze erreicht (280 KB). Entfernen Sie einen Anhang oder kürzen Sie den Text.</string>
     <string name="snack_thread_voice_sent">Sprachnachricht gesendet</string>

@@ -27,6 +27,7 @@ import com.filestech.sms.domain.settings.MmsImageQuality
 import com.filestech.sms.domain.settings.NotificationSettings
 import com.filestech.sms.domain.settings.NotificationStyle
 import com.filestech.sms.domain.settings.PreviewMode
+import com.filestech.sms.domain.settings.ReponsesRapides
 import com.filestech.sms.domain.settings.SecuritySettings
 import com.filestech.sms.domain.settings.SendingSettings
 import com.filestech.sms.domain.settings.SortMode
@@ -275,6 +276,8 @@ class SettingsRepository(
                 convertToMmsAfterSegments = p[K.convertMmsAfter] ?: 3,
                 mmsImageQuality = enumOr(p, K.mmsQuality, MmsImageQuality.BALANCED, MmsImageQuality::valueOf),
                 deliveryReports = p[K.deliveryReports] ?: false,
+                undoSend = p[K.undoSend] ?: false,
+                quickReplies = p[K.quickReplies]?.let(ReponsesRapides::decoder),
                 defaultSubId = p[K.defaultSubId],
                 userMsisdn = p[K.userMsisdn],
                 groupMms = p[K.groupMms] ?: false,
@@ -445,6 +448,8 @@ class SettingsRepository(
         this[K.convertMmsAfter] = s.sending.convertToMmsAfterSegments
         this[K.mmsQuality] = s.sending.mmsImageQuality.name
         this[K.deliveryReports] = s.sending.deliveryReports
+        this[K.undoSend] = s.sending.undoSend
+        s.sending.quickReplies?.let { this[K.quickReplies] = ReponsesRapides.encoder(it) } ?: remove(K.quickReplies)
         s.sending.defaultSubId?.let { this[K.defaultSubId] = it } ?: remove(K.defaultSubId)
         s.sending.userMsisdn?.takeIf { it.isNotBlank() }?.let { this[K.userMsisdn] = it } ?: remove(K.userMsisdn)
         this[K.groupMms] = s.sending.groupMms
@@ -590,6 +595,8 @@ class SettingsRepository(
         val convertMmsAfter = intPreferencesKey("send.convertMmsAfter")
         val mmsQuality = stringPreferencesKey("send.mmsQuality")
         val deliveryReports = booleanPreferencesKey("send.delivery")
+        val undoSend = booleanPreferencesKey("send.undo")
+        val quickReplies = stringPreferencesKey("send.quickReplies")
         val defaultSubId = intPreferencesKey("send.subId")
         val userMsisdn = stringPreferencesKey("send.userMsisdn")
         val groupMms = booleanPreferencesKey("send.groupMms")
