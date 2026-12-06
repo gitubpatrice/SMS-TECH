@@ -8,6 +8,7 @@ plugins {
 android {
     namespace = "com.filestech.sms.domain"
     compileSdk = 37
+    compileSdkMinor = 1
 
     defaultConfig {
         minSdk = 26
