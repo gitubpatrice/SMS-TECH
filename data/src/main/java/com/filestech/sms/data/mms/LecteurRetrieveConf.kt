@@ -78,7 +78,7 @@ object LecteurRetrieveConf {
                 .stripInvisibleChars(),
             date = if (conf.date > 0) conf.date * MS_PAR_SECONDE else maintenant,
             sujet = conf.subject?.string?.stripInvisibleChars()?.takeIf { it.isNotBlank() },
-            legende = corps?.let { premiereLegende(it) }?.stripInvisibleChars(),
+            legende = corps?.let { legende(it) }?.stripInvisibleChars(),
             parties = corps?.let { partiesMedia(it) }.orEmpty(),
             destinataires = adresses(conf.to),
             copies = adresses(conf.cc),
@@ -92,7 +92,7 @@ object LecteurRetrieveConf {
      * et le PDU — seule copie — était supprimé ensuite. Et `text/x-vcard` était écarté comme du texte,
      * alors que c'est une pièce jointe : un MMS ne portant qu'une carte de visite donnait une bulle vide.
      *
-     * Seuls `text/plain` (la légende, lue par [premiereLegende]) et `application/smil` (la mise en page)
+     * Seuls `text/plain` (la légende, lue par [legende]) et `application/smil` (la mise en page)
      * restent écartés. v1.28.9 — cette liste fait foi pour la complétude d'un message repris.
      */
     internal fun partiesMedia(body: PduBody): List<PartieMms> = parties(body).mapNotNull { partie ->
@@ -102,15 +102,22 @@ object LecteurRetrieveConf {
     }
 
     /**
-     * Le texte de la première partie `text/plain` non vide, s'il y en a une.
+     * Le texte de TOUTES les parties `text/plain` non vides, dans l'ordre du PDU, une par ligne ; `null` s'il n'y
+     * en a aucune.
+     *
+     * 2026-12-06 (courriel de Nicole, groupes avec des iPhone) — seule la PREMIÈRE partie était gardée. La
+     * réponse d'un iPhone à un message précis arrivait réduite à « Replied to a message: », sans la réponse
+     * elle-même, et le PDU, seule copie, est supprimé ensuite. Le jumeau de l'import
+     * (`TelephonyReader.readMmsParts`) joignait déjà toutes les parties de la même façon : même message, même
+     * texte, qu'il arrive en direct ou par l'import.
      *
      * Le jeu de caractères « quelconque » du WAP (MIBenum 0, rendu `*` par [CharacterSets]) n'est pas un
      * jeu Java valide : `charset("*")` lèverait et la légende disparaîtrait. Faute de jeu utilisable, on
      * lit en UTF-8, ce que produit tout téléphone Android récent.
      */
-    internal fun premiereLegende(body: PduBody): String? = parties(body)
+    internal fun legende(body: PduBody): String? = parties(body)
         .filter { decoderMime(it.contentType) == "text/plain" }
-        .firstNotNullOfOrNull { partie ->
+        .mapNotNull { partie ->
             val donnees = partie.data
             if (donnees == null || donnees.isEmpty()) {
                 null
@@ -121,6 +128,8 @@ object LecteurRetrieveConf {
                     ?.takeIf { it.isNotEmpty() }
             }
         }
+        .takeIf { it.isNotEmpty() }
+        ?.joinToString("\n")
 
     /**
      * Le type d'une partie, sans le NUL final des chaînes WAP (`"text/plain "` ≠ `"text/plain"`) ni
