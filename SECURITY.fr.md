@@ -89,6 +89,42 @@ v1.2.0 est livrée avec la classe BIOMETRIC_WEAK pour l'empreinte digitale **OU*
 
 ## Historique des audits
 
+### v1.34.0 — Les champs de secret passent au champ sécurisé de Compose, toujours masqués pour l'accessibilité
+
+**Ce qui change.** Compose 1.13 rend obsolète le champ de mot de passe qu'utilisait l'application
+(`PasswordVisualTransformation`). Les dix champs qui reçoivent un secret (écran de verrouillage ; code de
+l'application et code de panique, avec confirmation ; code du Coffre à la saisie, et code actuel, nouveau et
+confirmé lors d'un changement ; phrase de passe de sauvegarde et sa répétition ; phrase de passe de restauration)
+utilisent désormais son champ sécurisé (`OutlinedSecureTextField`), par un seul composant, `ChampSecret`. Laissé
+à ses réglages par défaut, le nouveau champ aurait affaibli quatre choses que l'ancien assurait. Chacune est
+rétablie explicitement.
+
+- **Services d'accessibilité.** Le champ sécurisé expose son texte en clair comme texte modifiable du nœud, et le
+  pont d'accessibilité d'Android le recopie dans `AccessibilityNodeInfo.text` et dans chaque événement
+  `TYPE_VIEW_TEXT_CHANGED`, ancien et nouveau texte compris. Tout service d'accessibilité activé par l'utilisateur
+  aurait lu chaque code et chaque phrase de passe au fil de la frappe ; l'ancien champ donnait des points.
+  `ChampSecret` remplace ce texte par un point par caractère. Vérifié sur le nœud qu'Android construit réellement :
+  `4821` tapé se lit `••••`. Quand l'utilisateur touche l'œil des fenêtres de sauvegarde, le texte s'affiche, et
+  les services d'accessibilité le reçoivent comme tout texte visible, comme avant.
+- **Le dernier caractère tapé.** Le mode de masquage par défaut montre chaque caractère 1,5 s quand le réglage
+  Android « Afficher les mots de passe » est activé, ce qu'il est par défaut. Les champs utilisent le mode masqué :
+  rien n'est jamais dessiné en clair.
+- **État sauvegardé.** `rememberTextFieldState()` mettrait le secret dans l'état sauvegardé de l'écran, qui sort du
+  processus de l'application pour que le système puisse restaurer l'écran. L'état reste en mémoire seulement
+  (`remember { TextFieldState() }`), comme celui des anciens champs.
+- **Historique d'annulation.** Le nouveau champ enregistre les modifications, y compris celles de l'application :
+  un secret effacé restait à une annulation près. Effacer un champ efface désormais aussi son historique.
+
+Copier et couper restent indisponibles, et les règles de saisie sont inchangées (12 caractères au plus sur l'écran
+de verrouillage et pour le code de l'application, chiffres seuls sur l'écran de verrouillage, 64 dans les fenêtres
+du Coffre).
+
+**Inchangé, limite connue.** Le champ crée toujours une `String` JVM par frappe, qui ne peut pas être effacée de la
+mémoire (acceptée en v1.13.0, audit NEW-2) ; l'ancien champ faisait de même.
+
+**Tests.** `ChampSecretTest` et `PinEntryDialogTest` (instrumentés, le second nouveau : la fenêtre n'avait aucun
+test). Chacune des quatre protections ci-dessus a été retirée à tour de rôle, et les tests qui la gardent ont échoué.
+
 ### v1.33.0 — Signaler un SMS d'arnaque au 33700 (France)
 
 **Ce qui change.** Le 33700 est le service des opérateurs mobiles français contre les SMS indésirables. Sur un SMS
