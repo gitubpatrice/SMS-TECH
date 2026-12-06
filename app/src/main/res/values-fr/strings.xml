@@ -920,6 +920,8 @@
     <string name="send_failure_notification_body_airplane">Votre message à %1$s n\'a pas pu être envoyé : le mode avion est activé. Désactivez-le, puis renvoyez le message.</string>
     <string name="send_failure_notification_body_mms">Votre MMS à %1$s n\'a pas pu être envoyé. Renvoyez-le depuis la conversation.</string>
     <string name="send_failure_notification_body_mms_airplane">Votre MMS à %1$s n\'a pas pu être envoyé : le mode avion est activé. Désactivez-le, puis renvoyez le MMS depuis la conversation.</string>
+    <string name="send_failure_notification_body_scheduled">Votre message programmé à %1$s n\'a pas pu être envoyé.</string>
+    <string name="send_failure_notification_body_unconfirmed">L\'envoi de votre message à %1$s n\'a pas pu être confirmé. Il est peut-être parti : vérifiez la conversation avant de le renvoyer.</string>
     <string name="send_failure_notification_unknown_recipient">un contact</string>
     <!-- v1.28.3 — la sauvegarde ne transporte aucune piece jointe ; on le dit au lieu de le taire. -->
     <string name="backup_restore_without_attachments">Dont %1$d sans leur pièce jointe, que les sauvegardes ne transportent pas.</string>

@@ -2,7 +2,9 @@ package com.filestech.sms.system.scheduler
 
 import com.filestech.sms.core.result.AppError
 import com.filestech.sms.core.result.Outcome
+import com.filestech.sms.core.result.runCatchingCancellable
 import com.filestech.sms.data.local.db.dao.ScheduledMessageDao
+import com.filestech.sms.data.local.db.entity.ScheduledMessageEntity
 import com.filestech.sms.data.local.db.mapper.toDomain
 import com.filestech.sms.domain.model.PhoneAddress
 import com.filestech.sms.domain.model.ScheduledState
@@ -28,6 +30,9 @@ class ScheduledSendAttempt @Inject constructor(
     // deja diverge deux fois de l'envoi immediat (piece jointe perdue en v1.26.0, reglage
     // « MMS de groupe » ignore en 1.28.3). Le routeur porte la regle, et la lit lui-meme.
     private val envoyer: EnvoyerMessageUseCase,
+    // 2026-12-06 (courriel de Nicole) — personne n'est devant l'écran quand un programmé part : ce qui n'est pas
+    // parti se dit, cf. [prevenir].
+    private val avis: AvisDEnvoiProgramme,
 ) {
 
     /**
@@ -79,7 +84,7 @@ class ScheduledSendAttempt @Inject constructor(
         now: Long = System.currentTimeMillis(),
     ): Verdict {
         val entity = dao.findById(id) ?: return Verdict.UNKNOWN_ID
-        if (entity.state != ScheduledState.PENDING) return verdictSurLigneDejaPrise(id, entity.state, now)
+        if (entity.state != ScheduledState.PENDING) return verdictSurLigneDejaPrise(entity, now)
         // v1.26.1 (audit H6) — revendication ATOMIQUE avant tout appel réseau.
         //
         // Le test d'état ci-dessus ne suffisait pas : il était évalué AVANT l'envoi, et l'état
@@ -134,6 +139,12 @@ class ScheduledSendAttempt @Inject constructor(
                     )
                 }
                 dao.setState(id, ScheduledState.SENT)
+                // 2026-12-06 — et désormais une NOTIFICATION, pour ceux que la pile a refusés : leur ligne en échec
+                // attendait qu'on ouvre la conversation. Les membres bloqués n'y sont pas : c'est la règle de
+                // l'utilisateur, le message est parti aux autres.
+                if (rapport.failed.isNotEmpty()) {
+                    prevenir(entity, rapport.failed.map { it.raw }, incertain = false)
+                }
                 Verdict.SENT
             }
             // v1.28.3 (F21, troisieme passage) — un BLOCAGE ne se retente pas.
@@ -144,12 +155,16 @@ class ScheduledSendAttempt @Inject constructor(
             // aucune des quatre tentatives suivantes ne pouvait aboutir. Le message final
             // annonçait en outre « echec apres plusieurs tentatives », qui designe une panne
             // reseau — la mauvaise cause, donc la mauvaise action.
+            // 2026-12-06 — un abandon se dit (cf. [prevenir]), qu'il vienne d'un blocage ou des tentatives épuisées :
+            // dans les deux cas, personne n'a rien reçu.
             is Outcome.Failure -> if (outcome.error is AppError.RecipientBlocked) {
                 Timber.i("ScheduledSendAttempt: envoi %d abandonne — destinataire(s) bloque(s)", id)
                 dao.setState(id, ScheduledState.FAILED)
+                prevenir(entity, recipients.map { it.raw }, incertain = false)
                 Verdict.GAVE_UP
             } else if (runAttemptCount + 1 >= MAX_ATTEMPTS) {
                 dao.setState(id, ScheduledState.FAILED)
+                prevenir(entity, recipients.map { it.raw }, incertain = false)
                 Verdict.GAVE_UP
             } else {
                 // v1.26.1 (audit H6) — la ligne est désormais en `SENDING` (revendiquée) : il
@@ -178,10 +193,22 @@ class ScheduledSendAttempt @Inject constructor(
      * mourir APRÈS que `SmsManager` a accepté le message, et un renvoi automatique rouvrirait le
      * double envoi que la revendication a fermé en v1.26.1.
      */
-    private suspend fun verdictSurLigneDejaPrise(id: Long, etat: ScheduledState, now: Long): Verdict {
-        if (etat != ScheduledState.SENDING) return Verdict.ALREADY_SETTLED
-        val conclue = dao.markInterruptedIfStale(id, cutoff = now - SEND_LEASE_MS) == 1
-        return if (conclue) Verdict.INTERRUPTED else Verdict.IN_FLIGHT
+    private suspend fun verdictSurLigneDejaPrise(entity: ScheduledMessageEntity, now: Long): Verdict {
+        if (entity.state != ScheduledState.SENDING) return Verdict.ALREADY_SETTLED
+        val conclue = dao.markInterruptedIfStale(entity.id, cutoff = now - SEND_LEASE_MS) == 1
+        if (!conclue) return Verdict.IN_FLIGHT
+        // 2026-12-06 — une issue inconnue se dit aussi, en le disant inconnue : le message est peut-être parti.
+        prevenir(entity, PhoneAddress.list(entity.addressesCsv).map { it.raw }, incertain = true)
+        return Verdict.INTERRUPTED
+    }
+
+    /**
+     * 2026-12-06 (courriel de Nicole) — prévient que [entity] n'a pas atteint [destinataires]. Après l'écriture de
+     * l'état, jamais avant : une notification impossible (permission refusée, canal coupé) ne change pas le verdict.
+     */
+    private suspend fun prevenir(entity: ScheduledMessageEntity, destinataires: List<String>, incertain: Boolean) {
+        runCatchingCancellable { avis.nonEnvoye(entity.id, destinataires, entity.conversationId, incertain) }
+            .onFailure { Timber.w(it, "ScheduledSendAttempt: avis de non-envoi %d non pose", entity.id) }
     }
 
     companion object {

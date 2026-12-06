@@ -941,6 +941,8 @@
     <string name="send_failure_notification_body_airplane">Não foi possível enviar sua mensagem para %1$s: o modo avião está ativado. Desative-o e envie a mensagem novamente.</string>
     <string name="send_failure_notification_body_mms">Não foi possível enviar seu MMS para %1$s. Envie-o de novo pela conversa.</string>
     <string name="send_failure_notification_body_mms_airplane">Não foi possível enviar seu MMS para %1$s: o modo avião está ativado. Desative-o e envie o MMS de novo pela conversa.</string>
+    <string name="send_failure_notification_body_scheduled">Não foi possível enviar sua mensagem agendada para %1$s.</string>
+    <string name="send_failure_notification_body_unconfirmed">Não foi possível confirmar o envio da sua mensagem para %1$s. Talvez ela já tenha sido enviada: confira a conversa antes de enviá-la de novo.</string>
     <string name="send_failure_notification_unknown_recipient">um contato</string>
     <!-- v1.28.3 — la sauvegarde ne transporte aucune piece jointe ; on le dit au lieu de le taire. -->
     <string name="backup_restore_without_attachments">Destas, %1$d sem o anexo, que os backups não transportam.</string>

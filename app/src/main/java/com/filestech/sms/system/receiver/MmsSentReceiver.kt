@@ -116,7 +116,10 @@ class MmsSentReceiver : BroadcastReceiver() {
             return
         }
 
-        mirrorLazy.get().updateOutgoingStatus(localId, MessageStatus.SENT)
+        // 2026-12-06 — un accusé qui prend remplace un échec supposé (chien de garde) : sa notification part avec.
+        if (mirrorLazy.get().updateOutgoingStatus(localId, MessageStatus.SENT)) {
+            echecNotifierLazy.get().retirer(localId)
+        }
         if (mmsSystemId <= 0L) return
 
         runCatching { systemWriteback.markSent(mmsSystemId) }

@@ -33,7 +33,29 @@ class ScheduledSendAttemptTest {
      * qui est fait de sa reponse.
      */
     private val envoyer = mockk<EnvoyerMessageUseCase>()
-    private val attempt = ScheduledSendAttempt(dao, envoyer)
+
+    /** 2026-12-06 (courriel de Nicole) — les avis de non-envoi posés, dans l'ordre. */
+    private class Avis : AvisDEnvoiProgramme {
+        data class Pose(
+            val id: Long,
+            val destinataires: List<String>,
+            val conversationId: Long?,
+            val incertain: Boolean,
+        )
+
+        val poses = mutableListOf<Pose>()
+        override suspend fun nonEnvoye(
+            programmeId: Long,
+            destinataires: List<String>,
+            conversationId: Long?,
+            incertain: Boolean,
+        ) {
+            poses += Pose(programmeId, destinataires, conversationId, incertain)
+        }
+    }
+
+    private val avis = Avis()
+    private val attempt = ScheduledSendAttempt(dao, envoyer, avis)
 
     private fun entity(
         state: ScheduledState = ScheduledState.PENDING,
@@ -326,6 +348,103 @@ class ScheduledSendAttemptTest {
         coVerify(exactly = 1) {
             envoyer.invoke(match { it.size == 2 }, "Bonjour", emptyList(), 3, null)
         }
+    }
+
+    // ------------------------------------------------------------------------------------------
+    // 2026-12-06 (courriel de Nicole) — ce qui n'est pas parti SE DIT.
+    //
+    // Un échec synchrone n'est pas notifié, parce que l'utilisateur est devant l'écran qui envoie. Pour un
+    // programmé, personne n'est là : l'abandon, l'envoi partiel et l'interruption restaient muets jusqu'à ce qu'on
+    // rouvre la conversation ou la liste des programmés.
+    // ------------------------------------------------------------------------------------------
+
+    @Test
+    fun `l'abandon apres la derniere tentative est notifie, une fois, et pas les tentatives d'avant`() = runTest {
+        stubSend(failure())
+        coEvery { dao.findById(ID) } returns entity().copy(conversationId = 12L)
+
+        (0 until ScheduledSendAttempt.MAX_ATTEMPTS).forEach { attempt(ID, it) }
+
+        assertThat(avis.poses).containsExactly(Avis.Pose(ID, listOf("+33600000000"), 12L, incertain = false))
+    }
+
+    @Test
+    fun `un abandon pour blocage est notifie aussi - personne n'a rien recu`() = runTest {
+        coEvery { envoyer.invoke(any(), any(), any(), any(), any()) } returns
+            Outcome.Failure(AppError.RecipientBlocked)
+        coEvery { dao.findById(ID) } returns entity()
+
+        attempt(ID, runAttemptCount = 0)
+
+        assertThat(avis.poses).containsExactly(Avis.Pose(ID, listOf("+33600000000"), null, incertain = false))
+    }
+
+    @Test
+    fun `un envoi partiel nomme ceux que la pile a refuses, pas les bloques`() = runTest {
+        stubSend(
+            Outcome.Success(
+                com.filestech.sms.domain.model.SendReport(
+                    dispatched = listOf(42L),
+                    failed = listOf(com.filestech.sms.domain.model.PhoneAddress.of("+33622222222")),
+                    blocked = listOf(com.filestech.sms.domain.model.PhoneAddress.of("+33611111111")),
+                ),
+            ),
+        )
+        coEvery { dao.findById(ID) } returns entity()
+
+        assertThat(attempt(ID, runAttemptCount = 0)).isEqualTo(ScheduledSendAttempt.Verdict.SENT)
+        assertThat(avis.poses).containsExactly(Avis.Pose(ID, listOf("+33622222222"), null, incertain = false))
+    }
+
+    @Test
+    fun `un envoi complet, ou partiel par blocage seulement, ne notifie rien`() = runTest {
+        coEvery { dao.findById(ID) } returns entity()
+        stubSend(Outcome.Success(rapportComplet()))
+        attempt(ID, runAttemptCount = 0)
+        stubSend(
+            Outcome.Success(
+                com.filestech.sms.domain.model.SendReport(
+                    dispatched = listOf(42L),
+                    failed = emptyList(),
+                    blocked = listOf(com.filestech.sms.domain.model.PhoneAddress.of("+33611111111")),
+                ),
+            ),
+        )
+        attempt(ID, runAttemptCount = 0)
+
+        assertThat(avis.poses).isEmpty()
+    }
+
+    @Test
+    fun `un envoi interrompu est notifie comme incertain, un envoi en cours ne l'est pas`() = runTest {
+        coEvery { dao.findById(ID) } returns entity(ScheduledState.SENDING, claimedAt = 1L)
+        coEvery { dao.markInterruptedIfStale(ID, any()) } returns 0
+        attempt(ID, runAttemptCount = 0, now = 1_000_000_000L)
+        assertThat(avis.poses).isEmpty()
+
+        coEvery { dao.markInterruptedIfStale(ID, any()) } returns 1
+        attempt(ID, runAttemptCount = 0, now = 1_000_000_000L)
+
+        assertThat(avis.poses).containsExactly(Avis.Pose(ID, listOf("+33600000000"), null, incertain = true))
+    }
+
+    @Test
+    fun `un avis impossible ne change pas le verdict`() = runTest {
+        val enPanne = object : AvisDEnvoiProgramme {
+            override suspend fun nonEnvoye(
+                programmeId: Long,
+                destinataires: List<String>,
+                conversationId: Long?,
+                incertain: Boolean,
+            ): Unit = throw SecurityException("POST_NOTIFICATIONS")
+        }
+        stubSend(failure())
+        coEvery { dao.findById(ID) } returns entity()
+
+        val verdict = ScheduledSendAttempt(dao, envoyer, enPanne)(ID, ScheduledSendAttempt.MAX_ATTEMPTS - 1)
+
+        assertThat(verdict).isEqualTo(ScheduledSendAttempt.Verdict.GAVE_UP)
+        coVerify(exactly = 1) { dao.setState(ID, ScheduledState.FAILED) }
     }
 
     private companion object {

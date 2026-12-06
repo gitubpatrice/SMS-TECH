@@ -932,6 +932,8 @@
     <string name="send_failure_notification_body_airplane">Il suo messaggio a %1$s non ha potuto essere inviato: la modalità aereo è attiva. La disattivi, poi invii di nuovo il messaggio.</string>
     <string name="send_failure_notification_body_mms">Il suo MMS a %1$s non ha potuto essere inviato. Lo invii di nuovo dalla conversazione.</string>
     <string name="send_failure_notification_body_mms_airplane">Il suo MMS a %1$s non ha potuto essere inviato: la modalità aereo è attiva. La disattivi, poi invii di nuovo l\'MMS dalla conversazione.</string>
+    <string name="send_failure_notification_body_scheduled">Il suo messaggio programmato a %1$s non ha potuto essere inviato.</string>
+    <string name="send_failure_notification_body_unconfirmed">Non è stato possibile confermare l\'invio del suo messaggio a %1$s. Potrebbe essere già partito: controlli la conversazione prima di inviarlo di nuovo.</string>
     <string name="send_failure_notification_unknown_recipient">un contatto</string>
     <!-- v1.28.3 — la sauvegarde ne transporte aucune piece jointe ; on le dit au lieu de le taire. -->
     <string name="backup_restore_without_attachments">%1$d di questi sono tornati senza il loro allegato, che i backup non trasportano.</string>
