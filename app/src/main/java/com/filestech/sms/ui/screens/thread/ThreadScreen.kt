@@ -120,8 +120,10 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.withResumed
 import com.filestech.sms.R
+import com.filestech.sms.core.ext.blockKey
 import com.filestech.sms.core.ext.splitGraphemeClusters
 import com.filestech.sms.core.ext.stripInvisibleChars
+import com.filestech.sms.core.ext.stripMmsAddressSuffix
 import com.filestech.sms.core.result.AppError
 import com.filestech.sms.data.voice.VoicePlaybackController
 import com.filestech.sms.domain.model.Message
@@ -2287,20 +2289,19 @@ private const val BURST_GAP_MS: Long = 60_000L
  *
  * The bubble shape function in [MessageBubble] keys off this so a series of bubbles flattens
  * into a single stack visually.
+ *
+ * 2026-12-06 (courriel de Nicole, groupes avec des iPhone) — **« same sender » is now checked.** Only the
+ * direction was compared: in a group, two members writing within a minute of each other formed one burst,
+ * and the second one's bubble lost its name (the label is drawn on Solo/First only) and stuck to the first.
+ * Her screenshots: Tina's "Laughed at…" under Twit's message, nameless, while the notification named Tina.
  */
-private fun computeBurstPosition(
+internal fun computeBurstPosition(
     prev: com.filestech.sms.domain.model.Message?,
     current: com.filestech.sms.domain.model.Message,
     next: com.filestech.sms.domain.model.Message?,
 ): BurstPosition {
-    val joinsBefore = prev != null &&
-        prev.isOutgoing == current.isOutgoing &&
-        sameDay(prev.date, current.date) &&
-        current.date - prev.date <= BURST_GAP_MS
-    val joinsAfter = next != null &&
-        next.isOutgoing == current.isOutgoing &&
-        sameDay(current.date, next.date) &&
-        next.date - current.date <= BURST_GAP_MS
+    val joinsBefore = prev != null && memeRafale(prev, current)
+    val joinsAfter = next != null && memeRafale(current, next)
     return when {
         !joinsBefore && !joinsAfter -> BurstPosition.Solo
         !joinsBefore && joinsAfter -> BurstPosition.First
@@ -2308,6 +2309,23 @@ private fun computeBurstPosition(
         else -> BurstPosition.Last
     }
 }
+
+/**
+ * 2026-12-06 — [earlier] and [later] (consecutive in the thread) belong to one burst: same direction, same calendar
+ * day, at most [BURST_GAP_MS] apart, and — for received messages — the same sender. Senders are compared like the
+ * block list compares them ([blockKey], after the MMS gateway suffix): `+15551234567` and `5551234567/TYPE=PLMN`
+ * are one person, so a run from one member is not split by the way the network wrote the number.
+ */
+private fun memeRafale(
+    earlier: com.filestech.sms.domain.model.Message,
+    later: com.filestech.sms.domain.model.Message,
+): Boolean = earlier.isOutgoing == later.isOutgoing &&
+    (earlier.isOutgoing || memeExpediteur(earlier.address, later.address)) &&
+    sameDay(earlier.date, later.date) &&
+    later.date - earlier.date <= BURST_GAP_MS
+
+private fun memeExpediteur(a: String, b: String): Boolean =
+    a.stripMmsAddressSuffix().blockKey() == b.stripMmsAddressSuffix().blockKey()
 
 /**
  * Centered day pill rendered between bursts on the very first message and on every day boundary.

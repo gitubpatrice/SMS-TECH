@@ -158,6 +158,12 @@ abstract class RepositoryModule {
         impl: com.filestech.sms.system.notifications.OutgoingFailureNotifier,
     ): com.filestech.sms.domain.notification.NotificationDEchecDEnvoi
 
+    // 2026-12-06 (courriel de Nicole) — un envoi programmé qui n'est pas parti se dit, cf. `ScheduledSendAttempt`.
+    @Binds @Singleton
+    abstract fun bindAvisDEnvoiProgramme(
+        impl: com.filestech.sms.system.notifications.OutgoingFailureNotifier,
+    ): com.filestech.sms.system.scheduler.AvisDEnvoiProgramme
+
     @Binds @Singleton
     abstract fun bindAllNotificationsCanceller(
         impl: AllNotificationsCancellerImpl,

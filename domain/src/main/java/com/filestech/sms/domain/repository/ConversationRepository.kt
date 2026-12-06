@@ -206,4 +206,15 @@ interface ConversationRepository {
      * voir `ConversationEraser.purgeHistory` pour la regle qui separe ce cas de celui du coffre.
      */
     suspend fun purgeHistoryNow(olderThanDays: Int): Int
+
+    /**
+     * 2026-12-06 (courriel de Nicole) — recalcule le titre AUTOMATIQUE des groupes, la liste des noms de leurs
+     * membres, d'après les contacts d'aujourd'hui : celui de [conversationId], ou celui de tous les groupes.
+     *
+     * Il était calculé une fois, à la création, et seulement complété ensuite s'il était vide : un groupe créé avec
+     * un contact et deux inconnus gardait « Julie, 1925…, 1540… » après l'enregistrement des deux autres, alors que
+     * ses bulles les nommaient déjà. Le nom choisi par l'utilisateur (`customName`) n'est pas touché ; un titre
+     * qu'aucun contact ne nomme plus (contacts illisibles) reste tel quel.
+     */
+    suspend fun rafraichirTitresDeGroupe(conversationId: Long? = null)
 }

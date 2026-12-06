@@ -7,6 +7,7 @@ import com.filestech.sms.core.ext.stripInvisibleChars
 import com.filestech.sms.core.ext.stripMmsAddressSuffix
 import com.filestech.sms.core.result.AppError
 import com.filestech.sms.core.result.Outcome
+import com.filestech.sms.core.result.runCatchingCancellable
 import com.filestech.sms.data.local.db.AppDatabase
 import com.filestech.sms.data.local.db.dao.AttachmentDao
 import com.filestech.sms.data.local.db.dao.ConversationDao
@@ -24,6 +25,7 @@ import com.filestech.sms.domain.model.PhoneAddress.Companion.toCsv
 import com.filestech.sms.domain.notification.ConversationNotificationCanceller
 import com.filestech.sms.domain.purge.purgeCutoffMs
 import com.filestech.sms.domain.repository.BlockedNumberRepository
+import com.filestech.sms.domain.repository.ContactRepository
 import com.filestech.sms.domain.repository.ConversationRepository
 import com.filestech.sms.domain.repository.SetReactionResult
 import com.filestech.sms.domain.repository.VaultPurgeResult
@@ -354,22 +356,6 @@ class ConversationRepositoryImpl @Inject constructor(
     override fun observeUnreadConversationCount(): Flow<Int> =
         conversationDao.observeUnreadConversationCount().flowOn(io)
 
-    /** Nom de contact d'une adresse, assaini (Bidi/invisibles) ; `null` si inconnu ou illisible. */
-    private suspend fun nomDuContact(adresse: PhoneAddress): String? =
-        runCatching { contactRepo.lookupByPhone(adresse.raw)?.displayName }
-            .getOrNull()
-            ?.stripInvisibleChars()
-            ?.trim()
-            ?.takeIf { it.isNotBlank() }
-
-    /**
-     * v1.28.3 (audit global, X-08) — titre d'un groupe : les noms de ses membres, un numéro brut
-     * pour chaque inconnu ; `null` si aucun n'est un contact, l'écran retombe alors sur les numéros.
-     * Même règle que `ConversationMirror.nomDeGroupe`, pour les groupes créés à la réception.
-     */
-    private suspend fun nomDeGroupe(addresses: List<PhoneAddress>): String? =
-        com.filestech.sms.domain.model.GroupTitle.of(addresses.map { a -> a.raw to nomDuContact(a) })
-
     /**
      * Audit A10: wraps the read-modify-write in a single Room transaction so two concurrent
      * `findOrCreate` calls for the same canonical CSV cannot create two separate rows.
@@ -399,9 +385,9 @@ class ConversationRepositoryImpl @Inject constructor(
         // nom de contact vCard importé. Sans ça, un nom avec U+202E pourrait
         // inverser le rendu du TopAppBar ThreadScreen.
         val resolvedDisplayName: String? = if (addresses.size == 1) {
-            nomDuContact(addresses[0])
+            contactRepo.nomDuContact(addresses[0])
         } else {
-            nomDeGroupe(addresses)
+            contactRepo.nomDeGroupe(addresses)
         }
 
         val id = database.withTransaction {
@@ -718,6 +704,43 @@ class ConversationRepositoryImpl @Inject constructor(
         eraser.purgeHistory(purgeCutoffMs(olderThanDays))
     }
 
+    /**
+     * Les recherches de contacts se font HORS de la transaction (leçon de l'issue #90, cf.
+     * `ConversationMirror.refreshContactNames`) ; chaque écriture relit d'abord la ligne et n'écrit que si ses membres
+     * et son titre sont ceux de la recherche.
+     *
+     * Pour UN groupe (ouverture du fil, retour au premier plan), le cache des contacts est d'abord oublié pour chacun
+     * de ses membres : sans cela, un numéro enregistré pendant la vie du processus restait « sans contact »
+     * (`ContactsReader`, cache négatif, qu'aucun observateur ne vide), et un contact renommé garderait son ancien nom.
+     *
+     * Pour TOUS les groupes (la liste, à son ouverture et au retour au premier plan), seuls les numéros introuvables
+     * sont oubliés (`oublierLesInconnus`) : un membre enregistré entre-temps entre dans le titre, sans relire à chaque
+     * retour tous les contacts déjà connus de chaque groupe.
+     */
+    override suspend fun rafraichirTitresDeGroupe(conversationId: Long?) = withContext(io) {
+        val groupes = if (conversationId == null) {
+            runCatchingCancellable { contactRepo.oublierLesInconnus() }
+            conversationDao.snapshotGroupConversations()
+        } else {
+            listOfNotNull(conversationDao.findById(conversationId))
+        }
+        val nouveaux = groupes.mapNotNull { conv ->
+            val membres = PhoneAddress.list(conv.addressesCsv)
+            if (membres.size < 2) return@mapNotNull null
+            if (conversationId != null) membres.forEach { m -> runCatchingCancellable { contactRepo.oublier(m.raw) } }
+            contactRepo.nomDeGroupe(membres)?.takeIf { it != conv.displayName }?.let { titre -> conv to titre }
+        }
+        if (nouveaux.isEmpty()) return@withContext
+        database.withTransaction {
+            for ((lu, titre) in nouveaux) {
+                val actuel = conversationDao.findById(lu.id) ?: continue
+                if (actuel.addressesCsv == lu.addressesCsv && actuel.displayName == lu.displayName) {
+                    conversationDao.setDisplayName(lu.id, titre)
+                }
+            }
+        }
+    }
+
     // v1.6.1 (audit QUAL-01) — `purgeCutoffMs` et `SAFETY_NET_DAYS` centralisés dans
     // [com.filestech.sms.domain.purge.PurgePolicy]. Tous les call sites passent par là.
 
@@ -794,3 +817,25 @@ class ConversationRepositoryImpl @Inject constructor(
  */
 private fun canonicalCsv(addresses: List<PhoneAddress>): String =
     addresses.sortedBy { it.normalized }.toCsv()
+
+/**
+ * Nom de contact d'une adresse, assaini (Bidi/invisibles) ; `null` si inconnu ou illisible.
+ *
+ * 2026-12-06 — une annulation n'est plus prise pour « pas de contact » : `rafraichirTitresDeGroupe` aurait pu écrire un
+ * titre fait de numéros pour un groupe dont l'écran venait de se fermer. Sortie de la classe avec [nomDeGroupe], comme
+ * [canonicalCsv] et pour la même raison (plafond de fonctions de detekt) : elles n'en utilisent que le dépôt de contacts.
+ */
+private suspend fun ContactRepository.nomDuContact(adresse: PhoneAddress): String? =
+    runCatchingCancellable { lookupByPhone(adresse.raw)?.displayName }
+        .getOrNull()
+        ?.stripInvisibleChars()
+        ?.trim()
+        ?.takeIf { it.isNotBlank() }
+
+/**
+ * v1.28.3 (audit global, X-08) — titre d'un groupe : les noms de ses membres, un numéro brut
+ * pour chaque inconnu ; `null` si aucun n'est un contact, l'écran retombe alors sur les numéros.
+ * Même règle que `ConversationMirror.nomDeGroupe`, pour les groupes créés à la réception.
+ */
+private suspend fun ContactRepository.nomDeGroupe(addresses: List<PhoneAddress>): String? =
+    com.filestech.sms.domain.model.GroupTitle.of(addresses.map { a -> a.raw to nomDuContact(a) })

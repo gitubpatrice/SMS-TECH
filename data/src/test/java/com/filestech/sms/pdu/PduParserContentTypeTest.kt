@@ -67,7 +67,7 @@ class PduParserContentTypeTest {
     fun `une legende declaree ISO-8859-1 se lit en ISO-8859-1`() {
         val corps = corps(texte(byteArrayOf(0x81.toByte(), 0x84.toByte()), "Café".toByteArray(Charsets.ISO_8859_1)))
 
-        assertThat(LecteurRetrieveConf.premiereLegende(corps)).isEqualTo("Café")
+        assertThat(LecteurRetrieveConf.legende(corps)).isEqualTo("Café")
     }
 
     @Test
@@ -77,7 +77,7 @@ class PduParserContentTypeTest {
         )
 
         assertThat(corps.getPart(0).charset).isEqualTo(CharacterSets.UTF_16)
-        assertThat(LecteurRetrieveConf.premiereLegende(corps)).isEqualTo("Café")
+        assertThat(LecteurRetrieveConf.legende(corps)).isEqualTo("Café")
     }
 
     @Test
@@ -94,9 +94,9 @@ class PduParserContentTypeTest {
         val inconnu = texte(nomInconnu, "Café".toByteArray())
 
         assertThat(corps(quelconque).getPart(0).charset).isEqualTo(CharacterSets.ANY_CHARSET)
-        assertThat(LecteurRetrieveConf.premiereLegende(corps(quelconque))).isEqualTo("Café")
+        assertThat(LecteurRetrieveConf.legende(corps(quelconque))).isEqualTo("Café")
         assertThat(corps(inconnu).getPart(0).charset).isEqualTo(CharacterSets.ANY_CHARSET)
-        assertThat(LecteurRetrieveConf.premiereLegende(corps(inconnu))).isEqualTo("Café")
+        assertThat(LecteurRetrieveConf.legende(corps(inconnu))).isEqualTo("Café")
     }
 
     @Test
@@ -116,7 +116,7 @@ class PduParserContentTypeTest {
         val corps = corps(texte(parametres, "Café".toByteArray(Charsets.ISO_8859_1)))
 
         assertThat(corps.getPart(0).charset).isEqualTo(CharacterSets.ISO_8859_1)
-        assertThat(LecteurRetrieveConf.premiereLegende(corps)).isEqualTo("Café")
+        assertThat(LecteurRetrieveConf.legende(corps)).isEqualTo("Café")
     }
 
     @Test
@@ -141,7 +141,7 @@ class PduParserContentTypeTest {
         val corps = corps(texte(byteArrayOf(0x81.toByte()), "Café".toByteArray()))
 
         assertThat(corps.getPart(0).charset).isEqualTo(CharacterSets.ANY_CHARSET)
-        assertThat(LecteurRetrieveConf.premiereLegende(corps)).isEqualTo("Café")
+        assertThat(LecteurRetrieveConf.legende(corps)).isEqualTo("Café")
     }
 
     @Test
@@ -149,7 +149,7 @@ class PduParserContentTypeTest {
         val corps = corps(texte(byteArrayOf(0x81.toByte(), 0x83.toByte()), "Café".toByteArray()))
 
         assertThat(corps.getPart(0).charset).isEqualTo(CharacterSets.US_ASCII)
-        assertThat(LecteurRetrieveConf.premiereLegende(corps)).isEqualTo("Café")
+        assertThat(LecteurRetrieveConf.legende(corps)).isEqualTo("Café")
     }
 
     @Test
@@ -161,5 +161,32 @@ class PduParserContentTypeTest {
 
         assertThat(corps.getPart(0).charset).isEqualTo(CharacterSets.UTF_8)
         assertThat(corps.getPart(1).charset).isEqualTo(CharacterSets.ANY_CHARSET)
+    }
+
+    /**
+     * 2026-12-06 (courriel de Nicole) — la réponse d'un iPhone à un message précis : seule la première partie
+     * texte était gardée, et il ne restait que « Replied to a message: ».
+     */
+    @Test
+    fun `toutes les parties texte sont gardees, dans l'ordre, une par ligne`() {
+        val utf8 = byteArrayOf(0x81.toByte(), 0xEA.toByte())
+        val corps = corps(
+            texte(utf8, "Replied to a message:".toByteArray()),
+            partie(byteArrayOf(0x9E.toByte()), byteArrayOf(1, 2, 3)),
+            texte(utf8, "  ".toByteArray()),
+            texte(utf8, "Congrats! 🎉\n".toByteArray()),
+        )
+
+        assertThat(LecteurRetrieveConf.legende(corps)).isEqualTo("Replied to a message:\nCongrats! 🎉")
+    }
+
+    @Test
+    fun `sans partie texte non vide il n'y a pas de legende`() {
+        val corps = corps(
+            texte(byteArrayOf(0x81.toByte(), 0xEA.toByte()), " ".toByteArray()),
+            partie(byteArrayOf(0x9E.toByte()), byteArrayOf(1, 2, 3)),
+        )
+
+        assertThat(LecteurRetrieveConf.legende(corps)).isNull()
     }
 }

@@ -162,6 +162,8 @@ fun ConversationsScreen(
         val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
             if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
                 viewModel.refreshDefaultStatus()
+                // 2026-12-06 — un membre de groupe enregistré entre-temps dans les contacts entre dans le titre.
+                viewModel.relireLesTitres()
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)

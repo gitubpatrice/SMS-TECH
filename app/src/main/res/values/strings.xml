@@ -922,6 +922,8 @@
     <string name="send_failure_notification_body_airplane">Your message to %1$s could not be sent: airplane mode is on. Turn it off, then send the message again.</string>
     <string name="send_failure_notification_body_mms">Your MMS to %1$s could not be sent. Send it again from the conversation.</string>
     <string name="send_failure_notification_body_mms_airplane">Your MMS to %1$s could not be sent: airplane mode is on. Turn it off, then send the MMS again from the conversation.</string>
+    <string name="send_failure_notification_body_scheduled">Your scheduled message to %1$s could not be sent.</string>
+    <string name="send_failure_notification_body_unconfirmed">Sending your message to %1$s could not be confirmed. It may have been sent: check the conversation before sending it again.</string>
     <string name="send_failure_notification_unknown_recipient">a contact</string>
     <!-- v1.28.3 — la sauvegarde ne transporte aucune piece jointe ; on le dit au lieu de le taire. -->
     <string name="backup_restore_without_attachments">%1$d of them came back without their attachment, which backups do not carry.</string>

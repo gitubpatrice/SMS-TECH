@@ -803,6 +803,18 @@ class ThreadViewModel @Inject constructor(
     fun relireContact() {
         if (contactLu) relecturesDuContact.update { it + 1 }
         relireNoms()
+        rafraichirTitre()
+    }
+
+    /**
+     * 2026-12-06 (courriel de Nicole) — le titre d'un groupe (les noms de ses membres) suit les contacts enregistrés
+     * depuis sa création : à l'ouverture, et au retour au premier plan, comme les noms des bulles ([relireNoms]).
+     * Avant, les bulles nommaient les membres ajoutés aux contacts et le titre gardait leurs numéros.
+     */
+    private fun rafraichirTitre() {
+        viewModelScope.launch {
+            com.filestech.sms.core.result.runCatchingCancellable { repo.rafraichirTitresDeGroupe(conversationId) }
+        }
     }
 
     private val relecturesDuContact = MutableStateFlow(0)
@@ -811,6 +823,7 @@ class ThreadViewModel @Inject constructor(
     private var contactLu = false
 
     init {
+        rafraichirTitre()
         // v1.12.0 — propage `isPanicDecoy` dans le state pour gater
         // l'overflow item "Déplacer vers le coffre" côté UI.
         viewModelScope.launch {
