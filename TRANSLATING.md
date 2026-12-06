@@ -20,7 +20,7 @@ beyond editing an XML file.
 | `app/src/debug/res/values-<lang>/strings.xml` | debug-build app name only (see below) |
 | `fastlane/metadata/android/<locale>/` | the F-Droid / store listing |
 
-There are **939 keys**: 905 `<string>` and 34 `<plurals>`. No string is marked
+There are **953 keys**: 919 `<string>` and 34 `<plurals>`. No string is marked
 `translatable="false"`, and the app has no hardcoded text — everything you see on screen, **and
 every SMS it sends**, comes from these files.
 
@@ -65,7 +65,7 @@ shown 17, not 110. Adding a language must not add a country.)*
 
 ## Rules that are not style preferences
 
-**Format placeholders — 111 strings and plurals carry them.** `%1$s`, `%2$d` and friends must all survive,
+**Format placeholders — 123 strings and plurals carry them.** `%1$s`, `%2$d` and friends must all survive,
 with their numbers intact. You may **reorder** them to fit your grammar — that is what the `1$`
 and `2$` are for — but dropping one, or inventing one, **crashes the app at runtime**. It is not
 a cosmetic defect.
@@ -198,5 +198,5 @@ pushing:
 
 ## Thank you
 
-Translating 933 strings is real work, and it is the difference between an app someone can use and
+Translating 953 strings is real work, and it is the difference between an app someone can use and
 one they close. It is appreciated.
