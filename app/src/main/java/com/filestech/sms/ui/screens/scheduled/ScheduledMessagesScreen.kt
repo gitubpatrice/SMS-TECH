@@ -367,7 +367,7 @@ private fun ScheduledRow(
         df.format(Date(message.scheduledAt))
     }
     ListItem(
-        headlineContent = { Text(message.body, maxLines = 2) },
+        content = { Text(message.body, maxLines = 2) },
         supportingContent = {
             Column {
                 Text(

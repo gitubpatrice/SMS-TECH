@@ -7,7 +7,6 @@ import android.content.Intent
 import android.database.Cursor
 import android.net.Uri
 import android.os.ParcelFileDescriptor
-import android.webkit.MimeTypeMap
 import androidx.activity.ComponentActivity
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.filestech.sms.domain.model.Attachment
@@ -48,10 +47,8 @@ class SortieDesPiecesJointesTest {
             lancerEnregistrement = { piece, nom -> enregistrements += piece to nom },
             signalerFichierAbsent = { absents++ },
         )
-        shadowOf(MimeTypeMap.getSingleton()).apply {
-            addExtensionMimeTypeMapping("amr", "audio/amr")
-            addExtensionMimeTypeMapping("jpg", "image/jpeg")
-        }
+        // Pas d'ajout à `MimeTypeMap` : sous `sdk = 34`, Robolectric lit la vraie table d'Android (amr et
+        // jpg compris) et ignorait ces ajouts ; son `ShadowMimeTypeMap` est déprécié depuis la 4.18.
     }
 
     private fun piece(numero: Long, type: String, nom: String? = "piece$numero") = Attachment(

@@ -24,7 +24,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -73,8 +72,8 @@ fun EmojiReactionPickerSheet(
      */
     currentReaction: String? = null,
 ) {
-    // v1.3.0 audit Q7 — `skipPartiallyExpanded = true` aligne ce sheet sur le pattern projet.
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    // v1.3.0 audit Q7 — ouverte en entier, sans palier à mi-hauteur, comme toutes les feuilles du projet.
+    val sheetState = rememberFeuilleDepliee()
     val cs = MaterialTheme.colorScheme
 
     // v1.5.0 — état local de la sélection multi. Initialisée avec la réaction courante

@@ -618,7 +618,7 @@ private fun RelativePickerDialog(
                 contacts.forEach { c ->
                     val name = c.displayName?.takeIf { it.isNotBlank() } ?: c.phoneNumber
                     androidx.compose.material3.ListItem(
-                        headlineContent = { Text(name) },
+                        content = { Text(name) },
                         supportingContent = if (c.displayName?.isNotBlank() == true) {
                             { Text(c.phoneNumber) }
                         } else null,
