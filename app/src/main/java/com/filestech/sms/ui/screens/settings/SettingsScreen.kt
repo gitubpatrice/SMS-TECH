@@ -29,6 +29,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.maxLengthReject
+import androidx.compose.foundation.text.input.maxLengthTrim
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
@@ -89,6 +93,9 @@ import com.filestech.sms.system.notifications.CANAL_DU_RACCOURCI_D_URGENCE
 import com.filestech.sms.system.notifications.canalDesMessages
 import com.filestech.sms.system.settings.ouvrirLesNotificationsDeLApplication
 import com.filestech.sms.ui.components.BanniereNotificationsCoupees
+import com.filestech.sms.ui.components.ChampSecret
+import com.filestech.sms.ui.components.copierLeSecret
+import com.filestech.sms.ui.components.effacerLeSecret
 import com.filestech.sms.ui.components.rememberPermissionAccordee
 import com.filestech.sms.ui.components.rememberPermissionLocalisation
 import com.filestech.sms.ui.components.showError
@@ -1887,9 +1894,9 @@ private fun LockModeOption(label: String, selected: Boolean, onClick: () -> Unit
 }
 
 /**
- * Two-field PIN-setup dialog. Both fields hold the secret in a `CharArray` derived from the
- * `TextFieldValue.text` snapshot so we can wipe it deterministically when the dialog goes
- * away or after the manager has consumed it.
+ * Two-field PIN-setup dialog. Both fields hold the secret in a [TextFieldState] that is never
+ * saved with the activity state ([ChampSecret]). On confirm the PIN is copied into a `CharArray`
+ * and both fields are wiped, undo history included; Cancel wipes them too.
  *
  * Validation:
  *  - digits only ([Char.isDigit]),
@@ -1908,14 +1915,16 @@ private fun PinSetupDialog(
     // l'asymétrie qui a produit la moitié des défauts de cette semaine.
     @androidx.annotation.StringRes titleRes: Int = R.string.pin_setup_title,
 ) {
-    var pin by remember { mutableStateOf("") }
-    var confirm by remember { mutableStateOf("") }
-    val digitsOnly = remember(pin, confirm) {
-        pin.all { it.isDigit() } && confirm.all { it.isDigit() }
-    }
-    val tooShort = pin.length < 4
-    val mismatch = pin.isNotEmpty() && confirm.isNotEmpty() && pin != confirm
-    val canSubmit = digitsOnly && !tooShort && pin == confirm
+    val pin = remember { TextFieldState() }
+    val confirm = remember { TextFieldState() }
+    // 12 caractères au plus : une frappe qui en sortirait est refusée en entier. Les chiffres
+    // ne sont pas filtrés ici : une lettre affiche le message `pin_setup_digits_only`.
+    val douzeAuPlus = remember { InputTransformation.maxLengthReject(12) }
+    val digitsOnly = pin.text.all { it.isDigit() } && confirm.text.all { it.isDigit() }
+    val tooShort = pin.text.length < 4
+    val same = pin.text.contentEquals(confirm.text)
+    val mismatch = pin.text.isNotEmpty() && confirm.text.isNotEmpty() && !same
+    val canSubmit = digitsOnly && !tooShort && same
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -1924,30 +1933,22 @@ private fun PinSetupDialog(
             // v1.27.1 (N3) — DANS le contenu du dialogue (PIN principal ET code panique).
             ProtectSecretInput()
             Column {
-                androidx.compose.material3.OutlinedTextField(
-                    value = pin,
-                    onValueChange = { if (it.length <= 12) pin = it },
-                    singleLine = true,
-                    label = { Text(stringResource(R.string.pin_setup_field)) },
-                    visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
-                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
-                        keyboardType = androidx.compose.ui.text.input.KeyboardType.NumberPassword,
-                    ),
+                ChampSecret(
+                    etat = pin,
+                    label = stringResource(R.string.pin_setup_field),
+                    clavier = androidx.compose.ui.text.input.KeyboardType.NumberPassword,
+                    filtre = douzeAuPlus,
                 )
                 Spacer(Modifier.size(8.dp))
-                androidx.compose.material3.OutlinedTextField(
-                    value = confirm,
-                    onValueChange = { if (it.length <= 12) confirm = it },
-                    singleLine = true,
-                    label = { Text(stringResource(R.string.pin_setup_confirm)) },
-                    visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
-                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
-                        keyboardType = androidx.compose.ui.text.input.KeyboardType.NumberPassword,
-                    ),
+                ChampSecret(
+                    etat = confirm,
+                    label = stringResource(R.string.pin_setup_confirm),
+                    clavier = androidx.compose.ui.text.input.KeyboardType.NumberPassword,
+                    filtre = douzeAuPlus,
                 )
                 val errorMessage = when {
                     !digitsOnly -> stringResource(R.string.pin_setup_digits_only)
-                    pin.isNotEmpty() && tooShort -> stringResource(R.string.pin_setup_too_short)
+                    pin.text.isNotEmpty() && tooShort -> stringResource(R.string.pin_setup_too_short)
                     mismatch -> stringResource(R.string.pin_setup_mismatch)
                     else -> null
                 }
@@ -1964,9 +1965,9 @@ private fun PinSetupDialog(
         confirmButton = {
             Button(
                 onClick = {
-                    val chars = pin.toCharArray()
-                    pin = ""
-                    confirm = ""
+                    val chars = pin.copierLeSecret()
+                    pin.effacerLeSecret()
+                    confirm.effacerLeSecret()
                     onConfirm(chars)
                 },
                 enabled = canSubmit,
@@ -1974,8 +1975,8 @@ private fun PinSetupDialog(
         },
         dismissButton = {
             TextButton(onClick = {
-                pin = ""
-                confirm = ""
+                pin.effacerLeSecret()
+                confirm.effacerLeSecret()
                 onDismiss()
             }) { Text(stringResource(R.string.action_cancel)) }
         },
@@ -3281,21 +3282,22 @@ private fun EmergencyArmedRecap(
  * verifie et remplace sans rien laisser entre les deux.
  *
  * **Sécurité** :
- *  - 2 champs `PasswordVisualTransformation` (jamais en clair).
- *  - 3 `String` locaux au composable, jamais persistés. Conversion en
- *    `CharArray` UNIQUEMENT à la validation, immédiatement passé au manager qui les wipe.
+ *  - 3 [ChampSecret] (jamais en clair, ni à l'écran ni pour l'accessibilité).
+ *  - 3 `TextFieldState` locaux au composable, jamais persistés ni sauvegardés avec l'état de
+ *    l'activité. Copie en `CharArray` UNIQUEMENT à la validation, immédiatement passée au
+ *    manager qui les wipe ; les champs sont vidés avec leur historique « annuler ».
  *  - Pas d'autofill, pas de prédictions (`KeyboardType.Password`).
  *  - [appPinHint] = true si l'user a un PIN d'app configuré → warning UX
  *    visible "choisis un PIN différent" (pas une validation crypto — l'user
  *    DOIT pouvoir choisir le même PIN s'il insiste, c'est sa décision).
- *  - v1.13.0 audit NEW-2 : limitation acceptée — les `String pin` et
- *    `String confirm` sont des objets JVM immutable. Chaque frappe
- *    crée une nouvelle String, l'ancienne reste en heap jusqu'au GC.
+ *  - v1.13.0 audit NEW-2 : limitation acceptée — le texte d'un champ est
+ *    un objet JVM immutable. Chaque frappe crée une nouvelle String (le
+ *    `TextFieldState` aussi, cf. [com.filestech.sms.ui.components.copierLeSecret]),
+ *    l'ancienne reste en heap jusqu'au GC.
  *    Acceptable car : (1) durée de vie < temps de saisie (~30 s), (2)
  *    `FLAG_SECURE` actif empêche screen-capture, (3) heap dump nécessite
  *    root (vecteur déjà hors-threat-model). Mitigation max appliquée :
- *    `confirm = ""` AVANT `onConfirm(snapshot)` pour minimiser la fenêtre
- *    (cf. ligne ~2515).
+ *    les champs sont vidés AVANT `onSubmit(...)` pour minimiser la fenêtre.
  */
 @Composable
 private fun VaultPinSetupDialog(
@@ -3306,9 +3308,11 @@ private fun VaultPinSetupDialog(
     onSaved: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    var current by remember { mutableStateOf("") }
-    var pin by remember { mutableStateOf("") }
-    var confirm by remember { mutableStateOf("") }
+    val current = remember { TextFieldState() }
+    val pin = remember { TextFieldState() }
+    val confirm = remember { TextFieldState() }
+    // 64 caractères au plus ; un collage plus long est coupé, comme le faisait `take(64)`.
+    val longueurMax = remember { InputTransformation.maxLengthTrim(64) }
     var submitting by remember { mutableStateOf(false) }
     var currentWrong by remember { mutableStateOf(false) }
     val lockout = com.filestech.sms.ui.components.rememberLockoutState(
@@ -3318,12 +3322,13 @@ private fun VaultPinSetupDialog(
     val focusRequester = remember { FocusRequester() }
     LaunchedEffect(Unit) { focusRequester.requestFocus() }
 
-    val tooShort = pin.isNotEmpty() && pin.length < 4
-    val mismatch = confirm.isNotEmpty() && confirm != pin
+    val tooShort = pin.text.isNotEmpty() && pin.text.length < 4
+    val same = confirm.text.contentEquals(pin.text)
+    val mismatch = confirm.text.isNotEmpty() && !same
     val lockedOut = lockout.active
     val lockoutMessage = lockout.message()
-    val canConfirm = pin.length >= 4 && confirm == pin && !submitting && !lockedOut &&
-        (!requireCurrent || current.isNotEmpty())
+    val canConfirm = pin.text.length >= 4 && same && !submitting && !lockedOut &&
+        (!requireCurrent || current.text.isNotEmpty())
 
     AlertDialog(
         onDismissRequest = { if (!submitting) onDismiss() },
@@ -3359,25 +3364,19 @@ private fun VaultPinSetupDialog(
                 // que le PIN d'application, dont on cherche precisement a se proteger.
                 if (requireCurrent) {
                     Spacer(Modifier.height(12.dp))
-                    androidx.compose.material3.OutlinedTextField(
-                        value = current,
-                        onValueChange = {
-                            current = it.take(64)
-                            currentWrong = false
-                        },
-                        label = { Text(stringResource(R.string.settings_vault_pin_current_label)) },
-                        singleLine = true,
-                        visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
-                        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
-                            keyboardType = androidx.compose.ui.text.input.KeyboardType.Password,
-                            imeAction = androidx.compose.ui.text.input.ImeAction.Next,
-                        ),
+                    ChampSecret(
+                        etat = current,
+                        label = stringResource(R.string.settings_vault_pin_current_label),
+                        clavier = androidx.compose.ui.text.input.KeyboardType.Password,
+                        modifier = Modifier.focusRequester(focusRequester),
+                        enabled = !submitting && !lockedOut,
+                        filtre = longueurMax,
+                        onSaisie = { currentWrong = false },
+                        imeAction = androidx.compose.ui.text.input.ImeAction.Next,
                         isError = currentWrong || lockedOut,
                         supportingText = if (currentWrong) {
                             { Text(stringResource(R.string.pin_error_invalid)) }
                         } else null,
-                        enabled = !submitting && !lockedOut,
-                        modifier = Modifier.focusRequester(focusRequester),
                     )
                     // v1.27.10 — hors du champ, sinon Material 3 le rend en couleur
                     // « desactive » : cf. [com.filestech.sms.ui.components.LockoutNotice].
@@ -3386,39 +3385,31 @@ private fun VaultPinSetupDialog(
                     }
                 }
                 Spacer(Modifier.height(12.dp))
-                androidx.compose.material3.OutlinedTextField(
-                    value = pin,
-                    onValueChange = { pin = it.take(64) },
-                    label = { Text(stringResource(R.string.settings_vault_pin_new_label)) },
-                    singleLine = true,
-                    visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
-                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
-                        keyboardType = androidx.compose.ui.text.input.KeyboardType.Password,
-                        imeAction = androidx.compose.ui.text.input.ImeAction.Next,
-                    ),
+                ChampSecret(
+                    etat = pin,
+                    label = stringResource(R.string.settings_vault_pin_new_label),
+                    clavier = androidx.compose.ui.text.input.KeyboardType.Password,
+                    modifier = if (requireCurrent) Modifier else Modifier.focusRequester(focusRequester),
+                    enabled = !submitting && !lockedOut,
+                    filtre = longueurMax,
+                    imeAction = androidx.compose.ui.text.input.ImeAction.Next,
                     isError = tooShort,
                     supportingText = if (tooShort) {
                         { Text(stringResource(R.string.settings_vault_pin_too_short)) }
                     } else null,
-                    enabled = !submitting && !lockedOut,
-                    modifier = if (requireCurrent) Modifier else Modifier.focusRequester(focusRequester),
                 )
                 Spacer(Modifier.height(12.dp))
-                androidx.compose.material3.OutlinedTextField(
-                    value = confirm,
-                    onValueChange = { confirm = it.take(64) },
-                    label = { Text(stringResource(R.string.settings_vault_pin_confirm_title)) },
-                    singleLine = true,
-                    visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
-                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
-                        keyboardType = androidx.compose.ui.text.input.KeyboardType.Password,
-                        imeAction = androidx.compose.ui.text.input.ImeAction.Done,
-                    ),
+                ChampSecret(
+                    etat = confirm,
+                    label = stringResource(R.string.settings_vault_pin_confirm_title),
+                    clavier = androidx.compose.ui.text.input.KeyboardType.Password,
+                    enabled = !submitting && !lockedOut,
+                    filtre = longueurMax,
+                    imeAction = androidx.compose.ui.text.input.ImeAction.Done,
                     isError = mismatch,
                     supportingText = if (mismatch) {
                         { Text(stringResource(R.string.settings_vault_pin_mismatch)) }
                     } else null,
-                    enabled = !submitting && !lockedOut,
                 )
             }
         },
@@ -3427,14 +3418,14 @@ private fun VaultPinSetupDialog(
                 enabled = canConfirm,
                 onClick = {
                     submitting = true
-                    // Meme hygiene qu'en v1.13.0 (audit SEC-1) : les `String` sont vides AVANT
+                    // Meme hygiene qu'en v1.13.0 (audit SEC-1) : les champs sont vides AVANT
                     // le PBKDF2 (~100 ms), les `CharArray` portent le secret pendant l'appel
                     // suspend et sont wipes par le manager.
-                    val currentSnapshot = if (requireCurrent) current.toCharArray() else null
-                    val newSnapshot = pin.toCharArray()
-                    current = ""
-                    pin = ""
-                    confirm = ""
+                    val currentSnapshot = if (requireCurrent) current.copierLeSecret() else null
+                    val newSnapshot = pin.copierLeSecret()
+                    current.effacerLeSecret()
+                    pin.effacerLeSecret()
+                    confirm.effacerLeSecret()
                     scope.launch {
                         val verdict = onSubmit(currentSnapshot, newSnapshot)
                         submitting = false
