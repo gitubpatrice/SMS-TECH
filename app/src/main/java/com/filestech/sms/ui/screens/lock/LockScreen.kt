@@ -12,7 +12,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.maxLengthReject
+import androidx.compose.foundation.text.input.then
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Fingerprint
 import androidx.compose.material.icons.outlined.Lock
@@ -20,7 +23,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -38,7 +40,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
@@ -52,6 +53,10 @@ import com.filestech.sms.R
 import com.filestech.sms.data.local.datastore.SettingsRepository
 import com.filestech.sms.domain.settings.LockMode
 import com.filestech.sms.security.AppLockManager
+import com.filestech.sms.ui.components.ChampSecret
+import com.filestech.sms.ui.components.ChiffresSeulement
+import com.filestech.sms.ui.components.copierLeSecret
+import com.filestech.sms.ui.components.effacerLeSecret
 import com.filestech.sms.ui.security.ProtectSecretInput
 import com.filestech.sms.ui.security.StrongBiometrics
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -151,7 +156,9 @@ fun LockScreen(
     val state by viewModel.appLock.state.collectAsStateWithLifecycle()
     val lockMode by viewModel.lockMode.collectAsStateWithLifecycle()
     val wrongCode by viewModel.wrongCode.collectAsStateWithLifecycle()
-    var pin by remember { mutableStateOf("") }
+    // `remember`, pas `rememberTextFieldState` : le code tapé ne va pas dans l'état sauvegardé.
+    val pin = remember { TextFieldState() }
+    val chiffresDuCode = remember { InputTransformation.maxLengthReject(12).then(ChiffresSeulement) }
     var fallbackToPin by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val resources = LocalResources.current
@@ -332,22 +339,17 @@ fun LockScreen(
             Spacer(Modifier.size(24.dp))
             Text(text = stringResource(R.string.lock_title), style = MaterialTheme.typography.titleLarge)
             Spacer(Modifier.size(16.dp))
-            OutlinedTextField(
-                value = pin,
-                onValueChange = {
-                    if (it.length <= 12 && it.all { c -> c.isDigit() }) {
-                        pin = it
-                        // Le message disparait des la premiere frappe : le garder affiche pendant
-                        // une nouvelle saisie donnerait l'impression que le nouvel essai a echoue
-                        // avant meme d'avoir ete soumis.
-                        if (wrongCode) viewModel.clearWrongCode()
-                    }
-                },
-                label = { Text(stringResource(R.string.lock_pin_hint)) },
+            ChampSecret(
+                etat = pin,
+                label = stringResource(R.string.lock_pin_hint),
+                clavier = KeyboardType.NumberPassword,
+                // 12 chiffres au plus ; une frappe qui en sortirait est refusée en entier.
+                filtre = chiffresDuCode,
+                // Le message disparait des la premiere frappe : le garder affiche pendant
+                // une nouvelle saisie donnerait l'impression que le nouvel essai a echoue
+                // avant meme d'avoir ete soumis.
+                onSaisie = { if (wrongCode) viewModel.clearWrongCode() },
                 isError = wrongCode,
-                visualTransformation = PasswordVisualTransformation(),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
-                singleLine = true,
             )
             // v1.26.0 — masque pendant `LockedOut` : le compte a rebours plus bas dit deja ce
             // qu'il faut, et empiler les deux messages rouges brouillerait l'information utile.
@@ -363,11 +365,11 @@ fun LockScreen(
             val isLockedOut = state is AppLockManager.LockState.LockedOut
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Button(
-                    onClick = { viewModel.attempt(pin.toCharArray()); pin = "" },
+                    onClick = { viewModel.attempt(pin.copierLeSecret()); pin.effacerLeSecret() },
                     // Audit I1 (v1.14.8) — bouton désactivé pendant LockedOut : avant, l'user
                     // pouvait tapper "Continuer" sans feedback visible. attemptUnlock re-check
                     // côté manager et n'incrémente pas l'échec, mais l'UX paraissait cassée.
-                    enabled = pin.isNotEmpty() && !isLockedOut,
+                    enabled = pin.text.isNotEmpty() && !isLockedOut,
                 ) { Text(stringResource(R.string.action_continue)) }
                 // Re-show the biometric prompt manually if the user dismissed it but still wants
                 // to try the finger (only relevant in BIOMETRIC mode).

@@ -4,10 +4,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.maxLengthTrim
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -25,7 +27,6 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.filestech.sms.R
 import com.filestech.sms.security.PinVerdict
@@ -41,14 +42,15 @@ import kotlinx.coroutines.launch
  *  - (Futur) Tout autre flow qui nécessite une réauth ponctuelle.
  *
  * **Sécurité** :
- *  - `PasswordVisualTransformation` masque la saisie (jamais en clair même
- *    si l'écran est filmé / screen-recorded).
+ *  - [ChampSecret] masque la saisie : jamais en clair, ni à l'écran (même filmé
+ *    / screen-recorded) ni pour les services d'accessibilité.
  *  - `KeyboardType.Password` accepte n'importe quel caractère (l'user choisit
  *    PIN purement numérique ou passphrase alphanumérique selon son goût ;
  *    aucune autosuggestion ni autofill IME — le clavier en mode Password
  *    désactive ces fonctions sur tous les claviers Android compatibles).
- *  - Le `String` du `value` est local au composable et n'est jamais persisté.
- *    Quand l'user valide, on convertit en `CharArray` (cf. callback `onVerify`)
+ *  - La saisie vit dans un `TextFieldState` local au composable, jamais persisté
+ *    ni sauvegardé avec l'état de l'activité. Quand l'user valide, on la copie
+ *    en `CharArray` (cf. callback `onVerify`)
  *    et on laisse le caller le wipe — la signature `suspend (CharArray) -> Boolean`
  *    rend le contrat explicite.
  *  - Pas de feedback différentié entre "absent" et "faux" — le message d'erreur
@@ -95,7 +97,11 @@ fun PinEntryDialog(
     onUseBiometric: (() -> Unit)? = null,
     probeLockout: (suspend () -> Long)? = null,
 ) {
-    var pin by remember { mutableStateOf("") }
+    val pin = remember { TextFieldState() }
+    // Cap à 64 chars : confortable pour une passphrase tout en prévenant un DoS UI si paste
+    // géant (un collage plus long est coupé). PIN ET pass acceptés (KeyboardType.Password
+    // permet les deux ; l'user choisit son format).
+    val longueurMax = remember { InputTransformation.maxLengthTrim(64) }
     var error by remember { mutableStateOf<String?>(null) }
     var verifying by remember { mutableStateOf(false) }
     val lockout = rememberLockoutState(probeLockout)
@@ -124,27 +130,17 @@ fun PinEntryDialog(
                     )
                     Spacer(Modifier.height(12.dp))
                 }
-                OutlinedTextField(
-                    value = pin,
-                    onValueChange = {
-                        // Cap à 64 chars : confortable pour une passphrase
-                        // tout en prévenant un DoS UI si paste géant. PIN ET
-                        // pass acceptés (KeyboardType.Password permet les
-                        // deux ; l'user choisit son format).
-                        pin = it.take(64)
-                        error = null
-                    },
+                ChampSecret(
+                    etat = pin,
+                    label = androidx.compose.ui.res.stringResource(R.string.pin_entry_label),
+                    clavier = KeyboardType.Password,
                     modifier = Modifier.focusRequester(focusRequester),
-                    label = { Text(androidx.compose.ui.res.stringResource(R.string.pin_entry_label)) },
-                    singleLine = true,
-                    visualTransformation = PasswordVisualTransformation(),
-                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
-                        keyboardType = KeyboardType.Password,
-                        imeAction = ImeAction.Done,
-                    ),
+                    enabled = !verifying && !lockedOut,
+                    filtre = longueurMax,
+                    onSaisie = { error = null },
+                    imeAction = ImeAction.Done,
                     isError = error != null || lockedOut,
                     supportingText = error?.let { msg -> { Text(msg) } },
-                    enabled = !verifying && !lockedOut,
                 )
                 if (lockedOut) LockoutNotice(lockoutMessage)
                 if (onUseBiometric != null) {
@@ -160,17 +156,18 @@ fun PinEntryDialog(
         },
         confirmButton = {
             Button(
-                enabled = pin.isNotEmpty() && !verifying && !lockedOut,
+                enabled = pin.text.isNotEmpty() && !verifying && !lockedOut,
                 onClick = {
                     verifying = true
-                    val snapshot = pin.toCharArray()
-                    // v1.13.0 audit SEC-1 — vide le String pin AVANT le launch
-                    // PBKDF2 (~100 ms). Sans ca, le String reste en heap JVM
+                    val snapshot = pin.copierLeSecret()
+                    // v1.13.0 audit SEC-1 — vide le champ AVANT le launch
+                    // PBKDF2 (~100 ms). Sans ca, le texte reste en heap JVM
                     // pendant toute la derivation, expose a un heap dump. Le
                     // snapshot CharArray porte le secret pendant l'appel suspend
                     // et est wipe dans le finally (y compris si la coroutine est
-                    // annulee par rotation Activity).
-                    pin = ""
+                    // annulee par rotation Activity). L'historique « annuler » du
+                    // champ est vide avec lui (cf. effacerLeSecret).
+                    pin.effacerLeSecret()
                     scope.launch {
                         val verdict = try { onVerify(snapshot) } finally {
                             // Le caller wipe son CharArray — on wipe AUSSI ici
