@@ -205,6 +205,27 @@ class StartupMigrationsTest {
         assertThat(advanced.startupDbMigrationsDone).isFalse()
     }
 
+    /**
+     * 2026-12-06 — une lecture impossible n'est pas « rien à déplacer » : le drapeau n'est pas posé, le court-circuit
+     * global non plus, et la migration est retentée au démarrage suivant. Avant, `getOrDefault(emptyList())` posait
+     * le drapeau et elle ne l'était jamais.
+     */
+    @Test
+    fun attachmentsUnreadable_flagNotRecorded_soItRetriesNextColdStart() = runTest {
+        coEvery { mirror.dedupeSameNumberConversations() } returns false
+        coEvery { attachmentDao.findByLocalUriPrefix(any()) } throws IllegalStateException("base illisible")
+        val (settings, state) = fakeSettings(AppSettings())
+
+        migrations(settings).run()
+
+        val advanced = state.first().advanced
+        assertThat(advanced.attachmentsMovedToFilesDirV147).isFalse()
+        assertThat(advanced.startupDbMigrationsDone).isFalse()
+        // Les autres migrations ne sont pas retenues par celle-ci.
+        assertThat(advanced.unreadResetV180).isTrue()
+        assertThat(advanced.dedupSameNumberV1230).isTrue()
+    }
+
     @Test
     fun individualFlagsAlreadySet_areNotReRun() = runTest {
         coEvery { mirror.dedupeSameNumberConversations() } returns false

@@ -224,9 +224,14 @@ class StartupMigrations @Inject constructor(
         }
         val oldPrefixAbs = oldDir.absolutePath + File.separator
 
-        val candidates = runCatching {
+        // 2026-12-06 — une lecture impossible n'est plus prise pour « rien à déplacer » : elle posait le drapeau, et la
+        // migration n'était jamais retentée. Elle le sera au démarrage suivant.
+        val candidates = com.filestech.sms.core.result.runCatchingCancellable {
             attachmentDao.get().findByLocalUriPrefix(oldPrefixAbs)
-        }.getOrDefault(emptyList())
+        }.getOrElse {
+            Timber.w(it, "v1.14.7 migration: attachments unreadable, retried at next start")
+            return
+        }
 
         if (candidates.isEmpty()) {
             // Pas de migration à faire — on flippe le flag pour éviter de re-tenter à chaque cold-start.
