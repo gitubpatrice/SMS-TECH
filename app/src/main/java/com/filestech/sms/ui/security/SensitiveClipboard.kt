@@ -6,7 +6,6 @@ import android.content.Context
 import android.os.PersistableBundle
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.Clipboard
-import androidx.compose.ui.platform.NativeClipboard
 
 /**
  * v1.27.0 (N4) — copie dans le presse-papier en marquant le contenu **sensible**.
@@ -88,7 +87,14 @@ const val EXTRA_IS_SENSITIVE: String = "android.content.extra.IS_SENSITIVE"
  * la copie totale avait fermé en v1.27.0. À fournir par `CompositionLocalProvider(LocalClipboard
  * provides SensitiveClipboard(LocalClipboard.current))` autour de tout conteneur sélectionnable.
  *
- * La lecture et le presse-papiers natif sont délégués tels quels : seule l'écriture est marquée.
+ * La lecture est déléguée telle quelle : seule l'écriture est marquée.
+ *
+ * 2026-12-06 (Compose 1.13) — plus de `nativeClipboard` : la propriété est dépréciée, et ni
+ * foundation ni material3 ne la lisent plus. Ils passent par l'extension `nativeClipboardManager`,
+ * qui n'accepte que l'implémentation de la plateforme (`AndroidClipboard`) et lève une exception
+ * sur toute autre. ⚠️ D'où la règle : cette enveloppe entoure un conteneur de sélection en
+ * lecture seule, jamais un champ de saisie — c'est le champ (proposer « Coller ») qui lit le
+ * presse-papiers natif ; la sélection d'un texte ne fait qu'y écrire.
  */
 class SensitiveClipboard(private val delegate: Clipboard) : Clipboard {
     override suspend fun getClipEntry(): ClipEntry? = delegate.getClipEntry()
@@ -97,6 +103,4 @@ class SensitiveClipboard(private val delegate: Clipboard) : Clipboard {
         clipEntry?.clipData?.markSensitive()
         delegate.setClipEntry(clipEntry)
     }
-
-    override val nativeClipboard: NativeClipboard get() = delegate.nativeClipboard
 }

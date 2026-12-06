@@ -41,10 +41,10 @@ class AuditV1130Test {
 
     @Test fun `UiState defaults match a fresh installed state`() {
         // Sanity baseline : un user qui ouvre l'app n'a aucune conv
-        // sélectionnée, pas en panic decoy.
+        // sélectionnée. (Le mode leurre ne se lit plus ici : `UiState.isPanicDecoy` est déprécié
+        // depuis la v1.26.1, audit H18 ; la source qui fait foi est `ConversationsViewModel.isPanicDecoy`.)
         val state = ConversationsViewModel.UiState()
         assertThat(state.selectionMode).isFalse()
         assertThat(state.selectedIds).isEmpty()
-        assertThat(state.isPanicDecoy).isFalse()
     }
 }

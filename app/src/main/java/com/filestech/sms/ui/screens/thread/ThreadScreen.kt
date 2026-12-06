@@ -74,7 +74,6 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Slider
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -134,6 +133,7 @@ import com.filestech.sms.ui.components.AudioMessageBubble
 import com.filestech.sms.ui.components.BurstPosition
 import com.filestech.sms.ui.components.ComposerReplyChip
 import com.filestech.sms.ui.components.ContactIntents
+import com.filestech.sms.ui.components.CurseurDeLecture
 import com.filestech.sms.ui.components.FenetresDeSortie
 import com.filestech.sms.ui.components.GesteDeSortie
 import com.filestech.sms.ui.components.MAX_REACTION_EMOJIS
@@ -2216,8 +2216,8 @@ private fun ReviewingMode(
                     tint = cs.primary,
                 )
             }
-            Slider(
-                value = sliderValue.coerceIn(0f, 1f),
+            CurseurDeLecture(
+                progression = sliderValue.coerceIn(0f, 1f),
                 onValueChange = { f ->
                     if (totalMs > 0) onSeek((f * totalMs).toInt())
                 },

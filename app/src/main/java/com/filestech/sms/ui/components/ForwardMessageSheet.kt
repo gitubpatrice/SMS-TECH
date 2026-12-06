@@ -22,7 +22,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -73,7 +72,7 @@ fun ForwardMessageSheet(
     LaunchedEffect(currentConversationId) {
         viewModel.setExcludedConversation(currentConversationId)
     }
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val sheetState = rememberFeuilleDepliee()
     // v1.3.11 (U3) — single dismiss path that resets the search query before bubbling
     // up to the caller. Without it the `ForwardPickerViewModel` (scoped to the source
     // ThreadScreen back-stack entry) would replay the previous query the next time the
@@ -119,7 +118,7 @@ fun ForwardMessageSheet(
             // ("Bouton" / "Button") in addition to the headline text. Standard a11y for
             // a [ListItem] whose only purpose is to fire an action.
             ListItem(
-                headlineContent = { Text(stringResource(R.string.forward_new_contact)) },
+                content = { Text(stringResource(R.string.forward_new_contact)) },
                 leadingContent = {
                     Icon(Icons.Outlined.PersonAdd, contentDescription = null)
                 },
@@ -148,7 +147,7 @@ fun ForwardMessageSheet(
                         val firstAddress = conv.addresses.firstOrNull()?.raw.orEmpty()
                         val label = conv.displayName?.takeIf { it.isNotBlank() } ?: firstAddress
                         ListItem(
-                            headlineContent = { Text(label) },
+                            content = { Text(label) },
                             supportingContent = conv.lastMessagePreview
                                 ?.takeIf { it.isNotBlank() }
                                 ?.let { preview -> { Text(preview, maxLines = 1) } },
