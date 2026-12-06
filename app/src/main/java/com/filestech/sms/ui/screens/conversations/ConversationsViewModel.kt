@@ -129,7 +129,12 @@ class ConversationsViewModel @Inject constructor(
     init {
         // Backfill contact names for conversations that existed before READ_CONTACTS was granted
         // or that imported with displayName=null. Cheap when there's nothing to do.
-        viewModelScope.launch { runCatching { mirror.refreshContactNames() } }
+        viewModelScope.launch {
+            runCatchingCancellable { mirror.refreshContactNames() }
+            // 2026-12-06 (courriel de Nicole) — puis le titre des groupes : il ne suivait pas les contacts
+            // enregistrés depuis leur création. Après le passage ci-dessus, jamais en même temps.
+            runCatchingCancellable { repo.rafraichirTitresDeGroupe() }
+        }
         // v1.13.0 audit SEC-4 — purge la sélection multiple à chaque entrée
         // en PanicDecoy (séparé du combine pour éviter une mutation depuis un
         // flow transform — anti-pattern fragile face à un futur changement de
