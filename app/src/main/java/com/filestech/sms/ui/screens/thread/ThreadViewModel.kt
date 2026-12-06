@@ -1339,6 +1339,11 @@ class ThreadViewModel @Inject constructor(
      * un Event.ShowSnackbar(isError=true) est émis vers la View.
      */
     fun scheduleSend(epochMillis: Long) {
+        // 2026-12-06 (audit avant la 1.34.0) — pendant le décompte « Annuler l'envoi » ou un envoi en cours, le
+        // brouillon est encore là : il n'est effacé qu'une fois parti. Le programmer aussi le ferait recevoir deux
+        // fois, et `programmer` retirerait du composeur les pièces jointes que l'envoi lit encore. Même garde que
+        // `send()` ; l'écran grise déjà « Programmer » dans ces deux cas.
+        if (_state.value.envoiDans != null || _state.value.isSending) return
         val body = _state.value.draft.trim()
         // v1.28.3 (F29) — un MMS programmé sans légende est LÉGITIME, et trois couches sur
         // quatre le savaient déjà.
@@ -2881,7 +2886,10 @@ class ThreadViewModel @Inject constructor(
         /** 2026-11-10 (v1.30.1) — l'attente maximale de la lecture des SIM avant un envoi. */
         const val ATTENTE_LECTURE_SIMS_MS: Long = 2_000L
 
-        /** 2026-12-06 — « Annuler l'envoi » : le délai laissé pour renoncer, en secondes (demande de Patrice : ~5 s). */
+        /**
+         * 2026-12-06 — « Annuler l'envoi » : le délai laissé pour renoncer, en secondes (demande de Patrice : ~5 s).
+         * ⚠️ Le texte `settings_undo_send_hint` l'écrit en toutes lettres dans les 7 langues : les changer avec lui.
+         */
         const val DELAI_ANNULATION_S: Int = 5
 
         /** 2026-12-06 — le pas du décompte affiché. */

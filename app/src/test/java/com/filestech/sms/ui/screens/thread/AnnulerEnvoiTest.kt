@@ -6,6 +6,7 @@ import com.filestech.sms.domain.model.SendReport
 import com.filestech.sms.domain.settings.AppSettings
 import com.filestech.sms.domain.settings.SendingSettings
 import com.filestech.sms.domain.usecase.EnvoyerMessageUseCase
+import com.filestech.sms.domain.usecase.ScheduleMessageUseCase
 import com.filestech.sms.domain.usecase.SendVoiceMmsUseCase
 import com.google.common.truth.Truth.assertThat
 import io.mockk.coEvery
@@ -68,6 +69,10 @@ class AnnulerEnvoiTest {
     @AfterEach
     fun tearDown() = Dispatchers.resetMain()
 
+    private val programmer: ScheduleMessageUseCase = mockk<ScheduleMessageUseCase>().also { m ->
+        coEvery { m.invoke(any(), any(), any(), any(), any(), any()) } returns Outcome.Success(1L)
+    }
+
     private fun vm(annulerLEnvoi: Boolean) = threadViewModelDeTest(
         dispatcher = dispatcher,
         envoyer = envoyer,
@@ -76,7 +81,12 @@ class AnnulerEnvoiTest {
         ),
         sendVoiceMms = envoyerVocal,
         voiceRecorder = enregistreur,
+        scheduleMessage = programmer,
     )
+
+    private fun programmations(nombre: Int) = coVerify(exactly = nombre) {
+        programmer.invoke(any(), any(), "Bonjour", any(), any(), any())
+    }
 
     private fun envoisDeTexte(nombre: Int) = coVerify(exactly = nombre) {
         envoyer.invoke(any(), "Bonjour", any(), any(), any(), any())
@@ -204,6 +214,46 @@ class AnnulerEnvoiTest {
         runCurrent()
 
         envoisDeTexte(1)
+    }
+
+    /**
+     * Audit avant la 1.34.0 : « Programmer » restait actif pendant le décompte. Le brouillon, encore là, était programmé
+     * en plus de partir : le destinataire l'aurait reçu deux fois.
+     */
+    @Test
+    fun `Programmer pendant le decompte ne programme pas le message qui part`() = runTest(dispatcher) {
+        coEvery { envoyer.membresEcartesDuGroupe(any()) } returns emptyList()
+        val vm = vm(annulerLEnvoi = true)
+
+        vm.updateDraft("Bonjour")
+        vm.send()
+        advanceTimeBy(1_000L)
+        assertThat(vm.state.value.envoiDans).isNotNull()
+        vm.scheduleSend(System.currentTimeMillis() + 3_600_000L)
+        advanceTimeBy(5_000L)
+        runCurrent()
+
+        envoisDeTexte(1)
+        programmations(0)
+    }
+
+    /** La garde ne dure que le décompte : après « Annuler », le brouillon resté se programme normalement. */
+    @Test
+    fun `apres Annuler, Programmer programme le brouillon`() = runTest(dispatcher) {
+        coEvery { envoyer.membresEcartesDuGroupe(any()) } returns emptyList()
+        val vm = vm(annulerLEnvoi = true)
+
+        vm.updateDraft("Bonjour")
+        vm.send()
+        advanceTimeBy(1_000L)
+        vm.annulerEnvoi()
+        runCurrent()
+        assertThat(vm.state.value.envoiDans).isNull()
+        vm.scheduleSend(System.currentTimeMillis() + 3_600_000L)
+        runCurrent()
+
+        envoisDeTexte(0)
+        programmations(1)
     }
 
     @Test
