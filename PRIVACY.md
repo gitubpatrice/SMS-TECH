@@ -1,6 +1,6 @@
 # Privacy Policy — SMS Tech
 
-_Last updated: 6 November 2026_ · 🇫🇷 [Français](PRIVACY.fr.md) · 🇩🇪 [Deutsch](PRIVACY.de.md) · 🇮🇹 [Italiano](PRIVACY.it.md) · 🇪🇸 [Español](PRIVACY.es.md)
+_Last updated: 5 December 2026_ · 🇫🇷 [Français](PRIVACY.fr.md) · 🇩🇪 [Deutsch](PRIVACY.de.md) · 🇮🇹 [Italiano](PRIVACY.it.md) · 🇪🇸 [Español](PRIVACY.es.md)
 
 > **Reference versions.** The English and [French](PRIVACY.fr.md) versions of this policy are both
 > authoritative. The German, Italian and Spanish translations are provided for information; in case
@@ -11,7 +11,9 @@ Haltaya**. See also the [terms of use](TERMS.md).
 
 ## What we collect
 
-**Nothing.** SMS Tech does not collect, transmit or aggregate any personal data of any kind.
+**Nothing.** SMS Tech does not collect or aggregate any personal data, and sends nothing to the
+developer. A message leaves your phone only when you send it, or through a feature that you turned
+on or confirmed: the emergency features and the report to 33700, both described below.
 
 There is no analytics SDK, no crash reporter, no telemetry endpoint, no advertising identifier, no
 fingerprinting library. The binary contains no third-party tracking code.
@@ -68,17 +70,39 @@ never receives them.
 - None of these run in the decoy session opened by the panic code.
 - These messages are ordinary SMS: your carrier may charge them according to your plan.
 
+## Reporting a scam SMS to 33700 (France)
+
+33700 is the service of the French mobile operators against unwanted SMS. On an SMS received on a
+French SIM (overseas departments included), the ⋮ menu of the message and the "Why this warning?"
+window of the "Possibly fraudulent" banner offer **Report to 33700**. Nothing is sent on its own:
+
+- A confirmation first says what will leave. Only once you confirm does SMS Tech send the text of
+  that SMS to 33700, from the SIM that received it (from Android's SMS SIM if that one is not
+  known), without your signature.
+- 33700 then asks for the sender's number, then the date and the time you received the message.
+  SMS Tech prepares these three answers above the message box; each one leaves only when you tap it
+  and send it yourself. The prepared answers are kept in memory only, never written to storage, and
+  are gone after "Done", after 24 hours, or if Android stops the app.
+- The report and the answers are ordinary SMS: they travel through your carrier's network to 33700,
+  which handles them under the operators' own terms. The developer never receives them. The
+  conversation with 33700 stays in SMS Tech like any other, and you can delete it.
+- According to the CNIL, 33700 is free with Bouygues Telecom, Orange and SFR; with other operators,
+  each SMS may be charged as an ordinary SMS. Outside mainland France, Android may first ask whether
+  to send to a short number that may cost money.
+- Not offered in the vault, in the decoy session, nor for an MMS or a message you sent.
+
 ## Permissions
 
 See [PERMISSIONS.md](PERMISSIONS.md) for the justification of every permission used.
 
 ## Your rights
 
-Since no personal data leaves your device, there is nothing for you to access, rectify, transfer or
-delete from any remote system. To remove data from SMS Tech, either uninstall the app (Android
-wipes its data automatically) or use **Settings → Delete all my data** which performs a panic-wipe
-of the encrypted database, Keystore aliases, cached attachments and PDF exports. Messages kept by
-Android's own message store are managed from Android or from any SMS app.
+The developer receives no personal data from the app, so there is nothing to access, rectify,
+transfer or delete on his side. A report you sent to 33700 is held by that service, under the
+operators' terms. To remove data from SMS Tech, either uninstall the app (Android wipes its data
+automatically) or use **Settings → Delete all my data** which performs a panic-wipe of the encrypted
+database, Keystore aliases, cached attachments and PDF exports. Messages kept by Android's own
+message store are managed from Android or from any SMS app.
 
 ## Contact
 

@@ -67,11 +67,12 @@ class TelephonyReader @Inject constructor(
             "${Telephony.Sms._ID} ASC",
         )?.use { c ->
             val idIdx = c.getColumnIndexOrThrow(Telephony.Sms._ID)
+            val dateIdx = c.getColumnIndexOrThrow(Telephony.Sms.DATE)
             while (c.moveToNext()) {
                 val id = c.getLong(idIdx)
                 val entity = c.toSms() ?: continue
                 if (id > maxSeen) maxSeen = id
-                chunk += DeltaRow(id, entity)
+                chunk += DeltaRow(id, entity, dateFournisseur = c.getLong(dateIdx))
                 if (chunk.size >= pageSize) {
                     onPage(chunk.toList())
                     chunk.clear()
@@ -178,8 +179,14 @@ class TelephonyReader @Inject constructor(
         return ids.toLongArray()
     }
 
-    /** Pair of resolved system `_ID` and the mapped [MessageEntity]. */
-    data class DeltaRow(val telephonyId: Long, val entity: MessageEntity)
+    /**
+     * Pair of resolved system `_ID` and the mapped [MessageEntity].
+     *
+     * 2026-12-02 — [dateFournisseur] : la colonne `date` telle que le fournisseur la rend, `0` comprise. Quand elle
+     * manque, [entity] porte l'heure de la LECTURE, qui change à chaque passe : `IdentifiantsRedonnes` ne compare que
+     * celle-ci.
+     */
+    data class DeltaRow(val telephonyId: Long, val entity: MessageEntity, val dateFournisseur: Long)
 
     /**
      * Audit Q2: the [onPage] callback is `suspend` so the importer can call other suspending APIs

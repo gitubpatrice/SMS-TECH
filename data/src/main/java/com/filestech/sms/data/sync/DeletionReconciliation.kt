@@ -1,5 +1,7 @@
 package com.filestech.sms.data.sync
 
+import com.filestech.sms.data.sms.TelephonyReader
+
 /**
  * v1.27.2 (audit Codex du 2026-08-05, C-03 / C-04) — **la décision d'effacer**, isolée du monde.
  *
@@ -44,6 +46,35 @@ internal object DeletionReconciliation {
      * dizaines de milliers de messages ne bloque pas la synchronisation.
      */
     const val MAX_PROBES_PER_PASS = 300
+
+    /**
+     * 2026-12-02 (point L4 de l'audit de la 1.32.0) — **une suppression a-t-elle pu avoir lieu dans le fournisseur
+     * entre deux empreintes** ([TelephonyReader.snapshotSmsFingerprint]) ? `false` permet de sauter le rapprochement,
+     * qui relit TOUS les identifiants de SMS, de la base comme du fournisseur.
+     *
+     * La table `sms` d'AOSP (`_id INTEGER PRIMARY KEY`) numérote chaque insertion « plus grand identifiant + 1 ».
+     * Quand toutes les insertions sont ainsi numérotées et visibles de cet utilisateur, le nombre de lignes et le plus
+     * grand identifiant montent donc du même écart ; supprimer une ligne rompt l'égalité, ou fait baisser le plus
+     * grand identifiant. Un message lu, envoyé ou reçu ne relance plus la relecture : dans un profil secondaire, chaque
+     * écriture du profil principal déclenchait une passe, et chaque passe la relisait entière.
+     *
+     * Toute autre forme d'écart (une ligne invisible pour cet utilisateur, filtrée par `sub_id`, qui prend un
+     * identifiant) fait relire : l'erreur va du côté sûr. Un fournisseur vu vide aussi, parce qu'une lecture
+     * impossible rend la même empreinte `(0, 0)` : le chemin complet sait les distinguer. Sans empreinte de départ
+     * ([avant] `null`, un processus qui démarre), on relit.
+     *
+     * Deux angles morts, écrits et testés :
+     *  - un identifiant supprimé puis REDONNÉ à un autre message — en haut de la table par le fournisseur, ou par une
+     *    restauration qui écrit l'identifiant elle-même. Le rapprochement ne le voit pas non plus (l'identifiant
+     *    existe de nouveau), ni l'import (il est sous le curseur) : [IdentifiantsRedonnes] le rattrape avant l'import ;
+     *  - une suppression compensée au même instant par une insertion à identifiant explicite dans un AUTRE trou.
+     *    Celle-là n'est que retardée : la relecture complète suivante compare des listes entières et la trouve —
+     *    une autre suppression, un processus qui démarre, et au plus tard au bout d'un jour
+     *    (`TelephonySyncManager.RELECTURE_COMPLETE_MAX_MS`).
+     */
+    fun suppressionPossible(avant: TelephonyReader.SmsFingerprint?, apres: TelephonyReader.SmsFingerprint): Boolean =
+        avant == null || apres.count == 0 || apres.maxId < avant.maxId ||
+            (apres.count - avant.count).toLong() != apres.maxId - avant.maxId
 
     /**
      * @param toDelete les URI dont l'absence est **prouvée individuellement et confirmée** sur deux

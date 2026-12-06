@@ -342,11 +342,15 @@ class TelephonySystemCopyEraser @Inject constructor(
          */
         const val SYSTEM_DATE_COLUMN = "date"
         const val MMS_URI_PREFIX = "content://mms"
-
-        /** v1.27.11 — voir [matchesSystemRow] pour le choix d'une minute. */
-        const val SYSTEM_DATE_TOLERANCE_MS = 60_000L
     }
 }
+
+/**
+ * v1.27.11 — l'écart de date toléré entre une ligne du fournisseur et la nôtre pour le MÊME message, voir
+ * `TelephonySystemCopyEraser.matchesSystemRow` pour le choix d'une minute. Partagé depuis le 2026-12-02 avec
+ * `IdentifiantsRedonnes`, qui pose la question inverse : une seule valeur pour les deux.
+ */
+internal const val SYSTEM_DATE_TOLERANCE_MS = 60_000L
 
 /**
  * v1.28.1 — l'identite d'une ligne du fournisseur au regard d'un message local.

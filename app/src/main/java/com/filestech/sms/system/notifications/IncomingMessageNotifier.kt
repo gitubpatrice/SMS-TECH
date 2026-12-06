@@ -26,6 +26,7 @@ import com.filestech.sms.domain.settings.LockMode
 import com.filestech.sms.domain.settings.NotificationSettings
 import com.filestech.sms.domain.settings.NotificationStyle
 import com.filestech.sms.domain.settings.PreviewMode
+import com.filestech.sms.system.settings.phrasesDeReponse
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.delay
@@ -269,7 +270,9 @@ class IncomingMessageNotifier @Inject constructor(
                 // 2026-11-15 (v1.30.1) — les actions dépendent du verrou de l'app (cf. [ajouterActions]),
                 // et l'identité reste dans la notification pour pouvoir les refaire quand il change.
                 val identite = IdentiteNotif(address, messageId, notificationId, conversationId, code)
-                ajouterActions(b, identite, notifSettings.inlineReply, verrouApp)
+                // 2026-12-06 — et les réponses rapides, proposées sous « Répondre ».
+                val phrases = phrasesDeReponse(context, reglages?.sending?.quickReplies)
+                ajouterActions(b, identite, notifSettings.inlineReply, verrouApp, phrases)
                 b.addExtras(identite.versExtras())
                 if (isActiveConversation) {
                     b.setTimeoutAfter(ACTIVE_CONV_TIMEOUT_MS)
@@ -327,16 +330,22 @@ class IncomingMessageNotifier @Inject constructor(
         id: IdentiteNotif,
         reponseActivee: Boolean,
         verrouApp: Boolean,
+        phrases: List<String>,
     ) {
-        actionsVoulues(id, reponseActivee, verrouApp).forEach { b.addAction(it) }
+        actionsVoulues(id, reponseActivee, verrouApp, phrases).forEach { b.addAction(it) }
     }
 
-    private fun actionsVoulues(id: IdentiteNotif, reponseActivee: Boolean, verrouApp: Boolean) = buildList {
+    private fun actionsVoulues(
+        id: IdentiteNotif,
+        reponseActivee: Boolean,
+        verrouApp: Boolean,
+        phrases: List<String>,
+    ) = buildList {
         // 2026-11-28 — en tête : sur un SMS de vérification, c'est le geste attendu. Trois actions au plus, ce
         // qu'Android affiche.
         id.code?.let { add(buildCopyCodeAction(id, it)) }
         if (reponseProposee(reponseActivee, verrouApp)) {
-            add(buildReplyAction(id.address, id.messageId, id.notificationId, id.conversationId))
+            add(buildReplyAction(id.address, id.messageId, id.notificationId, id.conversationId, phrases))
         }
         add(buildMarkReadAction(id.address, id.messageId, id.notificationId, id.conversationId, verrouApp))
     }
@@ -424,9 +433,11 @@ class IncomingMessageNotifier @Inject constructor(
         }
         val nm = context.getSystemService(NotificationManager::class.java) ?: return@withLock
         val actives = runCatching { nm.activeNotifications.toList() }.getOrDefault(emptyList())
+        // 2026-12-06 — les réponses rapides du moment : l'action « Répondre » reconstruite les garde.
+        val phrases = phrasesDeReponse(context, settings.hydratedOrNull()?.sending?.quickReplies)
         var reposees = 0
         for (sbn in actives) {
-            if (cible(sbn) && reposerUne(nm, sbn, voulu, attendre = reposees > 0)) reposees++
+            if (cible(sbn) && reposerUne(nm, sbn, voulu.copy(phrases = phrases), attendre = reposees > 0)) reposees++
         }
     }
 
@@ -442,6 +453,8 @@ class IncomingMessageNotifier @Inject constructor(
         val sousTexte: String?,
         /** Reposer même si rien n'a changé : seule la repose arrête l'indicateur d'une réponse refusée. */
         val forcer: Boolean = false,
+        /** 2026-12-06 — les réponses rapides proposées sous « Répondre », lues par [reposer]. */
+        val phrases: List<String> = emptyList(),
     )
 
     /** @return vrai si [sbn] a été reposée. Cf. [reposer]. */
@@ -461,7 +474,7 @@ class IncomingMessageNotifier @Inject constructor(
         val id = IdentiteNotif.depuis(sbn.notification.extras)
             ?.let { if (voulu.apercuMontre && copieDuCodeProposee()) it else it.copy(code = null) }
         val actions = if (id != null) {
-            actionsVoulues(id, voulu.reponseActivee, voulu.verrouApp)
+            actionsVoulues(id, voulu.reponseActivee, voulu.verrouApp, voulu.phrases)
         } else {
             actionsAncienneVersion(sbn.notification, voulu.verrouApp)
         }
@@ -532,9 +545,13 @@ class IncomingMessageNotifier @Inject constructor(
         messageId: Long,
         notificationId: Int,
         conversationId: Long,
+        phrases: List<String>,
     ): NotificationCompat.Action {
         val remoteInput = RemoteInput.Builder(KEY_REPLY)
             .setLabel(context.getString(R.string.notif_reply_label))
+            // 2026-12-06 — les réponses rapides de l'utilisateur, en boutons sous la notification : une phrase
+            // touchée arrive au receveur comme un texte tapé (même clé), et part par le même chemin.
+            .apply { if (phrases.isNotEmpty()) setChoices(phrases.toTypedArray<CharSequence>()) }
             .build()
         val replyIntent = Intent(context, NotificationActionReceiver::class.java).apply {
             // Audit F8: clamp the intent to our component so even with an action collision
@@ -691,7 +708,9 @@ class IncomingMessageNotifier @Inject constructor(
         val tag = conversationTag(conversationId)
         runCatching {
             for (sbn in nm.activeNotifications) {
-                if (sbn.tag == tag) {
+                // 2026-12-04 — et l'échec d'envoi d'un message de cette conversation, sans étiquette (cf.
+                // [OutgoingFailureNotifier.estUnEchecDEnvoiDe]) : il restait après le passage au Coffre.
+                if (sbn.tag == tag || OutgoingFailureNotifier.estUnEchecDEnvoiDe(sbn, conversationId)) {
                     nm.cancel(sbn.tag, sbn.id)
                 }
             }

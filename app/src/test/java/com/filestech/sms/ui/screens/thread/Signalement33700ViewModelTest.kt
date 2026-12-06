@@ -183,6 +183,43 @@ class Signalement33700ViewModelTest {
         coVerify(exactly = 1) { envoyer.invoke(any(), any(), any(), 11, any(), false) }
     }
 
+    /**
+     * 2026-12-05 (audit avant la 1.33.0) — un SMS rangé avec une SIM INVALIDE (`sub_id` = -1, surtout après une
+     * restauration) est un SMS sans SIM connue. Lu tel quel, -1 faisait juger le pays sur la SIM par défaut
+     * d'Android en voix ou en données, et l'envoi partait par la SIM des SMS : avec une SIM française et une SIM
+     * étrangère, le signalement pouvait partir par la SIM étrangère, qui n'avait pas été vérifiée.
+     */
+    @Test
+    fun `SMS a SIM invalide (-1) - verifie et envoye comme sans SIM, par la SIM des SMS d Android`() =
+        runTest(dispatcher) {
+            val envoyer = envoyerQuiRend(partie)
+            val vm = threadViewModelDeTest(
+                dispatcher,
+                envoyer,
+                historique = listOf(spam(-1)),
+                // Ce que rendrait Android pour -1 (sa SIM par défaut en voix) : étrangère ; celle des SMS : française.
+                paysDesSims = { if (it == null) "fr" else "be" },
+            )
+            assertThat(vm.signalableAu33700(spam(-1))).isTrue()
+            vm.signalerAu33700(spam(-1))
+            coVerify(exactly = 1) { envoyer.invoke(any(), any(), any(), 11, any(), false) }
+        }
+
+    @Test
+    fun `SMS a SIM invalide (-1) et SIM des SMS etrangere - rien n est propose ni envoye`() = runTest(dispatcher) {
+        val envoyer = envoyerQuiRend(partie)
+        val vm = threadViewModelDeTest(
+            dispatcher,
+            envoyer,
+            historique = listOf(spam(-1)),
+            // -1 lu tel quel tomberait sur une SIM française ; la SIM des SMS, celle qui enverrait, est étrangère.
+            paysDesSims = { if (it == null) "be" else "fr" },
+        )
+        assertThat(vm.signalableAu33700(spam(-1))).isFalse()
+        vm.signalerAu33700(spam(-1))
+        coVerify(exactly = 0) { envoyer.invoke(any(), any(), any(), any(), any(), any()) }
+    }
+
     @Test
     fun `rien ne part en session leurre, au Coffre, ni depuis une SIM etrangere`() = runTest(dispatcher) {
         for ((verrou, auCoffre, pays) in listOf(

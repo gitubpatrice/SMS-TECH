@@ -3,6 +3,7 @@ package com.filestech.sms.data.sync
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
+import android.os.SystemClock
 import androidx.core.content.ContextCompat
 import androidx.room.withTransaction
 import com.filestech.sms.core.result.runCatchingCancellable
@@ -129,6 +130,27 @@ class TelephonySyncManager @Inject constructor(
      * avant de converger — l'erreur penche du bon cote.
      */
     @Volatile private var pendingDeletion: Set<String> = emptySet()
+
+    /**
+     * 2026-12-02 (L4) — l'empreinte du fournisseur ([TelephonyReader.snapshotSmsFingerprint]) prise juste avant la
+     * dernière lecture complète. [reconcileDeletions] ne relit pas tout tant qu'aucune suppression n'a pu avoir lieu
+     * depuis ([DeletionReconciliation.suppressionPossible]). Mémoire de processus comme [pendingDeletion] : un
+     * processus qui démarre relit une fois.
+     */
+    @Volatile private var empreinteRapprochee: TelephonyReader.SmsFingerprint? = null
+
+    /** `SystemClock.elapsedRealtime()` de la dernière relecture complète, cf. [RELECTURE_COMPLETE_MAX_MS]. */
+    @Volatile private var instantRelectureComplete: Long = 0L
+
+    /**
+     * 2026-12-02 (relecture GPT du point L4) — une suppression vue une première fois attend sa seconde constatation
+     * ([pendingDeletion]), et rien ne garantit qu'une passe vienne : dans un profil secondaire qui ne reçoit plus rien
+     * et qu'on n'ouvre pas, le message effacé dans le profil principal restait affiché, sa notification aussi.
+     * L'appelant qui le peut programme alors une passe de confirmation (`ArriveesDuProfilPrincipalWorker`). Pas une
+     * minuterie dans ce processus : Android le gèle dix secondes après la passe (mesuré, Android 16), et elle ne
+     * partirait qu'au dégel.
+     */
+    fun aDesSuppressionsEnAttente(): Boolean = pendingDeletion.isNotEmpty()
 
     /**
      * Called from [com.filestech.sms.MainApplication.onCreate]. Idempotent — the `started` guard
@@ -439,8 +461,16 @@ class TelephonySyncManager @Inject constructor(
             // conversation : sans ses membres, ses SMS retomberaient dans la 1-à-1 de l'adresse de leur première
             // ligne. Lus à la première page qui importe, une fois par passe. Jumeau de `TelephonySyncWorker`.
             var filsPourLesSms: Map<Long, List<String>>? = filsLus
+            // 2026-12-02 — un identifiant de SMS redonné à un autre message, cf. [IdentifiantsRedonnes].
+            val depart = if (isFirstRun) {
+                current
+            } else {
+                rattraperLesIdentifiantsRedonnes(current, isBlockedAddress) {
+                    filsPourLesSms ?: filsDeGroupe.lire().orEmpty().also { filsPourLesSms = it }
+                }
+            }
             val newCursor = try {
-                telephonyReader.readSmsSince(sinceId = current, pageSize = 500) { page ->
+                telephonyReader.readSmsSince(sinceId = depart, pageSize = 500) { page ->
                     val filtered = page.filterNot { isBlockedAddress(it.entity.address) }
                     skipped += page.size - filtered.size
                     if (filtered.isNotEmpty()) {
@@ -484,6 +514,8 @@ class TelephonySyncManager @Inject constructor(
                 }
             }
             reconcileDeletions()
+            // Après le rapprochement : c'est lui qui confirme qu'aucun message d'ici ne survit à un fournisseur vidé.
+            noterUnFournisseurVide()
             _state.value = State.Idle
         }
     }
@@ -524,7 +556,9 @@ class TelephonySyncManager @Inject constructor(
         // region-aware. Les cles de neuf chiffres confondaient `+33612345678` et
         // `+15612345678` ; la ligne du tiers etait filtree ET son identifiant franchissait
         // quand meme le curseur, donc le message etait perdu pour de bon.
-        val roomBlocked = runCatching { blockedRepo.blockedRawSnapshot() }.getOrDefault(emptyList())
+        // 2026-12-06 — une annulation n'est plus prise pour « aucun numéro bloqué » : seule la suspension suivante
+        // empêchait d'importer avec une liste vide les messages d'un numéro bloqué.
+        val roomBlocked = runCatchingCancellable { blockedRepo.blockedRawSnapshot() }.getOrDefault(emptyList())
         val systemBlocked = runCatching { blockedSystem.listSystemBlocked() }.getOrDefault(emptyList())
         Timber.i(
             "runSync(%s) blocked sources: room=%d system=%d",
@@ -687,9 +721,31 @@ class TelephonySyncManager @Inject constructor(
     private suspend fun reconcileDeletions() {
         if (!hasReadSmsPermission()) return
         runCatching {
+            // 2026-12-02 (point L4 de l'audit de la 1.32.0) — rien à relire si aucune suppression n'a pu avoir lieu
+            // depuis la dernière lecture complète, et si aucune n'attend sa seconde constatation. Chaque écriture
+            // dans le stockage partagé (un message lu, envoyé, reçu) déclenchait cette relecture entière, du
+            // fournisseur et de la base, jusque dans chaque profil secondaire.
+            // Une relecture complète au moins toutes les [RELECTURE_COMPLETE_MAX_MS] de vie du processus, quoi que dise
+            // l'empreinte : le filet de ses angles morts (relecture GPT), qu'un processus qui redémarre relit de toute
+            // façon.
+            val empreinte = telephonyReader.snapshotSmsFingerprint()
+            val maintenant = SystemClock.elapsedRealtime()
+            val relectureDue = maintenant - instantRelectureComplete > RELECTURE_COMPLETE_MAX_MS
+            if (pendingDeletion.isEmpty() && !relectureDue &&
+                !DeletionReconciliation.suppressionPossible(empreinteRapprochee, empreinte)
+            ) {
+                empreinteRapprochee = empreinte
+                return@runCatching
+            }
             val mirrored = messageDao.listMirroredTelephonyUris()
                 .filter { it.startsWith(SMS_URI_PREFIX) }
-            if (mirrored.isEmpty()) return@runCatching
+            if (mirrored.isEmpty()) {
+                // Plus aucune ligne à rapprocher : une suppression en attente n'a plus d'objet (relecture GPT).
+                pendingDeletion = emptySet()
+                empreinteRapprochee = empreinte
+                instantRelectureComplete = maintenant
+                return@runCatching
+            }
             // v1.27.2 (audit Codex du 2026-08-05, P-09) — GARDE-FOU 2, RÉÉCRIT.
             //
             // Il refusait toute suppression sur une lecture vide, parce que `readAllSmsIds()`
@@ -700,6 +756,10 @@ class TelephonySyncManager @Inject constructor(
                 Timber.w("reconcileDeletions: lecture du fournisseur impossible — rien supprime")
                 return@runCatching
             }
+            // L'empreinte précède la lecture : une suppression faite entre les deux se verra à la passe suivante.
+            empreinteRapprochee = empreinte
+            instantRelectureComplete = maintenant
+            Timber.i("reconcileDeletions: lecture complete (%d SMS au fournisseur)", empreinte.count)
             // v1.27.2 (audit Codex du 2026-08-05, P-09) — GARDE-FOU 5 : PROPORTIONNALITÉ,
             // **CONFIRMÉE PAR UNE SECONDE LECTURE** au lieu d'un refus définitif.
             //
@@ -788,53 +848,153 @@ class TelephonySyncManager @Inject constructor(
             // installations existantes. La transaction n'est pas du zèle : sans elle, une mort
             // du processus entre le DELETE et le refresh recrée exactement l'état permanent
             // que H9 a fermé — au tour suivant `gone` serait vide et le refresh jamais rejoué.
-            var removed = 0
-            var retires: List<com.filestech.sms.data.local.db.dao.MessageRef> = emptyList()
-            database.withTransaction {
-                // v1.27.2 (relecture Codex 2026-08-04) — recalcul CIBLÉ, et non plus global.
-                //
-                // La première version appelait `refreshAllConversationPreviewsAfterPurge()`,
-                // qui réécrit l'aperçu de TOUTES les conversations à partir de
-                // `messages.body`. Or pour un MMS sans légende, `body` est VIDE : le libellé
-                // utile (« 🖼️ photo.jpg », sujet…) vit uniquement dans
-                // `conversations.last_message_preview`, posé à l'insertion par
-                // `ConversationMirror.touchConversation`. Une suppression dans le fil B vidait
-                // donc l'aperçu du fil A, parfaitement étranger à l'opération.
-                //
-                // On relève les conversations concernées AVANT le `DELETE` — après, les lignes
-                // n'existent plus — et on ne recalcule que celles-là.
-                val affected = gone.chunked(SQLITE_HOST_PARAM_LIMIT)
-                    .flatMap { batch -> messageDao.findConversationIdsByTelephonyUris(batch) }
-                    .toSet()
-                // v1.28.7 — les messages eux-mêmes, lus pour la même raison que `affected` : après
-                // le DELETE ils n'existent plus, et leurs notifications seraient orphelines.
-                retires = gone.chunked(SQLITE_HOST_PARAM_LIMIT)
-                    .flatMap { batch -> messageDao.findRefsByTelephonyUris(batch) }
-                gone.chunked(SQLITE_HOST_PARAM_LIMIT).forEach { batch ->
-                    removed += messageDao.deleteByTelephonyUris(batch)
+            val removed = retirerLesLignes(gone)
+            Timber.i("reconcileDeletions: %d local row(s) dropped (deleted system-side)", removed)
+        }.onFailure { Timber.w(it, "reconcileDeletions failed") }
+    }
+
+    /**
+     * 2026-12-02 — **un identifiant de SMS redonné à un autre message** ([IdentifiantsRedonnes]). Sous [syncMutex],
+     * juste avant l'import incrémental :
+     *  1. le curseur redescend sous le plus grand identifiant du fournisseur s'il le dépasse ;
+     *  2. les [IdentifiantsRedonnes.FENETRE] identifiants sous lui, et ceux au-dessus, sont relus et comparés à nos
+     *     lignes de même adresse ;
+     *  3. une ligne qui tient l'adresse d'un AUTRE message est retirée par [retirerLesLignes], qui épargne le Coffre ;
+     *     celle du Coffre qui reste n'est que détachée de l'adresse (elle effacerait sinon chez Android le message
+     *     d'un autre) ;
+     *  4. le nouveau message sous le curseur est importé, à travers la liste noire ; au-dessus, l'import le fera.
+     *
+     * Un échec n'arrête rien : l'import repart du curseur, comme avant.
+     *
+     * @return le curseur de départ de l'import incrémental.
+     */
+    private suspend fun rattraperLesIdentifiantsRedonnes(
+        curseur: Long,
+        estBloque: (String) -> Boolean,
+        fils: suspend () -> Map<Long, List<String>>,
+    ): Long = runCatchingCancellable {
+        val depart = IdentifiantsRedonnes.curseurRattrape(curseur, telephonyReader.snapshotSmsFingerprint())
+        val examines = ArrayList<TelephonyReader.DeltaRow>()
+        telephonyReader.readSmsSince(sinceId = maxOf(0L, depart - IdentifiantsRedonnes.FENETRE)) { examines += it }
+        val adresses = examines.mapNotNull { it.entity.telephonyUri }
+        val locaux = adresses.chunked(SQLITE_HOST_PARAM_LIMIT).flatMap { messageDao.findByTelephonyUris(it) }
+        val decision = IdentifiantsRedonnes.decide(examines, locaux, depart)
+        if (decision.aRetirer.isNotEmpty()) {
+            val nouveaux = decision.aImporter.filterNot { estBloque(it.address) }
+            val filsDesSms = if (nouveaux.isEmpty()) emptyMap() else fils()
+            var detachees = 0
+            // Retrait, détachement et import dans UNE transaction (relecture GPT) : un échec entre le retrait et
+            // l'import perdait le nouveau message pour de bon — sous le curseur, et sans plus d'ancienne ligne pour
+            // prouver le remplacement à la passe suivante.
+            val retirees = retirerLesLignes(decision.aRetirer) {
+                val auCoffre = decision.aRetirer.chunked(SQLITE_HOST_PARAM_LIMIT)
+                    .flatMap { messageDao.findByTelephonyUris(it) }
+                auCoffre.forEach { messageDao.detacherDuSysteme(it.id) }
+                detachees = auCoffre.size
+                if (nouveaux.isNotEmpty()) mirror.bulkImportFromTelephony(nouveaux, filsDesSms)
+            }
+            Timber.i(
+                "Identifiants SMS redonnes : %d ligne(s) retiree(s), %d detachee(s) au coffre, %d importee(s)",
+                retirees,
+                detachees,
+                nouveaux.size,
+            )
+        }
+        if (depart != curseur) Timber.i("Curseur SMS redescendu sous le fournisseur : %d -> %d", curseur, depart)
+        depart
+    }.getOrElse {
+        Timber.w(it, "Identifiants SMS redonnes : examen impossible, import depuis le curseur")
+        curseur
+    }
+
+    /**
+     * 2026-12-02 (relecture GPT) — **un fournisseur vidé** : le SMS suivant y reprend l'identifiant 1, sous le curseur.
+     * Le curseur passe à [IdentifiantsRedonnes.CURSEUR_FOURNISSEUR_VIDE] quand [IdentifiantsRedonnes.fournisseurVide]
+     * le prouve. L'empreinte d'abord, qui ne coûte rien : la liste complète n'est lue que sur un fournisseur qui se dit
+     * vide. Les adresses comptées sont celles hors du Coffre : [MessageDao.listMirroredTelephonyUris] l'exclut dans sa
+     * requête, et une ligne du Coffre garde la sienne sans copie système (relecture GPT).
+     */
+    private suspend fun noterUnFournisseurVide() {
+        runCatchingCancellable {
+            val curseur = settings.flow.first().advanced.lastSyncedSmsId
+            if (curseur <= 0L || telephonyReader.snapshotSmsFingerprint().count != 0) return@runCatchingCancellable
+            val vide = IdentifiantsRedonnes.fournisseurVide(
+                idsDuFournisseur = telephonyReader.readAllSmsIds(),
+                smsMiroites = messageDao.listMirroredTelephonyUris().count { it.startsWith(SMS_URI_PREFIX) },
+            )
+            if (!vide) return@runCatchingCancellable
+            settings.update { s ->
+                if (s.advanced.lastSyncedSmsId <= 0L) {
+                    s
+                } else {
+                    s.copy(advanced = s.advanced.copy(lastSyncedSmsId = IdentifiantsRedonnes.CURSEUR_FOURNISSEUR_VIDE))
                 }
-                if (removed > 0) {
-                    affected.forEach { convId ->
-                        messageDao.refreshConversationPreview(convId)
-                        // v1.27.2 (test appareil du 2026-08-05) — l'apercu ne suffisait pas.
-                        //
-                        // Constate en supprimant une conversation depuis Google Messages sur le
-                        // S9 : la ligne `messages` partait bien, mais la conversation restait
-                        // affichee avec un badge « 1 » de non-lu et une date au 1er janvier 1970.
-                        // Un badge qui annonce un message que l'utilisateur ne peut plus ouvrir,
-                        // et une coquille en tete de liste. Aucun test JVM ne pouvait le voir :
-                        // il fallait regarder l'ecran.
-                        conversationDao.recomputeUnreadCount(convId)
-                        val vide = conversationDao.deleteIfEmpty(convId)
-                        if (vide > 0) {
-                            Timber.i("reconcileDeletions: conversation %d devenue vide, retiree", convId)
-                        }
+            }
+            Timber.i("Fournisseur SMS vide : curseur %d -> %d", curseur, IdentifiantsRedonnes.CURSEUR_FOURNISSEUR_VIDE)
+        }.onFailure { Timber.w(it, "Fournisseur SMS vide : vérification impossible, curseur inchangé") }
+    }
+
+    /**
+     * Retire les lignes de ces adresses système, aperçus, compteurs, conversations vidées et notifications compris.
+     * Le Coffre est épargné dans la requête même ([MessageDao.deleteByTelephonyUris]). Extrait le 2026-12-02 de
+     * [reconcileDeletions], que [rattraperLesIdentifiantsRedonnes] partage.
+     *
+     * @param ensuite exécuté dans la MÊME transaction, après le retrait : tout ou rien.
+     * @return le nombre de lignes retirées.
+     */
+    private suspend fun retirerLesLignes(gone: List<String>, ensuite: suspend () -> Unit = {}): Int {
+        var removed = 0
+        var retires: List<com.filestech.sms.data.local.db.dao.MessageRef> = emptyList()
+        database.withTransaction {
+            // v1.27.2 (relecture Codex 2026-08-04) — recalcul CIBLÉ, et non plus global.
+            //
+            // La première version appelait `refreshAllConversationPreviewsAfterPurge()`,
+            // qui réécrit l'aperçu de TOUTES les conversations à partir de
+            // `messages.body`. Or pour un MMS sans légende, `body` est VIDE : le libellé
+            // utile (« 🖼️ photo.jpg », sujet…) vit uniquement dans
+            // `conversations.last_message_preview`, posé à l'insertion par
+            // `ConversationMirror.touchConversation`. Une suppression dans le fil B vidait
+            // donc l'aperçu du fil A, parfaitement étranger à l'opération.
+            //
+            // On relève les conversations concernées AVANT le `DELETE` — après, les lignes
+            // n'existent plus — et on ne recalcule que celles-là.
+            val affected = gone.chunked(SQLITE_HOST_PARAM_LIMIT)
+                .flatMap { batch -> messageDao.findConversationIdsByTelephonyUris(batch) }
+                .toSet()
+            // v1.28.7 — les messages eux-mêmes, lus pour la même raison que `affected` : après
+            // le DELETE ils n'existent plus, et leurs notifications seraient orphelines.
+            retires = gone.chunked(SQLITE_HOST_PARAM_LIMIT)
+                .flatMap { batch -> messageDao.findRefsByTelephonyUris(batch) }
+            gone.chunked(SQLITE_HOST_PARAM_LIMIT).forEach { batch ->
+                removed += messageDao.deleteByTelephonyUris(batch)
+            }
+            if (removed > 0) {
+                affected.forEach { convId ->
+                    messageDao.refreshConversationPreview(convId)
+                    // v1.27.2 (test appareil du 2026-08-05) — l'apercu ne suffisait pas.
+                    //
+                    // Constate en supprimant une conversation depuis Google Messages sur le
+                    // S9 : la ligne `messages` partait bien, mais la conversation restait
+                    // affichee avec un badge « 1 » de non-lu et une date au 1er janvier 1970.
+                    // Un badge qui annonce un message que l'utilisateur ne peut plus ouvrir,
+                    // et une coquille en tete de liste. Aucun test JVM ne pouvait le voir :
+                    // il fallait regarder l'ecran.
+                    conversationDao.recomputeUnreadCount(convId)
+                    val vide = conversationDao.deleteIfEmpty(convId)
+                    if (vide > 0) {
+                        Timber.i("reconcileDeletions: conversation %d devenue vide, retiree", convId)
                     }
                 }
             }
-            if (removed > 0) notifications.cancelForMessages(retires.groupBy({ it.conversationId }, { it.id }))
-            Timber.i("reconcileDeletions: %d local row(s) dropped (deleted system-side)", removed)
-        }.onFailure { Timber.w(it, "reconcileDeletions failed") }
+            ensuite()
+        }
+        // Après la transaction, et au mieux : une annulation de notification qui échoue ne défait rien.
+        if (removed > 0) {
+            val parConversation = retires.groupBy({ it.conversationId }, { it.id })
+            runCatchingCancellable { notifications.cancelForMessages(parConversation) }
+                .onFailure { Timber.w(it, "Notifications des messages retires non annulees") }
+        }
+        return removed
     }
 
     private fun hasReadSmsPermission(): Boolean =
@@ -850,6 +1010,9 @@ class TelephonySyncManager @Inject constructor(
 
         /** 2026-11-19 (issue #98) — cf. [copierMmsRecusSousVerrou]. */
         const val MARGE_VERIFICATION_MS = 30L * 1_000L
+
+        /** 2026-12-02 — la plus longue durée, dans un même processus, sans relecture complète des SMS. */
+        const val RELECTURE_COMPLETE_MAX_MS = 24L * 60L * 60L * 1_000L
 
         /** 2026-11-19 (issue #98) — cf. [curseurDeDepart] ; la même fenêtre que la copie (`CopieMmsRecus.FENETRE_MS`). */
         const val RELECTURE_A_LA_MISE_A_JOUR_MS = CopieMmsRecus.FENETRE_MS

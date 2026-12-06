@@ -109,6 +109,13 @@ interface MessageDao {
     suspend fun findByTelephonyUri(uri: String): MessageEntity?
 
     /**
+     * 2026-12-02 — nos lignes qui portent ces adresses système, Coffre compris (cf.
+     * `IdentifiantsRedonnes`). L'appelant découpe au-delà de 999 paramètres.
+     */
+    @Query("SELECT * FROM messages WHERE telephony_uri IN (:uris)")
+    suspend fun findByTelephonyUris(uris: List<String>): List<MessageEntity>
+
+    /**
      * 2026-11-10 (issue #87) — retire à une ligne son lien vers la base SMS d'Android, quand ce lien désigne
      * une ligne système qui n'existe plus (cf. `ConversationMirror.insererApresEcritureSysteme`). Le message
      * reste ; seule disparaît une adresse qui, sinon, ferait effacer chez Android le message d'un autre.
@@ -530,6 +537,26 @@ interface MessageDao {
         """,
     )
     suspend fun timeoutStalePending(olderThanMs: Long): Int
+
+    /**
+     * 2026-12-06 (courriel de Nicole) — les envois que [timeoutStalePending] s'apprête à passer en échec, pour les
+     * NOTIFIER : même sélection, lue avant, et chaque ligne relue après (seul un échec `-2` relu est annoncé — un accusé
+     * arrivé entre-temps l'emporte). Les lignes de service (`hidden`, trace d'une réaction) n'en sont pas : la
+     * conversation ne les montre pas, l'avis renverrait vers un message introuvable. Les plus récentes
+     * d'abord, [limit] au plus : un retard de plusieurs jours ne doit pas inonder le volet.
+     */
+    @Query(
+        """
+        SELECT * FROM messages
+         WHERE status = 0
+           AND direction = 1
+           AND date < :olderThanMs
+           AND hidden = 0
+         ORDER BY date DESC
+         LIMIT :limit
+        """,
+    )
+    suspend fun findStalePending(olderThanMs: Long, limit: Int): List<MessageEntity>
 
     /**
      * Snapshot read for backup pipeline.

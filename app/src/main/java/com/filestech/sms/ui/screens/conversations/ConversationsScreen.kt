@@ -77,6 +77,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.filestech.sms.R
+import com.filestech.sms.system.settings.modeAvionActif
 import com.filestech.sms.ui.components.ContactIntents
 import com.filestech.sms.ui.components.ConversationRow
 import com.filestech.sms.ui.components.SmsTechSnackbarHost
@@ -161,6 +162,8 @@ fun ConversationsScreen(
         val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
             if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
                 viewModel.refreshDefaultStatus()
+                // 2026-12-06 — un membre de groupe enregistré entre-temps dans les contacts entre dans le titre.
+                viewModel.relireLesTitres()
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -233,7 +236,7 @@ fun ConversationsScreen(
                     if (event.sent > 0) {
                         snackbarHost.showSnackbar(resources.getString(R.string.emergency_i_am_ok_done))
                     } else {
-                        snackbarHost.showError(resources.getString(R.string.emergency_i_am_ok_send_failed))
+                        snackbarHost.showError(texteJeVaisBienSansEnvoi(resources, modeAvionActif(ctx)))
                     }
                 }
                 is ConversationsViewModel.Event.IAmOkDoneNoSms ->
@@ -666,6 +669,18 @@ private fun SearchField(
         keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = ImeAction.Search),
     )
 }
+
+/**
+ * 2026-12-04 — le texte d'un « Je vais bien » dont AUCUN SMS n'est parti. En mode avion, il le dit, comme l'échec de
+ * l'alerte (`texteAlerteSansEnvoi`) : « Réessayez » n'aidait pas tant que le mode avion restait activé, et le bandeau,
+ * marqueur remis à zéro, ne revient pas ; reste à prévenir les proches soi-même, mode avion coupé.
+ *
+ * @param avion le réglage d'Android, lu par l'appelant au moment de l'échec ([modeAvionActif]).
+ */
+internal fun texteJeVaisBienSansEnvoi(resources: android.content.res.Resources, avion: Boolean): String =
+    resources.getString(
+        if (avion) R.string.emergency_i_am_ok_send_failed_airplane else R.string.emergency_i_am_ok_send_failed,
+    )
 
 /**
  * v1.14.0 — bandeau "Vous avez déclenché une alerte récemment / Je vais bien".

@@ -3,7 +3,7 @@
 All notable changes to SMS Tech will be documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow [SemVer](https://semver.org).
 
-## [Unreleased]
+## [1.33.0] — 2026-12-05
 
 ### Added
 
@@ -18,8 +18,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
   operators against unwanted SMS; the CNIL says it is free with Bouygues Telecom, Orange and SFR, and costs an
   ordinary SMS elsewhere, so the app does not call it free. On an SMS received on a French SIM, the ⋮ menu offers
   "Report to 33700", and so does the "Why this warning?" window of the scam banner. After a confirmation that says
-  what leaves, the text of the SMS is sent to 33700, without the user's signature, by the SIM that received it, and
-  the 33700 conversation opens on top of the reported one (Back returns to it, to delete or block the sender).
+  what leaves, the text of the SMS is sent to 33700, without the user's signature, by the SIM that received it (by
+  Android's SMS SIM when that one is not known, a stored -1 included), and the 33700 conversation opens on top of
+  the reported one (Back returns to it, to delete or block the sender).
   33700 then asks for the sender's number, the date and the time of reception: the three answers are ready above
   the message box, in the formats it expects (0612345678, 2604, 1210, overseas numbers in their national form too);
   tapping one puts it in the box, and the user sends it, also without signature. The criterion is the SIM, not the
@@ -84,8 +85,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
   native speaker (the store listing and TRANSLATING.md say so). Formal "u" on screen, "je" in the safety SMS the
   user sends to their own contacts, as the other languages do. The scam detector learns Dutch scam wording
   (blocked account, expiring DigiD or bank card, suspicious transaction, undelivered parcel) and the official
-  domains of the Dutch tax office, DigiD, CJIB, PostNL, Rabobank and ABN AMRO. The privacy policy and the terms
-  open in English for Dutch readers. New store listing `nl-NL`.
+  domains of the Dutch tax office, DigiD, CJIB, PostNL, Rabobank and ABN AMRO. "Copy the code" and the warning
+  before sending a code read "wachtwoord" when the code follows it closely ("uw wachtwoord is 482913"), and no
+  longer take for a code a year after "maart" or "mei", nor the end of a card "eindigend op" or "met eindcijfers"
+  1234. The privacy policy and the terms open in English for
+  Dutch readers. New store listing `nl-NL`.
 - **Brazilian Portuguese.** A seventh language, and the last one planned: written by the maintainer with
   machine assistance, not yet reviewed by a native speaker (the store listing and TRANSLATING.md say so). "Você"
   on screen and in the safety SMS, the register of Brazilian software. A phone set to Portuguese from Portugal
@@ -101,11 +105,68 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
   (the ordinary wording of a bill reminder, in Portuguese and Spanish). Five more go with the fixes below (short
   numbers, "penúltima chance", the Google Maps link), and five with the sender rule below (a discounted last
   chance or expiring points with a shortened link, from a shop). The one that remains, an operator asking to
-  "update your details" through a shortened link, is the very wording of phishing and stays flagged. The privacy
-  policy and the terms open in English for Brazilian readers. New store listing `pt-BR`.
+  "update your details" through a shortened link, is the very wording of phishing and stays flagged. "Copy the
+  code" and the warning before sending a code read "senha" and "token" (not "chave": a Pix key is a phone number
+  or a CPF), only when the code follows them closely ("senha: 482913", "sua senha de acesso é 4829"): these words
+  mostly come in messages without a code (a password changed, the Wi-Fi, a queue ticket). They no longer take for
+  a code a year after "outubro", the end of a card ("cartão final 1234", "terminado em") or an amount in reais. The privacy policy and the terms open in English for Brazilian readers.
+  New store listing `pt-BR`.
+- **A failed SMS says when airplane mode is on** (after an e-mail). A user whose every SMS failed had put the
+  phone in airplane mode without noticing, and the notification only said the message could not be sent. If
+  airplane mode is on when an SMS fails, the notification now says so, and to turn it off before sending again.
+  The app reads Android's airplane mode setting, not the error code, which differs between manufacturers. With
+  Wi-Fi calling an SMS can leave in airplane mode: it does not fail, and nothing changes.
+- **A failed MMS is notified too.** Only "Not sent" under its bubble said so: with the app closed, the user learned
+  it on reopening the conversation, if ever. A failed MMS now gets the notification of a failed SMS, with the same
+  privacy rules (nothing for a vault conversation or in the decoy session, the recipient hidden when previews are
+  hidden), and it says when airplane mode is on. It has no Retry button: an MMS cannot be resent from a
+  notification, nor from its bubble, so the text says to send it again from the conversation. For a group MMS, the
+  members are listed separated by commas. As for an SMS, a late report on a message already marked as failed posts
+  nothing.
+- **Tapping a failed SMS or MMS notification opens its conversation**, where the message can be sent again, instead
+  of the conversation list. It goes through the same checks as a received message: the app must be unlocked, nothing
+  opens in the decoy session, and a locked vault shows nothing. If the conversation cannot be read, the app opens as
+  before. The notification of a failed send now also goes away when its conversation is opened, moved to the vault
+  or deleted, like those of received messages: it used to stay, with the contact's name, after a move to the vault.
+- **An emergency alert that could not be sent says when airplane mode is on.** When no emergency SMS left, the
+  screen said "Emergency send failed. Check your default SMS app.", which sends the person to look in the wrong
+  place. If airplane mode is on, it now says so, and to turn it off, then hold the button again. "I'm OK" does the
+  same when none of its SMS left. Each failed SMS already had its own notification saying airplane mode was on.
 
 ### Fixed
 
+- **An emergency alert that sent nothing still blocked the button and offered "I'm OK".** The one-minute delay
+  between two alerts was set even when no SMS had left (airplane mode, no network on any SIM): the button stayed
+  greyed out under "Just sent", right when the person wanted to try again, and for 30 minutes the "I'm OK" banner
+  offered to reassure contacts who had received nothing. When no SMS left, the alert now clears its mark, as the
+  Safety Call has released its slot since 1.27.2. A message handed to the network and still without an answer
+  counts as sent, so this never allows a second alert while the first may still arrive.
+
+- **Scam threats written as a sentence went unseen.** The scam detector knew "compte bloqué" or "Konto gesperrt",
+  but not "Votre compte a été suspendu", "Ihr Konto wurde vorübergehend gesperrt", "Su cuenta ha sido bloqueada" or
+  "Your card has been blocked": 38 such forms, in the seven languages, passed with a shortened link. They now count
+  when they speak to the reader ("votre", "Ihr", "su", "sua", "uw", "your"…) with no negation in between: "Mon
+  compte est bloqué, tu peux m'aider ?", "Votre compte n'est pas bloqué", "Votre compte a été débloqué" or "uw pas
+  wordt pas geblokkeerd na drie foute pincodes" (only after three wrong PINs) stay ordinary messages. Real services
+  write the same sentence (a library card suspended for overdue books, a school canteen account, a store card), so
+  it weighs like a promotion: from an ordinary number it counts, from a sender name or a short number only next to
+  a fake domain or a premium-rate number, from a contact never. It also knows the Italian and German "account",
+  "Online-Banking", "espace client" and "chave Pix", and no longer reads the Italian "in sospeso" (pending) as
+  suspended. An adversarial review of 80 legitimate messages turned down the rest of the planned words: "accès",
+  "Zugang", "access" and their twins are first of all the access to a car park or a gym, "limité" is also a noun
+  and an adjective, "on hold" is a parcel at a front desk.
+- **Real websites taken for fake ones.** The scam detector reads an address close to an official name as an
+  imitation. Without a digit, "close" often meant another real name: amelie.fr (ameli), inpi.fr and inpe.br (inps),
+  enelx.com (enel), evry.fr (evri), dvsa.gov.uk (dvla), flow.microsoft.com (eflow), unicred.com.br (unicredit),
+  Deutsche Post's own deutsche-post.de, lacoste.com (laposte: a Lacoste promotion showed the red banner with no
+  shortened link), e-mail addresses (marie.laporte@…), and Portuguese or Spanish words near "correos" when a
+  sentence misses its space after a full stop ("correto.Obrigado"). Without a digit, an address now counts only for
+  what the eye does not see: an "l" written for an "i" ("lnps", which now also catches "lmpots" for impots), or,
+  inside a name of six letters or more with its first and last letters in place, a letter of the name repeated
+  ("correros", "paypall"), a double letter made single ("colisimo"), an "n" for an "m" ("nubamk") or two
+  neighbouring letters swapped ("payapl"). What comes before an "@" is a mailbox, not a website. Of the 328
+  legitimate addresses and words of the first review, 59 were flagged and 1 still is. Addresses with a digit
+  ("paypa1", "1mpots") are unchanged; another letter changed without a digit ("bradezco") is no longer caught.
 - **Real SMS from public services and verification codes shown as scams.** Any number from 3200 to 3699 counted as a
   French premium-rate short number. These four-digit numbers are, per ARCEP decision 2021-0532, general-purpose
   short numbers: ordinary call rate, a service surcharge capped at €0.667 a minute and often none. Public services
@@ -152,6 +213,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
   privacy". The backup's message about a biometrics-only vault said the same. The English store listing quoted
   Settings → Send → "Confirm before send"; it is Sending → "Confirm before sending". The Spanish character counter
   wrote "seg." for SMS segments, which reads as seconds in Spanish; it now says "SMS".
+- **The store listing and the help described gestures and a deletion that no longer exist**, in every language.
+  Reply and Translate are in the ⋮ menu next to a message: a long press has selected the text since 1.28.6, yet the
+  store listing put both on a long press, and the help and the features list in About put Translate there. The
+  store listing also said that the system blocklist, once imported, deletes the matching conversations: nothing has
+  been deleted that way since 1.25.3, only by "Purge blocked conversations" in Settings. PERMISSIONS.md still said
+  the Phone permission served the emergency-number tiles, which have opened the dialer since 1.30.0; it serves
+  "Call a relative" only.
 - **Scam warnings on ordinary SMS, made visible by Portuguese.** "expire" was looked for inside words, so the
   Portuguese "antes que expirem" (before they expire) counted as urgency; it is now a whole word ("expired"
   included). A phone number written with a dot ("Ligue 4004.3535") was read as the French premium short number
@@ -161,12 +229,40 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
   It now says "Unlock your phone to copy the code". Its other refusals stay silent on purpose: in the decoy session,
   saying why would reveal the session; a conversation deleted or moved to the vault has no notification left. The
   phone's lock state is also no longer awaited twice in a row.
+- **"Copy the code" offered a number to call.** "Your PIN is blocked: dial the PUK code or call 3900" offered to
+  copy 3900. A number right after a calling verb ("call", "dial", "appelez", "composez le", "chiama", "llama",
+  "ligue", "bel", with "us at", "para" and the like) or an area code in brackets ("(11) 3003-4070") is no longer
+  taken for a code. A door code stays one ("Digicode : composez 4821"), and so does a code after a label
+  ("Passcode for the call: 482913").
 - **Times after a change of time zone.** The date and time formatters were kept for the language and the 12/24-hour
   setting only: after travelling, an open screen kept showing times, "today" and "yesterday" in the time zone of
   departure until the app was restarted. They now follow the phone's time zone as soon as it changes.
 - **Secondary profiles: no system call on the main thread per SMS.** Deciding whether to import an SMS received by
   the primary profile asked the system for the SMS role on the main thread, for every SMS. The primary profile now
   stops on a local check, and the rest runs in the background.
+- **Secondary profiles: the SMS after a deleted one was lost.** Android gives the id of a deleted SMS to the next one
+  when the deleted SMS was the latest. In a secondary profile, deleting in the primary profile the SMS just
+  received made the next SMS never shown nor notified, and the deleted one stayed shown in its place; deleting every
+  SMS lost all the following ones, until their ids passed the old ones. The app now recognises an id given to another
+  message (another sender, text or direction, a date more than a minute apart, or for a received SMS another network
+  time), removes the old message the way it removes any message deleted elsewhere, and imports the new one; once the
+  deletion of every SMS is confirmed, it reads the next ones from the first id. A message in the vault is never
+  removed: it only loses its link to Android's copy, which would otherwise make deleting it delete someone else's
+  message. Such leftovers among the fifty latest SMS are repaired at the next sync. Two identical messages from the
+  same person within a minute can still be taken for one.
+  Measured on an Android 16 emulator with two users.
+- **No full re-read of every SMS after each change.** Every sync checked all messages for deletions made in another
+  app or profile, reading every SMS id of Android's store and of the app. In a secondary profile, any write to the
+  store, a message read or sent in the primary profile included, starts a sync. The check now runs only when a
+  deletion may have happened since the last one: Android numbers each new SMS after the highest id, so with no
+  deletion the message count and the highest id grow together, which a one-millisecond query tells. A message read,
+  sent or received no longer triggers it; a deletion still does, at the next sync, and a full check runs at least
+  once a day anyway. A deletion is applied once seen twice, and in a secondary profile nothing guaranteed a second
+  sync: a message deleted in the primary profile could stay shown there, its notification too, until the next SMS
+  or the next opening of the app. The app now schedules a confirming sync for a minute later at the earliest (Android
+  may run it later). It does not cover everything: if the app is stopped before scheduling it, or Android's store
+  cannot be read, the deletion waits for the next sync as before. Measured on an Android 16 emulator with two users,
+  before and after.
 
 - **Quotation marks that never showed.** Straight quotes left unescaped in Android strings are removed when the
   app is built: "I am OK" message sent read I am OK message sent, and the same in 21 other strings in English,

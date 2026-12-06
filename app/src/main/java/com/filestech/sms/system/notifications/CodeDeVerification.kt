@@ -14,17 +14,23 @@ import java.text.Normalizer
  *   collée à « postal », « zip », « post » ou « area » (code postal, indicatif), ni suivie d'un taux (« TAN 6,95 % »,
  *   taux annuel en espagnol et en italien), ni suivie de près d'un code fait de lettres et de chiffres (« code
  *   NOEL20 », « Digicode : 4521B ») : le code est alors celui-là, que le bouton ne sait pas copier ;
+ * - **les annonces faibles** « senha », « token », « wachtwoord » : ces mots disent surtout autre chose (un mot de
+ *   passe changé ou bloqué, le Wi-Fi, un ticket de file d'attente, « a token of appreciation »). Ils ne lient que le
+ *   nombre qui les SUIT dans une forme serrée (« senha: 482913 », « senha de acesso é 4829 », « wachtwoord is
+ *   482913 », « token 482913 ») ;
  * - **le candidat** : 4 à 8 chiffres (« 482913 », « 482 913 », « 482-913 », « G-482913 »), isolé, dans la MÊME
  *   phrase que l'annonce et à 40 caractères au plus avant ou après elle. Écartés : un nombre collé à une lettre, à
  *   un chiffre ou à un groupe de chiffres voisin (carte, téléphone, IBAN), une date, une décimale, un montant, un
  *   pourcentage, une année après un mois (« 31 décembre 2026 », « 31 de diciembre de 2026 ») ou dans une plage
- *   (« 2025-2026 »), une fin de carte (« ****1234 », « carte se terminant par 1234 », « ending in 1234 »).
+ *   (« 2025-2026 »), une fin de carte (« ****1234 », « carte se terminant par 1234 », « ending in 1234 »), un
+ *   numéro à appeler (« appelez le 3900 », « ligue para 4004-0001 »).
  *
  * Plusieurs candidats liés : rien. « Colis 12345678 : votre code de retrait est 4821 » n'a donc pas de bouton —
  * c'est le prix de ne jamais proposer 12345678 dans « code de retrait du colis 12345678 : 4821 ».
  *
- * Mesuré le 2026-11-28 sur un corpus de 213 messages construits dans les cinq langues par un audit adverse
- * (`src/test/resources/code-de-verification/`, cf. `CodeDeVerificationCorpusTest`).
+ * Mesuré le 2026-11-28 sur un corpus de 213 messages construits dans les cinq langues par un audit adverse, porté le
+ * 2026-12-02 à 364 avec le portugais du Brésil et le néerlandais (`src/test/resources/code-de-verification/`, cf.
+ * `CodeDeVerificationCorpusTest`).
  */
 internal object CodeDeVerification {
 
@@ -36,8 +42,10 @@ internal object CodeDeVerification {
         val plat = aplatir(texte)
         val annonces = annonces(plat, texte)
         if (annonces.isEmpty()) return null
-        val candidats = candidats(plat)
-        val nonCodes = nonCodesConnus(plat)
+        val nombres = CANDIDAT.findAll(plat).map { Plage(it.range.first, it.range.last + 1) }.toList()
+        // Les suites de 4 à 8 chiffres qui peuvent être un code, et celles reconnues comme autre chose (cf. [lie]).
+        val candidats = nombres.filter { estUnCode(plat, it) }
+        val nonCodes = nombres.filter { estAutreChose(plat, it) }
         // Chaque annonce qui a un candidat lié met en concurrence TOUS les candidats de sa phrase, à toute distance :
         // « code de confirmation pour l'opération n°12345678 est : 482913 » a deux nombres, donc pas de bouton,
         // même si le second est trop loin pour être lié.
@@ -63,10 +71,22 @@ internal object CodeDeVerification {
      * Le candidat est dans la phrase de l'annonce, à [PORTEE] caractères au plus avant ou après elle, et moins de
      * [CHIFFRES_INTERCALES_MAX] chiffres de forme inconnue les séparent : dans « code : 48 29 13 pour la commande
      * 12345678 », le vrai code a une forme non reconnue, et 12345678 ne doit pas prendre sa place. Ne comptent pas
-     * les chiffres d'un nombre reconnu comme autre chose ([nonCodes] : montant, année, fin de carte) ; « 3D Secure »,
+     * les chiffres d'un nombre reconnu comme autre chose ([nonCodes], cf. [estAutreChose]) ; « 3D Secure »,
      * « valable 10 min » passent.
+     *
+     * Une annonce faible ne lie que le nombre qui la suit en [LIEN_SERRE], et jamais un nombre en deux groupes de
+     * quatre, la forme d'un téléphone (« desbloqueio de senha: 4002 0022 », « wachtwoord: 0900-0024 »). « token »
+     * veut au moins [CHIFFRES_TOKEN] chiffres, ceux des tokens bancaires : « Token no: 1047 » est un ticket de file,
+     * « Token amount: 25000 » un acompte. Une senha peut n'en avoir que quatre.
      */
     private fun lie(plat: String, original: String, a: Plage, c: Plage, nonCodes: List<Plage>): Boolean {
+        if (ANNONCE_FAIBLE.matches(plat.substring(a.debut, a.fin))) {
+            val nombre = plat.substring(c.debut, c.fin)
+            val chiffresMin = if (plat.startsWith("token", a.debut)) CHIFFRES_TOKEN else LONGUEUR_MIN
+            return c.debut >= a.fin && c.debut - a.fin <= PORTEE &&
+                LIEN_SERRE.matches(plat.substring(a.fin, c.debut)) &&
+                !EN_DEUX_GROUPES_DE_QUATRE.matches(nombre) && nombre.count(Char::isDigit) >= chiffresMin
+        }
         val (de, a2) = when {
             c.debut >= a.fin -> a.fin to c.debut
             c.fin <= a.debut -> c.fin to a.debut
@@ -146,30 +166,22 @@ internal object CodeDeVerification {
         return false
     }
 
-    /** Les suites de 4 à 8 chiffres qui peuvent être un code. */
-    private fun candidats(plat: String): List<Plage> = CANDIDAT.findAll(plat)
-        .map { Plage(it.range.first, it.range.last + 1) }
-        .filter { estUnCode(plat, it) }
-        .toList()
-
-    /** Les nombres reconnus comme autre chose qu'un code : montant, année, fin de carte (cf. [lie]). */
-    private fun nonCodesConnus(plat: String): List<Plage> = CANDIDAT.findAll(plat)
-        .map { Plage(it.range.first, it.range.last + 1) }
-        .filter {
-            estUnMontant(plat, it) || estUneAnneeDatee(plat, it) || estUnePlageDAnnees(plat, it) ||
-                estUneFinDeCarte(plat, it)
-        }
-        .toList()
-
     private fun estUnCode(plat: String, p: Plage): Boolean =
         estIsole(plat, p) &&
             !estDateOuDecimale(plat, p) &&
             // Un groupe de chiffres voisin, à un espace ou un tiret près : carte, téléphone, IBAN.
             !groupeVoisin(plat, p.debut - 1, -1) && !groupeVoisin(plat, p.fin, +1) &&
-            !estUnMontant(plat, p) &&
-            !estUneAnneeDatee(plat, p) &&
-            !estUnePlageDAnnees(plat, p) &&
-            !estUneFinDeCarte(plat, p)
+            !estAutreChose(plat, p) &&
+            !estUnNumeroAAppeler(plat, p)
+
+    /**
+     * Un nombre reconnu comme autre chose qu'un code, dont les chiffres ne séparent pas une annonce de son code (cf.
+     * [lie]) : montant, année, fin de carte. Pas un numéro à appeler : « Code d'entrée : composez 4821, chambre
+     * 1205 » rendrait 1205.
+     */
+    private fun estAutreChose(plat: String, p: Plage): Boolean =
+        estUnMontant(plat, p) || estUneAnneeDatee(plat, p) || estUnePlageDAnnees(plat, p) ||
+            estUneFinDeCarte(plat, p)
 
     /**
      * Ni lettre ni chiffre collés au nombre (« A7K9 », un nombre plus long), ni la suite d'un identifiant à tirets
@@ -238,11 +250,27 @@ internal object CodeDeVerification {
         return masque || FIN_DE_CARTE.containsMatchIn(gauche)
     }
 
+    /**
+     * Un numéro à appeler : un verbe d'appel juste avant, à un pronom ou une préposition près (« appelez le 3900 »,
+     * « call me at », « ligue para 4004-0001 », « bel mij op 0900-1234 »), ou un indicatif entre parenthèses, la forme
+     * brésilienne (« (11) 3003-4070 »). Des verbes seulement, suivis directement de leur numéro : « sur votre
+     * téléphone : 482913 », « Passcode for the call: 482913 », « naast de bel: 4829 » annoncent bien un code.
+     * « composer » veut l'article du téléphone (« composez le 3900 ») : « Code portail à composer : 4821 »,
+     * « composez 4821 » sont des digicodes.
+     */
+    private fun estUnNumeroAAppeler(plat: String, p: Plage): Boolean =
+        plat.substring(maxOf(0, p.debut - FENETRE_APPEL), p.debut).let {
+            APPEL.containsMatchIn(it) || INDICATIF.containsMatchIn(it)
+        }
+
     /** Au plus ce nombre de caractères entre l'annonce et le code, dans un sens ou dans l'autre. */
     private const val PORTEE = 40
 
     /** À partir de ce nombre de chiffres entre l'annonce et le candidat, le candidat n'est plus lié. */
     private const val CHIFFRES_INTERCALES_MAX = 3
+
+    /** Les chiffres d'un token bancaire, au moins (cf. [lie]). */
+    private const val CHIFFRES_TOKEN = 6
 
     /** Au-delà de cette longueur, le texte n'est pas analysé (un SMS de code tient en un ou deux segments). */
     private const val LONGUEUR_MAX_ANALYSEE = 480
@@ -258,6 +286,7 @@ internal object CodeDeVerification {
     private const val CONTEXTE_MOIS = 20
     private const val FENETRE_CARTE = 30
     private const val FENETRE_MASQUE_APRES = 3
+    private const val FENETRE_APPEL = 25
 
     /** Fenêtres lues autour d'une annonce pour « postal » et pour un taux. */
     private const val FENETRE_POSTAL_AVANT = 8
@@ -271,14 +300,42 @@ internal object CodeDeVerification {
     private const val BLANC = "[ \\t\\n\\r\\u00a0\\u202f]"
     private val SEPARATEURS = setOf(' ', '-', '\u00a0', '\u202f')
 
+    /**
+     * 2026-12-02 — portugais du Brésil, néerlandais, et l'anglais « token » des banques brésiliennes (cf. [lie]).
+     * « senha » seule (ni « resenha », un avis, ni « desenha », ni « senhas ») ; « token » au singulier (« 1000
+     * tokens » est une récompense) ; « wachtwoord » en fin de mot (« wifi-wachtwoord », « toegangswachtwoord »), pas
+     * en tête (« wachtwoordhulp », « wachtwoordherstel »). Pas « chave » : la clé Pix est un téléphone, un CPF, une
+     * adresse.
+     */
+    private val MOTS_FAIBLES = listOf("\\bsenha\\b", "\\btoken\\b", "wachtwoord(?![a-z])")
+    private val ANNONCE_FAIBLE = Regex(MOTS_FAIBLES.joinToString("|"))
     private val MOTS = Regex(
-        listOf(
-            // « code » finit le mot (« Bestätigungscode », « Digicode », « codes ») : pas « décodeur », « codex », ni
-            // les verbes « decode », « encode ».
-            "(?<!de|en)codes?(?![a-z])", "codice", "codigo", "clave", "contrasena", "passcode", "password", "passwort",
-            "kennwort", "mot de passe", "\\bpin\\b", "\\botp\\b", "\\bmtan\\b", "\\bsmstan\\b", "\\bmobiletan\\b",
-        ).joinToString("|"),
+        (
+            listOf(
+                // « code » finit le mot (« Bestätigungscode », « Digicode », « codes ») : pas « décodeur », « codex »,
+                // ni les verbes « decode », « encode ».
+                "(?<!de|en)codes?(?![a-z])", "codice", "codigo", "clave", "contrasena", "passcode", "password",
+                "passwort", "kennwort", "mot de passe", "\\bpin\\b", "\\botp\\b", "\\bmtan\\b", "\\bsmstan\\b",
+                "\\bmobiletan\\b",
+            ) + MOTS_FAIBLES
+            ).joinToString("|"),
     )
+
+    /**
+     * Ce qui peut séparer une annonce faible du nombre qui la suit : rien qu'un deux-points (« senha: »), ou au plus
+     * deux mots, puis le verbe « être » (« senha de acesso é », « wachtwoord is ») ou un deux-points (« token de
+     * segurança: »). Ni chiffre, ni autre ponctuation : « senha, dúvidas 4004 4828 » ne lie pas le téléphone.
+     */
+    private val LIEN_SERRE = Regex(
+        "(?:$BLANC|-)*(?:" +
+            "(?:\\p{L}+(?:$BLANC|-)+){0,2}(?:e|is)(?:$BLANC|-)*:?|" +
+            "(?:\\p{L}+(?:$BLANC|-)+)?\\p{L}+(?:$BLANC|-)*:|" +
+            ":?" +
+            ")(?:$BLANC|-)*",
+    )
+
+    /** « 4002 0022 », « 0900-0024 » : la forme d'un téléphone, jamais liée à une annonce faible (cf. [lie]). */
+    private val EN_DEUX_GROUPES_DE_QUATRE = Regex("[0-9]{4}[^0-9][0-9]{4}")
     private val TAN = Regex("\\b(?:TAN|mTAN|smsTAN|mobileTAN)\\b")
 
     /** Code postal, indicatif (« area code »), code guichet britannique (« sort code »). */
@@ -291,14 +348,18 @@ internal object CodeDeVerification {
         "[0-9]{3}[ \\-\u00a0\u202f][0-9]{3}(?![0-9])|[0-9]{4}[ \\-\u2013\u00a0\u202f][0-9]{4}(?![0-9])|[0-9]{4,8}",
     )
 
-    private val MONNAIE_AVANT = Regex("[€$£]$BLANC*$|\\b(?:eur|usd|chf)$BLANC*$")
-    private val MONNAIE_APRES = Regex("^$BLANC*(?:[€$£%]|eur\\b|euros?\\b|usd\\b|chf\\b|dollars?\\b)")
+    /** « R$ » est couvert par « $ » ; le réal s'écrit aussi en toutes lettres (« 1500 reais »). */
+    private val MONNAIE_AVANT = Regex("[€$£]$BLANC*$|\\b(?:eur|usd|chf|brl)$BLANC*$")
+    private val MONNAIE_APRES =
+        Regex("^$BLANC*(?:[€$£%]|eur\\b|euros?\\b|usd\\b|chf\\b|brl\\b|reais\\b|dollars?\\b)")
 
     private val MOIS = Regex(
         listOf(
             "janv", "jan", "fev", "feb", "mars", "mar", "maerz", "avr", "apr", "abr", "mai", "may", "mag", "juin",
             "jun", "giu", "juil", "jul", "lug", "aout", "aug", "ago", "sept", "sep", "set", "oct", "okt", "ott",
             "nov", "dec", "dez", "dic", "ene", "gen",
+            // Portugais (« outubro ») et néerlandais (« maart », « mrt », « mei »).
+            "out", "maart", "mrt", "mei",
         ).joinToString(
             "|",
             prefix = "\\b(?:",
@@ -309,8 +370,18 @@ internal object CodeDeVerification {
     private val FIN_DE_CARTE = Regex(
         "(?:ending(?: in)?|ends in|terminant par|finissant par|terminee par|endnummer|endziffern?|" +
             "endet (?:mit|auf)|endend (?:mit|auf)|endung|termina(?:nte)? (?:con|in|per)|terminata (?:con|in|per)|" +
-            "terminada en|acabada en|termina en)$BLANC*:?$BLANC*$",
+            "terminada en|acabada en|termina en|" +
+            // Portugais (« cartão final 1234 », « terminado em ») et néerlandais (« eindigend op », « eindcijfers »).
+            "final|termina(?:do|da|ndo) em|eindigend op|eindigt op|eindcijfers?)$BLANC*:?$BLANC*$",
     )
+    private val APPEL = Regex(
+        "\\b(?:(?:appel(?:ez|er)|call|dial|chiam(?:a|are|ate|aci|ami)|llam(?:a|ar|e|anos|ame)|lig(?:ue|ar)|bel(?:len)?)" +
+            "(?:(?:$BLANC|-)+(?:nous|moi|us|me|ons|mij|nos|le|au|at|on|al|il|para|op|o)){0,2}|" +
+            "compos(?:ez|er)$BLANC+(?:le|au))$BLANC*$",
+    )
+
+    /** L'indicatif d'un téléphone, de deux ou trois chiffres entre parenthèses, collé au numéro ou à un blanc près. */
+    private val INDICATIF = Regex("\\([0-9]{2,3}\\)$BLANC?$")
     private val MASQUE_AVANT = Regex("(?:[*•·]|\\.\\.|xx)$BLANC?$")
     private val MASQUE_APRES = Regex("^$BLANC?(?:[*•·]|xx)")
 }

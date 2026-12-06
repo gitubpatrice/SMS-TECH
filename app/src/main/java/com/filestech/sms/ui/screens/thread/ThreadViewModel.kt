@@ -32,10 +32,12 @@ import com.filestech.sms.domain.usecase.SendReactionUseCase
 import com.filestech.sms.domain.usecase.SendVoiceMmsUseCase
 import com.filestech.sms.system.media.OrientationExif
 import com.filestech.sms.system.notifications.ActiveConversationTracker
+import com.filestech.sms.system.settings.phrasesDeReponse
 import com.filestech.sms.ui.components.copierPieceJointe
 import com.filestech.sms.ui.components.effacerDocument
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.ensureActive
@@ -235,6 +237,11 @@ class ThreadViewModel @Inject constructor(
          * fenêtre partait avec le même corps et envoyait — et facturait — un deuxième SMS.
          */
         val isSending: Boolean = false,
+        /**
+         * 2026-12-06 — « Annuler l'envoi » : les secondes qui restent avant que l'envoi demandé ne parte, `null` hors
+         * décompte. L'écran affiche alors le bandeau « Envoi dans N s · Annuler » et fige le composeur.
+         */
+        val envoiDans: Int? = null,
         /**
          * Non-null when the user tapped Send while [SendingSettings.confirmBeforeBroadcast] is on.
          * UI displays a confirm dialog with this body; [confirmPendingSend] / [cancelPendingSend]
@@ -543,11 +550,11 @@ class ThreadViewModel @Inject constructor(
 
     /**
      * 2026-12-01 — le pays des SIM qui ont reçu les messages de ce fil, lu une fois par SIM et hors du fil principal.
-     * Un message sans SIM connue (`subId` nul) compte pour la SIM des SMS d'Android.
+     * Un message sans SIM connue ([simDuMessage] nulle) compte pour la SIM des SMS d'Android.
      */
     private fun lirePaysDesSims(messages: List<Message>) {
         val connues = _state.value.simFrancaise.keys
-        val aLire = messages.asSequence().filter { it.isIncoming }.map { it.subId }.distinct()
+        val aLire = messages.asSequence().filter { it.isIncoming }.map(::simDuMessage).distinct()
             .filter { it !in connues }.toList()
         if (aLire.isEmpty()) return
         viewModelScope.launch {
@@ -570,7 +577,7 @@ class ThreadViewModel @Inject constructor(
         !etat.signalement33700EnVol &&
             com.filestech.sms.domain.smishing.Signalement33700.proposable(
                 message = message,
-                simFrancaise = etat.simFrancaise[message.subId] == true,
+                simFrancaise = etat.simFrancaise[simDuMessage(message)] == true,
                 // Conversation pas encore chargée : comptée au Coffre, donc rien n'est proposé (refus par défaut).
                 auCoffre = etat.conversation?.inVault != false,
                 sessionLeurre = etat.isPanicDecoy,
@@ -615,7 +622,7 @@ class ThreadViewModel @Inject constructor(
         val numero = com.filestech.sms.domain.model.PhoneAddress.of(
             com.filestech.sms.domain.smishing.Signalement33700.NUMERO,
         )
-        val sim = message.subId ?: withContext(io) {
+        val sim = simDuMessage(message) ?: withContext(io) {
             com.filestech.sms.core.result.runCatchingCancellable { simsActives.simSmsDAndroid() }.getOrNull()
         }
         val issue = envoyer(recipients = listOf(numero), body = message.body, subId = sim, appendSignature = false)
@@ -623,6 +630,15 @@ class ThreadViewModel @Inject constructor(
         signalements33700.commencer(message.address, message.date, System.currentTimeMillis(), envoi)
         return (repo.findOrCreate(listOf(numero)) as? Outcome.Success)?.value?.id
     }
+
+    /**
+     * 2026-12-05 (audit avant la 1.33.0) — la SIM qui a reçu [message], `null` si elle est inconnue, -1
+     * (`INVALID_SUBSCRIPTION_ID`, surtout après une restauration) compris, comme `IncomingSubId` et `FamilleVerizon`.
+     * Le pays vérifié et la SIM qui envoie le signalement en viennent tous deux : lu tel quel, -1 faisait juger le pays
+     * sur la SIM par défaut d'Android en voix ou en données, alors que l'envoi partait par la SIM des SMS.
+     */
+    private fun simDuMessage(message: Message): Int? =
+        message.subId?.takeIf { it != android.telephony.SubscriptionManager.INVALID_SUBSCRIPTION_ID }
 
     /** 2026-12-01 — la conversation est-elle celle du 33700 (une seule adresse, le numéro court) ? */
     private fun estLeFilDu33700(conversation: com.filestech.sms.domain.model.Conversation?): Boolean =
@@ -794,6 +810,18 @@ class ThreadViewModel @Inject constructor(
     fun relireContact() {
         if (contactLu) relecturesDuContact.update { it + 1 }
         relireNoms()
+        rafraichirTitre()
+    }
+
+    /**
+     * 2026-12-06 (courriel de Nicole) — le titre d'un groupe (les noms de ses membres) suit les contacts enregistrés
+     * depuis sa création : à l'ouverture, et au retour au premier plan, comme les noms des bulles ([relireNoms]).
+     * Avant, les bulles nommaient les membres ajoutés aux contacts et le titre gardait leurs numéros.
+     */
+    private fun rafraichirTitre() {
+        viewModelScope.launch {
+            com.filestech.sms.core.result.runCatchingCancellable { repo.rafraichirTitresDeGroupe(conversationId) }
+        }
     }
 
     private val relecturesDuContact = MutableStateFlow(0)
@@ -802,6 +830,7 @@ class ThreadViewModel @Inject constructor(
     private var contactLu = false
 
     init {
+        rafraichirTitre()
         // v1.12.0 — propage `isPanicDecoy` dans le state pour gater
         // l'overflow item "Déplacer vers le coffre" côté UI.
         viewModelScope.launch {
@@ -1013,6 +1042,89 @@ class ThreadViewModel @Inject constructor(
         repo.setDraft(conversationId, null)
     }
 
+    /**
+     * 2026-12-06 — le décompte « Annuler l'envoi » en cours, `null` hors décompte. [annulerEnvoi] le termine par
+     * `false` (rien ne part), [envoyerSansAttendre] par `true` (l'envoi part tout de suite).
+     */
+    private var finDuDecompte: CompletableDeferred<Boolean>? = null
+
+    /**
+     * 2026-12-06 — les pièces jointes d'un envoi commencé (décompte compris) : ni [onCleared] ni la croix de leur
+     * puce ne suppriment leur fichier avant la fin de l'envoi, qui le lit. Quitter la conversation juste après
+     * « Envoyer » effaçait ainsi les fichiers d'un MMS en partance ; le décompte aurait rendu ce cas ordinaire.
+     */
+    private var piecesEnVol: Set<PendingAttachment> = emptySet()
+
+    /** 2026-12-06 — l'écran de la conversation est sous les yeux de l'utilisateur (cf. [onVisibilityChanged]). */
+    private var ecranVisible = true
+
+    /**
+     * 2026-12-06 — avec le réglage « Annuler l'envoi », laisse [DELAI_ANNULATION_S] secondes pour renoncer ; `true` si
+     * l'envoi doit partir. Sans le réglage, `true` tout de suite.
+     *
+     * Appelée DANS le bloc `NonCancellable` de chaque envoi, juste avant lui : la fermeture de l'écran n'annule
+     * jamais un envoi demandé (audit H8), elle le fait partir tout de suite ([envoyerSansAttendre]). Seul « Annuler »
+     * le retient, et rien n'est alors encore écrit : ni message, ni brouillon effacé, ni pièce jointe consommée. Les
+     * alertes d'urgence, l'appel de sécurité, les réponses depuis la notification et les envois programmés ne passent
+     * pas par cet écran : ils ne sont jamais retardés.
+     */
+    private suspend fun laisserLeTempsDAnnuler(): Boolean {
+        // 2026-12-06 (relecture GPT) — l'écran caché entre l'appui et ce point (lectures de la liste de blocage, des
+        // réglages…) : [envoyerSansAttendre] n'a trouvé aucun décompte à lâcher, et celui-ci tournerait sans personne.
+        if (!cachedSettings.value.sending.undoSend || !ecranVisible) return true
+        val fin = CompletableDeferred<Boolean>()
+        finDuDecompte = fin
+        try {
+            for (reste in DELAI_ANNULATION_S downTo 1) {
+                _state.update { it.copy(envoiDans = reste) }
+                when (withTimeoutOrNull(SECONDE_MS) { fin.await() }) {
+                    false -> {
+                        val texte = context.getString(com.filestech.sms.R.string.thread_undo_send_cancelled)
+                        _events.tryEmit(Event.ShowSnackbar(texte))
+                        return false
+                    }
+                    true -> return true
+                    null -> Unit
+                }
+            }
+            return true
+        } finally {
+            finDuDecompte = null
+            _state.update { it.copy(envoiDans = null) }
+        }
+    }
+
+    /** 2026-12-06 — « Annuler » du bandeau d'envoi : l'envoi en attente ne part pas. Sans effet hors décompte. */
+    fun annulerEnvoi() {
+        finDuDecompte?.complete(false)
+    }
+
+    /**
+     * 2026-12-06 — l'écran n'est plus sous les yeux de l'utilisateur (conversation quittée, application en
+     * arrière-plan, écran éteint) : « Annuler » n'est plus atteignable, l'envoi en décompte part tout de suite. Attendre
+     * ne servirait à rien, et exposerait ses pièces jointes à la purge des brouillons qui suit le passage en
+     * arrière-plan quand un verrou est armé (`AutoLockObserver`). Sans effet hors décompte.
+     */
+    fun envoyerSansAttendre() {
+        finDuDecompte?.complete(true)
+    }
+
+    /** 2026-12-06 — les réponses rapides proposées au composeur : celles de l'utilisateur, ou celles de l'application. */
+    val reponsesRapides: StateFlow<List<String>> = settings.state
+        .map { phrasesDeReponse(context, it.sending.quickReplies) }
+        .distinctUntilChanged()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), emptyList())
+
+    /**
+     * 2026-12-06 — une réponse rapide choisie au composeur : elle remplit un champ vide, ou s'ajoute au texte
+     * commencé ; elle ne part pas d'elle-même. Rien pendant le décompte « Annuler l'envoi » : le composeur est figé.
+     */
+    fun insererReponseRapide(phrase: String) {
+        if (_state.value.envoiDans != null) return
+        val actuel = _state.value.draft
+        updateDraft(if (actuel.isBlank()) phrase else actuel.trimEnd() + " " + phrase)
+    }
+
     fun send() {
         val body = _state.value.draft.trim()
         val hasAttachments = _state.value.pendingAttachments.isNotEmpty()
@@ -1026,7 +1138,8 @@ class ThreadViewModel @Inject constructor(
         // 2026-11-14 (relecture Claude) — et pendant la vérification des membres bloqués, qui SUSPEND (réglages, liste
         // de blocage) avant que `isSending` ne soit posé : sans ce second verrou, posé ici même, de façon synchrone, un
         // double appui dans un groupe envoyait deux MMS.
-        if (_state.value.isSending || verificationAvantEnvoi) return
+        // 2026-12-06 — ni pendant le décompte d'un autre envoi (le vocal a son propre `isSendingVoice`).
+        if (_state.value.isSending || verificationAvantEnvoi || _state.value.envoiDans != null) return
         verificationAvantEnvoi = true
         viewModelScope.launch {
             // 2026-11-14 — un membre bloqué serait écarté du MMS de groupe : prévenir d'abord.
@@ -1359,6 +1472,8 @@ class ThreadViewModel @Inject constructor(
             // chez nous, et AUCUN SMS parti — que le chien de garde basculait en échec quinze
             // minutes plus tard, sans cause visible.
             val res = withContext(NonCancellable) {
+                // 2026-12-06 — le décompte « Annuler l'envoi » vit ici, avec l'envoi qu'il précède.
+                if (!laisserLeTempsDAnnuler()) return@withContext null
                 // v1.28.4 — le routeur decide : MMS de groupe si le reglage est actif et que
                 // la conversation est un groupe, SMS sinon (cf. [EnvoyerMessageUseCase]).
                 // 2026-11-10 (v1.30.1) — par la SIM qu'affiche le composeur.
@@ -1370,14 +1485,18 @@ class ThreadViewModel @Inject constructor(
                     subId = simPourEnvoi(),
                     replyToMessageId = replyTargetId,
                     appendSignature = !estLeFilDu33700(conv),
-                )
-            }
+                ).also { r ->
+                    // 2026-12-06 — le brouillon s'efface ici, à l'abri de la fermeture de l'écran : à la sortie de ce
+                    // bloc, une conversation quittée entre-temps lève l'annulation, et le texte déjà envoyé restait
+                    // enregistré comme brouillon, prêt à repartir à la prochaine ouverture.
+                    if (r is Outcome.Success) effacerBrouillonSiIntact(revisionEnvoyee)
+                }
+            } ?: return
             when (res) {
                 is Outcome.Success -> {
                     // La cible de réponse, elle, se referme toujours : elle appartient au
                     // message qui vient de partir, pas à celui que l'utilisateur commence.
                     _state.update { it.copy(replyingTo = null) }
-                    effacerBrouillonSiIntact(revisionEnvoyee)
                     // v1.28.3 (F21) — un envoi PARTIEL ne peut plus passer pour un envoi réussi.
                     //
                     // `Outcome.Success` était rendu dès qu'UN destinataire avait été remis à la
@@ -1707,10 +1826,13 @@ class ThreadViewModel @Inject constructor(
             // visualise tout dans la bande du composeur et touche Envoyer quand il a fini.
             val estImage = mime.startsWith("image/")
             val enAttente = _state.value.pendingAttachments
+            // 2026-12-06 — le prochain message : sans les pièces d'un envoi commencé (décompte compris), qui partent
+            // dans le leur. Elles ne comptent pas dans le plafond et ne sont jamais recompressées.
+            val prochain = enAttente - piecesEnVol
             val draftLen = _state.value.draft.length.toLong()
-            val autres = enAttente.filterNot { it.mimeType.startsWith("image/") }.sumOf { it.sizeBytes } +
+            val autres = prochain.filterNot { it.mimeType.startsWith("image/") }.sumOf { it.sizeBytes } +
                 (if (estImage) 0L else file.length())
-            val nombreImages = enAttente.count { it.mimeType.startsWith("image/") } + (if (estImage) 1 else 0)
+            val nombreImages = prochain.count { it.mimeType.startsWith("image/") } + (if (estImage) 1 else 0)
             val part = if (nombreImages == 0) {
                 CARRIER_PAYLOAD_CAP_BYTES
             } else {
@@ -1724,26 +1846,22 @@ class ThreadViewModel @Inject constructor(
             val finalFile = if (estImage && file.length() > part) compressImage(file, part) ?: file else file
             // Les images deja en attente prennent leur nouvelle part. Une recompression qui
             // echoue laisse le fichier tel quel : la projection ci-dessous tranchera.
-            val reequilibrees = enAttente.map { pj ->
-                if (pj.mimeType.startsWith("image/") && pj.sizeBytes > part) {
-                    val reduite = compressImage(pj.file, part) ?: pj.file
-                    pj.copy(file = reduite, sizeBytes = reduite.length())
-                } else {
-                    pj
-                }
-            }
-            val projected = reequilibrees.sumOf { it.sizeBytes } + finalFile.length() + draftLen
+            val remplacees = reequilibrerLesImages(enAttente, piecesEnVol, part, ::compressImage)
+            val projected = prochain.sumOf { (remplacees[it] ?: it).sizeBytes } + finalFile.length() + draftLen
+            // 2026-12-06 — appliqué à la liste DU MOMENT, pas à celle lue avant les compressions : un envoi réussi
+            // entre-temps a retiré ses pièces, que l'ancienne liste remettait dans la bande, prêtes à repartir.
+            val avecLesReduites = { liste: List<PendingAttachment> -> liste.map { remplacees[it] ?: it } }
             if (projected > CARRIER_PAYLOAD_CAP_BYTES) {
                 runCatching { finalFile.delete() }
                 // Les images reequilibrees, elles, restent : leurs nouveaux fichiers sont valables
                 // et les anciens ont ete supprimes par la compression.
-                _state.update { it.copy(pendingAttachments = reequilibrees) }
+                _state.update { it.copy(pendingAttachments = avecLesReduites(it.pendingAttachments)) }
                 _events.tryEmit(Event.ShowSnackbar(snackAttachCapReached()))
                 return@launch
             }
             _state.update {
                 it.copy(
-                    pendingAttachments = reequilibrees + PendingAttachment(
+                    pendingAttachments = avecLesReduites(it.pendingAttachments) + PendingAttachment(
                         file = finalFile,
                         mimeType = mime,
                         displayName = displayName,
@@ -1791,15 +1909,25 @@ class ThreadViewModel @Inject constructor(
         // double appui, et envoi non annulable pour qu'un retour arrière ne laisse pas un MMS
         // à moitié parti.
         _state.update { it.copy(isSending = true) }
+        piecesEnVol = pending.toSet()
         val res = try {
             withContext(NonCancellable) {
+                // 2026-12-06 — le décompte « Annuler l'envoi », comme pour le texte (cf. [doSend]).
+                if (!laisserLeTempsDAnnuler()) return@withContext null
                 // 2026-11-10 (v1.30.1) — par la SIM qu'affiche le composeur.
-                envoyer.invoke(conv.addresses, textBody, attachments = payloads, subId = simPourEnvoi())
+                envoyer.invoke(conv.addresses, textBody, attachments = payloads, subId = simPourEnvoi()).also { r ->
+                    // v1.28.3 (F22) — le texte reçoit le même traitement que les pièces jointes, qui l'avaient
+                    // depuis la v1.3.4. 2026-12-06 — dans ce bloc, pour la raison dite dans [doSend].
+                    if (r is Outcome.Success) effacerBrouillonSiIntact(revisionEnvoyee)
+                }
             }
         } finally {
+            piecesEnVol = emptySet()
             _state.update { it.copy(isSending = false) }
         }
         when (res) {
+            // 2026-12-06 — « Annuler » pendant le décompte : rien n'est parti, les pièces jointes restent.
+            null -> Unit
             is Outcome.Success -> {
                 // M2 audit fix — filter, not wipe, pour préserver les PJ ajoutées
                 // pendant le dispatch async.
@@ -1807,9 +1935,6 @@ class ThreadViewModel @Inject constructor(
                 _state.update {
                     it.copy(pendingAttachments = it.pendingAttachments.filterNot { p -> p in dispatchedSet })
                 }
-                // v1.28.3 (F22) — le texte reçoit enfin le même traitement que les pièces
-                // jointes ci-dessus, qui l'avaient depuis la v1.3.4.
-                effacerBrouillonSiIntact(revisionEnvoyee)
                 // v1.28.3 (F21) — l'envoi partiel se dit ici AUSSI. Le succes annonce et le
                 // brouillon efface pendant qu'un destinataire n'a rien recu, c'est le meme
                 // silence que sur la voie SMS ; le corriger d'un seul cote serait reproduire le
@@ -1843,6 +1968,8 @@ class ThreadViewModel @Inject constructor(
     fun removePendingAttachment(fileAbsolutePath: String) {
         val current = _state.value.pendingAttachments
         val removed = current.firstOrNull { it.file.absolutePath == fileAbsolutePath } ?: return
+        // 2026-12-06 — pas une pièce jointe en partance : l'envoi lit encore son fichier (cf. [piecesEnVol]).
+        if (removed in piecesEnVol) return
         _state.update { it.copy(pendingAttachments = current - removed) }
         runCatching { removed.file.delete() }
     }
@@ -2357,7 +2484,7 @@ class ThreadViewModel @Inject constructor(
         if (_state.value.conversation == null) return
         if (_state.value.voice !is VoiceState.Reviewing) return
         // 2026-11-14 — même verrou synchrone que [send] pendant la vérification des membres bloqués.
-        if (_state.value.isSendingVoice || verificationAvantEnvoi) return
+        if (_state.value.isSendingVoice || verificationAvantEnvoi || _state.value.envoiDans != null) return
         verificationAvantEnvoi = true
         viewModelScope.launch {
             // 2026-11-14 — même prévention que le texte et les pièces jointes.
@@ -2393,16 +2520,25 @@ class ThreadViewModel @Inject constructor(
         val reviewing = _state.value.voice as? VoiceState.Reviewing ?: return
         _state.update { it.copy(isSendingVoice = true) }
         playbackController.stop()
-        when (val res = sendVoiceMms.invoke(
-            recipients = conv.addresses,
-            echoInGroup = conv.isGroup,
-            groupMms = cachedSettings.value.sending.groupMms,
-            audioFile = reviewing.file,
-            mimeType = reviewing.mimeType,
-            durationMs = reviewing.durationMs,
-            // 2026-11-10 (v1.30.1) — par la SIM qu'affiche le composeur.
-            subId = simPourEnvoi(),
-        )) {
+        // 2026-12-06 — `NonCancellable`, comme le texte et les pièces jointes (audit H8) : le vocal était le seul envoi
+        // qu'un retour arrière pouvait interrompre en chemin, et le décompte « Annuler l'envoi » doit pouvoir finir
+        // sans l'écran.
+        val res = withContext(NonCancellable) {
+            if (!laisserLeTempsDAnnuler()) return@withContext null
+            sendVoiceMms.invoke(
+                recipients = conv.addresses,
+                echoInGroup = conv.isGroup,
+                groupMms = cachedSettings.value.sending.groupMms,
+                audioFile = reviewing.file,
+                mimeType = reviewing.mimeType,
+                durationMs = reviewing.durationMs,
+                // 2026-11-10 (v1.30.1) — par la SIM qu'affiche le composeur.
+                subId = simPourEnvoi(),
+            )
+        }
+        when (res) {
+            // « Annuler » pendant le décompte : rien n'est parti, l'enregistrement reste à réécouter.
+            null -> _state.update { it.copy(isSendingVoice = false) }
             is Outcome.Success -> {
                 _state.update { it.copy(voice = VoiceState.Idle, isSendingVoice = false) }
                 // v1.28.3 (F21) — idem sur la voie vocale, troisieme chemin d'envoi.
@@ -2549,10 +2685,13 @@ class ThreadViewModel @Inject constructor(
      * de l'entrant (cf. [ActiveConversationTracker]).
      */
     fun onVisibilityChanged(visible: Boolean) {
+        ecranVisible = visible
         if (visible) {
             activeConversationTracker.setActive(conversationId, owner = this)
         } else {
             activeConversationTracker.clearActive(owner = this)
+            // 2026-12-06 — écran éteint, autre application ou autre écran : un envoi en décompte part maintenant.
+            envoyerSansAttendre()
         }
     }
 
@@ -2681,6 +2820,8 @@ class ThreadViewModel @Inject constructor(
         // persistance normale. Le tracker n'efface que l'état posé par CE ViewModel : celui
         // d'un autre écran, de la même conversation ou d'une autre, n'est pas touché.
         activeConversationTracker.clearActive(owner = this)
+        // 2026-12-06 — un envoi en décompte part maintenant : plus personne ne peut l'annuler.
+        envoyerSansAttendre()
         recorderJob?.cancel()
         voiceRecorder.cancel()
         playbackController.stop()
@@ -2689,7 +2830,9 @@ class ThreadViewModel @Inject constructor(
         // 24 h prune sweeps it. Clean up the in-memory staged file synchronously here so the
         // common path (rotate, back-out) never leaves a trail.
         // v1.3.4 — cleanup TOUS les fichiers cache des PJ stagées non-envoyées.
-        _state.value.pendingAttachments.forEach { p -> runCatching { p.file.delete() } }
+        // 2026-12-06 — sauf celles d'un envoi commencé, qui se poursuit sans l'écran et lit encore leurs fichiers
+        // (cf. [piecesEnVol]) ; s'il échoue, le nettoyage des 24 h du TelephonySyncWorker les reprend.
+        (_state.value.pendingAttachments - piecesEnVol).forEach { p -> runCatching { p.file.delete() } }
     }
 
     // Audit ARCH-M2 (v1.14.8) — Snackbars i18n : strings extraites en R.string FR+EN. Les
@@ -2737,6 +2880,12 @@ class ThreadViewModel @Inject constructor(
 
         /** 2026-11-10 (v1.30.1) — l'attente maximale de la lecture des SIM avant un envoi. */
         const val ATTENTE_LECTURE_SIMS_MS: Long = 2_000L
+
+        /** 2026-12-06 — « Annuler l'envoi » : le délai laissé pour renoncer, en secondes (demande de Patrice : ~5 s). */
+        const val DELAI_ANNULATION_S: Int = 5
+
+        /** 2026-12-06 — le pas du décompte affiché. */
+        const val SECONDE_MS: Long = 1_000L
 
         /**
          * Messages loaded per page. 200 comfortably fills any screen, so the first paint looks

@@ -64,6 +64,9 @@ class TelephonySyncWorker @AssistedInject constructor(
     // 2026-11-19 (issue #98) — la part MMS (copie des MMS reçus, import des nouveaux), par le gestionnaire : un seul
     // chemin, sous un seul verrou.
     private val synchro: com.filestech.sms.data.sync.TelephonySyncManager,
+    // 2026-12-06 (courriel de Nicole) — annoncer ce que le chien de garde passe en échec, cf. [annoncerNonConfirmes].
+    // `Lazy` : il n'est atteint que lorsqu'un envoi est resté sans accusé.
+    private val echecNotifier: dagger.Lazy<com.filestech.sms.system.notifications.OutgoingFailureNotifier>,
 ) : CoroutineWorker(appContext, params) {
 
     override suspend fun doWork(): Result {
@@ -117,10 +120,15 @@ class TelephonySyncWorker @AssistedInject constructor(
             // to FAILED so the UI stops showing the "Sending…" spinner indefinitely. The 15 min
             // threshold is loose on purpose — a real-world carrier roundtrip is usually < 30 s,
             // anything past 15 min is almost certainly the result of a missed sent-broadcast.
-            runCatching {
+            //
+            // 2026-12-06 (courriel de Nicole) — et ce qu'il passe en échec SE DIT : personne n'était là pour le voir.
+            // Lu avant, relu après, cf. [annoncerNonConfirmes]. Une annulation du travail n'est plus avalée.
+            com.filestech.sms.core.result.runCatchingCancellable {
                 val cutoff = System.currentTimeMillis() - PENDING_TIMEOUT_MS
+                val enAttente = messageDao.findStalePending(cutoff, limit = MAX_NON_CONFIRMES_ANNONCES)
                 val promoted = messageDao.timeoutStalePending(cutoff)
                 if (promoted > 0) Timber.i("Watchdog: %d stale PENDING -> FAILED", promoted)
+                annoncerNonConfirmes(enAttente)
             }.onFailure { Timber.w(it, "PENDING watchdog failed") }
             // v1.2.2 audit F1: companion watchdog for the system-provider OUTBOX. The local
             // PENDING watchdog above flips our Room mirror, but a row inserted by
@@ -234,7 +242,8 @@ class TelephonySyncWorker @AssistedInject constructor(
         // v1.27.2 (audit Codex du 2026-08-05, C-08) — jumeau exact du manager : formes BRUTES et
         // comparaison region-aware. Neuf chiffres confondaient `+33612345678` et `+15612345678`,
         // et le curseur avancait quand meme sur la ligne rejetee — perte definitive.
-        val roomBlocked = runCatching { blockedRepo.blockedRawSnapshot() }
+        // 2026-12-06 — jumeau du manager : une annulation n'est plus prise pour « aucun numéro bloqué ».
+        val roomBlocked = com.filestech.sms.core.result.runCatchingCancellable { blockedRepo.blockedRawSnapshot() }
             .getOrDefault(emptyList())
         val systemBlocked = runCatching { blockedSystem.listSystemBlocked() }.getOrDefault(emptyList())
         // v1.27.2 (audit Codex final, F-01) — instantane pris APRES hydratation, une seule fois.
@@ -254,8 +263,12 @@ class TelephonySyncWorker @AssistedInject constructor(
             imported += filtered.size
         }
         if (maxSeen > sinceId) {
-            settings.update { it.copy(advanced = it.advanced.copy(lastSyncedSmsId = maxSeen)) }
-            Timber.i("Sync: imported %d rows, cursor advanced to %d", imported, maxSeen)
+            var curseurEcrit = sinceId
+            settings.update { s ->
+                curseurEcrit = curseurApresLImport(s.advanced.lastSyncedSmsId, lu = sinceId, vu = maxSeen)
+                s.copy(advanced = s.advanced.copy(lastSyncedSmsId = curseurEcrit))
+            }
+            Timber.i("Sync: imported %d rows up to %d, cursor now %d", imported, maxSeen, curseurEcrit)
         }
     }
 
@@ -291,6 +304,30 @@ class TelephonySyncWorker @AssistedInject constructor(
         }
     }
 
+    /**
+     * 2026-12-06 (courriel de Nicole) — **un envoi resté sans accusé se dit**, comme l'échec que la radio annonce.
+     *
+     * Le chien de garde passait la ligne en échec et s'arrêtait là : l'utilisateur ne l'apprenait qu'en rouvrant la
+     * conversation (« Not sent »). Chaque ligne lue AVANT le passage est relue APRÈS : seule celle que le chien de garde
+     * a réellement passée en échec (`WATCHDOG_TIMEOUT`) est annoncée ; un accusé arrivé entre-temps l'emporte. Le texte
+     * dit « non confirmé » et n'offre jamais « Renvoyer » : le message est peut-être parti
+     * (cf. `OutgoingFailureNotifier.notifierEchec`, `incertain`).
+     */
+    private suspend fun annoncerNonConfirmes(lues: List<com.filestech.sms.data.local.db.entity.MessageEntity>) =
+        annoncerLesNonConfirmes(
+            lues,
+            relire = { messageDao.findById(it) },
+            retirer = { echecNotifier.get().retirer(it) },
+        ) { apres ->
+            echecNotifier.get().notifierEchec(
+                messageId = apres.id,
+                destinataire = apres.address,
+                conversationId = apres.conversationId,
+                mms = apres.type == com.filestech.sms.domain.model.MessageType.MMS,
+                incertain = true,
+            )
+        }
+
     companion object {
         const val PERIODIC_NAME = "telephony_sync_periodic"
         const val ONE_SHOT_NAME = "telephony_sync_oneshot"
@@ -299,6 +336,9 @@ class TelephonySyncWorker @AssistedInject constructor(
         // duplication silencieuse).
         private val STALE_CACHE_AGE_MS = MS_PER_DAY
         private const val PENDING_TIMEOUT_MS = 15L * 60L * 1_000L
+
+        /** 2026-12-06 — au plus ce nombre d'envois non confirmés annoncés par passage, les plus récents. */
+        private const val MAX_NON_CONFIRMES_ANNONCES = 10
 
         /**
          * 2026-11-15 (v1.30.1, relecture Claude) — la copie système d'un MMS sortant n'est purgée qu'au bout
@@ -358,3 +398,48 @@ class TelephonySyncWorker @AssistedInject constructor(
         }
     }
 }
+
+/**
+ * 2026-12-02 (relecture GPT) — le curseur SMS à écrire après l'import de ce worker, qui a lu [lu] et vu jusqu'à [vu].
+ *
+ * Il avance seulement si personne ne l'a déplacé depuis sa lecture ([actuel] == [lu]). Ce worker tourne hors du verrou
+ * de `TelephonySyncManager`, qui peut l'avoir REDESCENDU entre-temps : sous le plus grand identifiant d'un fournisseur
+ * dont le haut a été supprimé, ou à -1 sur un fournisseur vidé (`IdentifiantsRedonnes`). Réécrire l'ancien maximum
+ * par-dessus remettait sous le curseur le SMS suivant, qui reprend un identifiant rendu — perdu. S'il a bougé, il
+ * reste tel quel : la passe suivante du gestionnaire relit ce qu'il faut, et ce que ce worker a déjà importé est écarté
+ * par l'index unique.
+ */
+internal fun curseurApresLImport(actuel: Long, lu: Long, vu: Long): Long =
+    if (actuel == lu && vu > lu) vu else actuel
+
+/**
+ * 2026-12-06 (courriel de Nicole) — annonce, parmi les lignes [lues] avant le passage du chien de garde, celles qu'il a
+ * réellement passées en échec : relues par [relire], seules celles en `FAILED` avec `WATCHDOG_TIMEOUT` vont à
+ * [annoncer]. Une ligne disparue, confirmée entre-temps ou en échec pour une autre raison (la radio l'a déjà dit) est
+ * tue. Chaque ligne est traitée à part : une relecture ou un avis qui échoue n'empêche pas les suivants, que le
+ * passage suivant ne relirait plus (elles ne sont plus en attente). Sortie du worker pour être testée sans WorkManager.
+ *
+ * Relue une dernière fois APRÈS l'avis (relecture GPT) : un accusé arrivé entre la relecture et la pose appelle
+ * `retirer` avant que l'avis existe, qui ne trouve rien, et l'avis restait, faux. S'il ne dit plus vrai : [retirer].
+ */
+internal suspend fun annoncerLesNonConfirmes(
+    lues: List<com.filestech.sms.data.local.db.entity.MessageEntity>,
+    relire: suspend (Long) -> com.filestech.sms.data.local.db.entity.MessageEntity?,
+    retirer: (Long) -> Unit,
+    annoncer: suspend (com.filestech.sms.data.local.db.entity.MessageEntity) -> Unit,
+) {
+    for (lue in lues) {
+        com.filestech.sms.core.result.runCatchingCancellable {
+            val apres = relire(lue.id)
+            if (apres != null && passeEnEchecParLeChienDeGarde(apres)) {
+                annoncer(apres)
+                val ensuite = relire(lue.id)
+                if (ensuite == null || !passeEnEchecParLeChienDeGarde(ensuite)) retirer(lue.id)
+            }
+        }.onFailure { Timber.w(it, "Chien de garde : envoi %d non annonce", lue.id) }
+    }
+}
+
+private fun passeEnEchecParLeChienDeGarde(ligne: com.filestech.sms.data.local.db.entity.MessageEntity): Boolean =
+    ligne.status == com.filestech.sms.domain.model.MessageStatus.FAILED &&
+        ligne.errorCode == com.filestech.sms.domain.model.SendErrorCode.WATCHDOG_TIMEOUT

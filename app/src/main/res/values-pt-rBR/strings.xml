@@ -250,6 +250,7 @@
     <string name="emergency_i_am_ok_done">Mensagem “Estou bem” enviada.</string>
     <string name="emergency_i_am_ok_reset_only">Tempo de espera redefinido. Nenhum SMS enviado.</string>
     <string name="emergency_i_am_ok_send_failed">Tempo de espera redefinido, mas nenhum contato recebeu o SMS. Tente novamente ou entre em contato com eles manualmente.</string>
+    <string name="emergency_i_am_ok_send_failed_airplane">Tempo de espera redefinido, mas nenhum contato recebeu o SMS: o modo avião está ativado. Desative-o e entre em contato com eles manualmente.</string>
     <string name="settings_send_i_am_ok_sms_title">Enviar SMS “Estou bem” ao redefinir</string>
     <string name="settings_send_i_am_ok_sms_desc">Quando você toca em “Estou bem” após um acionamento por engano, também envia um SMS curto aos seus contatos do Safety call dizendo que foi um alerta falso.</string>
     <!-- v1.14.5 — strings emergency_dry_run_* removed (button "Test without sending" deleted). -->
@@ -462,6 +463,8 @@
     <string name="settings_confirm_broadcast">Confirmar antes de enviar</string>
     <string name="settings_confirm_send_title">Enviar esta mensagem?</string>
     <string name="settings_delivery_reports">Relatórios de entrega</string>
+    <string name="settings_undo_send">Desfazer envio</string>
+    <string name="settings_undo_send_hint">Depois de tocar em Enviar, uma mensagem escrita em uma conversa espera 5 segundos, com um botão para cancelá-la. Os alertas de emergência e o Safety call nunca são atrasados.</string>
     <string name="settings_group_mms">MMS em grupo</string>
     <string name="settings_group_mms_hint">Um único MMS para todos, e cada resposta volta para o grupo: todos os destinatários veem os números uns dos outros e recebem as respostas uns dos outros. As mensagens enviadas de um grupo passam então a sair sempre como MMS, inclusive o texto. Desativado: cada pessoa recebe um SMS separado e responde só a você. Preencha “Meu número de telefone” para que as mensagens de grupo recebidas possam deixar você fora da lista de membros.</string>
     <string name="settings_my_number">Meu número de telefone</string>
@@ -671,6 +674,7 @@
         <item quantity="other">Alerta de emergência enviado a %1$d contatos — localização indisponível.</item>
     </plurals>
     <string name="emergency_triggered_all_failed">Falha no envio do alerta de emergência (%1$d). Verifique seu app de SMS padrão.</string>
+    <string name="emergency_triggered_all_failed_airplane">Falha no envio do alerta de emergência (%1$d): o modo avião está ativado. Desative-o e mantenha o botão pressionado novamente.</string>
     <string name="emergency_setup_enable_title">Ativar o modo de emergência</string>
     <string name="emergency_setup_enable_desc">Quando ativado, um botão de emergência aparece na tela dedicada. Mantenha pressionado por 3 s para enviar um SMS aos seus contatos de emergência, com sua localização se ela estiver ativada e disponível.</string>
     <string name="emergency_setup_template_title">Modelo de mensagem</string>
@@ -936,6 +940,11 @@
     <!-- v1.28.3 — un SMS sortant qui echoue le disait a personne. -->
     <string name="send_failure_notification_title">Mensagem não enviada</string>
     <string name="send_failure_notification_body">Não foi possível enviar sua mensagem para %1$s.</string>
+    <string name="send_failure_notification_body_airplane">Não foi possível enviar sua mensagem para %1$s: o modo avião está ativado. Desative-o e envie a mensagem novamente.</string>
+    <string name="send_failure_notification_body_mms">Não foi possível enviar seu MMS para %1$s. Envie-o de novo pela conversa.</string>
+    <string name="send_failure_notification_body_mms_airplane">Não foi possível enviar seu MMS para %1$s: o modo avião está ativado. Desative-o e envie o MMS de novo pela conversa.</string>
+    <string name="send_failure_notification_body_scheduled">Não foi possível enviar sua mensagem agendada para %1$s.</string>
+    <string name="send_failure_notification_body_unconfirmed">Não foi possível confirmar o envio da sua mensagem para %1$s. Talvez ela já tenha sido enviada: confira a conversa antes de enviá-la de novo.</string>
     <string name="send_failure_notification_unknown_recipient">um contato</string>
     <!-- v1.28.3 — la sauvegarde ne transporte aucune piece jointe ; on le dit au lieu de le taire. -->
     <string name="backup_restore_without_attachments">Destas, %1$d sem o anexo, que os backups não transportam.</string>
@@ -967,6 +976,18 @@
     <!-- v1.14.8 ARCH-M2 — thread snackbars (i18n) — extracted from hardcoded VM strings. -->
     <string name="snack_thread_max_duration">Limite atingido: %1$d s</string>
     <string name="snack_thread_attach_sent">Anexo enviado</string>
+    <string name="thread_undo_send_countdown">Envio em %1$d s</string>
+    <string name="thread_undo_send_action">Desfazer</string>
+    <string name="thread_undo_send_cancelled">Mensagem não enviada</string>
+    <string name="settings_quick_replies">Respostas rápidas</string>
+    <string name="settings_quick_replies_desc">Frases prontas, oferecidas ao escrever e em “Responder” nas notificações.</string>
+    <string name="quick_replies_new_hint">Nova frase</string>
+    <string name="quick_replies_reset">Restaurar as frases padrão</string>
+    <string name="quick_replies_empty">Nenhuma frase. Adicione uma abaixo.</string>
+    <string name="quick_reply_default_1">OK</string>
+    <string name="quick_reply_default_2">Estou a caminho</string>
+    <string name="quick_reply_default_3">Ligo assim que puder</string>
+    <string name="quick_reply_default_4">Valeu!</string>
     <string name="snack_thread_attach_copy_failed">Não foi possível ler o anexo</string>
     <string name="snack_thread_attach_cap_reached">Limite do MMS atingido (280 KB). Remova um anexo ou encurte o texto.</string>
     <string name="snack_thread_voice_sent">Mensagem de voz enviada</string>
@@ -1063,7 +1084,7 @@
     <string name="about_feat_groups_label">Grupos</string>
     <string name="about_feat_groups_desc">Grupos com nome e MMS em grupo. Uma mensagem enviada a várias pessoas mostra seus destinatários.</string>
     <string name="about_feat_translate_label">Tradução delegada</string>
-    <string name="about_feat_translate_desc">Toque e segure → “Traduzir” delega ao app de tradução instalado (Google Tradutor, DeepL, Aves Translate FLOSS…) via Intent do sistema. Nenhum modelo incluído.</string>
+    <string name="about_feat_translate_desc">⋮ ao lado de uma mensagem → “Traduzir” delega ao app de tradução instalado (Google Tradutor, DeepL, Aves Translate FLOSS…) via Intent do sistema. Nenhum modelo incluído.</string>
     <string name="about_feat_block_label">Bloqueio sincronizado</string>
     <string name="about_feat_block_desc">Importação automática dos números bloqueados no Telefone / Samsung Messages. Limpeza retroativa. As conversas bloqueadas têm sua própria pasta.</string>
     <string name="about_feat_search_label">Busca FTS</string>
@@ -1096,7 +1117,7 @@
     <string name="about_help_block_step2">Toque e segure uma conversa na lista → Bloquear (mantém o histórico)</string>
     <string name="about_help_block_step3">O número é adicionado à lista de bloqueio do sistema, compartilhada com o app Telefone</string>
     <string name="about_help_translate_title">Traduzir uma mensagem recebida</string>
-    <string name="about_help_translate_step1">Toque e segure o balão → “Traduzir”</string>
+    <string name="about_help_translate_step1">Toque em ⋮ ao lado do balão → “Traduzir”</string>
     <string name="about_help_translate_step2">Um seletor é aberto com todos os apps de tradução instalados</string>
     <string name="about_help_translate_step3">Escolha Google Tradutor, DeepL, Aves Translate (FLOSS) ou outro</string>
     <string name="about_help_translate_step4">Se nenhum estiver instalado, uma mensagem convida você a instalar um</string>

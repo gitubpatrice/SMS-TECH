@@ -120,8 +120,10 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.withResumed
 import com.filestech.sms.R
+import com.filestech.sms.core.ext.blockKey
 import com.filestech.sms.core.ext.splitGraphemeClusters
 import com.filestech.sms.core.ext.stripInvisibleChars
+import com.filestech.sms.core.ext.stripMmsAddressSuffix
 import com.filestech.sms.core.result.AppError
 import com.filestech.sms.data.voice.VoicePlaybackController
 import com.filestech.sms.domain.model.Message
@@ -197,6 +199,7 @@ fun ThreadScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val playbackState by viewModel.playbackState.collectAsStateWithLifecycle()
+    val reponsesRapides by viewModel.reponsesRapides.collectAsStateWithLifecycle()
 
     // v1.26.1 (audit H1, suite de revue) — le Coffre s'est refermé alors qu'on est dans un de
     // ses fils : on ressort, au lieu de laisser un fil VIDE dont le bouton « Envoyer » ne fait
@@ -764,7 +767,16 @@ fun ThreadScreen(
                 // jointes et le vocal partent tous par elle. Rien du tout avec une seule SIM. Placée ici, comme
                 // la bande des pièces jointes, elle monte avec le clavier (`imePadding` du composeur).
                 ChoixDeSimComposeur(sims = state.sims, simEnvoi = state.simEnvoi, onChoisir = viewModel::choisirSim)
+                // 2026-12-06 — « Annuler l'envoi » : le décompte, au-dessus du composeur figé.
+                state.envoiDans?.let { secondes ->
+                    BandeauAnnulerEnvoi(secondes = secondes, onAnnuler = viewModel::annulerEnvoi)
+                }
                 ComposerBar(
+                    aides = AidesDeSaisie(
+                        fige = state.envoiDans != null,
+                        reponses = reponsesRapides,
+                        onReponse = viewModel::insererReponseRapide,
+                    ),
                     voice = state.voice,
                     playback = playbackState,
                     draft = state.draft,
@@ -1781,6 +1793,8 @@ private fun DestructiveConfirmDialog(
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalPermissionsApi::class)
 @Composable
 private fun ComposerBar(
+    /** 2026-12-06 — composeur figé (décompte « Annuler l'envoi ») et réponses rapides, cf. [AidesDeSaisie]. */
+    aides: AidesDeSaisie,
     voice: ThreadViewModel.VoiceState,
     playback: VoicePlaybackController.PlaybackState,
     draft: String,
@@ -1821,6 +1835,7 @@ private fun ComposerBar(
             // would be cancelled mid-gesture and the push-to-talk release event would be lost.
             ThreadViewModel.VoiceState.Idle,
             is ThreadViewModel.VoiceState.Recording -> ComposingRow(
+                aides = aides,
                 isRecording = voice is ThreadViewModel.VoiceState.Recording,
                 elapsedMs = (voice as? ThreadViewModel.VoiceState.Recording)?.elapsedMs ?: 0L,
                 amplitude = (voice as? ThreadViewModel.VoiceState.Recording)?.amplitude ?: 0,
@@ -1870,6 +1885,11 @@ private fun ComposerBar(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ComposingRow(
+    /**
+     * 2026-12-06 — figé (décompte « Annuler l'envoi ») : champ en lecture seule, pièce jointe impossible à ajouter,
+     * pas de réponse rapide. Sinon, l'éclair des réponses rapides au bout du champ.
+     */
+    aides: AidesDeSaisie,
     isRecording: Boolean,
     elapsedMs: Long,
     amplitude: Int,
@@ -1908,7 +1928,7 @@ private fun ComposingRow(
         // the user can attach a file before recording, or after dropping the recording, but not
         // mid-recording (a file pick would steal focus from the in-flight gesture).
         if (!isRecording) {
-            IconButton(onClick = onAttachClick) {
+            IconButton(onClick = onAttachClick, enabled = !aides.fige) {
                 Icon(
                     Icons.Outlined.AttachFile,
                     contentDescription = stringResource(R.string.action_attach),
@@ -1929,7 +1949,13 @@ private fun ComposingRow(
                         value = draft,
                         onValueChange = onDraftChanged,
                         modifier = Modifier.fillMaxWidth(),
+                        readOnly = aides.fige,
                         placeholder = { Text(stringResource(R.string.thread_compose_placeholder)) },
+                        trailingIcon = if (aides.reponses.isNotEmpty() && !aides.fige) {
+                            { BoutonReponsesRapides(aides.reponses, aides.onReponse) }
+                        } else {
+                            null
+                        },
                         maxLines = 5,
                         keyboardOptions = KeyboardOptions(
                             capitalization = KeyboardCapitalization.Sentences,
@@ -2287,20 +2313,19 @@ private const val BURST_GAP_MS: Long = 60_000L
  *
  * The bubble shape function in [MessageBubble] keys off this so a series of bubbles flattens
  * into a single stack visually.
+ *
+ * 2026-12-06 (courriel de Nicole, groupes avec des iPhone) — **« same sender » is now checked.** Only the
+ * direction was compared: in a group, two members writing within a minute of each other formed one burst,
+ * and the second one's bubble lost its name (the label is drawn on Solo/First only) and stuck to the first.
+ * Her screenshots: Tina's "Laughed at…" under Twit's message, nameless, while the notification named Tina.
  */
-private fun computeBurstPosition(
+internal fun computeBurstPosition(
     prev: com.filestech.sms.domain.model.Message?,
     current: com.filestech.sms.domain.model.Message,
     next: com.filestech.sms.domain.model.Message?,
 ): BurstPosition {
-    val joinsBefore = prev != null &&
-        prev.isOutgoing == current.isOutgoing &&
-        sameDay(prev.date, current.date) &&
-        current.date - prev.date <= BURST_GAP_MS
-    val joinsAfter = next != null &&
-        next.isOutgoing == current.isOutgoing &&
-        sameDay(current.date, next.date) &&
-        next.date - current.date <= BURST_GAP_MS
+    val joinsBefore = prev != null && memeRafale(prev, current)
+    val joinsAfter = next != null && memeRafale(current, next)
     return when {
         !joinsBefore && !joinsAfter -> BurstPosition.Solo
         !joinsBefore && joinsAfter -> BurstPosition.First
@@ -2308,6 +2333,23 @@ private fun computeBurstPosition(
         else -> BurstPosition.Last
     }
 }
+
+/**
+ * 2026-12-06 — [earlier] and [later] (consecutive in the thread) belong to one burst: same direction, same calendar
+ * day, at most [BURST_GAP_MS] apart, and — for received messages — the same sender. Senders are compared like the
+ * block list compares them ([blockKey], after the MMS gateway suffix): `+15551234567` and `5551234567/TYPE=PLMN`
+ * are one person, so a run from one member is not split by the way the network wrote the number.
+ */
+private fun memeRafale(
+    earlier: com.filestech.sms.domain.model.Message,
+    later: com.filestech.sms.domain.model.Message,
+): Boolean = earlier.isOutgoing == later.isOutgoing &&
+    (earlier.isOutgoing || memeExpediteur(earlier.address, later.address)) &&
+    sameDay(earlier.date, later.date) &&
+    later.date - earlier.date <= BURST_GAP_MS
+
+private fun memeExpediteur(a: String, b: String): Boolean =
+    a.stripMmsAddressSuffix().blockKey() == b.stripMmsAddressSuffix().blockKey()
 
 /**
  * Centered day pill rendered between bursts on the very first message and on every day boundary.

@@ -246,6 +246,7 @@
     <string name="emergency_i_am_ok_done">“I am OK” message sent.</string>
     <string name="emergency_i_am_ok_reset_only">Cooldown reset. No SMS sent.</string>
     <string name="emergency_i_am_ok_send_failed">Cooldown reset, but no contact received the SMS. Try again or contact them manually.</string>
+    <string name="emergency_i_am_ok_send_failed_airplane">Cooldown reset, but no contact received the SMS: airplane mode is on. Turn it off, then contact them manually.</string>
     <string name="settings_send_i_am_ok_sms_title">Send “I am OK” SMS on reset</string>
     <string name="settings_send_i_am_ok_sms_desc">When you tap “I am OK” after a false-alarm trigger, also send a short SMS to your safety-call contacts saying it was a false alert.</string>
     <!-- v1.14.5 — strings emergency_dry_run_* removed (button "Test without sending" deleted). -->
@@ -456,6 +457,8 @@
     <string name="settings_confirm_broadcast">Confirm before sending</string>
     <string name="settings_confirm_send_title">Send this message?</string>
     <string name="settings_delivery_reports">Delivery reports</string>
+    <string name="settings_undo_send">Undo send</string>
+    <string name="settings_undo_send_hint">A message sent from a conversation waits 5 seconds after you tap Send, with a button to cancel it. Emergency alerts and the Safety call are never delayed.</string>
     <string name="settings_group_mms">Group MMS</string>
     <string name="settings_group_mms_hint">One MMS to everyone, and every reply comes back to the group: all recipients see each other\'s numbers and receive each other\'s replies. Messages sent from a group then always go as MMS, text included. When off, each person gets a separate SMS and replies only to you. Set \"My phone number\" so received group messages can leave you out of the member list.</string>
     <string name="settings_my_number">My phone number</string>
@@ -655,6 +658,7 @@
         <item quantity="other">Emergency sent to %1$d contacts — location unavailable.</item>
     </plurals>
     <string name="emergency_triggered_all_failed">Emergency send failed (%1$d). Check your default SMS app.</string>
+    <string name="emergency_triggered_all_failed_airplane">Emergency send failed (%1$d): airplane mode is on. Turn it off, then hold the button again.</string>
     <string name="emergency_setup_enable_title">Enable emergency mode</string>
     <string name="emergency_setup_enable_desc">When on, an emergency button appears in the dedicated screen. Hold 3s to send an SMS to your emergency contacts, with your location if enabled and available.</string>
     <string name="emergency_setup_template_title">Message template</string>
@@ -917,6 +921,11 @@
     <!-- v1.28.3 — un SMS sortant qui echoue le disait a personne. -->
     <string name="send_failure_notification_title">Message not sent</string>
     <string name="send_failure_notification_body">Your message to %1$s could not be sent.</string>
+    <string name="send_failure_notification_body_airplane">Your message to %1$s could not be sent: airplane mode is on. Turn it off, then send the message again.</string>
+    <string name="send_failure_notification_body_mms">Your MMS to %1$s could not be sent. Send it again from the conversation.</string>
+    <string name="send_failure_notification_body_mms_airplane">Your MMS to %1$s could not be sent: airplane mode is on. Turn it off, then send the MMS again from the conversation.</string>
+    <string name="send_failure_notification_body_scheduled">Your scheduled message to %1$s could not be sent.</string>
+    <string name="send_failure_notification_body_unconfirmed">Sending your message to %1$s could not be confirmed. It may have been sent: check the conversation before sending it again.</string>
     <string name="send_failure_notification_unknown_recipient">a contact</string>
     <!-- v1.28.3 — la sauvegarde ne transporte aucune piece jointe ; on le dit au lieu de le taire. -->
     <string name="backup_restore_without_attachments">%1$d of them came back without their attachment, which backups do not carry.</string>
@@ -947,6 +956,18 @@
     <!-- v1.14.8 ARCH-M2 — thread snackbars (i18n) — extracted from hardcoded VM strings. -->
     <string name="snack_thread_max_duration">Limit reached: %1$d s</string>
     <string name="snack_thread_attach_sent">Attachment sent</string>
+    <string name="thread_undo_send_countdown">Sending in %1$d s</string>
+    <string name="thread_undo_send_action">Undo</string>
+    <string name="thread_undo_send_cancelled">Message not sent</string>
+    <string name="settings_quick_replies">Quick replies</string>
+    <string name="settings_quick_replies_desc">Ready-made sentences, offered in the message field and under “Reply” in notifications.</string>
+    <string name="quick_replies_new_hint">New sentence</string>
+    <string name="quick_replies_reset">Restore the default sentences</string>
+    <string name="quick_replies_empty">No sentence. Add one below.</string>
+    <string name="quick_reply_default_1">OK</string>
+    <string name="quick_reply_default_2">On my way</string>
+    <string name="quick_reply_default_3">I\'ll call you back</string>
+    <string name="quick_reply_default_4">Thank you!</string>
     <string name="snack_thread_attach_copy_failed">Cannot read attachment</string>
     <string name="snack_thread_attach_cap_reached">MMS limit reached (280 KB). Remove an attachment or shorten the text.</string>
     <string name="snack_thread_voice_sent">Voice message sent</string>
@@ -1043,7 +1064,7 @@
     <string name="about_feat_groups_label">Groups</string>
     <string name="about_feat_groups_desc">Named groups and group MMS. A message sent to several people shows its recipients.</string>
     <string name="about_feat_translate_label">Delegated translation</string>
-    <string name="about_feat_translate_desc">Long-press → \"Translate\" delegates to your installed translation app (Google Translate, DeepL, Aves Translate FLOSS …) via system Intent. No model bundled.</string>
+    <string name="about_feat_translate_desc">⋮ next to a message → \"Translate\" delegates to your installed translation app (Google Translate, DeepL, Aves Translate FLOSS …) via system Intent. No model bundled.</string>
     <string name="about_feat_block_label">Synchronized blocking</string>
     <string name="about_feat_block_desc">Auto-import of Phone / Samsung Messages blocked numbers. Retroactive purge. Blocked conversations have their own folder.</string>
     <string name="about_feat_search_label">FTS search</string>
@@ -1076,7 +1097,7 @@
     <string name="about_help_block_step2">Long-press a conversation in the list → Block (keeps history)</string>
     <string name="about_help_block_step3">The number is added to the system blocklist, shared with the Phone app</string>
     <string name="about_help_translate_title">Translate a received message</string>
-    <string name="about_help_translate_step1">Long-press the bubble → \"Translate\"</string>
+    <string name="about_help_translate_step1">Tap ⋮ next to the bubble → \"Translate\"</string>
     <string name="about_help_translate_step2">A picker opens with all installed translation apps</string>
     <string name="about_help_translate_step3">Choose Google Translate, DeepL, Aves Translate (FLOSS) or another</string>
     <string name="about_help_translate_step4">If none is installed, a message invites you to install one</string>

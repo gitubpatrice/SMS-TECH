@@ -101,6 +101,9 @@ class ArriveesDuProfilPrincipal @Inject constructor(
         )
     }
 
+    /** Une suppression attend sa seconde constatation, cf. [TelephonySyncManager.aDesSuppressionsEnAttente]. */
+    fun suppressionsEnAttente(): Boolean = synchro.aDesSuppressionsEnAttente()
+
     private suspend fun poserRepere(repere: Long) {
         settings.update { s -> s.copy(advanced = s.advanced.copy(arriveesNotifieesJusqua = repere)) }
     }

@@ -245,6 +245,7 @@
     <string name="emergency_i_am_ok_done">Nachricht „Mir geht es gut“ gesendet.</string>
     <string name="emergency_i_am_ok_reset_only">Sperrzeit zurückgesetzt. Keine SMS gesendet.</string>
     <string name="emergency_i_am_ok_send_failed">Sperrzeit zurückgesetzt, aber kein Kontakt hat die SMS erhalten. Versuchen Sie es erneut oder melden Sie sich selbst bei ihnen.</string>
+    <string name="emergency_i_am_ok_send_failed_airplane">Sperrzeit zurückgesetzt, aber kein Kontakt hat die SMS erhalten: Der Flugmodus ist aktiviert. Deaktivieren Sie ihn und melden Sie sich dann selbst bei ihnen.</string>
     <string name="settings_send_i_am_ok_sms_title">SMS „Mir geht es gut“ beim Zurücksetzen senden</string>
     <string name="settings_send_i_am_ok_sms_desc">Wenn Sie nach einem Fehlalarm auf „Mir geht es gut“ tippen, wird zusätzlich eine kurze SMS an Ihre Safety-Call-Kontakte gesendet, die mitteilt, dass es ein Fehlalarm war.</string>
     <!-- v1.14.5 — strings emergency_dry_run_* removed (button "Test without sending" deleted). -->
@@ -453,6 +454,8 @@
     <string name="settings_confirm_broadcast">Vor dem Senden bestätigen</string>
     <string name="settings_confirm_send_title">Diese Nachricht senden?</string>
     <string name="settings_delivery_reports">Zustellberichte</string>
+    <string name="settings_undo_send">Senden rückgängig machen</string>
+    <string name="settings_undo_send_hint">Eine Nachricht aus einer Unterhaltung wartet nach „Senden“ 5 Sekunden, mit einer Schaltfläche zum Abbrechen. Notfallalarme und der Safety call werden nie verzögert.</string>
     <string name="settings_group_mms">Gruppen-MMS</string>
     <string name="settings_group_mms_hint">Eine MMS an alle, und jede Antwort kommt an die Gruppe zurück: Alle Empfänger sehen die Nummern der anderen und erhalten deren Antworten. Nachrichten aus einer Gruppe gehen dann immer als MMS, auch reiner Text. Ausgeschaltet: Jede Person erhält eine eigene SMS und antwortet nur Ihnen. Setzen Sie \"Meine Rufnummer\", damit empfangene Gruppennachrichten Sie aus der Mitgliederliste auslassen können.</string>
     <string name="settings_my_number">Meine Rufnummer</string>
@@ -650,6 +653,7 @@
         <item quantity="other">Notfall-SMS an %1$d Kontakte gesendet — Standort nicht verfügbar.</item>
     </plurals>
     <string name="emergency_triggered_all_failed">Senden der Notfall-SMS fehlgeschlagen (%1$d). Prüfen Sie Ihre Standard-SMS-App.</string>
+    <string name="emergency_triggered_all_failed_airplane">Senden der Notfall-SMS fehlgeschlagen (%1$d): Der Flugmodus ist aktiviert. Deaktivieren Sie ihn und halten Sie die Schaltfläche dann erneut gedrückt.</string>
     <string name="emergency_setup_enable_title">Notfallmodus aktivieren</string>
     <string name="emergency_setup_enable_desc">Wenn aktiviert, erscheint eine Notfall-Schaltfläche auf dem dafür vorgesehenen Bildschirm. 3 s halten, um eine SMS an Ihre Notfallkontakte zu senden – mit Ihrem Standort, sofern aktiviert und verfügbar.</string>
     <string name="emergency_setup_template_title">Nachrichtenvorlage</string>
@@ -911,6 +915,11 @@
     <!-- v1.28.3 — un SMS sortant qui echoue le disait a personne. -->
     <string name="send_failure_notification_title">Nachricht nicht gesendet</string>
     <string name="send_failure_notification_body">Ihre Nachricht an %1$s konnte nicht gesendet werden.</string>
+    <string name="send_failure_notification_body_airplane">Ihre Nachricht an %1$s konnte nicht gesendet werden: Der Flugmodus ist aktiviert. Deaktivieren Sie ihn und senden Sie die Nachricht dann erneut.</string>
+    <string name="send_failure_notification_body_mms">Ihre MMS an %1$s konnte nicht gesendet werden. Senden Sie sie aus der Unterhaltung erneut.</string>
+    <string name="send_failure_notification_body_mms_airplane">Ihre MMS an %1$s konnte nicht gesendet werden: Der Flugmodus ist aktiviert. Deaktivieren Sie ihn und senden Sie die MMS dann aus der Unterhaltung erneut.</string>
+    <string name="send_failure_notification_body_scheduled">Ihre geplante Nachricht an %1$s konnte nicht gesendet werden.</string>
+    <string name="send_failure_notification_body_unconfirmed">Das Senden Ihrer Nachricht an %1$s konnte nicht bestätigt werden. Sie wurde möglicherweise gesendet: Prüfen Sie die Unterhaltung, bevor Sie sie erneut senden.</string>
     <string name="send_failure_notification_unknown_recipient">einen Kontakt</string>
     <!-- v1.28.3 — la sauvegarde ne transporte aucune piece jointe ; on le dit au lieu de le taire. -->
     <string name="backup_restore_without_attachments">%1$d davon kamen ohne ihren Anhang zurück, den Sicherungen nicht mitführen.</string>
@@ -939,6 +948,18 @@
     <!-- v1.14.8 ARCH-M2 — thread snackbars (i18n) — extracted from hardcoded VM strings. -->
     <string name="snack_thread_max_duration">Grenze erreicht: %1$d s</string>
     <string name="snack_thread_attach_sent">Anhang gesendet</string>
+    <string name="thread_undo_send_countdown">Senden in %1$d s</string>
+    <string name="thread_undo_send_action">Rückgängig</string>
+    <string name="thread_undo_send_cancelled">Nachricht nicht gesendet</string>
+    <string name="settings_quick_replies">Schnellantworten</string>
+    <string name="settings_quick_replies_desc">Fertige Sätze, angeboten im Eingabefeld und unter „Antworten“ in Benachrichtigungen.</string>
+    <string name="quick_replies_new_hint">Neuer Satz</string>
+    <string name="quick_replies_reset">Standardsätze wiederherstellen</string>
+    <string name="quick_replies_empty">Kein Satz. Fügen Sie unten einen hinzu.</string>
+    <string name="quick_reply_default_1">OK</string>
+    <string name="quick_reply_default_2">Bin unterwegs</string>
+    <string name="quick_reply_default_3">Ich rufe so bald wie möglich zurück</string>
+    <string name="quick_reply_default_4">Danke!</string>
     <string name="snack_thread_attach_copy_failed">Anhang kann nicht gelesen werden</string>
     <string name="snack_thread_attach_cap_reached">MMS-Grenze erreicht (280 KB). Entfernen Sie einen Anhang oder kürzen Sie den Text.</string>
     <string name="snack_thread_voice_sent">Sprachnachricht gesendet</string>
@@ -1033,7 +1054,7 @@
     <string name="about_feat_groups_label">Gruppen</string>
     <string name="about_feat_groups_desc">Benannte Gruppen und Gruppen-MMS. Eine Nachricht an mehrere Personen zeigt ihre Empfänger.</string>
     <string name="about_feat_translate_label">Übersetzung über andere Apps</string>
-    <string name="about_feat_translate_desc">Lange drücken → \"Übersetzen\" übergibt an Ihre installierte Übersetzungs-App (Google Übersetzer, DeepL, Aves Translate FLOSS …) per System-Intent. Kein Modell mitgeliefert.</string>
+    <string name="about_feat_translate_desc">⋮ neben einer Nachricht → \"Übersetzen\" übergibt an Ihre installierte Übersetzungs-App (Google Übersetzer, DeepL, Aves Translate FLOSS …) per System-Intent. Kein Modell mitgeliefert.</string>
     <string name="about_feat_block_label">Synchronisiertes Blockieren</string>
     <string name="about_feat_block_desc">Automatischer Import der blockierten Nummern von Telefon / Samsung Messages. Rückwirkende Bereinigung. Blockierte Unterhaltungen haben einen eigenen Ordner.</string>
     <string name="about_feat_search_label">Volltextsuche</string>
@@ -1066,7 +1087,7 @@
     <string name="about_help_block_step2">Eine Unterhaltung in der Liste lange drücken → Blockieren (behält den Verlauf)</string>
     <string name="about_help_block_step3">Die Nummer wird der System-Blockliste hinzugefügt, die mit der Telefon-App geteilt wird</string>
     <string name="about_help_translate_title">Eine empfangene Nachricht übersetzen</string>
-    <string name="about_help_translate_step1">Die Sprechblase lange drücken → \"Übersetzen\"</string>
+    <string name="about_help_translate_step1">Neben der Sprechblase auf ⋮ tippen → \"Übersetzen\"</string>
     <string name="about_help_translate_step2">Eine Auswahl öffnet sich mit allen installierten Übersetzungs-Apps</string>
     <string name="about_help_translate_step3">Wählen Sie Google Übersetzer, DeepL, Aves Translate (FLOSS) oder eine andere</string>
     <string name="about_help_translate_step4">Ist keine installiert, lädt eine Meldung dazu ein, eine zu installieren</string>
