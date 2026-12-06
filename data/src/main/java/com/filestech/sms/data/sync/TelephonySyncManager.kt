@@ -556,7 +556,9 @@ class TelephonySyncManager @Inject constructor(
         // region-aware. Les cles de neuf chiffres confondaient `+33612345678` et
         // `+15612345678` ; la ligne du tiers etait filtree ET son identifiant franchissait
         // quand meme le curseur, donc le message etait perdu pour de bon.
-        val roomBlocked = runCatching { blockedRepo.blockedRawSnapshot() }.getOrDefault(emptyList())
+        // 2026-12-06 — une annulation n'est plus prise pour « aucun numéro bloqué » : seule la suspension suivante
+        // empêchait d'importer avec une liste vide les messages d'un numéro bloqué.
+        val roomBlocked = runCatchingCancellable { blockedRepo.blockedRawSnapshot() }.getOrDefault(emptyList())
         val systemBlocked = runCatching { blockedSystem.listSystemBlocked() }.getOrDefault(emptyList())
         Timber.i(
             "runSync(%s) blocked sources: room=%d system=%d",

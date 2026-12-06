@@ -234,7 +234,8 @@ class TelephonySyncWorker @AssistedInject constructor(
         // v1.27.2 (audit Codex du 2026-08-05, C-08) — jumeau exact du manager : formes BRUTES et
         // comparaison region-aware. Neuf chiffres confondaient `+33612345678` et `+15612345678`,
         // et le curseur avancait quand meme sur la ligne rejetee — perte definitive.
-        val roomBlocked = runCatching { blockedRepo.blockedRawSnapshot() }
+        // 2026-12-06 — jumeau du manager : une annulation n'est plus prise pour « aucun numéro bloqué ».
+        val roomBlocked = com.filestech.sms.core.result.runCatchingCancellable { blockedRepo.blockedRawSnapshot() }
             .getOrDefault(emptyList())
         val systemBlocked = runCatching { blockedSystem.listSystemBlocked() }.getOrDefault(emptyList())
         // v1.27.2 (audit Codex final, F-01) — instantane pris APRES hydratation, une seule fois.

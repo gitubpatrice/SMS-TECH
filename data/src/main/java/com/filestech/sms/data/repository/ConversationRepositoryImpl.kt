@@ -7,6 +7,7 @@ import com.filestech.sms.core.ext.stripInvisibleChars
 import com.filestech.sms.core.ext.stripMmsAddressSuffix
 import com.filestech.sms.core.result.AppError
 import com.filestech.sms.core.result.Outcome
+import com.filestech.sms.core.result.runCatchingCancellable
 import com.filestech.sms.data.local.db.AppDatabase
 import com.filestech.sms.data.local.db.dao.AttachmentDao
 import com.filestech.sms.data.local.db.dao.ConversationDao
@@ -640,7 +641,9 @@ class ConversationRepositoryImpl @Inject constructor(
         // en dehors, et c'est délibéré : elle passe par un ContentProvider tiers, donc ni
         // transactionnable avec Room ni fiable (indisponible en mode panique, ROM custom). La
         // faire échouer ne doit pas annuler le marquage local, qui est ce que l'utilisateur voit.
-        runCatching {
+        // 2026-12-06 — une annulation, elle, s'arrête là : avalée, elle laissait écrire `READ=1` côté système pour des
+        // messages restés non lus ici.
+        runCatchingCancellable {
             database.withTransaction {
                 messageDao.markAllIncomingAsRead()
                 conversationDao.recomputeAllUnreadCounts()
