@@ -966,6 +966,15 @@
     <string name="thread_undo_send_countdown">Invio tra %1$d s</string>
     <string name="thread_undo_send_action">Annulla</string>
     <string name="thread_undo_send_cancelled">Messaggio non inviato</string>
+    <string name="settings_quick_replies">Risposte rapide</string>
+    <string name="settings_quick_replies_desc">Frasi pronte, proposte nel campo di scrittura e sotto «Rispondi» nelle notifiche.</string>
+    <string name="quick_replies_new_hint">Nuova frase</string>
+    <string name="quick_replies_reset">Ripristina le frasi predefinite</string>
+    <string name="quick_replies_empty">Nessuna frase. Aggiungine una qui sotto.</string>
+    <string name="quick_reply_default_1">OK</string>
+    <string name="quick_reply_default_2">Sto arrivando</string>
+    <string name="quick_reply_default_3">Richiamo appena posso</string>
+    <string name="quick_reply_default_4">Grazie!</string>
     <string name="snack_thread_attach_copy_failed">Impossibile leggere l\'allegato</string>
     <string name="snack_thread_attach_cap_reached">Limite MMS raggiunto (280 KB). Tolga un allegato o accorci il testo.</string>
     <string name="snack_thread_voice_sent">Messaggio vocale inviato</string>

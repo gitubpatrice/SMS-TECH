@@ -958,6 +958,15 @@
     <string name="thread_undo_send_countdown">Verzenden over %1$d s</string>
     <string name="thread_undo_send_action">Ongedaan maken</string>
     <string name="thread_undo_send_cancelled">Bericht niet verzonden</string>
+    <string name="settings_quick_replies">Snelle antwoorden</string>
+    <string name="settings_quick_replies_desc">Kant-en-klare zinnen, aangeboden bij het typen en onder “Antwoorden” in meldingen.</string>
+    <string name="quick_replies_new_hint">Nieuwe zin</string>
+    <string name="quick_replies_reset">Standaardzinnen herstellen</string>
+    <string name="quick_replies_empty">Geen zin. Voeg er hieronder een toe.</string>
+    <string name="quick_reply_default_1">OK</string>
+    <string name="quick_reply_default_2">Ik ben onderweg</string>
+    <string name="quick_reply_default_3">Ik bel zo snel mogelijk terug</string>
+    <string name="quick_reply_default_4">Bedankt!</string>
     <string name="snack_thread_attach_copy_failed">Kan bijlage niet lezen</string>
     <string name="snack_thread_attach_cap_reached">MMS-limiet bereikt (280 KB). Verwijder een bijlage of maak de tekst korter.</string>
     <string name="snack_thread_voice_sent">Spraakbericht verzonden</string>

@@ -32,6 +32,7 @@ import com.filestech.sms.domain.usecase.SendReactionUseCase
 import com.filestech.sms.domain.usecase.SendVoiceMmsUseCase
 import com.filestech.sms.system.media.OrientationExif
 import com.filestech.sms.system.notifications.ActiveConversationTracker
+import com.filestech.sms.system.settings.phrasesDeReponse
 import com.filestech.sms.ui.components.copierPieceJointe
 import com.filestech.sms.ui.components.effacerDocument
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -1088,6 +1089,22 @@ class ThreadViewModel @Inject constructor(
      */
     fun envoyerSansAttendre() {
         finDuDecompte?.complete(true)
+    }
+
+    /** 2026-12-06 — les réponses rapides proposées au composeur : celles de l'utilisateur, ou celles de l'application. */
+    val reponsesRapides: StateFlow<List<String>> = settings.state
+        .map { phrasesDeReponse(context, it.sending.quickReplies) }
+        .distinctUntilChanged()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), emptyList())
+
+    /**
+     * 2026-12-06 — une réponse rapide choisie au composeur : elle remplit un champ vide, ou s'ajoute au texte
+     * commencé ; elle ne part pas d'elle-même. Rien pendant le décompte « Annuler l'envoi » : le composeur est figé.
+     */
+    fun insererReponseRapide(phrase: String) {
+        if (_state.value.envoiDans != null) return
+        val actuel = _state.value.draft
+        updateDraft(if (actuel.isBlank()) phrase else actuel.trimEnd() + " " + phrase)
     }
 
     fun send() {

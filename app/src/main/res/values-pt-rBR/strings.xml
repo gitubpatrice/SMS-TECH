@@ -977,6 +977,15 @@
     <string name="thread_undo_send_countdown">Envio em %1$d s</string>
     <string name="thread_undo_send_action">Desfazer</string>
     <string name="thread_undo_send_cancelled">Mensagem não enviada</string>
+    <string name="settings_quick_replies">Respostas rápidas</string>
+    <string name="settings_quick_replies_desc">Frases prontas, oferecidas ao escrever e em “Responder” nas notificações.</string>
+    <string name="quick_replies_new_hint">Nova frase</string>
+    <string name="quick_replies_reset">Restaurar as frases padrão</string>
+    <string name="quick_replies_empty">Nenhuma frase. Adicione uma abaixo.</string>
+    <string name="quick_reply_default_1">OK</string>
+    <string name="quick_reply_default_2">Estou a caminho</string>
+    <string name="quick_reply_default_3">Ligo assim que puder</string>
+    <string name="quick_reply_default_4">Valeu!</string>
     <string name="snack_thread_attach_copy_failed">Não foi possível ler o anexo</string>
     <string name="snack_thread_attach_cap_reached">Limite do MMS atingido (280 KB). Remova um anexo ou encurte o texto.</string>
     <string name="snack_thread_voice_sent">Mensagem de voz enviada</string>
