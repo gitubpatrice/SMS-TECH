@@ -457,6 +457,8 @@
     <string name="settings_confirm_broadcast">Confirm before sending</string>
     <string name="settings_confirm_send_title">Send this message?</string>
     <string name="settings_delivery_reports">Delivery reports</string>
+    <string name="settings_undo_send">Undo send</string>
+    <string name="settings_undo_send_hint">A message sent from a conversation waits 5 seconds after you tap Send, with a button to cancel it. Emergency alerts and the Safety call are never delayed.</string>
     <string name="settings_group_mms">Group MMS</string>
     <string name="settings_group_mms_hint">One MMS to everyone, and every reply comes back to the group: all recipients see each other\'s numbers and receive each other\'s replies. Messages sent from a group then always go as MMS, text included. When off, each person gets a separate SMS and replies only to you. Set \"My phone number\" so received group messages can leave you out of the member list.</string>
     <string name="settings_my_number">My phone number</string>
@@ -952,6 +954,9 @@
     <!-- v1.14.8 ARCH-M2 — thread snackbars (i18n) — extracted from hardcoded VM strings. -->
     <string name="snack_thread_max_duration">Limit reached: %1$d s</string>
     <string name="snack_thread_attach_sent">Attachment sent</string>
+    <string name="thread_undo_send_countdown">Sending in %1$d s</string>
+    <string name="thread_undo_send_action">Undo</string>
+    <string name="thread_undo_send_cancelled">Message not sent</string>
     <string name="snack_thread_attach_copy_failed">Cannot read attachment</string>
     <string name="snack_thread_attach_cap_reached">MMS limit reached (280 KB). Remove an attachment or shorten the text.</string>
     <string name="snack_thread_voice_sent">Voice message sent</string>

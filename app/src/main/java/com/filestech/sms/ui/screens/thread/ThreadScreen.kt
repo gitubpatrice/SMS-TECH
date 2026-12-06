@@ -764,7 +764,12 @@ fun ThreadScreen(
                 // jointes et le vocal partent tous par elle. Rien du tout avec une seule SIM. Placée ici, comme
                 // la bande des pièces jointes, elle monte avec le clavier (`imePadding` du composeur).
                 ChoixDeSimComposeur(sims = state.sims, simEnvoi = state.simEnvoi, onChoisir = viewModel::choisirSim)
+                // 2026-12-06 — « Annuler l'envoi » : le décompte, au-dessus du composeur figé.
+                state.envoiDans?.let { secondes ->
+                    BandeauAnnulerEnvoi(secondes = secondes, onAnnuler = viewModel::annulerEnvoi)
+                }
                 ComposerBar(
+                    fige = state.envoiDans != null,
                     voice = state.voice,
                     playback = playbackState,
                     draft = state.draft,
@@ -1781,6 +1786,8 @@ private fun DestructiveConfirmDialog(
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalPermissionsApi::class)
 @Composable
 private fun ComposerBar(
+    /** 2026-12-06 — décompte « Annuler l'envoi » en cours : le texte qui va partir ne se modifie plus. */
+    fige: Boolean,
     voice: ThreadViewModel.VoiceState,
     playback: VoicePlaybackController.PlaybackState,
     draft: String,
@@ -1821,6 +1828,7 @@ private fun ComposerBar(
             // would be cancelled mid-gesture and the push-to-talk release event would be lost.
             ThreadViewModel.VoiceState.Idle,
             is ThreadViewModel.VoiceState.Recording -> ComposingRow(
+                fige = fige,
                 isRecording = voice is ThreadViewModel.VoiceState.Recording,
                 elapsedMs = (voice as? ThreadViewModel.VoiceState.Recording)?.elapsedMs ?: 0L,
                 amplitude = (voice as? ThreadViewModel.VoiceState.Recording)?.amplitude ?: 0,
@@ -1870,6 +1878,8 @@ private fun ComposerBar(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ComposingRow(
+    /** 2026-12-06 — décompte « Annuler l'envoi » : champ en lecture seule, pièce jointe impossible à ajouter. */
+    fige: Boolean,
     isRecording: Boolean,
     elapsedMs: Long,
     amplitude: Int,
@@ -1908,7 +1918,7 @@ private fun ComposingRow(
         // the user can attach a file before recording, or after dropping the recording, but not
         // mid-recording (a file pick would steal focus from the in-flight gesture).
         if (!isRecording) {
-            IconButton(onClick = onAttachClick) {
+            IconButton(onClick = onAttachClick, enabled = !fige) {
                 Icon(
                     Icons.Outlined.AttachFile,
                     contentDescription = stringResource(R.string.action_attach),
@@ -1929,6 +1939,7 @@ private fun ComposingRow(
                         value = draft,
                         onValueChange = onDraftChanged,
                         modifier = Modifier.fillMaxWidth(),
+                        readOnly = fige,
                         placeholder = { Text(stringResource(R.string.thread_compose_placeholder)) },
                         maxLines = 5,
                         keyboardOptions = KeyboardOptions(

@@ -457,6 +457,8 @@
     <string name="settings_confirm_broadcast">Bevestigen vóór verzenden</string>
     <string name="settings_confirm_send_title">Dit bericht verzenden?</string>
     <string name="settings_delivery_reports">Ontvangstbevestigingen</string>
+    <string name="settings_undo_send">Verzenden ongedaan maken</string>
+    <string name="settings_undo_send_hint">Na een tik op Verzenden wacht een bericht uit een gesprek 5 seconden, met een knop om het te annuleren. Noodmeldingen en de Safety call worden nooit vertraagd.</string>
     <string name="settings_group_mms">Groeps-MMS</string>
     <string name="settings_group_mms_hint">Eén MMS naar iedereen, en elk antwoord gaat terug naar de groep: alle ontvangers zien elkaars nummers en ontvangen elkaars antwoorden. Berichten die vanuit een groep worden verzonden, gaan dan altijd als MMS, ook tekst. Als dit uit staat, krijgt iedereen een aparte sms en komen antwoorden alleen bij u terecht. Vul “Mijn telefoonnummer” in, zodat u bij ontvangen groepsberichten niet als lid wordt meegeteld.</string>
     <string name="settings_my_number">Mijn telefoonnummer</string>
@@ -953,6 +955,9 @@
     <!-- v1.14.8 ARCH-M2 — thread snackbars (i18n) — extracted from hardcoded VM strings. -->
     <string name="snack_thread_max_duration">Limiet bereikt: %1$d s</string>
     <string name="snack_thread_attach_sent">Bijlage verzonden</string>
+    <string name="thread_undo_send_countdown">Verzenden over %1$d s</string>
+    <string name="thread_undo_send_action">Ongedaan maken</string>
+    <string name="thread_undo_send_cancelled">Bericht niet verzonden</string>
     <string name="snack_thread_attach_copy_failed">Kan bijlage niet lezen</string>
     <string name="snack_thread_attach_cap_reached">MMS-limiet bereikt (280 KB). Verwijder een bijlage of maak de tekst korter.</string>
     <string name="snack_thread_voice_sent">Spraakbericht verzonden</string>

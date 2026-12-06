@@ -439,6 +439,15 @@ fun SettingsScreen(
                     value = state.sending.confirmBeforeBroadcast,
                     onChange = { v -> viewModel.update { it.copy(sending = it.sending.copy(confirmBeforeBroadcast = v)) } },
                 )
+                // 2026-12-06 — « Annuler l'envoi », désactivé par défaut (décision de Patrice du 2026-12-06).
+                ToggleRow(
+                    title = stringResource(R.string.settings_undo_send),
+                    value = state.sending.undoSend,
+                    onChange = { v ->
+                        viewModel.update { it.copy(sending = it.sending.copy(undoSend = v)) }
+                    },
+                    description = stringResource(R.string.settings_undo_send_hint),
+                )
                 // v1.28.4 — MMS de groupe, désactivé par défaut (décision produit du 2026-09-10).
                 ToggleRow(
                     title = stringResource(R.string.settings_group_mms),

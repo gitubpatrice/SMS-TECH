@@ -463,6 +463,8 @@
     <string name="settings_confirm_broadcast">Confirmar antes de enviar</string>
     <string name="settings_confirm_send_title">Enviar esta mensagem?</string>
     <string name="settings_delivery_reports">Relatórios de entrega</string>
+    <string name="settings_undo_send">Desfazer envio</string>
+    <string name="settings_undo_send_hint">Depois de tocar em Enviar, uma mensagem escrita em uma conversa espera 5 segundos, com um botão para cancelá-la. Os alertas de emergência e o Safety call nunca são atrasados.</string>
     <string name="settings_group_mms">MMS em grupo</string>
     <string name="settings_group_mms_hint">Um único MMS para todos, e cada resposta volta para o grupo: todos os destinatários veem os números uns dos outros e recebem as respostas uns dos outros. As mensagens enviadas de um grupo passam então a sair sempre como MMS, inclusive o texto. Desativado: cada pessoa recebe um SMS separado e responde só a você. Preencha “Meu número de telefone” para que as mensagens de grupo recebidas possam deixar você fora da lista de membros.</string>
     <string name="settings_my_number">Meu número de telefone</string>
@@ -972,6 +974,9 @@
     <!-- v1.14.8 ARCH-M2 — thread snackbars (i18n) — extracted from hardcoded VM strings. -->
     <string name="snack_thread_max_duration">Limite atingido: %1$d s</string>
     <string name="snack_thread_attach_sent">Anexo enviado</string>
+    <string name="thread_undo_send_countdown">Envio em %1$d s</string>
+    <string name="thread_undo_send_action">Desfazer</string>
+    <string name="thread_undo_send_cancelled">Mensagem não enviada</string>
     <string name="snack_thread_attach_copy_failed">Não foi possível ler o anexo</string>
     <string name="snack_thread_attach_cap_reached">Limite do MMS atingido (280 KB). Remova um anexo ou encurte o texto.</string>
     <string name="snack_thread_voice_sent">Mensagem de voz enviada</string>
