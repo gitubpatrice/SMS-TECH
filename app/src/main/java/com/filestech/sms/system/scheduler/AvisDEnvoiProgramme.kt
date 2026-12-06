@@ -21,4 +21,7 @@ interface AvisDEnvoiProgramme {
      * @param incertain l'envoi a été interrompu en cours de route : il est PEUT-ÊTRE parti.
      */
     suspend fun nonEnvoye(programmeId: Long, destinataires: List<String>, conversationId: Long?, incertain: Boolean)
+
+    /** Retire l'avis de [programmeId] : relancé depuis sa liste, il est parti à tous ses destinataires. */
+    fun retirerProgramme(programmeId: Long)
 }

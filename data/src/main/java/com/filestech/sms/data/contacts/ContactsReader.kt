@@ -123,6 +123,16 @@ class ContactsReader @Inject constructor(
         negativeCache.remove(key)
     }
 
+    /**
+     * 2026-12-06 (courriel de Nicole) — oublie tous les numéros INTROUVABLES. La liste des conversations l'appelle avant
+     * de refaire le titre des groupes, au retour au premier plan : un membre enregistré entre-temps dans l'application
+     * Contacts doit y entrer. Les contacts trouvés restent : un numéro inconnu relu coûte une recherche, un contact
+     * connu n'en coûte aucune.
+     */
+    fun oublierLesInconnus() {
+        negativeCache.evictAll()
+    }
+
     private companion object {
         /** Max positive entries kept in RAM ; ~500 × 250 B = 125 KB ceiling. */
         const val CONTACT_CACHE_MAX = 500

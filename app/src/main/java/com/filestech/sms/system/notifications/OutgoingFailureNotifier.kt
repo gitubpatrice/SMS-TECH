@@ -153,6 +153,10 @@ class OutgoingFailureNotifier @Inject constructor(
      * [com.filestech.sms.system.scheduler.AvisDEnvoiProgramme]. Même canal, même politique de confidentialité, même
      * tap (la conversation) qu'un échec d'envoi ; jamais « Renvoyer » : un programmé se relance depuis sa liste, et
      * une partie de ses destinataires a pu le recevoir.
+     *
+     * Posée sous l'étiquette [TAG_PROGRAMME] : une notification Android est identifiée par son étiquette ET son
+     * numéro, et celle d'un message en échec n'a pas d'étiquette. Les deux ne peuvent donc jamais se remplacer, quel
+     * que soit le numéro que leur donne le hachage.
      */
     override suspend fun nonEnvoye(
         programmeId: Long,
@@ -161,7 +165,8 @@ class OutgoingFailureNotifier @Inject constructor(
         incertain: Boolean,
     ) {
         poser(
-            idNotification = idNotificationProgramme(programmeId),
+            idNotification = NOTIF_ID_BASE + notificationIdFor(programmeId) % PLAGE_IDS,
+            etiquette = TAG_PROGRAMME,
             donnees = "smstech://notification/scheduled-failure/$programmeId",
             // Plusieurs destinataires : la forme d'un MMS de groupe (« a;b »), que [adresseAffichee] sait montrer.
             destinataire = destinataires.joinToString(";").ifEmpty { null },
@@ -178,12 +183,21 @@ class OutgoingFailureNotifier @Inject constructor(
         }
     }
 
+    /** 2026-12-06 — l'envoi programmé [programmeId] est parti en entier (relancé depuis sa liste) : son avis se retire. */
+    override fun retirerProgramme(programmeId: Long) {
+        runCatching {
+            NotificationManagerCompat.from(context)
+                .cancel(TAG_PROGRAMME, NOTIF_ID_BASE + notificationIdFor(programmeId) % PLAGE_IDS)
+        }
+    }
+
     /**
      * La pose commune : permission, verdict de confidentialité (taire, anonymiser, nommer), mode avion lu au moment de
      * l'échec, tap vers la conversation. [complement] ajoute ce qui est propre à l'appelant (extras, action).
      */
     private suspend fun poser(
         idNotification: Int,
+        etiquette: String? = null,
         donnees: String,
         destinataire: String?,
         conversationId: Long?,
@@ -236,7 +250,7 @@ class OutgoingFailureNotifier @Inject constructor(
             .apply(complement)
             .build()
 
-        runCatching { NotificationManagerCompat.from(context).notify(idNotification, notif) }
+        runCatching { NotificationManagerCompat.from(context).notify(etiquette, idNotification, notif) }
             .onFailure { Timber.w(it, "Notification d'echec d'envoi non postee (%s)", donnees) }
     }
 
@@ -301,7 +315,7 @@ class OutgoingFailureNotifier @Inject constructor(
 
     /** 2026-11-15 (v1.30.1) — « Renvoyer » vient d'être refusé sous verrou : la notification le dit. */
     suspend fun signalerRefus(idNotification: Int) =
-        reposer(verrouAppActif(settings.hydratedOrNull()), motif = true) { it.id == idNotification }
+        reposer(verrouAppActif(settings.hydratedOrNull()), motif = true) { it.id == idNotification && it.tag == null }
 
     /**
      * Même règles que `IncomingMessageNotifier.reposer` : copie sans second son, présence revérifiée, une pose par
@@ -345,7 +359,7 @@ class OutgoingFailureNotifier @Inject constructor(
         // 2026-12-06 — celle d'un envoi programmé n'a pas de message, mais elle porte de quoi refaire son verdict.
         val programme = extras?.containsKey(CLE_PROGRAMME) == true
         if ((messageId != null || programme) && verdictActuel(extras) == CorrespondentVisibilityPolicy.Verdict.TAIRE) {
-            runCatching { nm.cancel(sbn.id) }
+            runCatching { nm.cancel(sbn.tag, sbn.id) }
             return false
         }
         val renvoyerActuel = NotificationCompat.getActionCount(sbn.notification) > 0
@@ -364,7 +378,7 @@ class OutgoingFailureNotifier @Inject constructor(
                 .setSubText(sousTexte)
             if (!renvoyerVoulu) b.clearActions()
             if (renvoyerVoulu && messageId != null) b.clearActions().addAction(actionRenvoyer(messageId, sbn.id))
-            runCatching { nm.notify(sbn.id, b.build()) }
+            runCatching { nm.notify(sbn.tag, sbn.id, b.build()) }
                 .onFailure { Timber.w(it, "Notification d'echec d'envoi non reposee") }
         }
         return toujoursAffichee
@@ -379,9 +393,12 @@ class OutgoingFailureNotifier @Inject constructor(
     }
 
     internal companion object {
-        /** Une notification d'échec d'ENVOI : sans étiquette, dans la plage [NOTIF_ID_BASE] et sur le canal des échecs. */
+        /**
+         * Une notification d'échec d'ENVOI : sans étiquette (un message) ou avec [TAG_PROGRAMME] (un envoi programmé),
+         * dans la plage [NOTIF_ID_BASE] et sur le canal des échecs.
+         */
         fun estUnEchecDEnvoi(sbn: android.service.notification.StatusBarNotification): Boolean =
-            sbn.tag == null &&
+            (sbn.tag == null || sbn.tag == TAG_PROGRAMME) &&
                 sbn.id in NOTIF_ID_BASE until NOTIF_ID_BASE + PLAGE_IDS &&
                 NotificationCompat.getChannelId(sbn.notification) == NotificationChannelInitializer.CHANNEL_FAILED
 
@@ -421,6 +438,9 @@ class OutgoingFailureNotifier @Inject constructor(
 
         /** 2026-12-06 — l'envoi programmé non parti, cf. [nonEnvoye]. */
         const val CLE_PROGRAMME = "com.filestech.sms.notif.echec.programme"
+
+        /** 2026-12-06 — l'étiquette des avis d'envoi programmé : ils ne remplacent jamais l'échec d'un message. */
+        const val TAG_PROGRAMME = "com.filestech.sms.notif.echec.programme"
     }
 }
 
@@ -431,15 +451,6 @@ class OutgoingFailureNotifier @Inject constructor(
  * pas rendre le bouton que la première a refusé.
  */
 private fun renvoyerPropose(sansRenvoi: Boolean, verrouApp: Boolean): Boolean = !sansRenvoi && !verrouApp
-
-/**
- * 2026-12-06 — l'identifiant de la notification d'un envoi programmé [programmeId] non parti, dans la plage des échecs
- * d'envoi mais compté depuis son HAUT : les numéros de programmés sont petits, ceux des messages partent du bas. (Hacher
- * `-programmeId` retomberait sur le message `programmeId - 1` : −7 donne 6.) Une collision reste possible, comme entre
- * deux messages à 10 000 d'écart.
- */
-internal fun idNotificationProgramme(programmeId: Long): Int = OutgoingFailureNotifier.NOTIF_ID_BASE +
-    OutgoingFailureNotifier.PLAGE_IDS - 1 - notificationIdFor(programmeId) % OutgoingFailureNotifier.PLAGE_IDS
 
 /**
  * 2026-12-04 — l'adresse telle que la notification l'affiche. Un MMS de groupe est une seule ligne dont l'adresse est

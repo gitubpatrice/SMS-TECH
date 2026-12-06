@@ -313,7 +313,11 @@ class TelephonySyncWorker @AssistedInject constructor(
      * (cf. `OutgoingFailureNotifier.notifierEchec`, `incertain`).
      */
     private suspend fun annoncerNonConfirmes(lues: List<com.filestech.sms.data.local.db.entity.MessageEntity>) =
-        annoncerLesNonConfirmes(lues, relire = { messageDao.findById(it) }) { apres ->
+        annoncerLesNonConfirmes(
+            lues,
+            relire = { messageDao.findById(it) },
+            retirer = { echecNotifier.get().retirer(it) },
+        ) { apres ->
             echecNotifier.get().notifierEchec(
                 messageId = apres.id,
                 destinataire = apres.address,
@@ -413,21 +417,28 @@ internal fun curseurApresLImport(actuel: Long, lu: Long, vu: Long): Long =
  * [annoncer]. Une ligne disparue, confirmée entre-temps ou en échec pour une autre raison (la radio l'a déjà dit) est
  * tue. Chaque ligne est traitée à part : une relecture ou un avis qui échoue n'empêche pas les suivants, que le
  * passage suivant ne relirait plus (elles ne sont plus en attente). Sortie du worker pour être testée sans WorkManager.
+ *
+ * Relue une dernière fois APRÈS l'avis (relecture GPT) : un accusé arrivé entre la relecture et la pose appelle
+ * `retirer` avant que l'avis existe, qui ne trouve rien, et l'avis restait, faux. S'il ne dit plus vrai : [retirer].
  */
 internal suspend fun annoncerLesNonConfirmes(
     lues: List<com.filestech.sms.data.local.db.entity.MessageEntity>,
     relire: suspend (Long) -> com.filestech.sms.data.local.db.entity.MessageEntity?,
+    retirer: (Long) -> Unit,
     annoncer: suspend (com.filestech.sms.data.local.db.entity.MessageEntity) -> Unit,
 ) {
     for (lue in lues) {
         com.filestech.sms.core.result.runCatchingCancellable {
             val apres = relire(lue.id)
-            if (apres != null &&
-                apres.status == com.filestech.sms.domain.model.MessageStatus.FAILED &&
-                apres.errorCode == com.filestech.sms.domain.model.SendErrorCode.WATCHDOG_TIMEOUT
-            ) {
+            if (apres != null && passeEnEchecParLeChienDeGarde(apres)) {
                 annoncer(apres)
+                val ensuite = relire(lue.id)
+                if (ensuite == null || !passeEnEchecParLeChienDeGarde(ensuite)) retirer(lue.id)
             }
         }.onFailure { Timber.w(it, "Chien de garde : envoi %d non annonce", lue.id) }
     }
 }
+
+private fun passeEnEchecParLeChienDeGarde(ligne: com.filestech.sms.data.local.db.entity.MessageEntity): Boolean =
+    ligne.status == com.filestech.sms.domain.model.MessageStatus.FAILED &&
+        ligne.errorCode == com.filestech.sms.domain.model.SendErrorCode.WATCHDOG_TIMEOUT

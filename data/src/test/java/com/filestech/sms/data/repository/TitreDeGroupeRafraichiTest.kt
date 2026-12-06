@@ -41,6 +41,11 @@ class TitreDeGroupeRafraichiTest {
         override suspend fun oublier(rawPhone: String) {
             oublies += rawPhone
         }
+
+        var inconnusOublies = 0
+        override suspend fun oublierLesInconnus() {
+            inconnusOublies++
+        }
     }
 
     private val contacts = Contacts(mapOf(JULIE to "Julie", KRISTEN to "Kristen", PAULINE to "Pauline"))
@@ -96,8 +101,10 @@ class TitreDeGroupeRafraichiTest {
         depot().rafraichirTitresDeGroupe()
 
         coVerify(exactly = 1) { conversationDao.setDisplayName(7L, "Julie, Kristen, Pauline") }
-        // Le passage sur tous les groupes garde le cache : une recherche par membre de chaque groupe suffit.
+        // Le passage sur tous les groupes n'oublie que les numéros introuvables (un membre enregistré depuis dans
+        // l'application Contacts), pas chaque membre de chaque groupe.
         assertThat(contacts.oublies).isEmpty()
+        assertThat(contacts.inconnusOublies).isEqualTo(1)
     }
 
     @Test

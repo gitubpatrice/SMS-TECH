@@ -32,10 +32,40 @@ class NonConfirmesAnnoncesTest {
         errorCode = errorCode,
     )
 
+    private val retires = mutableListOf<Long>()
+
     private suspend fun annoncees(lues: List<MessageEntity>, apres: Map<Long, MessageEntity>): List<Long> {
         val vues = mutableListOf<Long>()
-        annoncerLesNonConfirmes(lues, relire = { apres[it] }) { vues += it.id }
+        annoncerLesNonConfirmes(lues, relire = { apres[it] }, retirer = { retires += it }) { vues += it.id }
         return vues
+    }
+
+    /**
+     * Relecture GPT : l'accusé arrive entre la relecture et la pose de l'avis. Son `retirer` ne trouvait encore rien ;
+     * l'avis restait, faux. Relu après la pose, il est retiré ; celui qui dit encore vrai reste.
+     */
+    @Test
+    fun `un accuse arrive pendant la pose - l'avis est retire aussitot`() = runTest {
+        val lectures = mutableMapOf(1L to 0, 2L to 0)
+        val vues = mutableListOf<Long>()
+
+        annoncerLesNonConfirmes(
+            listOf(ligne(1), ligne(2)),
+            relire = { id ->
+                val n = lectures.getValue(id)
+                lectures[id] = n + 1
+                // La ligne 1 est confirmée juste après sa première relecture ; la 2 reste en échec.
+                if (id == 1L && n > 0) {
+                    ligne(id, MessageStatus.SENT)
+                } else {
+                    ligne(id, MessageStatus.FAILED, SendErrorCode.WATCHDOG_TIMEOUT)
+                }
+            },
+            retirer = { retires += it },
+        ) { vues += it.id }
+
+        assertThat(vues).containsExactly(1L, 2L).inOrder()
+        assertThat(retires).containsExactly(1L)
     }
 
     @Test
@@ -51,6 +81,8 @@ class NonConfirmesAnnoncesTest {
         )
 
         assertThat(annoncees(lues, apres)).containsExactly(1L)
+        // L'avis posé dit encore vrai à la relecture : il reste.
+        assertThat(retires).isEmpty()
     }
 
     @Test
@@ -83,6 +115,7 @@ class NonConfirmesAnnoncesTest {
                 if (id == 1L) error("base illisible")
                 ligne(id, MessageStatus.FAILED, SendErrorCode.WATCHDOG_TIMEOUT)
             },
+            retirer = { retires += it },
         ) {
             if (it.id == 2L) error("notification refusée")
             vues += it.id

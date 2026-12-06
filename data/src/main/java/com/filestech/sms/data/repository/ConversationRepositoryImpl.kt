@@ -711,12 +711,15 @@ class ConversationRepositoryImpl @Inject constructor(
      *
      * Pour UN groupe (ouverture du fil, retour au premier plan), le cache des contacts est d'abord oublié pour chacun
      * de ses membres : sans cela, un numéro enregistré pendant la vie du processus restait « sans contact »
-     * (`ContactsReader`, cache négatif, qu'aucun observateur ne vide). Pas pour le passage sur TOUS les groupes, à
-     * l'ouverture de la liste : il refait une recherche par membre de chaque groupe, à chaque liste créée, quand le
-     * cache est presque toujours neuf (processus qui démarre).
+     * (`ContactsReader`, cache négatif, qu'aucun observateur ne vide), et un contact renommé garderait son ancien nom.
+     *
+     * Pour TOUS les groupes (la liste, à son ouverture et au retour au premier plan), seuls les numéros introuvables
+     * sont oubliés (`oublierLesInconnus`) : un membre enregistré entre-temps entre dans le titre, sans relire à chaque
+     * retour tous les contacts déjà connus de chaque groupe.
      */
     override suspend fun rafraichirTitresDeGroupe(conversationId: Long?) = withContext(io) {
         val groupes = if (conversationId == null) {
+            runCatchingCancellable { contactRepo.oublierLesInconnus() }
             conversationDao.snapshotGroupConversations()
         } else {
             listOfNotNull(conversationDao.findById(conversationId))

@@ -52,6 +52,11 @@ class ScheduledSendAttemptTest {
         ) {
             poses += Pose(programmeId, destinataires, conversationId, incertain)
         }
+
+        val retires = mutableListOf<Long>()
+        override fun retirerProgramme(programmeId: Long) {
+            retires += programmeId
+        }
     }
 
     private val avis = Avis()
@@ -413,6 +418,27 @@ class ScheduledSendAttemptTest {
         attempt(ID, runAttemptCount = 0)
 
         assertThat(avis.poses).isEmpty()
+        // Parti à tous : l'avis d'un échec précédent (relancé depuis la liste) est retiré, les deux fois.
+        assertThat(avis.retires).containsExactly(ID, ID)
+    }
+
+    @Test
+    fun `un envoi partiel ne retire pas l'avis, il le remplace`() = runTest {
+        coEvery { dao.findById(ID) } returns entity()
+        stubSend(
+            Outcome.Success(
+                com.filestech.sms.domain.model.SendReport(
+                    dispatched = listOf(42L),
+                    failed = listOf(com.filestech.sms.domain.model.PhoneAddress.of("+33611111111")),
+                    blocked = emptyList(),
+                ),
+            ),
+        )
+
+        attempt(ID, runAttemptCount = 0)
+
+        assertThat(avis.retires).isEmpty()
+        assertThat(avis.poses).hasSize(1)
     }
 
     @Test
@@ -437,6 +463,8 @@ class ScheduledSendAttemptTest {
                 conversationId: Long?,
                 incertain: Boolean,
             ): Unit = throw SecurityException("POST_NOTIFICATIONS")
+
+            override fun retirerProgramme(programmeId: Long): Unit = throw SecurityException("POST_NOTIFICATIONS")
         }
         stubSend(failure())
         coEvery { dao.findById(ID) } returns entity()

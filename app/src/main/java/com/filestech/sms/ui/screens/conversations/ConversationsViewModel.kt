@@ -28,6 +28,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -126,10 +127,16 @@ class ConversationsViewModel @Inject constructor(
      */
     private val defaultRefreshTick = MutableStateFlow(0L)
 
+    /** Le passage sur le titre des groupes en cours, pour ne pas en lancer un second par-dessus. */
+    private var relectureDesTitres: Job? = null
+
+    /** Le premier retour au premier plan suit l'ouverture de l'écran, que le bloc `init` couvre déjà. */
+    private var premierRetour = true
+
     init {
         // Backfill contact names for conversations that existed before READ_CONTACTS was granted
         // or that imported with displayName=null. Cheap when there's nothing to do.
-        viewModelScope.launch {
+        relectureDesTitres = viewModelScope.launch {
             runCatchingCancellable { mirror.refreshContactNames() }
             // 2026-12-06 (courriel de Nicole) — puis le titre des groupes : il ne suivait pas les contacts
             // enregistrés depuis leur création. Après le passage ci-dessus, jamais en même temps.
@@ -346,6 +353,23 @@ class ConversationsViewModel @Inject constructor(
     /** Forces a re-evaluation of [DefaultSmsAppManager.isDefault]. Call from ON_RESUME / role result. */
     fun refreshDefaultStatus() {
         defaultRefreshTick.update { it + 1 }
+    }
+
+    /**
+     * 2026-12-06 (courriel de Nicole) — au retour sur la liste (ON_RESUME), refait le titre des groupes : on revient
+     * souvent de l'application Contacts, où l'on vient d'enregistrer l'un de leurs membres. Sans cela, le titre ne
+     * suivait qu'au prochain démarrage de l'application. Le premier retour, qui suit l'ouverture, est laissé au bloc
+     * `init` ; un passage en cours n'est pas doublé.
+     */
+    fun relireLesTitres() {
+        if (premierRetour) {
+            premierRetour = false
+            return
+        }
+        if (relectureDesTitres?.isActive == true) return
+        relectureDesTitres = viewModelScope.launch {
+            runCatchingCancellable { repo.rafraichirTitresDeGroupe() }
+        }
     }
 
     /**

@@ -142,8 +142,11 @@ class ScheduledSendAttempt @Inject constructor(
                 // 2026-12-06 — et désormais une NOTIFICATION, pour ceux que la pile a refusés : leur ligne en échec
                 // attendait qu'on ouvre la conversation. Les membres bloqués n'y sont pas : c'est la règle de
                 // l'utilisateur, le message est parti aux autres.
+                // Parti à tous : l'avis d'un échec précédent (programmé relancé depuis sa liste) ne dit plus vrai.
                 if (rapport.failed.isNotEmpty()) {
                     prevenir(entity, rapport.failed.map { it.raw }, incertain = false)
+                } else {
+                    runCatching { avis.retirerProgramme(id) }
                 }
                 Verdict.SENT
             }

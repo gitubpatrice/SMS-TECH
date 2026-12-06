@@ -118,7 +118,7 @@ class EchecNonConfirmeEtProgrammeTest {
 
     /**
      * Chaque accusé SENT appelle `retirer` : il ne doit effacer que l'avis de SON message, pas celui d'un autre
-     * message de même rang modulo la plage (5 et 10 005), ni celui d'un programmé tombé au même identifiant.
+     * message de même rang modulo la plage (5 et 10 005), ni celui du programmé de même numéro.
      */
     @Test
     fun `retirer - seulement l'avis de ce message`() {
@@ -128,8 +128,8 @@ class EchecNonConfirmeEtProgrammeTest {
         assertThat(actives()).hasSize(3)
 
         notifier.retirer(5L + OutgoingFailureNotifier.PLAGE_IDS)
-        // Le programmé n° 7 occupe le rang du message n° 9 992.
-        notifier.retirer(OutgoingFailureNotifier.PLAGE_IDS - 1 - PROGRAMME)
+        // Même numéro que le programmé n° 7, mais lui porte une étiquette.
+        notifier.retirer(PROGRAMME)
         assertThat(actives()).hasSize(3)
 
         notifier.retirer(5L)
@@ -209,27 +209,30 @@ class EchecNonConfirmeEtProgrammeTest {
         assertThat(OutgoingFailureNotifier.estUnEchecDEnvoiDe(sbn, CONVERSATION + 1)).isFalse()
     }
 
-    /** Le programmé n° 7 ne remplace ni l'échec du message n° 7 ni celui du n° 6 (−7 se hachait en 6). */
+    /**
+     * Le programmé n° 7 a le même numéro de notification que le message n° 7 : son étiquette les sépare, l'un ne
+     * remplace pas l'autre, dans un sens comme dans l'autre.
+     */
     @Test
-    fun `programme - son avis coexiste avec l'echec des messages de petit numero`() {
-        runBlocking {
-            notifier.notifierEchec(6L, ADRESSE, CONVERSATION)
-            notifier.notifierEchec(7L, ADRESSE, CONVERSATION)
-        }
+    fun `programme - son avis et l'echec du message de meme numero coexistent`() {
+        runBlocking { notifier.notifierEchec(PROGRAMME, ADRESSE, CONVERSATION) }
         programme()
-        assertThat(actives()).hasSize(3)
+        runBlocking { notifier.notifierEchec(PROGRAMME, ADRESSE, CONVERSATION) }
+
+        assertThat(actives()).hasSize(2)
+        assertThat(actives().map { it.id }.distinct()).hasSize(1)
+        assertThat(actives().map { it.tag }).containsExactly(null, OutgoingFailureNotifier.TAG_PROGRAMME)
     }
 
+    /** Relancé depuis sa liste et parti à tous : son avis seul est retiré, pas l'échec du message de même numéro. */
     @Test
-    fun `identifiant d'un programme - dans la plage des echecs, compte depuis le haut`() {
-        val base = OutgoingFailureNotifier.NOTIF_ID_BASE
-        val haut = base + OutgoingFailureNotifier.PLAGE_IDS - 1
-        assertThat(idNotificationProgramme(1L)).isEqualTo(haut - 1)
-        assertThat(idNotificationProgramme(7L)).isEqualTo(haut - 7)
-        for (id in listOf(1L, 7L, 9_999L, 10_000L, Long.MAX_VALUE)) {
-            assertThat(idNotificationProgramme(id)).isAtLeast(base)
-            assertThat(idNotificationProgramme(id)).isAtMost(haut)
-        }
+    fun `retirerProgramme - seulement l'avis du programme`() {
+        runBlocking { notifier.notifierEchec(PROGRAMME, ADRESSE, CONVERSATION) }
+        programme()
+
+        notifier.retirerProgramme(PROGRAMME)
+
+        assertThat(actives().single().tag).isNull()
     }
 
     private companion object {
