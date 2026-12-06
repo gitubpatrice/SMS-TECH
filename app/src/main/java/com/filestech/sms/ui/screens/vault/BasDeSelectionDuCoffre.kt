@@ -19,7 +19,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -32,6 +31,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.filestech.sms.R
+import com.filestech.sms.ui.components.rememberFeuilleDepliee
 import com.filestech.sms.ui.components.showError
 import com.filestech.sms.ui.screens.conversations.ActionDeSelection
 import com.filestech.sms.ui.screens.conversations.ConfirmationSuppression
@@ -109,7 +109,7 @@ internal fun ActionsDUneConversationDuCoffre(
     if (cible != null) {
         ModalBottomSheet(
             onDismissRequest = onFermer,
-            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+            sheetState = rememberFeuilleDepliee(),
         ) {
             Column(modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 12.dp)) {
                 Text(
@@ -157,7 +157,7 @@ private fun LigneDAction(icone: ImageVector, libelle: String, teinte: Color = Co
         leadingContent = {
             Icon(icone, contentDescription = null, tint = teinte.takeOrElse { LocalContentColor.current })
         },
-        headlineContent = { Text(libelle, color = teinte) },
+        content = { Text(libelle, color = teinte) },
         modifier = Modifier.clickable(onClick = onClick),
     )
 }

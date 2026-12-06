@@ -190,7 +190,7 @@ fun ComposeScreen(
                 // pour rester atteignable même quand la liste est longue.
                 item(key = "create-contact") {
                     ListItem(
-                        headlineContent = { Text(stringResource(R.string.action_create_contact)) },
+                        content = { Text(stringResource(R.string.action_create_contact)) },
                         leadingContent = {
                             Icon(Icons.Outlined.PersonAdd, contentDescription = null)
                         },
@@ -216,7 +216,7 @@ fun ComposeScreen(
                 if (state.contactsRefused) {
                     item(key = "contacts-refused") {
                         ListItem(
-                            headlineContent = { Text(stringResource(R.string.compose_contacts_refused_title)) },
+                            content = { Text(stringResource(R.string.compose_contacts_refused_title)) },
                             supportingContent = { Text(stringResource(R.string.compose_contacts_refused_desc)) },
                             leadingContent = { Icon(Icons.Outlined.PersonOff, contentDescription = null) },
                             modifier = Modifier
@@ -242,7 +242,7 @@ fun ComposeScreen(
                 if (ComposeViewModel.estComposable(input) && filtered.none { l -> saisie in l.numero.ecritures }) {
                     item {
                         ListItem(
-                            headlineContent = { Text(input) },
+                            content = { Text(input) },
                             // v1.3.11 (F2) — show "Use this number" / "Add to group" rather
                             // than the misleading "Continuer" subtitle: when the picker is
                             // empty the tap opens the thread directly; otherwise it appends
@@ -296,7 +296,7 @@ fun ComposeScreen(
                     val number = ligne.numero.address.raw
                     val type = libelleDuType(resources, ligne.numero)
                     ListItem(
-                        headlineContent = { Text(contact.displayName ?: number) },
+                        content = { Text(contact.displayName ?: number) },
                         supportingContent = {
                             val bidi = BidiFormatter.getInstance()
                             val avecType = type?.let { "${bidi.unicodeWrap(it)} · ${bidi.unicodeWrap(number, LTR)}" }

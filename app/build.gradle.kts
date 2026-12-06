@@ -96,7 +96,9 @@ android {
     // Sans cette ligne, `room.schemaLocation` exporte bien les JSON dans `app/schemas/` mais ils
     // n'atteignent jamais l'appareil : chaque test de migration échoue sur
     // `FileNotFoundException: Cannot find the schema file in the assets folder`.
-    sourceSets.getByName("androidTest").assets.srcDir("$projectDir/schemas")
+    // AGP 9.5 : `srcDir` est déprécié au profit de l'ensemble `directories`, qui garde le dossier
+    // par défaut (`src/androidTest/assets`) et ajoute celui-ci.
+    sourceSets.getByName("androidTest").assets.directories.add("$projectDir/schemas")
 
     signingConfigs {
         create("release") {

@@ -121,7 +121,7 @@ fun BlockedNumbersScreen(onBack: () -> Unit, viewModel: BlockedNumbersViewModel 
             LazyColumn(modifier = Modifier.fillMaxSize().padding(padding)) {
                 items(rows, key = { it.id }) { item ->
                     ListItem(
-                        headlineContent = { Text(item.rawNumber) },
+                        content = { Text(item.rawNumber) },
                         supportingContent = item.label?.let { { Text(it) } },
                         trailingContent = {
                             // v1.25.3 (audit M21) — passe par une confirmation : un tap

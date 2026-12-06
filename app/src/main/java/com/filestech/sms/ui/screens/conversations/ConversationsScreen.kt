@@ -81,6 +81,7 @@ import com.filestech.sms.system.settings.modeAvionActif
 import com.filestech.sms.ui.components.ContactIntents
 import com.filestech.sms.ui.components.ConversationRow
 import com.filestech.sms.ui.components.SmsTechSnackbarHost
+import com.filestech.sms.ui.components.rememberFeuilleDepliee
 import com.filestech.sms.ui.components.showError
 import kotlinx.coroutines.launch
 
@@ -876,55 +877,18 @@ private fun SwipeableConversationRow(
     var actionsSheetOpen by remember { mutableStateOf(false) }
     // v1.28.3 — nommer le groupe depuis l'appui long.
     var renameOpen by remember { mutableStateOf(false) }
-    // v1.23.2 — verrou one-shot du swipe gauche. `confirmValueChange` N'EST PAS un callback
-    // « une fois à la validation » : foundation l'invoque à CHAQUE frame de drag une fois passé
-    // la moitié de la distance vers l'ancre voisine (AnchoredDragScope.dragTo → updateIfNeeded),
-    // puis encore pendant le fling (SnapLayoutInfoProvider.calculateSnapOffset) et pendant
-    // l'animation de retour (anchoredDrag). Sans verrou, un seul swipe empilait N destinations
-    // Thread(id) identiques : chaque retour en dépilait une et réaffichait le même écran, d'où
-    // le « le retour ne marche qu'au bout de 3-4 essais ». Le verrou est réarmé dès que la row
-    // est revenue au repos (cf. LaunchedEffect ci-dessous).
-    var swipeOpenConsumed by remember { mutableStateOf(false) }
-    val dismissState = androidx.compose.material3.rememberSwipeToDismissBoxState(
-        confirmValueChange = { target ->
-            when (target) {
-                androidx.compose.material3.SwipeToDismissBoxValue.StartToEnd -> {
-                    // Swipe right → ask for confirmation, do not dismiss yet.
-                    // Idempotent : le multi-appel décrit ci-dessus est sans effet ici.
-                    pendingDelete = true
-                    false
-                }
-                androidx.compose.material3.SwipeToDismissBoxValue.EndToStart -> {
-                    // Swipe left → open thread (= reply). Snap back.
-                    if (!swipeOpenConsumed) {
-                        swipeOpenConsumed = true
-                        onOpenThread()
-                    }
-                    false
-                }
-                androidx.compose.material3.SwipeToDismissBoxValue.Settled -> false
-            }
-        },
-        positionalThreshold = { distance -> distance * 0.35f },
-    )
-    // v1.23.2 — réarmement du verrou : `currentValue` ne bouge jamais (on veto toujours), donc
-    // on observe `targetValue`, qui redevient Settled quand l'offset est revenu à zéro.
-    androidx.compose.runtime.LaunchedEffect(dismissState.targetValue) {
-        if (dismissState.targetValue == androidx.compose.material3.SwipeToDismissBoxValue.Settled) {
-            swipeOpenConsumed = false
-        }
-    }
-
-    androidx.compose.material3.SwipeToDismissBox(
-        state = dismissState,
+    // Glisser à droite : demande de suppression (confirmée par la boîte de dialogue) ; à gauche :
+    // ouvrir le fil (= répondre). Une seule fois par geste, la ligne revenue en place avant : voir
+    // [LigneGlissable], qui porte aussi le verrou contre le bug de la v1.23.2.
+    LigneGlissable(
         // v1.13.0 — swipe désactivé en mode sélection (cohérent avec absence
         // d'ActionsSheet sur long-press et avec le pattern Gmail / Messages).
-        enableDismissFromStartToEnd = !selectionMode,
-        enableDismissFromEndToStart = !selectionMode,
-        backgroundContent = {
+        actif = !selectionMode,
+        onGlisseVersLaFin = { pendingDelete = true },
+        onGlisseVersLeDebut = onOpenThread,
+        fond = { dir ->
             // v1.2.3 audit U6: use the brand/error tokens so swipe backgrounds adapt to the
             // current theme. Hardcoded 0xFFC62828 / 0xFF1565C0 broke on Dark Tech.
-            val dir = dismissState.dismissDirection
             val (bg, icon, align) = when (dir) {
                 androidx.compose.material3.SwipeToDismissBoxValue.StartToEnd ->
                     Triple(com.filestech.sms.ui.theme.BrandDanger, Icons.Outlined.Delete, Alignment.CenterStart)
@@ -1130,15 +1094,7 @@ private fun SwipeableConversationRow(
             },
         )
     }
-
-    // Snap back to settled whenever the dialog closes or after a left-swipe-to-reply.
-    androidx.compose.runtime.LaunchedEffect(pendingDelete, pendingBlock, dismissState.currentValue) {
-        if (!pendingDelete && !pendingBlock &&
-            dismissState.currentValue != androidx.compose.material3.SwipeToDismissBoxValue.Settled
-        ) {
-            dismissState.reset()
-        }
-    }
+    // La ligne glissée revient en place d'elle-même, avant la boîte de dialogue : [LigneGlissable].
 }
 
 /**
@@ -1184,7 +1140,7 @@ private fun ConversationActionsSheet(
     onToggleMuteRequested: (() -> Unit)? = null,
 ) {
     val cs = MaterialTheme.colorScheme
-    val sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val sheetState = rememberFeuilleDepliee()
     androidx.compose.material3.ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
@@ -1209,14 +1165,14 @@ private fun ConversationActionsSheet(
             if (onMoveToVaultRequested != null) {
                 androidx.compose.material3.ListItem(
                     leadingContent = { Icon(Icons.Outlined.Lock, contentDescription = null) },
-                    headlineContent = { Text(stringResource(R.string.vault_move_in)) },
+                    content = { Text(stringResource(R.string.vault_move_in)) },
                     modifier = Modifier.clickable(onClick = onMoveToVaultRequested),
                 )
             }
             if (onRenameRequested != null) {
                 androidx.compose.material3.ListItem(
                     leadingContent = { Icon(Icons.Outlined.Edit, contentDescription = null) },
-                    headlineContent = { Text(stringResource(R.string.action_rename_group)) },
+                    content = { Text(stringResource(R.string.action_rename_group)) },
                     modifier = Modifier.clickable(onClick = onRenameRequested),
                 )
             }
@@ -1229,7 +1185,7 @@ private fun ConversationActionsSheet(
                     leadingContent = {
                         Icon(Icons.Outlined.PushPin, contentDescription = null)
                     },
-                    headlineContent = {
+                    content = {
                         Text(
                             stringResource(
                                 if (pinned) R.string.action_unpin else R.string.action_pin,
@@ -1244,7 +1200,7 @@ private fun ConversationActionsSheet(
                     leadingContent = {
                         Icon(Icons.Outlined.Inventory2, contentDescription = null)
                     },
-                    headlineContent = {
+                    content = {
                         Text(
                             stringResource(
                                 if (archived) R.string.action_unarchive else R.string.action_archive,
@@ -1259,7 +1215,7 @@ private fun ConversationActionsSheet(
                     leadingContent = {
                         Icon(Icons.Outlined.NotificationsOff, contentDescription = null)
                     },
-                    headlineContent = {
+                    content = {
                         Text(
                             stringResource(
                                 if (muted) R.string.action_unmute else R.string.action_mute,
@@ -1273,7 +1229,7 @@ private fun ConversationActionsSheet(
             if (onSelectMultipleRequested != null) {
                 androidx.compose.material3.ListItem(
                     leadingContent = { Icon(Icons.Outlined.Check, contentDescription = null) },
-                    headlineContent = { Text(stringResource(R.string.bulk_select_multiple)) },
+                    content = { Text(stringResource(R.string.bulk_select_multiple)) },
                     modifier = Modifier.clickable(onClick = onSelectMultipleRequested),
                 )
             }
@@ -1288,7 +1244,7 @@ private fun ConversationActionsSheet(
                         tint = com.filestech.sms.ui.theme.BrandBlocked,
                     )
                 },
-                headlineContent = {
+                content = {
                     Text(
                         text = stringResource(R.string.action_block),
                         color = com.filestech.sms.ui.theme.BrandBlocked,
@@ -1304,7 +1260,7 @@ private fun ConversationActionsSheet(
                         tint = cs.error,
                     )
                 },
-                headlineContent = {
+                content = {
                     Text(stringResource(R.string.action_delete), color = cs.error)
                 },
                 modifier = Modifier.clickable(onClick = onDeleteRequested),

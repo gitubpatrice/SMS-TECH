@@ -814,7 +814,7 @@ fun SettingsScreen(
                 // police agrandie — mesure sur un Redmi 9C a 360 dp et `font_scale` 1,33.
                 val estParDefaut = viewModel.defaultAppManager.isDefault()
                 ListItem(
-                    headlineContent = { Text(stringResource(R.string.settings_default_sms_app)) },
+                    content = { Text(stringResource(R.string.settings_default_sms_app)) },
                     supportingContent = {
                         Column {
                             Text(
@@ -1727,9 +1727,20 @@ private val DEFAULT_REGION_OPTIONS = listOf(
 )
 
 /** Localised country name for an ISO code (e.g. "FR" → "France" / "France"), falling back to the
- *  raw ISO if the platform has no display name. Uses the JVM `Locale` country DB — zero strings. */
-private fun regionDisplayName(iso: String): String =
-    java.util.Locale("", iso).displayCountry.ifBlank { iso }
+ *  raw ISO if the platform has no display name. Uses the JVM `Locale` country DB — zero strings.
+ *
+ *  2026-12-06 — `Locale("", iso)` est déprécié (Java 19) et `Locale.of` n'existe qu'à partir
+ *  d'Android 16 : passage par `Locale.Builder`. Lui REFUSE un code mal formé (exception) là où
+ *  le constructeur l'acceptait ; or le code vient aussi des réglages enregistrés (une sauvegarde
+ *  restaurée, par exemple) : le repli sur le code brut évite que l'écran des réglages plante. */
+internal fun regionDisplayName(iso: String): String {
+    val pays = try {
+        java.util.Locale.Builder().setRegion(iso).build().displayCountry
+    } catch (_: java.util.IllformedLocaleException) {
+        ""
+    }
+    return pays.ifBlank { iso }
+}
 
 /** Flag emoji from an ISO country code by mapping each letter to its Regional Indicator Symbol. */
 private fun isoToFlagEmoji(iso: String): String {

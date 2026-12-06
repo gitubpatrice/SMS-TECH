@@ -22,7 +22,6 @@ import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -289,8 +288,8 @@ fun AudioMessageBubble(
                                     }
                                 }
                             }
-                            Slider(
-                                value = sliderValue.coerceIn(0f, 1f),
+                            CurseurDeLecture(
+                                progression = sliderValue.coerceIn(0f, 1f),
                                 onValueChange = { f ->
                                     if (totalMs > 0) onSeekTo((f * totalMs).toInt())
                                 },

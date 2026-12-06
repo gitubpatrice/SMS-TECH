@@ -440,7 +440,7 @@ private fun FeatureRow(icon: ImageVector, label: String, desc: String) {
                     modifier = Modifier.size(20.dp),
                 )
             },
-            headlineContent = {
+            content = {
                 Text(label, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold, fontSize = 13.sp))
             },
             supportingContent = {
@@ -476,7 +476,7 @@ private fun AuthorCard() {
                     )
                 }
             },
-            headlineContent = { Text(AUTHOR_NAME) },
+            content = { Text(AUTHOR_NAME) },
             supportingContent = { Text(stringResource(R.string.about_author_role)) },
             colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         )
@@ -569,7 +569,7 @@ private fun SecurityCard() {
 @Composable
 private fun PermissionLine(name: String, why: String) {
     ListItem(
-        headlineContent = { Text(name, style = MaterialTheme.typography.bodyMedium) },
+        content = { Text(name, style = MaterialTheme.typography.bodyMedium) },
         supportingContent = { Text(why, style = MaterialTheme.typography.bodySmall) },
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         modifier = Modifier.fillMaxWidth(),
@@ -591,7 +591,7 @@ private fun LinkItem(
 ) {
     ListItem(
         leadingContent = { Icon(icon, contentDescription = null) },
-        headlineContent = { Text(label) },
+        content = { Text(label) },
         supportingContent = supporting?.let { { Text(it, style = MaterialTheme.typography.bodySmall) } },
         trailingContent = trailing?.let { { Icon(it, contentDescription = null) } },
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
