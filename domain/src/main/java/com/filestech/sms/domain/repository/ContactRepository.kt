@@ -12,4 +12,10 @@ interface ContactRepository {
      * oublier.
      */
     suspend fun oublier(rawPhone: String) = Unit
+
+    /**
+     * 2026-12-06 — oublie les numéros trouvés INTROUVABLES, et eux seuls : l'un d'eux vient peut-être d'être enregistré
+     * dans les contacts. Les contacts déjà trouvés restent en mémoire. Une implémentation sans cache n'a rien à oublier.
+     */
+    suspend fun oublierLesInconnus() = Unit
 }

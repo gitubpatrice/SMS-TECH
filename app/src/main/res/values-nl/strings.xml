@@ -925,6 +925,8 @@
     <string name="send_failure_notification_body_airplane">Uw bericht aan %1$s kon niet worden verzonden: de vliegtuigmodus staat aan. Zet deze uit en verstuur het bericht dan opnieuw.</string>
     <string name="send_failure_notification_body_mms">Uw MMS aan %1$s kon niet worden verzonden. Verstuur de MMS opnieuw vanuit het gesprek.</string>
     <string name="send_failure_notification_body_mms_airplane">Uw MMS aan %1$s kon niet worden verzonden: de vliegtuigmodus staat aan. Zet deze uit en verstuur de MMS dan opnieuw vanuit het gesprek.</string>
+    <string name="send_failure_notification_body_scheduled">Uw geplande bericht aan %1$s kon niet worden verzonden.</string>
+    <string name="send_failure_notification_body_unconfirmed">Het verzenden van uw bericht aan %1$s kon niet worden bevestigd. Het is misschien al verzonden: controleer het gesprek voordat u het opnieuw verstuurt.</string>
     <string name="send_failure_notification_unknown_recipient">een contact</string>
     <!-- v1.28.3 — la sauvegarde ne transporte aucune piece jointe ; on le dit au lieu de le taire. -->
     <string name="backup_restore_without_attachments">Daarvan %1$d zonder bijlage, want back-ups bevatten geen bijlagen.</string>

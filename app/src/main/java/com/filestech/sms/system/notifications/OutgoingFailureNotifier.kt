@@ -56,13 +56,16 @@ import javax.inject.Singleton
  * - **L'action « Renvoyer » n'est jamais proposée pour un échec incertain.** Elle ne l'est que
  *   depuis ce chemin-ci, c'est-à-dire un refus de la pile téléphonie, où le message n'est
  *   certainement pas parti. Les échecs du chien de garde — `WATCHDOG_TIMEOUT`, où le message a
- *   PEUT-ÊTRE atteint son destinataire — ne passent pas par ici, et l'écran continue d'exiger une
- *   confirmation pour ceux-là. Une action à une tape ne doit jamais court-circuiter un
- *   avertissement de doublon.
+ *   PEUT-ÊTRE atteint son destinataire — sont notifiés depuis le 2026-12-06, mais SANS « Renvoyer »,
+ *   et l'écran continue d'exiger une confirmation pour ceux-là. Une action à une tape ne doit jamais
+ *   court-circuiter un avertissement de doublon.
  * - **2026-12-04 — un MMS sortant en échec passe aussi par ici** (`MmsSentReceiver`) : jusque-là,
  *   seule la ligne « Non envoyé » sous sa bulle le disait. Même canal, même politique, même plage
  *   d'identifiants (SMS et MMS partagent la table des messages) ; son propre texte, et jamais
  *   « Renvoyer » (cf. [notifierEchec]).
+ * - **2026-12-06 (courriel de Nicole) — les deux échecs qui restaient muets se disent aussi** : l'envoi resté sans
+ *   accusé, que le chien de garde passe en échec (texte « non confirmé », sans « Renvoyer »), et l'envoi programmé
+ *   abandonné, partiel ou interrompu ([nonEnvoye]). Dans les deux cas, personne n'était devant l'écran.
  */
 @Singleton
 class OutgoingFailureNotifier @Inject constructor(
@@ -72,7 +75,8 @@ class OutgoingFailureNotifier @Inject constructor(
     private val settings: SettingsRepository,
     // 2026-12-04 — le tap ouvre la conversation : l'intent porte le jeton de navigation, cf. [intentionOuvrir].
     private val intentToken: NotificationIntentToken,
-) : com.filestech.sms.domain.notification.NotificationDEchecDEnvoi {
+) : com.filestech.sms.domain.notification.NotificationDEchecDEnvoi,
+    com.filestech.sms.system.scheduler.AvisDEnvoiProgramme {
 
     /**
      * 2026-11-16 (v1.31.0) — retire la notification d'échec de [messageId] : une alerte repartie par l'autre SIM a
@@ -80,7 +84,17 @@ class OutgoingFailureNotifier @Inject constructor(
      */
     override fun retirer(messageId: Long) {
         val idNotification = NOTIF_ID_BASE + notificationIdFor(messageId) % PLAGE_IDS
-        runCatching { NotificationManagerCompat.from(context).cancel(idNotification) }
+        runCatching {
+            // 2026-12-06 — seulement si la notification affichée est bien celle de [messageId]. Depuis que chaque accusé
+            // SENT l'appelle, retirer à l'aveugle effaçait aussi l'échec d'un AUTRE message de même identifiant modulo
+            // [PLAGE_IDS], ou l'avis d'un envoi programmé tombé au même rang.
+            val nm = context.getSystemService(NotificationManager::class.java) ?: return@runCatching
+            val sienne = nm.activeNotifications.any { sbn ->
+                sbn.id == idNotification && sbn.tag == null &&
+                    sbn.notification.extras?.takeIf { it.containsKey(CLE_MESSAGE) }?.getLong(CLE_MESSAGE) == messageId
+            }
+            if (sienne) nm.cancel(idNotification)
+        }
     }
 
     /**
@@ -91,12 +105,104 @@ class OutgoingFailureNotifier @Inject constructor(
      * @param mms 2026-12-04 — un MMS, appelé par `MmsSentReceiver` : son texte, et **jamais** « Renvoyer ». Le
      *   renvoi d'un MMS n'existe pas (`RetrySendUseCase` le refuse, `MmsRetryUnsupported`) : le bouton promettrait un
      *   geste que l'appli refuse. Le texte dit où refaire l'envoi.
+     * @param incertain 2026-12-06 — l'échec est une SUPPOSITION du chien de garde (`WATCHDOG_TIMEOUT` : aucun accusé
+     *   en un quart d'heure, le message est peut-être parti). Son texte le dit, et **jamais** « Renvoyer » : l'écran
+     *   demande une confirmation avant ce renvoi-là (risque de doublon), un bouton à une tape la contournerait.
      */
     suspend fun notifierEchec(
         messageId: Long,
         destinataire: String?,
         conversationId: Long? = null,
         mms: Boolean = false,
+        incertain: Boolean = false,
+    ) {
+        val idNotification = NOTIF_ID_BASE + notificationIdFor(messageId) % PLAGE_IDS
+        // Sous verrou, pas de « Renvoyer » : le receveur le refuserait (il envoie un message).
+        val renvoyer = renvoyerPropose(mms || incertain, verrouAppActif(settings.hydratedOrNull()))
+        poser(
+            idNotification = idNotification,
+            donnees = "smstech://notification/failure/$messageId",
+            destinataire = destinataire,
+            conversationId = conversationId,
+            texte = { avion ->
+                when {
+                    incertain -> R.string.send_failure_notification_body_unconfirmed
+                    mms && avion -> R.string.send_failure_notification_body_mms_airplane
+                    mms -> R.string.send_failure_notification_body_mms
+                    avion -> R.string.send_failure_notification_body_airplane
+                    else -> R.string.send_failure_notification_body
+                }
+            },
+        ) {
+            // 2026-11-15 (v1.30.1) — le message reste dans la notification, pour refaire l'action quand le verrou de
+            // l'app change (cf. [reappliquerActions]). 2026-12-04 / 12-06 — MMS et échec supposé : pour que
+            // [reposerUne] ne leur ajoute jamais « Renvoyer ».
+            addExtras(
+                android.os.Bundle().apply {
+                    putLong(CLE_MESSAGE, messageId)
+                    putBoolean(CLE_MMS, mms)
+                    putBoolean(CLE_INCERTAIN, incertain)
+                },
+            )
+            if (renvoyer) addAction(actionRenvoyer(messageId, idNotification))
+        }
+    }
+
+    /**
+     * 2026-12-06 (courriel de Nicole) — **un envoi PROGRAMMÉ qui n'est pas parti se dit aussi.** Cf.
+     * [com.filestech.sms.system.scheduler.AvisDEnvoiProgramme]. Même canal, même politique de confidentialité, même
+     * tap (la conversation) qu'un échec d'envoi ; jamais « Renvoyer » : un programmé se relance depuis sa liste, et
+     * une partie de ses destinataires a pu le recevoir.
+     *
+     * Posée sous l'étiquette [TAG_PROGRAMME] : une notification Android est identifiée par son étiquette ET son
+     * numéro, et celle d'un message en échec n'a pas d'étiquette. Les deux ne peuvent donc jamais se remplacer, quel
+     * que soit le numéro que leur donne le hachage.
+     */
+    override suspend fun nonEnvoye(
+        programmeId: Long,
+        destinataires: List<String>,
+        conversationId: Long?,
+        incertain: Boolean,
+    ) {
+        poser(
+            idNotification = NOTIF_ID_BASE + notificationIdFor(programmeId) % PLAGE_IDS,
+            etiquette = TAG_PROGRAMME,
+            donnees = "smstech://notification/scheduled-failure/$programmeId",
+            // Plusieurs destinataires : la forme d'un MMS de groupe (« a;b »), que [adresseAffichee] sait montrer.
+            destinataire = destinataires.joinToString(";").ifEmpty { null },
+            conversationId = conversationId,
+            texte = { avion ->
+                when {
+                    incertain -> R.string.send_failure_notification_body_unconfirmed
+                    avion -> R.string.send_failure_notification_body_airplane
+                    else -> R.string.send_failure_notification_body_scheduled
+                }
+            },
+        ) {
+            addExtras(android.os.Bundle().apply { putLong(CLE_PROGRAMME, programmeId) })
+        }
+    }
+
+    /** 2026-12-06 — l'envoi programmé [programmeId] est parti en entier (relancé depuis sa liste) : son avis se retire. */
+    override fun retirerProgramme(programmeId: Long) {
+        runCatching {
+            NotificationManagerCompat.from(context)
+                .cancel(TAG_PROGRAMME, NOTIF_ID_BASE + notificationIdFor(programmeId) % PLAGE_IDS)
+        }
+    }
+
+    /**
+     * La pose commune : permission, verdict de confidentialité (taire, anonymiser, nommer), mode avion lu au moment de
+     * l'échec, tap vers la conversation. [complement] ajoute ce qui est propre à l'appelant (extras, action).
+     */
+    private suspend fun poser(
+        idNotification: Int,
+        etiquette: String? = null,
+        donnees: String,
+        destinataire: String?,
+        conversationId: Long?,
+        texte: (avion: Boolean) -> Int,
+        complement: NotificationCompat.Builder.() -> Unit,
     ) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             if (ContextCompat.checkSelfPermission(
@@ -116,20 +222,12 @@ class OutgoingFailureNotifier @Inject constructor(
             CorrespondentVisibilityPolicy.Verdict.NOMMER -> adresseAffichee(destinataire.orEmpty()).ifEmpty { anonyme }
         }
         // 2026-12-03 — le mode avion se dit, lu au moment de l'échec (cf. [modeAvionActif]).
-        val avion = modeAvionActif(context)
-        val texte = when {
-            mms && avion -> R.string.send_failure_notification_body_mms_airplane
-            mms -> R.string.send_failure_notification_body_mms
-            avion -> R.string.send_failure_notification_body_airplane
-            else -> R.string.send_failure_notification_body
-        }
-        val corps = context.getString(texte, cible)
-        val idNotification = NOTIF_ID_BASE + notificationIdFor(messageId) % PLAGE_IDS
+        val corps = context.getString(texte(modeAvionActif(context)), cible)
 
         val ouvrir = PendingIntent.getActivity(
             context,
             idNotification,
-            intentionOuvrir(messageId, conversationId),
+            intentionOuvrir(donnees, conversationId),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
 
@@ -142,27 +240,18 @@ class OutgoingFailureNotifier @Inject constructor(
             .setAutoCancel(true)
             .setCategory(NotificationCompat.CATEGORY_ERROR)
             .setVisibility(visibilite.ecranVerrouille().versNotificationCompat())
-            // 2026-11-15 (v1.30.1) — le message (et de quoi refaire le verdict de confidentialité) reste dans la
-            // notification, pour refaire l'action quand le verrou de l'app change (cf. [reappliquerActions]).
+            // De quoi refaire le verdict de confidentialité quand le verrou change (cf. [reposerUne]).
             .addExtras(
                 android.os.Bundle().apply {
-                    putLong(CLE_MESSAGE, messageId)
                     destinataire?.let { putString(CLE_DESTINATAIRE, it) }
                     conversationId?.let { putLong(CLE_CONVERSATION, it) }
-                    // 2026-12-04 — pour que [reposerUne] ne lui ajoute jamais « Renvoyer ».
-                    putBoolean(CLE_MMS, mms)
                 },
             )
-            .also { b ->
-                // Sous verrou, pas de « Renvoyer » : le receveur le refuserait (il envoie un message).
-                if (renvoyerPropose(mms, verrouAppActif(settings.hydratedOrNull()))) {
-                    b.addAction(actionRenvoyer(messageId, idNotification))
-                }
-            }
+            .apply(complement)
             .build()
 
-        runCatching { NotificationManagerCompat.from(context).notify(idNotification, notif) }
-            .onFailure { Timber.w(it, "Notification d'echec d'envoi non postee pour %d", messageId) }
+        runCatching { NotificationManagerCompat.from(context).notify(etiquette, idNotification, notif) }
+            .onFailure { Timber.w(it, "Notification d'echec d'envoi non postee (%s)", donnees) }
     }
 
     /**
@@ -173,13 +262,13 @@ class OutgoingFailureNotifier @Inject constructor(
      * H2, `MainActivity` est exportée) ; `AppRoot` le vérifie, attend le déverrouillage, refuse la session leurre, et
      * le Coffre fermé ne montre rien (H1).
      *
-     * `data` propre au message : `filterEquals` ignore les extras (F19). Sans lui, cette intention et celle du tap d'un
-     * message reçu — même action, même composant — ne différeraient que par le `requestCode`, et le second
+     * `data` propre au message ([donnees]) : `filterEquals` ignore les extras (F19). Sans lui, cette intention et celle
+     * du tap d'un message reçu — même action, même composant — ne différeraient que par le `requestCode`, et le second
      * `FLAG_UPDATE_CURRENT` réécrirait la conversation du premier.
      *
      * Conversation inconnue (ligne illisible), ou jeton illisible : l'appli s'ouvre, comme avant.
      */
-    private suspend fun intentionOuvrir(messageId: Long, conversationId: Long?): Intent {
+    private suspend fun intentionOuvrir(donnees: String, conversationId: Long?): Intent {
         val base = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
         }
@@ -189,7 +278,7 @@ class OutgoingFailureNotifier @Inject constructor(
             .getOrNull() ?: return base
         return base
             .setAction(IncomingMessageNotifier.ACTION_OPEN_CONVERSATION)
-            .setData("smstech://notification/failure/$messageId".toUri())
+            .setData(donnees.toUri())
             .putExtra(IncomingMessageNotifier.EXTRA_CONVERSATION_ID, conversation)
             .putExtra(NotificationIntentToken.EXTRA_NAV_TOKEN, jeton)
     }
@@ -226,7 +315,7 @@ class OutgoingFailureNotifier @Inject constructor(
 
     /** 2026-11-15 (v1.30.1) — « Renvoyer » vient d'être refusé sous verrou : la notification le dit. */
     suspend fun signalerRefus(idNotification: Int) =
-        reposer(verrouAppActif(settings.hydratedOrNull()), motif = true) { it.id == idNotification }
+        reposer(verrouAppActif(settings.hydratedOrNull()), motif = true) { it.id == idNotification && it.tag == null }
 
     /**
      * Même règles que `IncomingMessageNotifier.reposer` : copie sans second son, présence revérifiée, une pose par
@@ -267,14 +356,18 @@ class OutgoingFailureNotifier @Inject constructor(
     ): Boolean {
         val extras = sbn.notification.extras
         val messageId = extras?.takeIf { it.containsKey(CLE_MESSAGE) }?.getLong(CLE_MESSAGE)
-        if (messageId != null && verdictActuel(extras) == CorrespondentVisibilityPolicy.Verdict.TAIRE) {
-            runCatching { nm.cancel(sbn.id) }
+        // 2026-12-06 — celle d'un envoi programmé n'a pas de message, mais elle porte de quoi refaire son verdict.
+        val programme = extras?.containsKey(CLE_PROGRAMME) == true
+        if ((messageId != null || programme) && verdictActuel(extras) == CorrespondentVisibilityPolicy.Verdict.TAIRE) {
+            runCatching { nm.cancel(sbn.tag, sbn.id) }
             return false
         }
         val renvoyerActuel = NotificationCompat.getActionCount(sbn.notification) > 0
-        // Ancienne version sans extras : on ne peut que retirer l'action, jamais la refaire. Un MMS n'en a jamais.
-        val mms = extras?.getBoolean(CLE_MMS, false) == true
-        val renvoyerVoulu = renvoyerPropose(mms, verrouApp) && (messageId != null || renvoyerActuel)
+        // Ancienne version sans extras : on ne peut que retirer l'action, jamais la refaire. Un MMS, un échec supposé
+        // et un envoi programmé n'en ont jamais.
+        val sansRenvoi = programme || extras?.getBoolean(CLE_MMS, false) == true ||
+            extras?.getBoolean(CLE_INCERTAIN, false) == true
+        val renvoyerVoulu = renvoyerPropose(sansRenvoi, verrouApp) && (messageId != null || renvoyerActuel)
         val ligneActuelle = NotificationCompat.getSubText(sbn.notification)?.toString()
         if (renvoyerVoulu == renvoyerActuel && ligneActuelle == sousTexte) return false
         if (attendre) delay(IncomingMessageNotifier.INTERVALLE_REPOSE_MS)
@@ -285,23 +378,27 @@ class OutgoingFailureNotifier @Inject constructor(
                 .setSubText(sousTexte)
             if (!renvoyerVoulu) b.clearActions()
             if (renvoyerVoulu && messageId != null) b.clearActions().addAction(actionRenvoyer(messageId, sbn.id))
-            runCatching { nm.notify(sbn.id, b.build()) }
+            runCatching { nm.notify(sbn.tag, sbn.id, b.build()) }
                 .onFailure { Timber.w(it, "Notification d'echec d'envoi non reposee") }
         }
         return toujoursAffichee
     }
 
     /** Le verdict de confidentialité d'aujourd'hui (Coffre, session leurre) ; illisible : on se tait. */
-    private suspend fun verdictActuel(extras: android.os.Bundle): CorrespondentVisibilityPolicy.Verdict {
+    private suspend fun verdictActuel(extras: android.os.Bundle?): CorrespondentVisibilityPolicy.Verdict {
+        if (extras == null) return CorrespondentVisibilityPolicy.Verdict.TAIRE
         val conversationId = extras.takeIf { it.containsKey(CLE_CONVERSATION) }?.getLong(CLE_CONVERSATION)
         return runCatchingCancellable { visibilite.verdictPour(extras.getString(CLE_DESTINATAIRE), conversationId) }
             .getOrDefault(CorrespondentVisibilityPolicy.Verdict.TAIRE)
     }
 
     internal companion object {
-        /** Une notification d'échec d'ENVOI : sans étiquette, dans la plage [NOTIF_ID_BASE] et sur le canal des échecs. */
+        /**
+         * Une notification d'échec d'ENVOI : sans étiquette (un message) ou avec [TAG_PROGRAMME] (un envoi programmé),
+         * dans la plage [NOTIF_ID_BASE] et sur le canal des échecs.
+         */
         fun estUnEchecDEnvoi(sbn: android.service.notification.StatusBarNotification): Boolean =
-            sbn.tag == null &&
+            (sbn.tag == null || sbn.tag == TAG_PROGRAMME) &&
                 sbn.id in NOTIF_ID_BASE until NOTIF_ID_BASE + PLAGE_IDS &&
                 NotificationCompat.getChannelId(sbn.notification) == NotificationChannelInitializer.CHANNEL_FAILED
 
@@ -335,15 +432,25 @@ class OutgoingFailureNotifier @Inject constructor(
 
         /** 2026-12-04 — l'échec est celui d'un MMS : jamais de « Renvoyer », cf. [notifierEchec]. */
         const val CLE_MMS = "com.filestech.sms.notif.echec.mms"
+
+        /** 2026-12-06 — l'échec est supposé par le chien de garde : jamais de « Renvoyer », cf. [notifierEchec]. */
+        const val CLE_INCERTAIN = "com.filestech.sms.notif.echec.incertain"
+
+        /** 2026-12-06 — l'envoi programmé non parti, cf. [nonEnvoye]. */
+        const val CLE_PROGRAMME = "com.filestech.sms.notif.echec.programme"
+
+        /** 2026-12-06 — l'étiquette des avis d'envoi programmé : ils ne remplacent jamais l'échec d'un message. */
+        const val TAG_PROGRAMME = "com.filestech.sms.notif.echec.programme"
     }
 }
 
 /**
- * 2026-12-04 — « Renvoyer » est-il proposé ? Jamais pour un MMS (son renvoi n'existe pas), jamais sous le verrou de
- * l'app (le receveur le refuserait). Une seule règle pour la pose ([OutgoingFailureNotifier.notifierEchec]) et la
- * repose : la seconde ne doit pas rendre à un MMS le bouton que la première lui a refusé.
+ * 2026-12-04 — « Renvoyer » est-il proposé ? Jamais pour un MMS (son renvoi n'existe pas), ni, depuis le 2026-12-06,
+ * pour un échec supposé ou un envoi programmé ([sansRenvoi]) ; jamais sous le verrou de l'app (le receveur le
+ * refuserait). Une seule règle pour la pose ([OutgoingFailureNotifier.notifierEchec]) et la repose : la seconde ne doit
+ * pas rendre le bouton que la première a refusé.
  */
-private fun renvoyerPropose(mms: Boolean, verrouApp: Boolean): Boolean = !mms && !verrouApp
+private fun renvoyerPropose(sansRenvoi: Boolean, verrouApp: Boolean): Boolean = !sansRenvoi && !verrouApp
 
 /**
  * 2026-12-04 — l'adresse telle que la notification l'affiche. Un MMS de groupe est une seule ligne dont l'adresse est

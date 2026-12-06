@@ -66,7 +66,11 @@ class SmsSentReceiver : BroadcastReceiver() {
             try {
                 val mirror = mirrorLazy.get()
                 if (rc == Activity.RESULT_OK) {
-                    mirror.updateOutgoingStatus(localId, MessageStatus.SENT, attempt = attempt)
+                    // 2026-12-06 — un accusé qui prend remplace un échec supposé (chien de garde) ou renvoyé : la
+                    // notification d'échec de ce message, s'il y en a une, ne dit plus vrai.
+                    if (mirror.updateOutgoingStatus(localId, MessageStatus.SENT, attempt = attempt)) {
+                        echecNotifierLazy.get().retirer(localId)
+                    }
                 } else {
                     Timber.w("SMS sent failed for id=%d attempt=%d resultCode=%d", localId, attempt, rc)
                     // v1.28.3 — on ne notifie QUE si l'ecriture a reellement pris.

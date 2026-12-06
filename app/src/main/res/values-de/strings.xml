@@ -918,6 +918,8 @@
     <string name="send_failure_notification_body_airplane">Ihre Nachricht an %1$s konnte nicht gesendet werden: Der Flugmodus ist aktiviert. Deaktivieren Sie ihn und senden Sie die Nachricht dann erneut.</string>
     <string name="send_failure_notification_body_mms">Ihre MMS an %1$s konnte nicht gesendet werden. Senden Sie sie aus der Unterhaltung erneut.</string>
     <string name="send_failure_notification_body_mms_airplane">Ihre MMS an %1$s konnte nicht gesendet werden: Der Flugmodus ist aktiviert. Deaktivieren Sie ihn und senden Sie die MMS dann aus der Unterhaltung erneut.</string>
+    <string name="send_failure_notification_body_scheduled">Ihre geplante Nachricht an %1$s konnte nicht gesendet werden.</string>
+    <string name="send_failure_notification_body_unconfirmed">Das Senden Ihrer Nachricht an %1$s konnte nicht bestätigt werden. Sie wurde möglicherweise gesendet: Prüfen Sie die Unterhaltung, bevor Sie sie erneut senden.</string>
     <string name="send_failure_notification_unknown_recipient">einen Kontakt</string>
     <!-- v1.28.3 — la sauvegarde ne transporte aucune piece jointe ; on le dit au lieu de le taire. -->
     <string name="backup_restore_without_attachments">%1$d davon kamen ohne ihren Anhang zurück, den Sicherungen nicht mitführen.</string>
