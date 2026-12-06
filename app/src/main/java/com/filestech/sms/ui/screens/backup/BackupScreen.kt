@@ -11,8 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
@@ -25,7 +24,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -44,8 +42,6 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -58,7 +54,10 @@ import com.filestech.sms.core.result.Outcome
 import com.filestech.sms.data.backup.BackupService
 import com.filestech.sms.domain.backup.RestoreResult
 import com.filestech.sms.domain.usecase.RestoreBackupUseCase
+import com.filestech.sms.ui.components.ChampSecret
 import com.filestech.sms.ui.components.SmsTechSnackbarHost
+import com.filestech.sms.ui.components.copierLeSecret
+import com.filestech.sms.ui.components.effacerLeSecret
 import com.filestech.sms.ui.components.showError
 import com.filestech.sms.ui.security.ProtectSecretInput
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -481,14 +480,16 @@ private fun PassphraseDialog(
     onConfirm: (CharArray) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    var pw by remember { mutableStateOf("") }
-    var pw2 by remember { mutableStateOf("") }
+    // `remember`, pas `rememberTextFieldState` : la phrase ne va pas dans l'état sauvegardé.
+    val pw = remember { TextFieldState() }
+    val pw2 = remember { TextFieldState() }
     // v1.15.2 — Toggle visibilité passphrase (icône œil). Permet de vérifier la saisie pour
     // éviter une erreur de frappe qui rendrait le backup irrestaurable. Désactivé par défaut.
     var pwVisible by remember { mutableStateOf(false) }
-    val matches = pw.length >= MIN_PASSPHRASE_LEN && pw == pw2
-    val tooShort = pw.isNotEmpty() && pw.length < MIN_PASSPHRASE_LEN
-    val mismatch = pw2.isNotEmpty() && pw != pw2
+    val same = pw.text.contentEquals(pw2.text)
+    val matches = pw.text.length >= MIN_PASSPHRASE_LEN && same
+    val tooShort = pw.text.isNotEmpty() && pw.text.length < MIN_PASSPHRASE_LEN
+    val mismatch = pw2.text.isNotEmpty() && !same
 
     // v1.28.6 — LE CLAVIER CACHAIT LE BOUTON « Enregistrer », signale par Patrice : il fallait
     // refermer le clavier pour valider. Deux corrections, et non une seule :
@@ -504,9 +505,9 @@ private fun PassphraseDialog(
     // copies auraient divergé — c'est le motif d'asymetrie le plus frequent de ce depot — et
     // celle-ci efface des secrets.
     val enregistrer = {
-        val chars = pw.toCharArray()
-        pw = ""
-        pw2 = ""
+        val chars = pw.copierLeSecret()
+        pw.effacerLeSecret()
+        pw2.effacerLeSecret()
         onConfirm(chars)
     }
 
@@ -539,16 +540,12 @@ private fun PassphraseDialog(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(Modifier.size(8.dp))
-                OutlinedTextField(
-                    value = pw,
-                    onValueChange = { pw = it },
-                    singleLine = true,
-                    label = { Text(stringResource(R.string.backup_passphrase)) },
-                    visualTransformation = if (pwVisible) VisualTransformation.None else PasswordVisualTransformation(),
-                    keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.Password,
-                        imeAction = ImeAction.Next,
-                    ),
+                ChampSecret(
+                    etat = pw,
+                    label = stringResource(R.string.backup_passphrase),
+                    clavier = KeyboardType.Password,
+                    enClair = pwVisible,
+                    imeAction = ImeAction.Next,
                     trailingIcon = {
                         IconButton(onClick = { pwVisible = !pwVisible }) {
                             Icon(
@@ -577,19 +574,15 @@ private fun PassphraseDialog(
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Spacer(Modifier.size(8.dp))
-                OutlinedTextField(
-                    value = pw2,
-                    onValueChange = { pw2 = it },
-                    singleLine = true,
-                    label = { Text(stringResource(R.string.backup_passphrase_repeat)) },
-                    visualTransformation = if (pwVisible) VisualTransformation.None else PasswordVisualTransformation(),
-                    keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.Password,
-                        imeAction = ImeAction.Done,
-                    ),
+                ChampSecret(
+                    etat = pw2,
+                    label = stringResource(R.string.backup_passphrase_repeat),
+                    clavier = KeyboardType.Password,
+                    enClair = pwVisible,
+                    imeAction = ImeAction.Done,
                     // La touche de validation n'enregistre QUE si le bouton l'aurait fait : meme
                     // predicat `matches`, pas un second jugement ecrit a cote.
-                    keyboardActions = KeyboardActions(onDone = { if (matches) enregistrer() }),
+                    onAction = { if (matches) enregistrer() },
                     // v1.15.2 — Œil aussi sur le champ confirmation : le state `pwVisible` est
                     // partagé donc cliquer ici ou sur le 1er champ produit le même effet
                     // (les deux champs se masquent/affichent ensemble). Permet à l'user de
@@ -625,7 +618,7 @@ private fun PassphraseDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = { pw = ""; pw2 = ""; onDismiss() }) {
+            TextButton(onClick = { pw.effacerLeSecret(); pw2.effacerLeSecret(); onDismiss() }) {
                 Text(stringResource(R.string.action_cancel))
             }
         },
@@ -641,7 +634,8 @@ private const val MIN_PASSPHRASE_LEN = 8
  *    telle quelle. La validation a lieu côté crypto : si elle est fausse → erreur typée
  *    `WRONG_PASSPHRASE_OR_CORRUPTED` → snackbar localisée.
  *  - CharArray construite à la confirmation, wipée par [BackupService.readSmsbk] côté service.
- *  - String UI wipée immédiatement après conversion en CharArray pour réduire l'exposition.
+ *  - Champ vidé (historique « annuler » compris) immédiatement après la copie en CharArray
+ *    pour réduire l'exposition.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -649,7 +643,7 @@ private fun RestorePassphraseDialog(
     onConfirm: (CharArray) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    var pw by remember { mutableStateOf("") }
+    val pw = remember { TextFieldState() }
     // v1.15.2 — Toggle visibilité passphrase. Critique en restore : si l'user se trompe, le
     // déchiffrement échoue avec une erreur générique → il ne saura pas si c'est une faute de
     // frappe ou la mauvaise passphrase. L'œil lui permet de vérifier visuellement.
@@ -659,8 +653,8 @@ private fun RestorePassphraseDialog(
     // que ce dépôt rencontre le plus souvent — et celui-ci se présente au pire moment, quand on
     // restaure après avoir perdu ses données.
     val restaurer = {
-        val chars = pw.toCharArray()
-        pw = ""
+        val chars = pw.copierLeSecret()
+        pw.effacerLeSecret()
         onConfirm(chars)
     }
     AlertDialog(
@@ -682,17 +676,13 @@ private fun RestorePassphraseDialog(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(Modifier.size(12.dp))
-                OutlinedTextField(
-                    value = pw,
-                    onValueChange = { pw = it },
-                    singleLine = true,
-                    label = { Text(stringResource(R.string.backup_restore_passphrase_field)) },
-                    visualTransformation = if (pwVisible) VisualTransformation.None else PasswordVisualTransformation(),
-                    keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.Password,
-                        imeAction = ImeAction.Done,
-                    ),
-                    keyboardActions = KeyboardActions(onDone = { if (pw.isNotEmpty()) restaurer() }),
+                ChampSecret(
+                    etat = pw,
+                    label = stringResource(R.string.backup_restore_passphrase_field),
+                    clavier = KeyboardType.Password,
+                    enClair = pwVisible,
+                    imeAction = ImeAction.Done,
+                    onAction = { if (pw.text.isNotEmpty()) restaurer() },
                     trailingIcon = {
                         IconButton(onClick = { pwVisible = !pwVisible }) {
                             Icon(
@@ -708,12 +698,12 @@ private fun RestorePassphraseDialog(
             }
         },
         confirmButton = {
-            TextButton(enabled = pw.isNotEmpty(), onClick = restaurer) {
+            TextButton(enabled = pw.text.isNotEmpty(), onClick = restaurer) {
                 Text(stringResource(R.string.backup_restore_action))
             }
         },
         dismissButton = {
-            TextButton(onClick = { pw = ""; onDismiss() }) {
+            TextButton(onClick = { pw.effacerLeSecret(); onDismiss() }) {
                 Text(stringResource(R.string.action_cancel))
             }
         },
