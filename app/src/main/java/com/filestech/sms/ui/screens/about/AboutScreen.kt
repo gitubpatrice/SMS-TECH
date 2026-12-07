@@ -351,12 +351,13 @@ private fun PrivacyCard() {
  * 2026-11-15 (Patrice) — le remerciement, encadré d'une bordure gris clair pour le séparer de « Créée par » et des
  * mentions qui suivent, et précédé de mains jointes.
  *
- * Les mains jointes sont une image, celle de Patrice : des mains en or sur une fleur de lotus bleue (2026-12-06),
- * après des mains en or devant un cœur doré (2026-12-05), elles-mêmes à la place de l'émoji 🙏, blanc puis doré,
- * qu'une matrice de couleur teintait et qu'un contour dessiné entourait (2026-11-18 au 12-04). Transparente
- * autour, elle tient sur un fond clair comme sur un sombre. 200 × 174 px dans `drawable-nodpi`, cinq fois les
- * 40 dp de large où elle s'affiche : nette jusqu'en xxxhdpi (4×). Plus large que haute, elle est ajustée dans un
- * carré de 40 dp (`ContentScale.Fit`, celui d'`Image`), ce qui laisse 2,6 dp au-dessus et au-dessous.
+ * Les mains jointes sont une image, celle de Patrice : des mains au naturel, manchettes à carreaux bleus, sur une
+ * fleur de lotus bleue (2026-12-07, la même que sur files-tech.com), après des mains en or sur ce lotus
+ * (2026-12-06) et des mains en or devant un cœur doré (2026-12-05), elles-mêmes à la place de l'émoji 🙏,
+ * blanc puis doré, qu'une matrice de couleur teintait et qu'un contour dessiné entourait (2026-11-18 au 12-04).
+ * Transparente autour, elle tient sur un fond clair comme sur un sombre. 200 × 174 px dans `drawable-nodpi`,
+ * cinq fois les 40 dp de large où elle s'affiche : nette jusqu'en xxxhdpi (4×). Plus large que haute, elle est
+ * ajustée dans un carré de 40 dp (`ContentScale.Fit`, celui d'`Image`), ce qui laisse 2,6 dp au-dessus et au-dessous.
  * Décorative — sans description, un lecteur d'écran ne lit que le texte. La bordure suit le thème
  * (`outlineVariant` : gris clair en clair, discret en sombre), comme les séparateurs de cet écran.
  */
