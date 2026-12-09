@@ -42,6 +42,10 @@ internal fun threadViewModelDeTest(
     signalements33700: com.filestech.sms.system.signalement.SignalementsAu33700 =
         com.filestech.sms.system.signalement.SignalementsAu33700(),
     verrou: AppLockManager.LockState = AppLockManager.LockState.Unlocked,
+    /** 2026-12-09 — l'état du verrou, modifiable pendant la visite (cf. `LectureALEcranViewModelTest`). */
+    etatDuVerrou: MutableStateFlow<AppLockManager.LockState> = MutableStateFlow(verrou),
+    /** 2026-12-09 — le marquage « lu », pour les tests de la lecture à l'écran (relâché sinon). */
+    markRead: com.filestech.sms.domain.usecase.MarkConversationReadUseCase = mockk(relaxed = true),
     auCoffre: Boolean = false,
     /** 2026-12-01 — les contacts, pour l'avertissement « nouveau numéro » (relâché : l'expéditeur y est trouvé). */
     contacts: ContactRepository = mockk(relaxed = true),
@@ -88,7 +92,9 @@ internal fun threadViewModelDeTest(
         every { state } returns reglages
     }
     val appLock: AppLockManager = mockk(relaxed = true) {
-        every { state } returns MutableStateFlow(verrou)
+        every { state } returns etatDuVerrou
+        // 2026-12-09 — la vraie règle (« ouverte » = déverrouillée, leurre, ou verrou désactivé), pas un `false` relâché.
+        every { isOpenForUi(any()) } answers { callOriginal() }
     }
     val simsActives: SimsActives = mockk {
         every { lister() } returns sims
@@ -102,7 +108,7 @@ internal fun threadViewModelDeTest(
         envoyer = envoyer,
         sendVoiceMms = sendVoiceMms,
         retrySend = mockk(relaxed = true),
-        markRead = mockk(relaxed = true),
+        markRead = markRead,
         segCounter = mockk(relaxed = true),
         exportPdf = mockk(relaxed = true),
         voiceRecorder = voiceRecorder,

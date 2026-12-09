@@ -826,6 +826,12 @@ class ThreadViewModel @Inject constructor(
 
     private val relecturesDuContact = MutableStateFlow(0)
 
+    /**
+     * 2026-12-06 — l'écran de la conversation est sous les yeux de l'utilisateur (cf. [onVisibilityChanged]).
+     * 2026-12-09 — un flux, déclaré avant `init` : la lecture à l'écran ([LectureALEcran]) le suit.
+     */
+    private val ecranVisible = MutableStateFlow(true)
+
     /** Une première recherche a abouti : avant, relire ne servirait à rien. */
     private var contactLu = false
 
@@ -924,7 +930,26 @@ class ThreadViewModel @Inject constructor(
             }
             .launchIn(viewModelScope)
 
-        var markedReadAtLeastOnce = false
+        // 2026-12-09 — ce que l'écran montre est lu : à l'ouverture, à chaque retour sous les yeux, et pour chaque message
+        // arrivé pendant que le fil est affiché (cf. [LectureALEcran]). Remplace les deux marquages de l'ouverture
+        // (première émission des messages, `onConversationOpened`), qui laissaient non lu tout ce qui arrivait ensuite.
+        val lectureALEcran = LectureALEcran()
+        combine(
+            ecranVisible,
+            appLock.state.map { appLock.isOpenForUi(it) }.distinctUntilChanged(),
+            _state.map { it.conversation?.unreadCount ?: 0 }.distinctUntilChanged(),
+        ) { visible, appOuverte, nonLus -> lectureALEcran.decider(visible, appOuverte, nonLus) }
+            .onEach { marquage ->
+                if (marquage == null) return@onEach
+                runCatchingCancellable {
+                    markRead.invoke(
+                        conversationId,
+                        retirerNotifications = marquage == LectureALEcran.Marquage.AVEC_NOTIFICATIONS,
+                    )
+                }.onFailure { timber.log.Timber.w(it, "Lecture a l'ecran : conversation non marquee lue") }
+            }
+            .launchIn(viewModelScope)
+
         // v1.24.0 (finding A) — fenêtre bornée au lieu du fil entier. Les statistiques
         // (`messageCount`, `firstMessageAt`, `lastMessageAt`) viennent d'un agrégat SQL sur TOUT
         // le fil, jamais de la fenêtre : le panneau d'infos décrit la conversation, pas la tranche
@@ -957,10 +982,6 @@ class ThreadViewModel @Inject constructor(
             // type d'expéditeur sont analysés → coût O(delta) en pratique.
             recomputeSmishingVerdicts()
             recalculerNouveauNumero()
-            if (msgs.isNotEmpty() && !markedReadAtLeastOnce) {
-                markedReadAtLeastOnce = true
-                markRead.invoke(conversationId)
-            }
         }.launchIn(viewModelScope)
 
         // 2026-11-10 (v1.30.1) — les SIM, lues une fois par visite et hors du fil principal (appel binder).
@@ -1055,9 +1076,6 @@ class ThreadViewModel @Inject constructor(
      */
     private var piecesEnVol: Set<PendingAttachment> = emptySet()
 
-    /** 2026-12-06 — l'écran de la conversation est sous les yeux de l'utilisateur (cf. [onVisibilityChanged]). */
-    private var ecranVisible = true
-
     /**
      * 2026-12-06 — avec le réglage « Annuler l'envoi », laisse [DELAI_ANNULATION_S] secondes pour renoncer ; `true` si
      * l'envoi doit partir. Sans le réglage, `true` tout de suite.
@@ -1071,7 +1089,7 @@ class ThreadViewModel @Inject constructor(
     private suspend fun laisserLeTempsDAnnuler(): Boolean {
         // 2026-12-06 (relecture GPT) — l'écran caché entre l'appui et ce point (lectures de la liste de blocage, des
         // réglages…) : [envoyerSansAttendre] n'a trouvé aucun décompte à lâcher, et celui-ci tournerait sans personne.
-        if (!cachedSettings.value.sending.undoSend || !ecranVisible) return true
+        if (!cachedSettings.value.sending.undoSend || !ecranVisible.value) return true
         val fin = CompletableDeferred<Boolean>()
         finDuDecompte = fin
         try {
@@ -2688,9 +2706,12 @@ class ThreadViewModel @Inject constructor(
      * 2026-11-15 (v1.30.1, issue #60) — l'état est posé AU NOM de ce ViewModel : deux écrans de la
      * même conversation se chevauchent pendant une transition, et l'arrêt du sortant effaçait l'état
      * de l'entrant (cf. [ActiveConversationTracker]).
+     *
+     * 2026-12-09 — la même visibilité décide de la lecture : redevenue visible, la conversation est marquée lue
+     * (cf. [LectureALEcran]).
      */
     fun onVisibilityChanged(visible: Boolean) {
-        ecranVisible = visible
+        ecranVisible.value = visible
         if (visible) {
             activeConversationTracker.setActive(conversationId, owner = this)
         } else {
@@ -2701,7 +2722,7 @@ class ThreadViewModel @Inject constructor(
     }
 
     fun onConversationOpened() {
-        viewModelScope.launch { markRead.invoke(conversationId) }
+        // 2026-12-09 — le marquage « lu » de l'ouverture est fait par la lecture à l'écran (cf. [LectureALEcran]).
         // v1.3.3 bug #4 — auto-consume du partage entrant. Z3 audit fix : on ATTEND
         // que la conversation soit hydratée (state.conversation != null) avant
         // d'appeler onAttachmentPicked, qui sinon retourne early sans rien attacher
