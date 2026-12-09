@@ -65,6 +65,8 @@ internal fun threadViewModelDeTest(
     /** 2026-12-06 — l'envoi d'un vocal et l'enregistreur, pour les tests du chemin vocal (relâchés sinon). */
     sendVoiceMms: com.filestech.sms.domain.usecase.SendVoiceMmsUseCase = mockk(relaxed = true),
     voiceRecorder: com.filestech.sms.data.voice.VoiceRecorder = mockk(relaxed = true),
+    /** 2026-12-09 — le contexte, pour les tests des pièces jointes (cache, fournisseur de contenu, textes). */
+    context: android.content.Context = mockk(relaxed = true),
     repo: ConversationRepository.() -> Unit = {},
 ): ThreadViewModel {
     val conversation = Conversation(
@@ -121,7 +123,7 @@ internal fun threadViewModelDeTest(
         scheduleMessage = scheduleMessage,
         incomingShare = mockk(relaxed = true),
         activeConversationTracker = mockk(relaxed = true),
-        context = mockk(relaxed = true),
+        context = context,
         io = dispatcher,
         appLock = appLock,
         phoneIdentity = mockk(relaxed = true),

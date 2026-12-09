@@ -35,6 +35,8 @@ Android 8). All are install-time permissions that give access to no data.
   Tech asks it to send or download one. A CI check fails the build if `INTERNET` ever reaches the
   merged manifest (`.github/scripts/permissions-manifeste.py`).
 - No background location, no camera, no Bluetooth, no nearby devices, no usage stats.
+  "Camera" in the attachment sheet (since 1.34.0) opens your camera app, which takes the photo and
+  hands it back to SMS Tech; SMS Tech itself never accesses the camera and does not declare `CAMERA`.
 - No `QUERY_ALL_PACKAGES` (we use targeted `<queries>` blocks only).
 - No Play Services dependency.
 - No advertising identifier.

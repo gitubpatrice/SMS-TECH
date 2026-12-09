@@ -1791,8 +1791,82 @@ class ThreadViewModel @Inject constructor(
     fun onAttachmentPicked(
         uri: android.net.Uri,
         kind: com.filestech.sms.ui.components.AttachmentKind,
+    ) = joindre(uri, kind, fichierDePriseDeVue = null)
+
+    /**
+     * 2026-12-09 (1.34.0, courriel de Jim) — **prendre une photo depuis l'application.**
+     *
+     * C'est l'application appareil photo d'Android qui prend la photo (`ACTION_IMAGE_CAPTURE`) : SMS Tech ne déclare
+     * pas la permission `CAMERA` et ne touche jamais à la caméra. L'appareil photo écrit dans un fichier que nous lui
+     * confions par le FileProvider, dans `cache/media_outgoing/`, là où attendent déjà les pièces choisies : la photo
+     * suit donc leurs règles (purgée en bloc quand un verrou mord, par âge sinon, cf. `AutoLockObserver`), et elle
+     * n'entre pas dans la galerie du téléphone.
+     *
+     * Le fichier est retenu ICI, et non relu depuis l'URI au retour : seule cette prise de vue peut être supprimée par
+     * [onPriseDeVueTerminee], jamais un fichier venu d'un sélecteur. Si le processus meurt pendant la prise de vue, ce
+     * souvenir disparaît avec lui, le résultat est ignoré et le fichier part avec la purge.
+     *
+     * @return l'URI à donner à l'appareil photo, ou `null` si le fichier n'a pas pu être préparé.
+     */
+    fun preparerPriseDeVue(): android.net.Uri? = runCatching {
+        priseDeVue?.delete()
+        val dossier = java.io.File(context.cacheDir, "media_outgoing").apply { mkdirs() }
+        val horodatage = java.time.LocalDateTime.now()
+            .format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss", java.util.Locale.ROOT))
+        val fichier = java.io.File(dossier, "IMG_$horodatage.jpg")
+        priseDeVue = fichier
+        androidx.core.content.FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", fichier)
+    }.onFailure {
+        timber.log.Timber.w(it, "Camera capture file could not be prepared")
+        priseDeVue = null
+        _events.tryEmit(Event.ShowSnackbar(snackAttachCopyFailed(), isError = true))
+    }.getOrNull()
+
+    /**
+     * 2026-12-09 — retour de l'appareil photo : la photo rejoint le message comme une photo choisie (réduite au
+     * plafond MMS, redressée), puis le fichier de la prise de vue est supprimé. Abandonnée, elle est supprimée tout
+     * de suite.
+     */
+    fun onPriseDeVueTerminee(reussie: Boolean) {
+        val fichier = priseDeVue ?: return
+        priseDeVue = null
+        if (!reussie) {
+            viewModelScope.launch(io) { runCatching { fichier.delete() } }
+            return
+        }
+        val uri = runCatching {
+            androidx.core.content.FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", fichier)
+        }.getOrNull()
+        if (uri == null) {
+            viewModelScope.launch(io) { runCatching { fichier.delete() } }
+            _events.tryEmit(Event.ShowSnackbar(snackAttachCopyFailed(), isError = true))
+            return
+        }
+        joindre(uri, com.filestech.sms.ui.components.AttachmentKind.CAMERA, fichier)
+    }
+
+    /** 2026-12-09 — aucune application ne sait prendre une photo (rare : profil restreint, caméra désactivée). */
+    fun onAppareilPhotoIntrouvable() {
+        onPriseDeVueTerminee(reussie = false)
+        _events.tryEmit(Event.ShowSnackbar(context.getString(com.filestech.sms.R.string.snack_thread_no_camera)))
+    }
+
+    /** 2026-12-09 — le fichier que l'appareil photo est en train d'écrire, cf. [preparerPriseDeVue]. */
+    private var priseDeVue: java.io.File? = null
+
+    /**
+     * @param fichierDePriseDeVue le fichier écrit par l'appareil photo, supprimé une fois copié ; `null` pour une
+     *   pièce venue d'un sélecteur, qui n'est jamais supprimée.
+     */
+    private fun joindre(
+        uri: android.net.Uri,
+        kind: com.filestech.sms.ui.components.AttachmentKind,
+        fichierDePriseDeVue: java.io.File?,
     ) {
-        if (_state.value.conversation == null) return
+        if (_state.value.conversation == null) {
+            fichierDePriseDeVue?.let { p -> viewModelScope.launch(io) { runCatching { p.delete() } } }
+            return
+        }
         viewModelScope.launch {
             val cr = context.contentResolver
             // v1.28.3 (audit global, X-02 — mesure sur le S9) — un CONTACT n'est pas un fichier.
@@ -1814,7 +1888,9 @@ class ThreadViewModel @Inject constructor(
             }
             val source = carte?.uri ?: uri
             val mime = carte?.mime ?: cr.getType(uri) ?: when (kind) {
-                com.filestech.sms.ui.components.AttachmentKind.PHOTO -> "image/jpeg"
+                com.filestech.sms.ui.components.AttachmentKind.PHOTO,
+                com.filestech.sms.ui.components.AttachmentKind.CAMERA,
+                -> "image/jpeg"
                 com.filestech.sms.ui.components.AttachmentKind.VIDEO -> "video/mp4"
                 else -> "application/octet-stream"
             }
@@ -1830,6 +1906,10 @@ class ThreadViewModel @Inject constructor(
                 ?: resolveDisplayName(uri)
                 ?: context.getString(com.filestech.sms.R.string.attachment_generic_name)
             val file = copyAttachmentToCache(source, mime)
+            // 2026-12-09 — copiée ou non, la prise de vue n'a plus d'usage : la copie est la pièce du message.
+            if (fichierDePriseDeVue != null) {
+                kotlinx.coroutines.withContext(io) { runCatching { fichierDePriseDeVue.delete() } }
+            }
             if (file == null) {
                 _events.tryEmit(Event.ShowSnackbar(snackEchecPieceJointe(kind), isError = true))
                 return@launch
@@ -1866,7 +1946,19 @@ class ThreadViewModel @Inject constructor(
                 _events.tryEmit(Event.ShowSnackbar(snackAttachCapReached()))
                 return@launch
             }
-            val finalFile = if (estImage && file.length() > part) compressImage(file, part) ?: file else file
+            // 2026-12-09 (courriel de Jim) — une image que ce téléphone ne sait pas lire (format non pris en charge,
+            // fichier abîmé) ne peut pas être réduite. Elle partait vers la projection avec ses quelques Mo, et
+            // l'utilisateur lisait « Limite MMS atteinte. Retirez une pièce jointe », un conseil qui ne pouvait rien
+            // changer. Elle a désormais son propre message ; une image lisible qui ne tient pas garde celui du
+            // plafond, qui est alors le vrai.
+            val aReduire = estImage && file.length() > part
+            val reduite = if (aReduire) compressImage(file, part) else null
+            if (aReduire && reduite == null && !kotlinx.coroutines.withContext(io) { enTeteDImageLisible(file) }) {
+                runCatching { file.delete() }
+                _events.tryEmit(Event.ShowSnackbar(snackPhotoIllisible(), isError = true))
+                return@launch
+            }
+            val finalFile = reduite ?: file
             // Les images deja en attente prennent leur nouvelle part. Une recompression qui
             // echoue laisse le fichier tel quel : la projection ci-dessous tranchera.
             val remplacees = reequilibrerLesImages(enAttente, piecesEnVol, part, ::compressImage)
@@ -2892,6 +2984,8 @@ class ThreadViewModel @Inject constructor(
         }
     }
     private fun snackAttachCapReached(): String = context.getString(com.filestech.sms.R.string.snack_thread_attach_cap_reached)
+    private fun snackPhotoIllisible(): String =
+        context.getString(com.filestech.sms.R.string.snack_thread_photo_unreadable)
     private fun snackVoiceSent(): String = context.getString(com.filestech.sms.R.string.snack_thread_voice_sent)
     private fun snackNumbersBlocked(): String = context.getString(com.filestech.sms.R.string.snack_thread_numbers_blocked)
 
