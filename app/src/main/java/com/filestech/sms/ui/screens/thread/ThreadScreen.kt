@@ -1250,6 +1250,9 @@ fun ThreadScreen(
             onAttachmentPicked = { uri, kind ->
                 viewModel.onAttachmentPicked(uri, kind)
             },
+            onPreparerPriseDeVue = viewModel::preparerPriseDeVue,
+            onPriseDeVueTerminee = viewModel::onPriseDeVueTerminee,
+            onAppareilPhotoIntrouvable = viewModel::onAppareilPhotoIntrouvable,
         )
     }
 

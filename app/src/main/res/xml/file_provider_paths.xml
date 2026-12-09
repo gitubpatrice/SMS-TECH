@@ -20,4 +20,8 @@
     <cache-path name="mms_incoming" path="mms_incoming/" />
     <cache-path name="mms_incoming_audio" path="mms_incoming_audio/" />
     <cache-path name="voice_mms" path="voice_mms/" />
+    <!-- 2026-12-09 (1.34.0) — a photo taken from the attachment sheet: the camera app writes it here, through a
+         single-file URI granted for that one capture (ACTION_IMAGE_CAPTURE). The folder already holds the picked
+         attachments of the message being written, and follows their purge rules (AutoLockObserver). -->
+    <cache-path name="media_outgoing" path="media_outgoing/" />
 </paths>
