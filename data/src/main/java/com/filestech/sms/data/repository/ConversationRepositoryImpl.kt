@@ -587,7 +587,7 @@ class ConversationRepositoryImpl @Inject constructor(
             }
             conversationDao.setAppearance(id, bubbleColorArgb, safeAvatarUri)
         }
-    override suspend fun markRead(id: Long) = withContext(io) {
+    override suspend fun markRead(id: Long, retirerNotifications: Boolean) = withContext(io) {
         // v1.26.1 (audit B3) — les deux écritures Room sont ATOMIQUES. Une mort du processus
         // entre elles laissait `unread_count > 0` alors que tous les messages étaient marqués
         // lus : badge fantôme. C'était rattrapé au démarrage suivant par
@@ -614,7 +614,8 @@ class ConversationRepositoryImpl @Inject constructor(
         // (et non depuis la notif elle-même) laissait les notifs s'accumuler dans le
         // shade. `cancelAllForConversation` itère sur les notifs actives filtrées par
         // groupe `com.filestech.sms.conv.<id>`.
-        notifier.cancelAllForConversation(id)
+        // 2026-12-09 — sauf pour un message arrivé conversation à l'écran, cf. [ConversationRepository.markRead].
+        if (retirerNotifications) notifier.cancelAllForConversation(id)
     }
 
     // v1.14.8 H4 — Implémentation centralisée de "tout marquer comme lu". Encapsule la séquence

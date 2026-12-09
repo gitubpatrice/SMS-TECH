@@ -90,7 +90,15 @@ interface ConversationRepository {
 
     /** v1.28.3 — nom choisi d'un groupe, déjà normalisé par [com.filestech.sms.domain.model.GroupName]. */
     suspend fun setCustomName(id: Long, name: String?)
-    suspend fun markRead(id: Long)
+
+    /**
+     * Marque lus les messages de la conversation [id], chez nous puis chez Android, et retire ses notifications.
+     *
+     * 2026-12-09 — [retirerNotifications] à `false` pour un message arrivé pendant que la conversation est à l'écran :
+     * sa notification vient d'être posée avec une fin courte, pour laisser jouer le son (`IncomingMessageNotifier`,
+     * conversation active) ; la retirer tout de suite le couperait.
+     */
+    suspend fun markRead(id: Long, retirerNotifications: Boolean = true)
 
     /**
      * v1.14.8 audit H4 — "Tout marquer comme lu" centralisé. Avant : la
