@@ -33,6 +33,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ### Fixed
 
+- **A message received in an open conversation stayed unread** (reported by e-mail, Galaxy S26, Android 17). A
+  conversation was only marked as read when it was opened. A message that arrived while it was on screen, or while
+  the phone slept on it and showed it again when woken, stayed unread: the list kept its unread marker, even after
+  a reply. The conversation is now marked as read whenever it is on screen and the app is unlocked, including when
+  it comes back into view, which also removes its notifications. A message that arrives while it is on screen keeps
+  its brief notification, so that its sound plays in full.
 - **In a group, messages showed under another member's name** (reported by e-mail with screenshots). Received
   messages within a minute of each other were drawn as one burst whatever their sender, and only the first bubble
   of a burst carries a name: the next members' messages, and the reactions and replies of iPhones ("Loved …",
