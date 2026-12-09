@@ -30,7 +30,8 @@ Releases: [GitHub Releases](https://github.com/gitubpatrice/SMS-TECH/releases/la
   do not open the app within a delay you set. These features help; they do not replace emergency
   services — see the [terms of use](TERMS.md).
 - **Voice messages** recorded on the device and sent as audio MMS.
-- Photos open in the app (zoom, animated GIFs); every photo and video of a conversation in one place.
+- Photos open in the app (zoom, animated GIFs); every photo and video of a conversation in one place;
+  take a photo from the paperclip (your camera app takes it, SMS Tech has no camera permission).
 - Named groups and group MMS — a message sent to several people shows its recipients — contextual
   replies with quotes, inline reply from notifications.
 - Offline **scam detection** (shortened links, urgency wording, premium numbers, spoofed domains) that

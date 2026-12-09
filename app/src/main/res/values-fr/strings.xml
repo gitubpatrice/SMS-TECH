@@ -51,6 +51,7 @@
     <string name="action_cancel_reply">Annuler la réponse</string>
     <string name="chat_you">Vous</string>
     <string name="attach_photo">Photo</string>
+    <string name="attach_camera">Caméra</string>
     <string name="attach_video">Vidéo</string>
     <string name="attach_file">Fichier</string>
     <string name="attach_contact">Contact</string>
@@ -963,7 +964,9 @@
     <string name="quick_reply_default_3">Je rappelle dès que possible</string>
     <string name="quick_reply_default_4">Merci !</string>
     <string name="snack_thread_attach_copy_failed">Impossible de lire la pièce jointe</string>
-    <string name="snack_thread_attach_cap_reached">Limite MMS atteinte (280 Ko). Retirez une pièce jointe ou réduisez le texte.</string>
+    <string name="snack_thread_attach_cap_reached">Limite MMS atteinte (280 Ko). Retirez une pièce jointe de ce message ou réduisez le texte.</string>
+    <string name="snack_thread_photo_unreadable">Cette photo ne peut pas être lue sur ce téléphone (format non pris en charge) : elle ne peut donc pas partir en MMS.</string>
+    <string name="snack_thread_no_camera">Aucune application caméra sur ce téléphone.</string>
     <string name="snack_thread_voice_sent">Message vocal envoyé</string>
     <string name="snack_thread_numbers_blocked">Numéro(s) bloqué(s)</string>
     <!-- v1.25.3 (audit M21) — l'icône corbeille débloquait instantanément, sur un seul tap. -->

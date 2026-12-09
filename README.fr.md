@@ -33,7 +33,8 @@ Versions : [GitHub Releases](https://github.com/gitubpatrice/SMS-TECH/releases/l
   [conditions d'utilisation](TERMS.fr.md).
 - **Messages vocaux** enregistrés sur l'appareil et envoyés en MMS audio.
 - Les photos s'ouvrent dans l'application (zoom, GIF animés) ; toutes les photos et vidéos d'une
-  conversation au même endroit.
+  conversation au même endroit ; prendre une photo depuis le trombone (c'est votre application appareil
+  photo qui la prend, SMS Tech n'a pas la permission caméra).
 - Groupes nommés et MMS de groupe — un message envoyé à plusieurs personnes montre ses destinataires —,
   réponses contextuelles avec citation, réponse directe depuis les notifications.
 - **Détection d'arnaque** hors ligne (liens raccourcis, formules d'urgence, numéros surtaxés, domaines

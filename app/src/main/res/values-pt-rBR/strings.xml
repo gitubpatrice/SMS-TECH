@@ -53,6 +53,7 @@
     <string name="action_cancel_reply">Cancelar resposta</string>
     <string name="chat_you">Você</string>
     <string name="attach_photo">Foto</string>
+    <string name="attach_camera">Câmera</string>
     <string name="attach_video">Vídeo</string>
     <string name="attach_file">Arquivo</string>
     <string name="attach_contact">Contato</string>
@@ -989,7 +990,9 @@
     <string name="quick_reply_default_3">Ligo assim que puder</string>
     <string name="quick_reply_default_4">Valeu!</string>
     <string name="snack_thread_attach_copy_failed">Não foi possível ler o anexo</string>
-    <string name="snack_thread_attach_cap_reached">Limite do MMS atingido (280 KB). Remova um anexo ou encurte o texto.</string>
+    <string name="snack_thread_attach_cap_reached">Limite do MMS atingido (280 KB). Remova um anexo desta mensagem ou encurte o texto.</string>
+    <string name="snack_thread_photo_unreadable">Esta foto não pode ser lida neste celular (formato não compatível), por isso não pode ser enviada como MMS.</string>
+    <string name="snack_thread_no_camera">Nenhum app de câmera neste celular.</string>
     <string name="snack_thread_voice_sent">Mensagem de voz enviada</string>
     <string name="snack_thread_numbers_blocked">Número(s) bloqueado(s)</string>
     <!-- v1.25.3 (audit M21) — the trash icon used to unblock instantly on a single tap. -->
