@@ -7,6 +7,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ### Added
 
+- **Take a photo from the paperclip** (asked by e-mail). "Camera" in the attachment sheet opens the phone's camera
+  app; the photo it takes joins the message like a picked one (reduced to the MMS limit, straightened). SMS Tech
+  does not declare the camera permission and never accesses the camera: the camera app writes the photo into SMS
+  Tech's private cache, where the attachments of the message being written already wait, and it follows their rules
+  (deleted when the app lock engages). Cancelled, the photo is deleted at once. With no camera app, a message says
+  so. The five tiles of the sheet now share its width, so they fit a small screen.
 - **Undo send** (Settings > Sending, off by default). When it is on, a message sent from a conversation (text,
   attachments or voice) waits 5 seconds after Send. A bar above the message field counts down ("Sending in 4 s")
   and offers "Undo", which sends nothing and leaves the draft, the attachments or the recording as they were. The
@@ -33,6 +39,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ### Fixed
 
+- **A photo the phone cannot read was reported as too large** (reported by e-mail). An image the phone cannot
+  decode (unsupported format, damaged file) could not be reduced, so it was refused with "MMS limit reached
+  (280 KB). Remove an attachment or shorten the text.", advice that could change nothing. It now gets its own
+  message. The limit message also says "Remove an attachment from this message": it was read as a request to
+  delete older attachments to free up space.
 - **A message received in an open conversation stayed unread** (reported by e-mail, Galaxy S26, Android 17). A
   conversation was only marked as read when it was opened. A message that arrived while it was on screen, or while
   the phone slept on it and showed it again when woken, stayed unread: the list kept its unread marker, even after
