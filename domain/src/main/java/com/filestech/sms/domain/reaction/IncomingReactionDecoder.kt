@@ -106,22 +106,33 @@ object IncomingReactionDecoder {
      * at 50 chars + `…` so it fit in a single UCS-2 SMS segment (70 chars). Since iOS 26
      * (Sept 2025), iPhones and Google Messages quote the whole message over SMS, across
      * several segments. In one inspected Messages history (`chat.db`, a single user, so a
-     * limited sample), the longest SMS Tapback an iPhone recognised was 299 chars (5 SMS);
-     * Tapbacks over 400 chars only went over RCS or iMessage, never SMS. So 400 still covers
-     * every SMS Tapback observed, and SMS Tech never sends one longer. We accept up to
-     * [MAX_DECODE_INPUT_LENGTH] and reject anything longer outright. This neutralises a
-     * theoretical ReDoS on [TAPBACK_WITH_PREVIEW_REGEX] : an attacker sending a multi-part
-     * SMS like `Reacted ❤️ to «aaaa…` (no closing guillemet, 3000 chars) would otherwise
-     * force the regex engine into catastrophic backtracking on the non-greedy quantifier.
+     * limited sample), the longest SMS Tapback an iPhone recognised was 299 chars (5 SMS).
+     * On a real phone (2026-12-05) an iPhone sent `Liked “<505 chars>”` over SMS : 513 chars.
+     *
+     * The regexes below only ever see a body of at most [MAX_DECODE_INPUT_LENGTH] chars. This
+     * neutralises a theoretical ReDoS on [TAPBACK_WITH_PREVIEW_REGEX] : an attacker sending a
+     * multi-part SMS like `Reacted ❤️ to «aaaa…` (no closing guillemet, 3000 chars) would
+     * otherwise force the regex engine into heavy backtracking on the non-greedy quantifiers.
+     * A longer body goes to [decodeLongQuote] instead, which reads only the forms iPhones and
+     * Google Messages send with a whole message quoted, without a regex over the quote.
      */
     private const val MAX_DECODE_INPUT_LENGTH: Int = 400
+
+    /**
+     * In [decodeLongQuote], the opening quote must come within this many chars : `Laughed at “`
+     * is 12, `Reacted <emoji> to “` about 30 with a ZWJ family emoji.
+     */
+    private const val LONG_QUOTE_HEAD_MAX: Int = 48
+
+    /** Opening quotes accepted by the quoted forms, the mirror of [CLOSING_QUOTES]. */
+    private val OPENING_QUOTES: CharArray = charArrayOf('“', '"', '«')
 
     /**
      * Tries to decode [body] as a reaction-back. Returns `null` when [body] is plain
      * text — caller falls back to the regular "store as incoming SMS" path.
      */
     fun decode(body: String): DecodedReaction? {
-        if (body.length > MAX_DECODE_INPUT_LENGTH) return null
+        if (body.length > MAX_DECODE_INPUT_LENGTH) return decodeLongQuote(body)
         // iOS sépare parfois les mots par une espace insécable, que `\s` ne reconnaît pas : les
         // motifs lisent [trimmed], où elles sont des espaces. La citation, elle, est prise dans
         // [brut] aux mêmes positions (remplacement caractère pour caractère) : elle reste telle
@@ -361,6 +372,59 @@ object IncomingReactionDecoder {
             wasTruncated = rawPreview.trimEnd().endsWith(TRUNCATION_MARKER),
         )
     }
+
+    /**
+     * A body over [MAX_DECODE_INPUT_LENGTH] : since iOS 26, an iPhone or Google Messages reacting
+     * to a long message quotes it whole, so the reaction is as long as the message. Only their
+     * forms are read here : `Liked “…”` (the six Apple verbs), `Reacted 😂 to “…”` and
+     * `👍 to “…”`. SMS Tech's own forms (French, `❤️ «…»`) never go past 400 chars.
+     *
+     * Linear in the body's length, with no regex over the quote : the body must end with a
+     * closing quote, the opening quote must sit in the first [LONG_QUOTE_HEAD_MAX] chars, and only
+     * the head up to it goes through [LONG_QUOTE_HEAD_REGEX]. The quote is everything between the
+     * two, what `(.+?)[”"»]$` captures in the short forms.
+     */
+    private fun decodeLongQuote(body: String): DecodedReaction? {
+        val brut = body.trim()
+        val trimmed = body.replace('\u00A0', ' ').replace('\u202F', ' ').trim()
+        val closed = trimmed.lastOrNull()?.let { it in CLOSING_QUOTES } == true
+        val open = if (closed) trimmed.take(LONG_QUOTE_HEAD_MAX).indexOfAny(OPENING_QUOTES) else -1
+        val head = if (open >= 0) LONG_QUOTE_HEAD_REGEX.matchEntire(trimmed.substring(0, open + 1)) else null
+        val emoji = head?.let(::longQuoteEmoji) ?: return null
+        val rawPreview = brut.substring(open + 1, brut.length - 1)
+        val preview = rawPreview.removeSuffix(TRUNCATION_MARKER).trim()
+        return preview.takeIf { it.isNotEmpty() }?.let {
+            DecodedReaction(
+                emoji = emoji,
+                previewPrefix = it,
+                kind = DecodedReaction.Kind.Tapback,
+                wasTruncated = rawPreview.trimEnd().endsWith(TRUNCATION_MARKER),
+            )
+        }
+    }
+
+    /**
+     * The emoji a [LONG_QUOTE_HEAD_REGEX] match stands for, or `null` when its token is no emoji :
+     * an Apple verb's emoji, a `Reacted` token with at least one non-ASCII char, or Google
+     * Messages' token with at least one emoji char (cf. [isLikelyEmojiChar]).
+     */
+    private fun longQuoteEmoji(head: MatchResult): String? {
+        val (verb, reacted, google) = head.destructured
+        return when {
+            verb.isNotEmpty() -> APPLE_VERB_EMOJI.getValue(verb)
+            reacted.isNotEmpty() -> reacted.takeUnless { e -> e.all { it.code < 128 } }
+            else -> google.takeIf { e -> e.any { isLikelyEmojiChar(it) } }
+        }
+    }
+
+    /**
+     * The head of a long quoted reaction, up to and including its opening quote : (1) an Apple
+     * verb, (2) the emoji of `Reacted <emoji> to`, or (3) the emoji of Google Messages' `<emoji> to`.
+     * Run on at most [LONG_QUOTE_HEAD_MAX] chars.
+     */
+    private val LONG_QUOTE_HEAD_REGEX = Regex(
+        """^(?:(Loved|Liked|Disliked|Laughed at|Emphasized|Questioned)|Reacted\s+(\S+)\s+to|(\S+)\s+to)\s+[“"«]$""",
+    )
 
     /**
      * Pure-emoji heuristic — no third-party emoji regex dep. Accepted iff :
