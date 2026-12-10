@@ -455,9 +455,14 @@ object IncomingReactionDecoder {
      * accepts any char (including new lines, defensively) because SMS Tech sanitises
      * but a third-party SMS app on the other end might inject CRLF that the parser
      * should still survive.
+     *
+     * `\s++` (possessive) here and in the French forms : a plain `\s+` next to a lazy `(.+?)`
+     * lets both take the same spaces, and `Reacted` + 380 spaces cost ~60 ms (cubic). Possessive,
+     * it never gives back what it took ; what follows (`to`, `à`, a quote, `:`) is never a space,
+     * so the matches are the same, in about 1 ms.
      */
     private val TAPBACK_WITH_PREVIEW_REGEX = Regex(
-        """^Reacted\s+(.+?)\s+to\s+[«"“](.+?)[»"”]$""",
+        """^Reacted\s++(.+?)\s++to\s++[«"“](.+?)[»"”]$""",
         RegexOption.DOT_MATCHES_ALL,
     )
 
@@ -524,7 +529,7 @@ object IncomingReactionDecoder {
      * explicit " a réagi" separator).
      */
     private val READABLE_FR_NAMED_WITH_PREVIEW_REGEX = Regex(
-        """^(.{1,40}?)\s+a\s+réagi\s+par\s+(.+?)\s+à\s+votre\s+message\s*:\s*[«"](.+?)[»"]$""",
+        """^(.{1,40}?)\s++a\s++réagi\s++par\s++(.+?)\s++à\s++votre\s++message\s*+:\s*+[«"](.+?)[»"]$""",
         RegexOption.DOT_MATCHES_ALL,
     )
 
@@ -541,7 +546,7 @@ object IncomingReactionDecoder {
      * `Réagi par <emoji> à votre message : «<preview>»`.
      */
     private val READABLE_FR_WITH_PREVIEW_REGEX = Regex(
-        """^Réagi\s+par\s+(.+?)\s+à\s+votre\s+message\s*:\s*[«"](.+?)[»"]$""",
+        """^Réagi\s++par\s++(.+?)\s++à\s++votre\s++message\s*+:\s*+[«"](.+?)[»"]$""",
         RegexOption.DOT_MATCHES_ALL,
     )
 
@@ -558,7 +563,7 @@ object IncomingReactionDecoder {
      * `J'ai réagi par <emoji> à : «<preview>»` emitted by v1.8.0 only.
      */
     private val READABLE_FR_LEGACY_WITH_PREVIEW_REGEX = Regex(
-        """^J['’]ai\s+réagi\s+par\s+(.+?)\s+à\s*:\s*[«"](.+?)[»"]$""",
+        """^J['’]ai\s++réagi\s++par\s++(.+?)\s++à\s*+:\s*+[«"](.+?)[»"]$""",
         RegexOption.DOT_MATCHES_ALL,
     )
 
