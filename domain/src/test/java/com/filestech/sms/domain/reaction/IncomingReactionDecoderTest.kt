@@ -141,9 +141,84 @@ class IncomingReactionDecoderTest {
         assertThat(elapsed).isLessThan(200L)
     }
 
-    @Test fun `decode rejects body just above the cap`() {
-        val justOver = "Reacted ❤️ to «" + "a".repeat(400) + "»"
-        assertThat(IncomingReactionDecoder.decode(justOver)).isNull()
+    @Test fun `SMS Tech's own forms are not read past the cap`() {
+        // `❤️ «…»` and the French forms are only ever sent by SMS Tech, which stays under 400.
+        val long = "a".repeat(400)
+        assertThat(IncomingReactionDecoder.decode("❤️ «$long»")).isNull()
+        assertThat(IncomingReactionDecoder.decode("Réagi par ❤️ à votre message : «$long»")).isNull()
+        assertThat(IncomingReactionDecoder.decode("J'ai réagi par ❤️ à : «$long»")).isNull()
+    }
+
+    // ──────────────── Past the cap : a whole long message quoted ────────────────
+
+    /** About 500 chars over several lines, trailing spaces included, as people type them. */
+    private val longMessage: String =
+        "Morning\nHope the trip went well \n\n" +
+            "Lots going on here this week, the build broke twice and we spent a day on it. ".repeat(6) +
+            "\n\nAnyway it is working now and helping a lot already"
+
+    @Test fun `decodes an iPhone Apple verb quoting a message over the cap`() {
+        // Seen on a real phone : `Liked “<505 chars>”`, 513 chars over SMS.
+        assertThat(longMessage.length).isGreaterThan(480)
+        val result = IncomingReactionDecoder.decode("Liked “$longMessage”")
+        assertThat(result).isNotNull()
+        assertThat(result!!.emoji).isEqualTo("👍")
+        assertThat(result.previewPrefix).isEqualTo(longMessage)
+        assertThat(result.wasTruncated).isFalse()
+        assertThat(result.kind).isEqualTo(IncomingReactionDecoder.DecodedReaction.Kind.Tapback)
+    }
+
+    @Test fun `decodes an iPhone Reacted form quoting a message over the cap`() {
+        val result = IncomingReactionDecoder.decode("Reacted 👨‍👩‍👧 to “$longMessage”")
+        assertThat(result!!.emoji).isEqualTo("👨‍👩‍👧")
+        assertThat(result.previewPrefix).isEqualTo(longMessage)
+    }
+
+    @Test fun `decodes Google Messages quoting a message over the cap, hair spaces included`() {
+        // Google Messages wraps the emoji and the quote in U+200A, seen on a real phone.
+        val result = IncomingReactionDecoder.decode("\u200a🤔 to “\u200a$longMessage\u200a”\u200a")
+        assertThat(result!!.emoji).isEqualTo("🤔")
+        assertThat(result.previewPrefix).isEqualTo(longMessage)
+    }
+
+    @Test fun `a long quote ending with an ellipsis is marked truncated`() {
+        val result = IncomingReactionDecoder.decode("Loved “$longMessage…”")
+        assertThat(result!!.previewPrefix).isEqualTo(longMessage)
+        assertThat(result.wasTruncated).isTrue()
+    }
+
+    @Test fun `long text that only looks like a quoted reaction stays text`() {
+        val notReactions = listOf(
+            "Talk to “$longMessage”", // not an emoji
+            "Reacted to “$longMessage”", // Apple always names the emoji
+            "Reacted hello to “$longMessage”", // ASCII is not an emoji
+            "He said “$longMessage”",
+            "Liked “$longMessage", // no closing quote
+            "Liked “$longMessage” and more",
+            "Liked “”" + " ".repeat(450), // empty quote, padded
+            longMessage + " 👍 to “ok”", // the opening quote is far from the start
+        )
+        for (body in notReactions) {
+            assertThat(body.length).isGreaterThan(400)
+            assertThat(IncomingReactionDecoder.decode(body)).isNull()
+        }
+    }
+
+    @Test fun `bodies far over the cap are read fast`() {
+        val huge = 200_000
+        val hostile = listOf(
+            "Liked “" + "a".repeat(huge),
+            "Reacted ❤️ to «" + "a".repeat(huge) + "»",
+            "👍 to “" + " to “a".repeat(huge / 6) + "”",
+            "Reacted" + " ".repeat(huge) + "”",
+            "Reacted" + "\n \t".repeat(huge / 3) + "x to “a”",
+            "“".repeat(huge) + "”",
+        )
+        for (body in hostile) {
+            val start = System.currentTimeMillis()
+            IncomingReactionDecoder.decode(body)
+            assertThat(System.currentTimeMillis() - start).isLessThan(200L)
+        }
     }
 
     @Test fun `decode stays fast on a malicious body just under the cap`() {

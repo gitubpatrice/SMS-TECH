@@ -333,10 +333,12 @@ fun buildTapbackBody(
 }
 
 /**
- * Longueur maximale d'un Tapback envoyé, en unités UTF-16 : 400, la limite de lecture du décodeur
- * (`MAX_DECODE_INPUT_LENGTH` d'[com.filestech.sms.domain.reaction.IncomingReactionDecoder]), pour
- * qu'une autre installation de SMS Tech lise toujours nos réactions. 6 SMS UCS-2 au plus (67
- * caractères par partie). Le plus long Tapback SMS relevé dans `chat.db` fait 299 caractères.
+ * Longueur maximale d'un Tapback envoyé, en unités UTF-16 : 400, la limite de lecture des versions
+ * de SMS Tech antérieures à la lecture des longues citations (`MAX_DECODE_INPUT_LENGTH`
+ * d'[com.filestech.sms.domain.reaction.IncomingReactionDecoder], au-delà duquel le décodeur actuel
+ * ne lit plus que les formes `Reacted <emoji> to “…”`, verbes Apple et Google Messages), pour
+ * qu'elles lisent toujours nos réactions. 6 SMS UCS-2 au plus (67 caractères par partie). Le plus
+ * long Tapback SMS relevé dans `chat.db` fait 299 caractères.
  */
 private const val TAPBACK_MAX_LENGTH = 400
 

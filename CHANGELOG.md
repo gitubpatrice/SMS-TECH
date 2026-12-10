@@ -20,8 +20,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
   the app's language (“ ” in English, Dutch and Brazilian Portuguese, « » elsewhere, as before), every emoji goes out as
   `Reacted ❤️ to “message”`, and the whole message is quoted, line breaks included, because iOS matches the quote
   against the original. A reaction to a long message therefore takes several SMS (about 5 for 300 characters), as
-  Settings now says; past 400 characters (6 SMS) the quote is cut with "…", which an iPhone shows as text. Another SMS
-  Tech reads reactions of up to 400 characters and shows longer ones as text. With no text, the word iPhones use is
+  Settings now says; past 400 characters (6 SMS) the quote is cut with "…", which an iPhone shows as text, and which
+  older SMS Tech versions, reading up to 400 characters, still recognize. With no text, the word iPhones use is
   sent: `Reacted ❤️ to an image` (a still picture), `… a movie` (a video), `… an audio message` (audio), or
   `… an attachment` (any other file); iPhones and Google Messages show these as text. Older SMS Tech versions show
   reactions in “ ” as text.
@@ -31,9 +31,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
   attach to the quoted message; a quote ending in "…" prefers the message that is exactly that text over a longer one.
   `an image` goes to the latest message sent with still pictures; `an attachment`, `a movie` and `an audio message` go
   to the latest with any other file; with none, the SMS stays text, so a typed "Liked an image" is kept. Non-breaking
-  spaces and the direction marks of Arabic, Hebrew and Persian no longer break the match. "Removed a heart from …" still
-  arrives as text, and so does a reaction to a message over about 385 characters: iPhones and Google Messages quote it
-  whole, which makes it longer than the 400 characters the app reads.
+  spaces and the direction marks of Arabic, Hebrew and Persian no longer break the match. A reaction to a long message
+  is recognized too: iPhones and Google Messages quote it whole, so a reaction to a 505-character message is 513
+  characters long. Past 400 characters only their forms are read (`Liked “…”`, `Reacted 😂 to “…”`, `👍 to “…”`), without
+  a pattern search over the quote, so a very long SMS is still read in one pass. "Removed a heart from …" still arrives
+  as text.
 
 ### Changed
 
