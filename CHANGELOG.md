@@ -43,9 +43,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
   "New message", which lists contacts only: going back to the list to choose an existing conversation, a group for
   instance, lost the shared item, and a share that arrived while a conversation was open was dropped without a word.
   Sharing now opens the conversation list with a banner: tap any conversation, groups included, or start a new
-  message; "Cancel" drops the share. It waits up to 10 minutes. From a conversation, "New message" or its media, the
-  app goes back to the list; from another screen (settings, backup, vault), the list opens on top, so nothing running
-  there is interrupted. Nothing is sent before Send, and a share never enters the panic decoy session.
+  message; "Cancel" drops the share. It waits up to 10 minutes. From a conversation or its media, the app goes back
+  to the list, and the conversation keeps its draft. In "New message", the screen stays, with a banner saying the
+  shared item goes into that message: the recipients already chosen are kept, and Back leads to the list to choose
+  an existing conversation instead. From another screen (settings, backup, vault), the list opens on top, so nothing
+  running there is interrupted. Nothing is sent before Send, and a share never enters the panic decoy session.
 - **In a group, members showed as numbers instead of their names** (reported by e-mail with screenshots). The
   numbers arrived without "+" ("1808…"). To match a number with the contacts, Android formats it for the country the
   phone is in, so abroad it may not find the contact saved as "+1 808…". A number of 11 to 15 digits, with no "+" and
