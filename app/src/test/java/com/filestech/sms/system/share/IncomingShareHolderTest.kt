@@ -61,7 +61,7 @@ class IncomingShareHolderTest {
     @Test
     fun `le reciblage ne ranime pas un depot expire, et fait repartir le delai`() {
         val expire = IncomingShareHolder().apply {
-            set(depot(Cible.AChoisir, ilYaMs = IncomingShareHolder.PENDING_TTL_MS + 1))
+            set(depot(Cible.AChoisir, ilYaMs = IncomingShareHolder.TTL_EN_ATTENTE_MS + 1))
         }
         expire.cibler(7L, maintenant)
         assertThat(expire.pending.value).isNull()
@@ -82,34 +82,108 @@ class IncomingShareHolderTest {
         assertThat(relais.pending.value).isNull()
     }
 
+    /** 2026-12-11 — un partage se choisit sur la liste, ce qui dépasse souvent la minute : il vit dix minutes. */
     @Test
-    fun `seul un depot en attente de sa conversation vit dix minutes`() {
-        assertThat(depot(Cible.AChoisir, ilYaMs = 61_000L).isExpired(maintenant)).isTrue()
+    fun `un depot qui attend sa conversation vit dix minutes, un depot qui l'a une minute`() {
         assertThat(depot(Cible.Conversation(1L), ilYaMs = 61_000L).isExpired(maintenant)).isTrue()
-        assertThat(depot(Cible.EnAttente, ilYaMs = 9L * 60_000L).isExpired(maintenant)).isFalse()
-        assertThat(depot(Cible.EnAttente, ilYaMs = 11L * 60_000L).isExpired(maintenant)).isTrue()
+        for (cible in listOf(Cible.EnAttente, Cible.AChoisir)) {
+            assertThat(depot(cible, ilYaMs = 9L * 60_000L).isExpired(maintenant)).isFalse()
+            assertThat(depot(cible, ilYaMs = 11L * 60_000L).isExpired(maintenant)).isTrue()
+        }
+    }
+
+    /** AppRoot efface le partage au moment où il expire : le bandeau ne lui survit pas. */
+    @Test
+    fun `expireDans donne le temps jusqu'a l'expiration, et zero apres`() {
+        val partage = depot(Cible.AChoisir)
+        assertThat(partage.expireDans(maintenant)).isEqualTo(IncomingShareHolder.TTL_EN_ATTENTE_MS + 1)
+        assertThat(partage.isExpired(maintenant + partage.expireDans(maintenant))).isTrue()
+        assertThat(partage.isExpired(maintenant + partage.expireDans(maintenant) - 1)).isFalse()
+        val transfert = depot(Cible.Conversation(1L))
+        assertThat(transfert.expireDans(maintenant)).isEqualTo(IncomingShareHolder.PENDING_TTL_MS + 1)
+        assertThat(partage.expireDans(maintenant + 60L * 60_000L)).isEqualTo(0L)
     }
 
     /**
      * Relectures Claude et GPT : un transfert vers un nouveau contact, abandonné, partait vers le destinataire du
-     * « Nouveau message » suivant. Contrôle négatif : sans [IncomingShareHolder.abandonnerNonCible], il reste.
+     * « Nouveau message » suivant. Contrôle négatif : sans [IncomingShareHolder.abandonnerEnAttente], il reste.
      */
     @Test
-    fun `Nouveau message qui se ferme abandonne ce qui l'attendait, et seulement ce qui lui est anterieur`() {
-        for (cible in listOf(Cible.EnAttente, Cible.AChoisir)) {
-            val ancien = IncomingShareHolder().apply { set(depot(cible, ilYaMs = 1_000L)) }
-            ancien.abandonnerNonCible(ouvertA = maintenant - 500L)
-            assertThat(ancien.pending.value).isNull()
+    fun `Nouveau message qui se ferme abandonne le transfert qui l'attendait, et seulement s'il lui est anterieur`() {
+        val ancien = IncomingShareHolder().apply { set(depot(Cible.EnAttente, ilYaMs = 1_000L)) }
+        ancien.abandonnerEnAttente(ouvertA = maintenant - 500L)
+        assertThat(ancien.pending.value).isNull()
 
-            // Posé APRÈS l'ouverture de l'écran qui se ferme : il appartient à un écran plus récent.
-            val recent = IncomingShareHolder().apply { set(depot(cible)) }
-            recent.abandonnerNonCible(ouvertA = maintenant - 500L)
-            assertThat(recent.pending.value).isNotNull()
-        }
+        // Posé APRÈS l'ouverture de l'écran qui se ferme : il appartient à un écran plus récent.
+        val recent = IncomingShareHolder().apply { set(depot(Cible.EnAttente)) }
+        recent.abandonnerEnAttente(ouvertA = maintenant - 500L)
+        assertThat(recent.pending.value).isNotNull()
+
         // Déjà destiné à sa conversation (créée par cet écran) : rien ne l'efface.
         val cible = IncomingShareHolder().apply { set(depot(Cible.Conversation(7L), ilYaMs = 1_000L)) }
-        cible.abandonnerNonCible(ouvertA = maintenant)
+        cible.abandonnerEnAttente(ouvertA = maintenant)
         assertThat(cible.pending.value).isNotNull()
+    }
+
+    /**
+     * Le défaut du 2026-12-11, cas 1 : partage → « Nouveau message » → Retour → liste → conversation, et la saisie
+     * restait vide. Contrôle négatif : l'ancienne règle (`abandonnerNonCible`) effaçait aussi un partage à choisir.
+     */
+    @Test
+    fun `un partage survit a Nouveau message ferme sans choix, et revient a la conversation choisie ensuite`() {
+        val relais = IncomingShareHolder().apply { set(depot(Cible.AChoisir, ilYaMs = 1_000L)) }
+
+        relais.abandonnerEnAttente(ouvertA = maintenant - 500L)
+        relais.choisir(42L, maintenant)
+
+        assertThat(relais.consumePour(42L, maintenant)?.text).isEqualTo("Bonjour")
+    }
+
+    /** Toucher une ligne de la liste ne donne qu'un partage : un transfert attend « Nouveau message » ou son fil. */
+    @Test
+    fun `choisir ne recible qu'un partage, et pas un partage expire`() {
+        val partage = IncomingShareHolder().apply { set(depot(Cible.AChoisir, ilYaMs = 5L * 60_000L)) }
+        partage.choisir(7L, maintenant)
+        assertThat(partage.pending.value?.cible).isEqualTo(Cible.Conversation(7L))
+        assertThat(partage.pending.value?.postedAt).isEqualTo(maintenant)
+
+        for (autre in listOf(Cible.EnAttente, Cible.Conversation(9L))) {
+            val relais = IncomingShareHolder().apply { set(depot(autre)) }
+            relais.choisir(7L, maintenant)
+            assertThat(relais.pending.value?.cible).isEqualTo(autre)
+        }
+
+        val expire = IncomingShareHolder().apply {
+            set(depot(Cible.AChoisir, ilYaMs = IncomingShareHolder.TTL_EN_ATTENTE_MS + 1))
+        }
+        expire.choisir(7L, maintenant)
+        assertThat(expire.pending.value).isNull()
+    }
+
+    @Test
+    fun `Annuler sur le bandeau efface le partage, et lui seul`() {
+        val partage = IncomingShareHolder().apply { set(depot(Cible.AChoisir)) }
+        partage.annulerPartage()
+        assertThat(partage.pending.value).isNull()
+
+        for (autre in listOf(Cible.EnAttente, Cible.Conversation(9L))) {
+            val relais = IncomingShareHolder().apply { set(depot(autre)) }
+            relais.annulerPartage()
+            assertThat(relais.pending.value).isNotNull()
+        }
+    }
+
+    @Test
+    fun `effacer ne touche que le depot vise`() {
+        val premier = depot(Cible.AChoisir, ilYaMs = 1_000L)
+        val relais = IncomingShareHolder().apply { set(premier) }
+        val second = depot(Cible.AChoisir)
+        relais.set(second)
+
+        relais.effacer(premier)
+        assertThat(relais.pending.value).isEqualTo(second)
+        relais.effacer(second)
+        assertThat(relais.pending.value).isNull()
     }
 
     @Test

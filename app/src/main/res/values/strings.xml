@@ -50,6 +50,8 @@
     <string name="forward_new_contact">New recipient</string>
     <string name="forward_existing_conversation">Existing conversations</string>
     <string name="forward_no_conversation">No other conversation to forward to.</string>
+    <!-- 2026-12-11 — bandeau de la liste : un partage attend sa conversation. -->
+    <string name="share_choose_conversation">Choose the conversation for the shared item, or start a new message.</string>
     <string name="thread_reply_deleted">Original message deleted</string>
     <string name="action_cancel_reply">Cancel reply</string>
     <string name="chat_you">You</string>
