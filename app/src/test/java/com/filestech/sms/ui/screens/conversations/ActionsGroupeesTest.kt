@@ -8,6 +8,7 @@ import com.filestech.sms.domain.settings.AppSettings
 import com.filestech.sms.domain.usecase.ToggleConversationStateUseCase
 import com.filestech.sms.domain.usecase.ToggleConversationStateUseCase.BilanSuppression
 import com.filestech.sms.security.AppLockManager
+import com.filestech.sms.system.share.IncomingShareHolder
 import com.filestech.sms.ui.screens.conversations.ConversationsViewModel.Event
 import com.google.common.truth.Truth.assertThat
 import io.mockk.coEvery
@@ -41,6 +42,7 @@ class ActionsGroupeesTest {
     private val dispatcher = UnconfinedTestDispatcher()
     private val toggle = mockk<ToggleConversationStateUseCase>()
     private val verrou = MutableStateFlow<AppLockManager.LockState>(AppLockManager.LockState.Unlocked)
+    private val relais = IncomingShareHolder()
 
     @BeforeEach
     fun setUp() = Dispatchers.setMain(dispatcher)
@@ -77,6 +79,7 @@ class ActionsGroupeesTest {
         iAmOk = mockk(relaxed = true),
         defaultAppManager = mockk { every { isDefault() } returns true },
         io = dispatcher,
+        incomingShare = relais,
     )
 
     /** L'écran observe l'état (sans quoi la sélection visible n'est pas calculée) et les événements. */
@@ -278,5 +281,32 @@ class ActionsGroupeesTest {
 
         coVerify(exactly = 1) { toggle.deleteAll(listOf(1L)) }
         assertThat(evenements).isEmpty()
+    }
+
+    /**
+     * 2026-12-11 — le bandeau du partage (choisir la conversation, Annuler) : affiché pour un partage venu d'une autre
+     * application, pas pour un transfert, jamais en session leurre ; Annuler l'efface. Contrôle négatif : sans la
+     * garde du leurre, le partage se proposerait aux conversations du leurre.
+     */
+    @Test
+    fun `le bandeau du partage suit le relais et se cache en session leurre`() = runTest(dispatcher) {
+        val vm = liste(listOf(conv(1)))
+        assertThat(vm.partageAChoisir.value).isFalse()
+
+        relais.deposerTexte("Bonjour", IncomingShareHolder.Cible.Conversation(1L))
+        assertThat(vm.partageAChoisir.value).isFalse()
+
+        val partage = IncomingShareHolder.Pending(uris = emptyList(), mimeType = "text/plain", text = "Wordle")
+        relais.set(partage)
+        assertThat(vm.partageAChoisir.value).isTrue()
+
+        verrou.value = AppLockManager.LockState.PanicDecoy
+        assertThat(vm.partageAChoisir.value).isFalse()
+        verrou.value = AppLockManager.LockState.Unlocked
+        assertThat(vm.partageAChoisir.value).isTrue()
+
+        vm.annulerPartage()
+        assertThat(relais.pending.value).isNull()
+        assertThat(vm.partageAChoisir.value).isFalse()
     }
 }

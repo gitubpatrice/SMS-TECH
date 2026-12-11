@@ -56,6 +56,7 @@ class TitresRelusAuRetourTest {
         iAmOk = mockk(relaxed = true),
         defaultAppManager = mockk { every { isDefault() } returns true },
         io = dispatcher,
+        incomingShare = com.filestech.sms.system.share.IncomingShareHolder(),
     )
 
     @Test

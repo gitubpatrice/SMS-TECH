@@ -47,6 +47,9 @@
     <string name="forward_new_contact">Nouveau destinataire</string>
     <string name="forward_existing_conversation">Conversations existantes</string>
     <string name="forward_no_conversation">Aucune autre conversation où transférer.</string>
+    <!-- 2026-12-11 — bandeau de la liste : un partage attend sa conversation. -->
+    <string name="share_choose_conversation">Choisissez la conversation où mettre l\'élément partagé, ou écrivez un nouveau message.</string>
+    <string name="share_goes_to_new_message">L\'élément partagé ira dans ce nouveau message. Pour une conversation existante, revenez à la liste.</string>
     <string name="thread_reply_deleted">Message d\'origine supprimé</string>
     <string name="action_cancel_reply">Annuler la réponse</string>
     <string name="chat_you">Vous</string>

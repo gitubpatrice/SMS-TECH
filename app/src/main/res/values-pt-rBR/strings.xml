@@ -49,6 +49,9 @@
     <string name="forward_new_contact">Novo destinatário</string>
     <string name="forward_existing_conversation">Conversas existentes</string>
     <string name="forward_no_conversation">Nenhuma outra conversa para a qual encaminhar.</string>
+    <!-- 2026-12-11 — bandeau de la liste : un partage attend sa conversation. -->
+    <string name="share_choose_conversation">Escolha a conversa para o item compartilhado ou escreva uma nova mensagem.</string>
+    <string name="share_goes_to_new_message">O item compartilhado irá para esta nova mensagem. Para uma conversa existente, volte à lista.</string>
     <string name="thread_reply_deleted">Mensagem original excluída</string>
     <string name="action_cancel_reply">Cancelar resposta</string>
     <string name="chat_you">Você</string>
