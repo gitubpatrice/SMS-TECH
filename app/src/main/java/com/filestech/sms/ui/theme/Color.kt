@@ -18,6 +18,12 @@ internal val BrandBlueDark = Color(0xFFA9C7FF)
 internal val ReplyStripeOutgoing = Color(0xFF0D2B54)
 
 /**
+ * 2026-12-11 (Patrice) — fond du bouton « Vérifier les mises à jour » de l'écran À propos, le même bleu que dans
+ * Notes Tech (`SemanticColors.primaryButton`), fixe dans tous les thèmes. Texte blanc dessus : 6,01:1 (AA 4,5:1).
+ */
+internal val FilesTechButtonBlue = Color(0xFF0B60C5)
+
+/**
  * Single source of truth for the "destructive intent" red used by Swipe-to-delete, panic
  * dialogs, and the system-blocklist purge confirm button. Defined once in the theme so any
  * future re-brand only touches one constant; copies of `0xFFC62828` scattered in screen files
