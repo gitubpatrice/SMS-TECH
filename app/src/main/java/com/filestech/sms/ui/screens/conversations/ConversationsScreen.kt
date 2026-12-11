@@ -107,6 +107,7 @@ fun ConversationsScreen(
     // faisait apparaitre l'icone du Coffre en session leurre.
     val isPanicDecoy by viewModel.isPanicDecoy.collectAsStateWithLifecycle()
     val messageHits by viewModel.messageHits.collectAsStateWithLifecycle()
+    val partageAChoisir by viewModel.partageAChoisir.collectAsStateWithLifecycle()
     val cs = MaterialTheme.colorScheme
     // 2026-11-06 — Archives et dossier des bloquées : une sous-page, sans logo ni icônes de la barre.
     val sousDossier = archived || blocked
@@ -417,6 +418,8 @@ fun ConversationsScreen(
         },
     ) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
+            // 2026-12-11 — un partage attend sa conversation : cf. [BandeauPartage].
+            BandeauPartage(visible = partageAChoisir, onAnnuler = viewModel::annulerPartage)
             SearchField(
                 // v1.27.9 — état Compose lu directement : la frappe doit revenir au champ dans
                 // la MÊME recomposition (cf. [ConversationsViewModel.searchInput]). `state.query`

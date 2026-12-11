@@ -55,13 +55,16 @@ class ComposeViewModel @Inject constructor(
     private val ouvertA: Long = System.currentTimeMillis()
 
     /**
-     * 2026-11-20 — « Nouveau message » se ferme pour de bon (retour, ou conversation ouverte) : un partage ou un
-     * transfert qui l'attendait sans avoir été reciblé est effacé, sans quoi le prochain « Nouveau message » le
-     * recevrait pour un autre destinataire (relectures Claude et GPT). `onCleared`, et non la sortie de composition :
-     * une rotation ne doit pas l'effacer. Une conversation créée l'a déjà reciblé (`AppRoot`, `onConversationCreated`).
+     * 2026-11-20 — « Nouveau message » se ferme pour de bon (retour, ou conversation ouverte) : un transfert qui
+     * l'attendait sans avoir été reciblé est effacé, sans quoi le prochain « Nouveau message » le recevrait pour un
+     * autre destinataire (relectures Claude et GPT). `onCleared`, et non la sortie de composition : une rotation ne
+     * doit pas l'effacer. Une conversation créée l'a déjà reciblé (`AppRoot`, `onConversationCreated`).
+     *
+     * 2026-12-11 — plus un partage venu d'une autre application : il se choisit sur la liste, où l'on revient en
+     * quittant cet écran (cf. `IncomingShareHolder.abandonnerEnAttente`).
      */
     override fun onCleared() {
-        incomingShare.abandonnerNonCible(ouvertA)
+        incomingShare.abandonnerEnAttente(ouvertA)
     }
 
     // v1.6.1 (audit QUAL-17) — @Stable pour Compose recomposition skipping.

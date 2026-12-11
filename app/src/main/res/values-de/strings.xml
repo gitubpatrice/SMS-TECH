@@ -49,6 +49,8 @@
     <string name="forward_new_contact">Neuer Empfänger</string>
     <string name="forward_existing_conversation">Bestehende Unterhaltungen</string>
     <string name="forward_no_conversation">Keine andere Unterhaltung zum Weiterleiten.</string>
+    <!-- 2026-12-11 — bandeau de la liste : un partage attend sa conversation. -->
+    <string name="share_choose_conversation">Wählen Sie die Unterhaltung für das geteilte Element oder schreiben Sie eine neue Nachricht.</string>
     <string name="thread_reply_deleted">Ursprüngliche Nachricht gelöscht</string>
     <string name="action_cancel_reply">Antwort verwerfen</string>
     <string name="chat_you">Ich</string>

@@ -45,7 +45,16 @@ class ContactsReader @Inject constructor(
         val key = rawPhone.normalizePhone()
         cache.get(key)?.let { return it }
         if (negativeCache.get(key) != null) return null
-        val uri = Uri.withAppendedPath(ContactsContract.PhoneLookup.CONTENT_FILTER_URI, Uri.encode(rawPhone))
+        // 2026-12-11 — un numéro reçu sans « + » (`1808…`) que le fournisseur ne rapproche pas du contact, hors du pays
+        // du numéro : cf. [formeInternationale]. Le contact rendu garde le numéro tel qu'il est arrivé.
+        val resolved = chercherAvecRepli(rawPhone) { numero -> interroger(numero, rawPhone) }
+        if (resolved != null) cache.put(key, resolved) else negativeCache.put(key, true)
+        return resolved
+    }
+
+    /** Une recherche `PhoneLookup` de [numero] ; le contact trouvé porte [rawPhone], le numéro de l'appelant. */
+    private fun interroger(numero: String, rawPhone: String): Contact? {
+        val uri = Uri.withAppendedPath(ContactsContract.PhoneLookup.CONTENT_FILTER_URI, Uri.encode(numero))
         val proj = arrayOf(
             ContactsContract.PhoneLookup._ID,
             ContactsContract.PhoneLookup.DISPLAY_NAME,
@@ -62,11 +71,7 @@ class ContactsReader @Inject constructor(
                 )
             }
         }
-        // v1.6.1 (audit QUAL-05) — smart-cast post if(contact != null) suffit, pas
-        // besoin du !! qui trompait sur l'intention.
-        val resolved = contact
-        if (resolved != null) cache.put(key, resolved) else negativeCache.put(key, true)
-        return resolved
+        return contact
     }
 
     /**

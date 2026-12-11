@@ -151,14 +151,22 @@ fun AppRoot() {
     // 2026-11-20 — ONLY a share from another app (`Cible.AChoisir`) is routed here. SEC-03 also cleared forwards,
     // which start from a Thread by definition: the forwarded text never reached the chosen conversation (reported
     // by e-mail, "same problem on 1.30.1"). The decision lives in [AiguillagePartage], tested on its own.
+    //
+    // 2026-12-11 — a share now leads to the CONVERSATION LIST, not to the contact picker: the list shows a banner
+    // (choose a conversation, or Cancel) and tapping a row hands the share to that conversation (`choisir`, below).
+    // The picker offered contacts only, so sharing into an existing group was impossible, and SEC-03 silently
+    // dropped a share that arrived while a thread was open (both reported by e-mail on 2026-12-11). The share now
+    // lives 10 minutes and is cleared when it expires, so the banner never outlives it.
     val pendingShare by incomingShare.pending.collectAsStateWithLifecycle()
     LaunchedEffect(pendingShare, showLock, isPanicDecoy) {
-        com.filestech.sms.system.share.AiguillagePartage.appliquer(
+        com.filestech.sms.system.share.AiguillagePartage.suivre(
             relais = incomingShare,
-            route = nav.currentDestination?.route,
+            route = { nav.currentDestination?.route },
             verrouille = showLock,
             leurre = isPanicDecoy,
-        ) { nav.navigate(Compose()) }
+            revenirALaListe = { nav.popBackStack(Conversations(), inclusive = false) },
+            ouvrirLaListe = { nav.navigate(Conversations()) },
+        )
     }
     // 2026-11-20 (relecture GPT) — un transfert en route vers une conversation ne survit pas au verrouillage, et rien
     // du relais ne survit à l'entrée en session leurre. Un partage venu d'une autre application attend le
@@ -344,7 +352,12 @@ fun AppRoot() {
                 // qu'aucune autre source d'événement ne puisse re-produire le symptôme.
                 // Sans risque de collision d'arguments : Conversations est forcément au
                 // sommet quand ce callback est invoqué, donc le 1er appel pousse toujours.
-                onOpenThread = { id -> nav.navigate(Thread(id)) { launchSingleTop = true } },
+                // 2026-12-11 — un partage qui attend sa conversation (bandeau de la liste) revient à celle-ci,
+                // et seulement un partage : cf. `IncomingShareHolder.choisir`.
+                onOpenThread = { id ->
+                    incomingShare.choisir(id)
+                    nav.navigate(Thread(id)) { launchSingleTop = true }
+                },
                 onCompose = { nav.navigate(Compose()) },
                 onComposeGroup = { nav.navigate(Compose(groupe = true)) },
                 onOpenSettings = { nav.navigate(Settings) },
