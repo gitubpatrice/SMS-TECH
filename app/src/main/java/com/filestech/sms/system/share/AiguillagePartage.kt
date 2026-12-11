@@ -1,8 +1,14 @@
 package com.filestech.sms.system.share
 
+import com.filestech.sms.security.AppLockManager
 import com.filestech.sms.system.share.IncomingShareHolder.Cible
 import com.filestech.sms.system.share.IncomingShareHolder.Pending
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
 
 /**
  * 2026-11-20 — **ce que [com.filestech.sms.ui.AppRoot] fait d'un dépôt du relais de partage** ([IncomingShareHolder]).
@@ -21,13 +27,20 @@ import kotlinx.coroutines.delay
  * vers un groupe existant. Désormais il mène à la liste, qui montre un bandeau ; toucher une conversation le lui
  * donne ([IncomingShareHolder.choisir]). Ce que SEC-03 protégeait tient sans elle : un fil ne reprend qu'un dépôt qui
  * le cible, et rien ne cible un partage sans un geste sur la liste ou dans « Nouveau message ».
+ *
+ * # Sauf pendant « Nouveau message » (2026-12-11, Patrice)
+ *
+ * Revenir à la liste dépilait « Nouveau message », et avec lui les destinataires déjà choisis et la saisie en cours :
+ * à la différence d'un fil, dont le brouillon est enregistré avec la conversation, rien ne les garde. L'écran reste
+ * donc affiché, avec le même bandeau ; la conversation qu'il crée reçoit le partage (`AppRoot`,
+ * `onConversationCreated` → [IncomingShareHolder.cibler]), et Retour mène à la liste, où le partage attend toujours.
  */
 internal object AiguillagePartage {
 
     enum class Decision {
         /**
-         * Ne rien faire : pas de dépôt, verrou, dépôt qui n'est pas un partage à choisir, ou liste déjà affichée (son
-         * bandeau montre le partage).
+         * Ne rien faire : pas de dépôt, verrou, dépôt qui n'est pas un partage à choisir, ou liste ou « Nouveau
+         * message » déjà affichés (leur bandeau montre le partage).
          */
         RIEN,
 
@@ -38,8 +51,8 @@ internal object AiguillagePartage {
         EFFACER,
 
         /**
-         * Un fil, « Nouveau message » ou les médias d'un fil sont ouverts : revenir à la liste, en dépilant. Le
-         * brouillon d'un fil est enregistré avec la conversation, il n'est pas perdu.
+         * Un fil ou ses médias sont ouverts : revenir à la liste, en dépilant. Le brouillon d'un fil est enregistré
+         * avec la conversation, il n'est pas perdu.
          */
         REVENIR_A_LA_LISTE,
 
@@ -95,8 +108,25 @@ internal object AiguillagePartage {
         // Le verrou vient de se lever et son écran n'est pas encore dépilé : AppRoot a tout dépilé jusqu'à la liste
         // en le posant, c'est donc elle qui reparaît.
         route.contains("Lock") -> Decision.RIEN
-        route.contains("Thread") || route.contains("Compose") || route.contains("MediaGallery") ->
-            Decision.REVENIR_A_LA_LISTE
+        // Ses destinataires et sa saisie ne sont gardés nulle part : dépilé, il les perdait (cf. l'en-tête).
+        route.contains("Compose") -> Decision.RIEN
+        route.contains("Thread") || route.contains("MediaGallery") -> Decision.REVENIR_A_LA_LISTE
         else -> Decision.OUVRIR_LA_LISTE
     }
+
+    /**
+     * 2026-12-11 — **le bandeau d'un partage à choisir**, sur la liste et dans « Nouveau message » : un partage venu
+     * d'une autre application l'attend, et jamais en session leurre (le relais y est vidé, cf. [decider] ; le bandeau
+     * ne l'annonce pas non plus le temps que ce soit fait). Une seule définition pour les deux écrans.
+     */
+    fun bandeau(
+        relais: IncomingShareHolder,
+        verrou: StateFlow<AppLockManager.LockState>,
+        scope: CoroutineScope,
+    ): StateFlow<Boolean> =
+        combine(relais.pending, verrou) { depot, etat -> bandeauVisible(depot, etat) }
+            .stateIn(scope, SharingStarted.Eagerly, bandeauVisible(relais.pending.value, verrou.value))
+
+    fun bandeauVisible(depot: Pending?, verrou: AppLockManager.LockState): Boolean =
+        depot?.cible == Cible.AChoisir && verrou !is AppLockManager.LockState.PanicDecoy
 }
