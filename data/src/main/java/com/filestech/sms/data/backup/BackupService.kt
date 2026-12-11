@@ -560,7 +560,7 @@ class BackupService @Inject constructor(
      * a perdre a la restauration precisement ce que l'utilisateur avait sauvegarde.
      *
      *  - **favori** : fusionne par OU ;
-     *  - **reaction** : posee seulement si la ligne existante n'en a pas.
+     *  - **reaction** (les deux colonnes) : posee seulement si la ligne existante n'en a pas.
      *
      * ⚠️ **Ce KDoc affirmait « la reaction courante de l'utilisateur, s'il en a mis une depuis,
      * est plus recente que celle du fichier ». C'etait une garantie que le code ne tient pas**,
@@ -591,6 +591,10 @@ class BackupService @Inject constructor(
         }
         if (existant.reactionEmoji == null && sauvegarde.reactionEmoji != null) {
             runCatching { messageDao.setReaction(existant.id, sauvegarde.reactionEmoji) }
+        }
+        // Schema v16 — même règle pour la réaction de l'auteur sur son propre message.
+        if (existant.authorReactionEmoji == null && sauvegarde.authorReactionEmoji != null) {
+            runCatching { messageDao.setAuthorReaction(existant.id, sauvegarde.authorReactionEmoji) }
         }
     }
 
