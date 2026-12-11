@@ -44,11 +44,12 @@ import androidx.compose.material.icons.outlined.QuestionAnswer
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Security
 import androidx.compose.material.icons.outlined.Shield
-import androidx.compose.material.icons.outlined.SystemUpdate
+import androidx.compose.material.icons.outlined.SystemUpdateAlt
 import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material.icons.outlined.VolunteerActivism
 import androidx.compose.material.icons.outlined.Warning
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -83,6 +84,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.net.toUri
 import com.filestech.sms.BuildConfig
 import com.filestech.sms.R
+import com.filestech.sms.ui.theme.FilesTechButtonBlue
 
 /**
  * v1.2.6: re-skinned to mirror the PDF Tech About screen design — centered icon header with a
@@ -304,8 +306,15 @@ private fun HeaderBlock(
             textAlign = TextAlign.Center,
         )
         Spacer(Modifier.size(14.dp))
-        FilledTonalButton(onClick = onCheckUpdate) {
-            Icon(Icons.Outlined.SystemUpdate, contentDescription = null, modifier = Modifier.size(18.dp))
+        // 2026-12-11 (Patrice) — fond et icône du bouton de Notes Tech ; la forme reste celle de SMS Tech.
+        FilledTonalButton(
+            onClick = onCheckUpdate,
+            colors = ButtonDefaults.filledTonalButtonColors(
+                containerColor = FilesTechButtonBlue,
+                contentColor = Color.White,
+            ),
+        ) {
+            Icon(Icons.Outlined.SystemUpdateAlt, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.size(8.dp))
             Text(stringResource(R.string.about_check_updates))
         }
