@@ -39,6 +39,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ### Fixed
 
+- **A shared photo or text could be lost** (reported by e-mail with screenshots and logs). Sharing to SMS Tech opened
+  "New message", which lists contacts only: going back to the list to choose an existing conversation, a group for
+  instance, lost the shared item, and a share that arrived while a conversation was open was dropped without a word.
+  Sharing now opens the conversation list with a banner: tap any conversation, groups included, or start a new
+  message; "Cancel" drops the share. It waits up to 10 minutes. From a conversation, "New message" or its media, the
+  app goes back to the list; from another screen (settings, backup, vault), the list opens on top, so nothing running
+  there is interrupted. Nothing is sent before Send, and a share never enters the panic decoy session.
+- **In a group, members showed as numbers instead of their names** (reported by e-mail with screenshots). The
+  numbers arrived without "+" ("1808…"). To match a number with the contacts, Android formats it for the country the
+  phone is in, so abroad it may not find the contact saved as "+1 808…". A number of 11 to 15 digits, with no "+" and
+  no leading 0, that matches no contact is now looked up again with "+". The same lookup names senders in
+  notifications and decides the "new number" warning and "Block unknown numbers": abroad, with that option on,
+  a contact's message that came without "+" could be deleted as coming from an unknown number.
 - **A photo the phone cannot read was reported as too large** (reported by e-mail). An image the phone cannot
   decode (unsupported format, damaged file) could not be reduced, so it was refused with "MMS limit reached
   (280 KB). Remove an attachment or shorten the text.", advice that could change nothing. It now gets its own
