@@ -156,7 +156,9 @@ fun AppRoot() {
     // (choose a conversation, or Cancel) and tapping a row hands the share to that conversation (`choisir`, below).
     // The picker offered contacts only, so sharing into an existing group was impossible, and SEC-03 silently
     // dropped a share that arrived while a thread was open (both reported by e-mail on 2026-12-11). The share now
-    // lives 10 minutes and is cleared when it expires, so the banner never outlives it.
+    // lives 10 minutes and is cleared when it expires, so the banner never outlives it. "New message" stays open
+    // when a share arrives, with the same banner: going back would drop the recipients already chosen, which
+    // nothing saves; the conversation it creates gets the share (`onConversationCreated`, below).
     val pendingShare by incomingShare.pending.collectAsStateWithLifecycle()
     LaunchedEffect(pendingShare, showLock, isPanicDecoy) {
         com.filestech.sms.system.share.AiguillagePartage.suivre(

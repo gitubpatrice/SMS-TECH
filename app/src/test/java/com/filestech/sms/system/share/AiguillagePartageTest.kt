@@ -1,5 +1,6 @@
 package com.filestech.sms.system.share
 
+import com.filestech.sms.security.AppLockManager
 import com.filestech.sms.system.share.AiguillagePartage.Decision
 import com.filestech.sms.system.share.IncomingShareHolder.Cible
 import com.filestech.sms.system.share.IncomingShareHolder.Pending
@@ -20,6 +21,7 @@ import org.junit.jupiter.api.Test
  * 2026-12-11 (courriel : deux partages perdus, aucun moyen de partager vers un groupe) — un partage venu d'une autre
  * application mène à la LISTE des conversations, d'où qu'il arrive, et n'est plus effacé en chemin : la liste le
  * montre (bandeau), toucher une conversation le lui donne. Seuls l'expiration et la session leurre l'effacent.
+ * Sauf « Nouveau message », qui reste ouvert avec le même bandeau (même jour, après l'audit avant release).
  */
 class AiguillagePartageTest {
 
@@ -51,10 +53,34 @@ class AiguillagePartageTest {
      * négatif : la règle SEC-03 rend EFFACER ici, et « Nouveau message » pour la liste.
      */
     @Test
-    fun `un partage arrive dans un fil, Nouveau message ou les medias ramene a la liste, sans etre efface`() {
-        for (route in listOf(fil, nouveauMessage, medias)) {
+    fun `un partage arrive dans un fil ou les medias ramene a la liste, sans etre efface`() {
+        for (route in listOf(fil, medias)) {
             assertThat(decider(depot(Cible.AChoisir), route)).isEqualTo(Decision.REVENIR_A_LA_LISTE)
         }
+    }
+
+    /**
+     * 2026-12-11 (Patrice, après l'audit) — revenir à la liste dépilait « Nouveau message » et perdait les
+     * destinataires déjà choisis : l'écran reste, son bandeau montre le partage. Contrôle négatif : la règle du matin
+     * rendait REVENIR_A_LA_LISTE pour cette route, ce cas échoue contre elle.
+     */
+    @Test
+    fun `un partage arrive dans Nouveau message y reste, sans etre efface`() {
+        assertThat(decider(depot(Cible.AChoisir), nouveauMessage)).isEqualTo(Decision.RIEN)
+        val groupe = "com.filestech.sms.ui.navigation.Compose?initialAddress=&groupe=true"
+        assertThat(decider(depot(Cible.AChoisir), groupe)).isEqualTo(Decision.RIEN)
+    }
+
+    /** Le bandeau, sur la liste comme dans « Nouveau message » : un partage à choisir, et jamais en session leurre. */
+    @Test
+    fun `le bandeau ne montre qu'un partage a choisir, hors session leurre`() {
+        val ouvert = AppLockManager.LockState.Unlocked
+        assertThat(AiguillagePartage.bandeauVisible(depot(Cible.AChoisir), ouvert)).isTrue()
+        assertThat(AiguillagePartage.bandeauVisible(depot(Cible.EnAttente), ouvert)).isFalse()
+        assertThat(AiguillagePartage.bandeauVisible(depot(Cible.Conversation(7L)), ouvert)).isFalse()
+        assertThat(AiguillagePartage.bandeauVisible(null, ouvert)).isFalse()
+        assertThat(AiguillagePartage.bandeauVisible(depot(Cible.AChoisir), AppLockManager.LockState.PanicDecoy))
+            .isFalse()
     }
 
     /** La liste montre le partage par son bandeau, Archives et bloquées comprises : rien à faire. */

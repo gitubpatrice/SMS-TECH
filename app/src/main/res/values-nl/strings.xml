@@ -51,6 +51,7 @@
     <string name="forward_no_conversation">Geen ander gesprek om naar door te sturen.</string>
     <!-- 2026-12-11 — bandeau de la liste : un partage attend sa conversation. -->
     <string name="share_choose_conversation">Kies het gesprek voor het gedeelde item, of schrijf een nieuw bericht.</string>
+    <string name="share_goes_to_new_message">Het gedeelde item gaat naar dit nieuwe bericht. Voor een bestaand gesprek gaat u terug naar de lijst.</string>
     <string name="thread_reply_deleted">Oorspronkelijk bericht verwijderd</string>
     <string name="action_cancel_reply">Antwoord annuleren</string>
     <string name="chat_you">U</string>

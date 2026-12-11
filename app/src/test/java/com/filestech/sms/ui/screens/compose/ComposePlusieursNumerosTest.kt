@@ -9,10 +9,13 @@ import com.filestech.sms.domain.model.Conversation
 import com.filestech.sms.domain.model.PhoneAddress
 import com.filestech.sms.domain.repository.ContactRepository
 import com.filestech.sms.domain.repository.ConversationRepository
+import com.filestech.sms.security.AppLockManager
 import com.google.common.truth.Truth.assertThat
 import io.mockk.coEvery
+import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -35,6 +38,10 @@ import org.junit.jupiter.api.Test
 class ComposePlusieursNumerosTest {
 
     private val dispatcher = UnconfinedTestDispatcher()
+
+    private val verrouOuvert: AppLockManager = mockk {
+        every { state } returns MutableStateFlow(AppLockManager.LockState.Unlocked)
+    }
 
     private val alice = Contact(
         id = 1L,
@@ -80,6 +87,7 @@ class ComposePlusieursNumerosTest {
             io = dispatcher,
             blockedRepo = mockk(relaxed = true),
             incomingShare = com.filestech.sms.system.share.IncomingShareHolder(),
+            appLock = verrouOuvert,
         )
     }
 

@@ -52,6 +52,7 @@
     <string name="forward_no_conversation">No hay otra conversación a la que reenviar.</string>
     <!-- 2026-12-11 — bandeau de la liste : un partage attend sa conversation. -->
     <string name="share_choose_conversation">Elija la conversación para el elemento compartido, o escriba un mensaje nuevo.</string>
+    <string name="share_goes_to_new_message">El elemento compartido irá en este mensaje nuevo. Para una conversación existente, vuelva a la lista.</string>
     <string name="thread_reply_deleted">Mensaje original eliminado</string>
     <string name="action_cancel_reply">Cancelar la respuesta</string>
     <string name="chat_you">Yo</string>

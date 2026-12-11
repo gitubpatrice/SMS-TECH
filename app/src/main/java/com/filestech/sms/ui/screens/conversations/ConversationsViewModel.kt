@@ -24,6 +24,7 @@ import com.filestech.sms.domain.settings.SortMode
 import com.filestech.sms.domain.usecase.BlockNumberUseCase
 import com.filestech.sms.domain.usecase.ToggleConversationStateUseCase
 import com.filestech.sms.security.AppLockManager
+import com.filestech.sms.system.share.AiguillagePartage
 import com.filestech.sms.system.share.IncomingShareHolder
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineDispatcher
@@ -458,14 +459,9 @@ class ConversationsViewModel @Inject constructor(
      * lien `sms:` n'y figurent pas : ils ont déjà leur conversation, ou l'attendent de « Nouveau message ». Jamais en
      * session leurre, où aucun partage n'entre (`AiguillagePartage` l'y efface aussitôt). Lu sur le relais et le
      * verrou eux-mêmes, `Eagerly`, sans flux agrégé (cf. [isPanicDecoy]) : rien de périmé à l'arrivée sur l'écran.
+     * Même définition que dans « Nouveau message » : [AiguillagePartage.bandeau].
      */
-    val partageAChoisir: StateFlow<Boolean> =
-        combine(incomingShare.pending, appLock.state) { depot, verrou -> bandeauDePartage(depot, verrou) }
-            .stateIn(
-                viewModelScope,
-                SharingStarted.Eagerly,
-                bandeauDePartage(incomingShare.pending.value, appLock.state.value),
-            )
+    val partageAChoisir: StateFlow<Boolean> = AiguillagePartage.bandeau(incomingShare, appLock.state, viewModelScope)
 
     /** 2026-12-11 — Annuler, sur le bandeau du partage. */
     fun annulerPartage() = incomingShare.annulerPartage()
@@ -794,9 +790,5 @@ class ConversationsViewModel @Inject constructor(
          * que c'était une fausse alerte et envoie une rassurance.
          */
         const val I_AM_OK_WINDOW_MS: Long = 30L * 60L * 1000L
-
-        /** 2026-12-11 — cf. [partageAChoisir]. */
-        private fun bandeauDePartage(depot: IncomingShareHolder.Pending?, verrou: AppLockManager.LockState): Boolean =
-            depot?.cible == IncomingShareHolder.Cible.AChoisir && verrou !is AppLockManager.LockState.PanicDecoy
     }
 }
