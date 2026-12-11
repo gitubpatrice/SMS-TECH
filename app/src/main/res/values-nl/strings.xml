@@ -510,7 +510,7 @@
     <string name="settings_reaction_format_fr">Leesbaar Frans</string>
     <string name="settings_reaction_format_fr_hint">“Réagi par ❤️ à votre message : «fragment»”. Natuurlijk en begrijpelijk voor elke Franstalige ontvanger op Android. SMS Tech toont het als een echte reactiebadge.</string>
     <string name="settings_reaction_format_en">Tapback (iMessage-compatibel)</string>
-    <string name="settings_reaction_format_en_hint">“Reacted ❤️ to «fragment»”. Automatisch herkend door iMessage (iPhone) en recente versies van Google Messages als een echte reactieballon. Minder natuurlijk voor Franstalige ontvangers.</string>
+    <string name="settings_reaction_format_en_hint">Reacted ❤️ to “bericht”. Het hele bericht wordt geciteerd, dus een reactie op een lang bericht kan meerdere sms-berichten kosten. Automatisch herkend door iMessage (iPhone) en recente versies van Google Messages als een echte reactieballon. Minder natuurlijk voor Franstalige ontvangers.</string>
     <string name="settings_reaction_format_emoji">Alleen emoji</string>
     <string name="settings_reaction_format_emoji_hint">Alleen “❤️”. Netter in oudere sms-apps, maar de ontvanger verliest alle context — die kan niet zien op welk bericht u hebt gereageerd.</string>
     <!-- v1.9.0 — compact emoji + quote -->

@@ -215,6 +215,6 @@ class AuditV180Test {
         // Même si le défaut est désormais FR, les users en TAPBACK_EN doivent continuer
         // à pouvoir envoyer le format anglais détectable par iMessage.
         val body = buildTapbackBody("❤️", "Salut")
-        assertThat(body).isEqualTo("Reacted ❤️ to «Salut»")
+        assertThat(body).isEqualTo("Reacted ❤️ to “Salut”")
     }
 }

@@ -95,9 +95,10 @@ data class MessageEntity(
      */
     @ColumnInfo(name = "mms_system_id") val mmsSystemId: Long? = null,
     /**
-     * Schema v4 — réaction emoji locale posée par l'utilisateur sur ce message (v1.3.0).
-     * `null` = pas de réaction. Une seule réaction par message (la mienne), pas envoyée
-     * par SMS — c'est purement local côté Room, pas standardisé en SMS/MMS.
+     * Schema v4 — réaction de l'AUTRE partie que l'auteur : la mienne sur un message reçu,
+     * celle du correspondant sur un message envoyé. `null` = pas de réaction. Peut contenir
+     * plusieurs emojis. La réaction de l'auteur sur son propre message est dans
+     * [authorReactionEmoji] (schema v16).
      */
     @ColumnInfo(name = "reaction_emoji") val reactionEmoji: String? = null,
     /**
@@ -163,4 +164,11 @@ data class MessageEntity(
      */
     @kotlinx.serialization.Transient
     @ColumnInfo(name = "mms_recipients") val mmsRecipients: String? = null,
+    /**
+     * Schema v16 — réaction posée par l'AUTEUR du message sur son propre message : le
+     * correspondant sur un message reçu. `null` = aucune ; toujours `null` sur un message envoyé
+     * (F1 : l'utilisateur ne réagit pas à son propre message).
+     * [reactionEmoji] garde la réaction de l'autre partie ; les deux s'affichent ensemble.
+     */
+    @ColumnInfo(name = "author_reaction_emoji") val authorReactionEmoji: String? = null,
 )

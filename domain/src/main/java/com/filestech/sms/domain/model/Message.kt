@@ -24,11 +24,17 @@ data class Message(
      */
     val replyToMessageId: Long? = null,
     /**
-     * v1.3.0 — réaction emoji locale posée par l'utilisateur. `null` = pas de réaction.
-     * Une seule réaction par message (la mienne), pas standardisée en SMS donc pas envoyée
-     * — purement local pour annoter son propre fil.
+     * v1.3.0 — réaction de l'AUTRE partie que l'auteur : la mienne sur un message reçu, celle
+     * du correspondant sur un message envoyé. `null` = pas de réaction. Lire plutôt
+     * [myReaction] / [theirReaction], qui choisissent la bonne colonne.
      */
     val reactionEmoji: String? = null,
+    /**
+     * Réaction de l'AUTEUR sur son propre message : le correspondant sur un message reçu.
+     * `null` = aucune ; toujours `null` sur un message envoyé (F1 : l'utilisateur ne réagit pas
+     * à son propre message).
+     */
+    val authorReactionEmoji: String? = null,
     /**
      * 2026-11-06 (issue #76) — les destinataires d'un MMS adressé à plusieurs, l'utilisateur compris, tels
      * que l'en-tête les portait ; vide pour un message à un seul destinataire. Cf.
@@ -42,6 +48,16 @@ data class Message(
 
     val isIncoming: Boolean get() = direction == Direction.INCOMING
     val isOutgoing: Boolean get() = direction == Direction.OUTGOING
+
+    /** Réaction de l'utilisateur sur ce message, quel que soit son sens. */
+    val myReaction: String? get() = if (isIncoming) reactionEmoji else authorReactionEmoji
+
+    /** Réaction du correspondant sur ce message, quel que soit son sens. */
+    val theirReaction: String? get() = if (isIncoming) authorReactionEmoji else reactionEmoji
+
+    /** Les deux réactions, la sienne puis la mienne, pour un seul badge ; `null` si aucune. */
+    val combinedReactions: String?
+        get() = listOfNotNull(theirReaction, myReaction).joinToString("").ifEmpty { null }
 
     /** First audio attachment, if the message carries one. Convenience for the UI dispatch. */
     val audioAttachment: Attachment? get() = attachments.firstOrNull { it.isAudio }

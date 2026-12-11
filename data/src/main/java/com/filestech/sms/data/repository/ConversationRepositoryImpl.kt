@@ -800,6 +800,10 @@ class ConversationRepositoryImpl @Inject constructor(
         entity.toDomain()
     }
 
+    override suspend fun findAttachmentMimeTypes(messageId: Long): List<String> = withContext(io) {
+        attachmentDao.findForMessage(messageId).map { it.mimeType }
+    }
+
     // Re-dispatch (retry) — lookup PRIMARY KEY SANS garde `inVault` : le renvoi ré-émet vers le
     // destinataire d'origine sans jamais exposer le corps à l'UI, donc masquer un message de
     // conversation coffre casserait le retry sans bénéfice de confidentialité. Cf. la garde

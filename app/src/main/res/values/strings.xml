@@ -510,7 +510,7 @@
     <string name="settings_reaction_format_fr">Readable French</string>
     <string name="settings_reaction_format_fr_hint">“Réagi par ❤️ à votre message : «preview»”. Natural and understandable for any French-speaking Android recipient. Decoded by SMS Tech as a native reaction badge.</string>
     <string name="settings_reaction_format_en">Tapback (iMessage compat)</string>
-    <string name="settings_reaction_format_en_hint">“Reacted ❤️ to «preview»”. Detected automatically by iMessage (iPhone) and recent Google Messages as a native reaction bubble. Less natural for French recipients.</string>
+    <string name="settings_reaction_format_en_hint">Reacted ❤️ to “message”. The whole message is quoted, so a reaction to a long message can take several SMS. Detected automatically by iMessage (iPhone) and recent Google Messages as a native reaction bubble. Less natural for French recipients.</string>
     <string name="settings_reaction_format_emoji">Emoji only</string>
     <string name="settings_reaction_format_emoji_hint">“❤️” alone. Cleaner on older SMS apps, but the recipient loses all context — they can\'t tell which message you reacted to.</string>
     <!-- v1.9.0 — compact emoji + quote -->

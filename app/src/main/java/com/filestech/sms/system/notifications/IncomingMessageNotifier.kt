@@ -175,19 +175,25 @@ class IncomingMessageNotifier @Inject constructor(
         val channelId = canalDesMessages(notifSettings.style)
 
         // Audit F15: the legacy "WHEN_UNLOCKED" branch leaked the body in setContentText on some
-        // OEMs that disregarded VISIBILITY_PRIVATE. Both WHEN_UNLOCKED and NEVER now ship a
-        // placeholder for setContentText; the real body only flows through MessagingStyle, which
-        // honours the OS lock-screen redaction.
-        val hidePreview = when (notifSettings.previewMode) {
-            PreviewMode.ALWAYS -> false
-            PreviewMode.WHEN_UNLOCKED, PreviewMode.NEVER -> true
-        }
+        // OEMs that disregarded VISIBILITY_PRIVATE.
+        //
+        // 2026-12-11 — but redacting the body for WHEN_UNLOCKED too (here and, since SEC-01, in
+        // MessagingStyle) meant the real text never reached the notification: it read "New message"
+        // even with the phone unlocked, and "Only after unlock" behaved exactly like "Never". It went
+        // unnoticed while a freshly woken process served the ALWAYS default (fixed in v1.27.2).
+        // WHEN_UNLOCKED now carries the real body, and an explicit public version (sender + placeholder)
+        // for the lock screen: Android shows that one while locked rather than relying on
+        // VISIBILITY_PRIVATE redaction, which is what those OEMs got wrong. NEVER keeps the placeholder.
+        val hidePreview = notifSettings.previewMode == PreviewMode.NEVER
         val redactedPreview = context.getString(R.string.notif_preview_hidden_content)
         val visiblePreview = if (hidePreview) redactedPreview else body
         // 2026-11-28 — le code d'un SMS de vérification, pour « Copier 482913 » ; seulement quand l'aperçu est
         // montré (la notification affiche alors déjà le code, le bouton ne révèle rien de plus), et à partir
         // d'Android 13 (cf. [copieDuCodeProposee]).
-        val code = if (hidePreview || !copieDuCodeProposee()) null else CodeDeVerification.dans(body)
+        // 2026-12-11 — unchanged: still ALWAYS only, so the code never sits in the extras of a
+        // notification the user asked to keep off the lock screen.
+        val apercuToujoursMontre = notifSettings.previewMode == PreviewMode.ALWAYS
+        val code = if (!apercuToujoursMontre || !copieDuCodeProposee()) null else CodeDeVerification.dans(body)
         // 2026-12-01 (décision de Patrice : « seulement si suspect ») — un SMS signalé, ou dont un lien déguise son
         // adresse, n'a pas les actions qu'Android génère (puce « Ouvrir le lien », réponses suggérées) : elles
         // ouvriraient le navigateur sans le garde-fou de la conversation. Même réglage que la détection des arnaques ;
@@ -245,6 +251,8 @@ class IncomingMessageNotifier @Inject constructor(
                 // ignorent `VISIBILITY_SECRET` pour MessagingStyle. Désormais le body
                 // sensible n'est exposé QUE quand l'utilisateur a explicitement choisi
                 // PreviewMode.ALWAYS.
+                // 2026-12-11 — …and WHEN_UNLOCKED, now that its lock-screen face is an explicit
+                // public version (see `hidePreview`).
                 NotificationCompat.MessagingStyle(person).addMessage(
                     NotificationCompat.MessagingStyle.Message(
                         visiblePreview,
@@ -256,6 +264,20 @@ class IncomingMessageNotifier @Inject constructor(
             // v1.28.3 (audit global D-02) — la table vit dans la politique commune, les deux
             // notificateurs d'échec la lisent aussi.
             .setVisibility(notifSettings.previewMode.ecranVerrouille().versNotificationCompat())
+            .also { b ->
+                // 2026-12-11 — what the lock screen shows for WHEN_UNLOCKED, per the setting's hint:
+                // the sender's name and a redacted body, no actions.
+                if (notifSettings.previewMode == PreviewMode.WHEN_UNLOCKED) {
+                    b.setPublicVersion(
+                        NotificationCompat.Builder(context, channelId)
+                            .setSmallIcon(R.drawable.ic_notification_message)
+                            .setContentTitle(senderName)
+                            .setContentText(redactedPreview)
+                            .setCategory(NotificationCompat.CATEGORY_MESSAGE)
+                            .build(),
+                    )
+                }
+            }
             .setAutoCancel(true)
             .setContentIntent(openIntent)
             .setCategory(NotificationCompat.CATEGORY_MESSAGE)
