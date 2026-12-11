@@ -70,6 +70,7 @@ import com.filestech.sms.ui.components.Avatar
 import com.filestech.sms.ui.components.ContactIntents
 import com.filestech.sms.ui.components.SmsTechSnackbarHost
 import com.filestech.sms.ui.components.showError
+import com.filestech.sms.ui.screens.conversations.BandeauPartage
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -84,6 +85,7 @@ fun ComposeScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val filtered by viewModel.filtered.collectAsStateWithLifecycle()
+    val partageAChoisir by viewModel.partageAChoisir.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val resources = LocalResources.current
     val scope = rememberCoroutineScope()
@@ -158,6 +160,12 @@ fun ComposeScreen(
         // lieu de 1200 (bord du clavier), 144 px vides, et le contact cherché restait à moitié caché. Le fil fait de
         // même avec `navigationBarsPadding()` avant `imePadding()`.
         Column(modifier = Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).imePadding()) {
+            // 2026-12-11 (Patrice) — un partage attend : il ira dans ce message, cf. `ComposeViewModel.partageAChoisir`.
+            BandeauPartage(
+                visible = partageAChoisir,
+                onAnnuler = viewModel::annulerPartage,
+                texte = R.string.share_goes_to_new_message,
+            )
             Row(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),

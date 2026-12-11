@@ -3,11 +3,14 @@ package com.filestech.sms.ui.screens.compose
 import androidx.lifecycle.SavedStateHandle
 import com.filestech.sms.domain.repository.BlockedNumberRepository
 import com.filestech.sms.domain.repository.ContactRepository
+import com.filestech.sms.security.AppLockManager
 import com.google.common.truth.Truth.assertThat
 import io.mockk.coEvery
+import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -27,6 +30,10 @@ import org.junit.jupiter.api.Test
 class ComposeAjoutTest {
 
     private val dispatcher = UnconfinedTestDispatcher()
+
+    private val verrouOuvert: AppLockManager = mockk {
+        every { state } returns MutableStateFlow(AppLockManager.LockState.Unlocked)
+    }
 
     @BeforeEach
     fun setUp() {
@@ -50,6 +57,7 @@ class ComposeAjoutTest {
             io = dispatcher,
             blockedRepo = liste,
             incomingShare = com.filestech.sms.system.share.IncomingShareHolder(),
+            appLock = verrouOuvert,
         )
     }
 
@@ -120,6 +128,7 @@ class ComposeAjoutTest {
             io = dispatcher,
             blockedRepo = liste,
             incomingShare = com.filestech.sms.system.share.IncomingShareHolder(),
+            appLock = verrouOuvert,
         )
         val annonces = mutableListOf<ComposeViewModel.Event>()
         backgroundScope.launch { vm.events.collect { annonces += it } }

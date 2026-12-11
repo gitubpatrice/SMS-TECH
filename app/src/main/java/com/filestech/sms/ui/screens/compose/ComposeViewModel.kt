@@ -49,6 +49,8 @@ class ComposeViewModel @Inject constructor(
     private val blockedRepo: BlockedNumberRepository,
     /** 2026-11-20 — le relais de partage, cf. [onCleared]. */
     private val incomingShare: com.filestech.sms.system.share.IncomingShareHolder,
+    /** 2026-12-11 — le bandeau du partage ne paraît pas en session leurre, cf. [partageAChoisir]. */
+    appLock: com.filestech.sms.security.AppLockManager,
 ) : ViewModel() {
 
     /** 2026-11-20 — l'ouverture de cet écran : ce qu'il abandonne en se fermant doit lui être antérieur. */
@@ -66,6 +68,18 @@ class ComposeViewModel @Inject constructor(
     override fun onCleared() {
         incomingShare.abandonnerEnAttente(ouvertA)
     }
+
+    /**
+     * 2026-12-11 (Patrice) — **un partage venu d'une autre application attend, et cet écran reste ouvert** : il ira
+     * dans la conversation que cet écran va créer (`AppRoot`, `onConversationCreated`). Arrivé pendant qu'on
+     * choisissait les destinataires, il ne ramène plus à la liste, ce qui les effaçait (`AiguillagePartage`) ; le
+     * bandeau le dit, et Retour mène à la liste pour une conversation existante. Même définition que la liste.
+     */
+    val partageAChoisir: StateFlow<Boolean> =
+        com.filestech.sms.system.share.AiguillagePartage.bandeau(incomingShare, appLock.state, viewModelScope)
+
+    /** 2026-12-11 — Annuler, sur le bandeau du partage : le partage est effacé, les destinataires restent. */
+    fun annulerPartage() = incomingShare.annulerPartage()
 
     // v1.6.1 (audit QUAL-17) — @Stable pour Compose recomposition skipping.
     @androidx.compose.runtime.Stable

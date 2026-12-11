@@ -1,5 +1,6 @@
 package com.filestech.sms.ui.screens.conversations
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -32,9 +33,16 @@ import com.filestech.sms.R
  * Texte au-dessus, bouton dessous, comme le bandeau « application SMS par défaut » : à côté d'un texte en
  * `weight(1f)`, le bouton se mesurait en premier et écrasait le texte en grande police (v1.27.12, Redmi 9C).
  * Région annoncée par TalkBack : le bandeau paraît sans geste de l'utilisateur, au retour d'une autre application.
+ *
+ * 2026-12-11 — « Nouveau message » le montre aussi, avec son propre [texte] : le partage ira dans le message qu'il
+ * prépare (cf. `ComposeViewModel.partageAChoisir`).
  */
 @Composable
-internal fun BandeauPartage(visible: Boolean, onAnnuler: () -> Unit) {
+internal fun BandeauPartage(
+    visible: Boolean,
+    onAnnuler: () -> Unit,
+    @StringRes texte: Int = R.string.share_choose_conversation,
+) {
     if (!visible) return
     val cs = MaterialTheme.colorScheme
     Surface(
@@ -51,7 +59,7 @@ internal fun BandeauPartage(visible: Boolean, onAnnuler: () -> Unit) {
                 Icon(imageVector = Icons.Outlined.Share, contentDescription = null, modifier = Modifier.size(22.dp))
                 Spacer(Modifier.size(12.dp))
                 Text(
-                    text = stringResource(R.string.share_choose_conversation),
+                    text = stringResource(texte),
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.padding(end = 8.dp),
                 )

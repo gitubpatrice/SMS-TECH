@@ -59,6 +59,10 @@ class ContactsRefusesTest {
 
     private val dispatcher = UnconfinedTestDispatcher()
 
+    private val verrouOuvert: AppLockManager = mockk {
+        every { state } returns MutableStateFlow(AppLockManager.LockState.Unlocked)
+    }
+
     /** Dépôt de contacts dont la permission est retirée tant que [refuse] vaut `true`. */
     private class ContactsSansPermission : ContactRepository {
         var refuse = true
@@ -96,6 +100,7 @@ class ContactsRefusesTest {
             io = dispatcher,
             blockedRepo = mockk(relaxed = true),
             incomingShare = com.filestech.sms.system.share.IncomingShareHolder(),
+            appLock = verrouOuvert,
         )
 
         assertThat(vm.state.value.contactsRefused).isTrue()
@@ -124,6 +129,7 @@ class ContactsRefusesTest {
             io = dispatcher,
             blockedRepo = mockk(relaxed = true),
             incomingShare = com.filestech.sms.system.share.IncomingShareHolder(),
+            appLock = verrouOuvert,
         )
 
         assertThat(vm.state.value.contactsRefused).isFalse()
