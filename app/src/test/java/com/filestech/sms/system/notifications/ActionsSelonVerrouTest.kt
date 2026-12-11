@@ -192,6 +192,68 @@ class ActionsSelonVerrouTest {
         }
     }
 
+    private fun Notification.texte(): String? = extras.getCharSequence(Notification.EXTRA_TEXT)?.toString()
+
+    private fun Notification.texteDuStyle(): String? =
+        NotificationCompat.MessagingStyle.extractMessagingStyleFromNotification(this)
+            ?.messages?.singleOrNull()?.text?.toString()
+
+    private val masque get() = contexte.getString(R.string.notif_preview_hidden_content)
+
+    /**
+     * 2026-12-11 — « Seulement après déverrouillage » : la notification porte le VRAI texte (visible une fois le
+     * téléphone déverrouillé) et une version publique, nom + texte masqué, sans action, pour l'écran verrouillé.
+     * Avant, le texte était remplacé partout : la notification disait « Nouveau message » même déverrouillé.
+     */
+    @Test
+    fun `apres deverrouillage, le vrai texte et une version publique masquee`() {
+        apercu = PreviewMode.WHEN_UNLOCKED
+        posterMessage("Rendez-vous à 18 h")
+
+        val n = message()!!
+        assertThat(n.visibility).isEqualTo(Notification.VISIBILITY_PRIVATE)
+        assertThat(n.texte()).isEqualTo("Rendez-vous à 18 h")
+        assertThat(n.texteDuStyle()).isEqualTo("Rendez-vous à 18 h")
+        val publique = n.publicVersion!!
+        assertThat(publique.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()).isEqualTo(ADRESSE)
+        assertThat(publique.texte()).isEqualTo(masque)
+        assertThat(publique.actions.orEmpty()).isEmpty()
+    }
+
+    /** La repose d'un changement de verrou garde la version publique. */
+    @Test
+    fun `la version publique survit a la repose`() {
+        apercu = PreviewMode.WHEN_UNLOCKED
+        posterMessage("Rendez-vous à 18 h")
+
+        reappliquer(verrouApp = true, apercuMontre = false)
+
+        assertThat(message()!!.publicVersion?.texte()).isEqualTo(masque)
+        assertThat(message()!!.texte()).isEqualTo("Rendez-vous à 18 h")
+    }
+
+    @Test
+    fun `jamais, le texte reste masque et rien ne parait sur l'ecran verrouille`() {
+        apercu = PreviewMode.NEVER
+        posterMessage("Rendez-vous à 18 h")
+
+        val n = message()!!
+        assertThat(n.visibility).isEqualTo(Notification.VISIBILITY_SECRET)
+        assertThat(n.texte()).isEqualTo(masque)
+        assertThat(n.texteDuStyle()).isEqualTo(masque)
+        assertThat(n.publicVersion).isNull()
+    }
+
+    @Test
+    fun `toujours, le vrai texte et pas de version publique`() {
+        posterMessage("Rendez-vous à 18 h")
+
+        val n = message()!!
+        assertThat(n.visibility).isEqualTo(Notification.VISIBILITY_PUBLIC)
+        assertThat(n.texte()).isEqualTo("Rendez-vous à 18 h")
+        assertThat(n.publicVersion).isNull()
+    }
+
     @Test
     fun `sans verrou, repondre et marquer comme lu`() {
         posterMessage()
