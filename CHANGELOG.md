@@ -98,6 +98,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 - **Compose 1.13 and Material 3 1.5** (compose BOM 2026.11.01), compiled against Android API 37.1; targetSdk and
   minSdk are unchanged. Lists follow Material's current spacing (10 dp above and below an item, 12 dp between icon
   and text).
+- **"Check for updates"** in About has the colours of the Notes Tech button: the Files Tech blue as background,
+  label and icon in white, and the Notes Tech icon.
 
 ## [1.33.0] — 2026-12-05
 
