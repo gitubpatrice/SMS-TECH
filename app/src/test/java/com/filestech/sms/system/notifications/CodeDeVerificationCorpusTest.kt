@@ -54,9 +54,10 @@ class CodeDeVerificationCorpusTest {
 
     private companion object {
         val FICHIERS = listOf(
-            "existants", "adverse", "couts", "fn", "fp", "rien", "extra", "annees", "tan", "ptnl", "ptnl-adverse",
+            "existants", "adverse", "couts", "fn", "fp", "rien", "extra", "annees", "tan", "ptnl", "ptnl-adverse", "pl",
+            "pl-adverse",
         )
-        const val TAILLE_DU_CORPUS = 364
+        const val TAILLE_DU_CORPUS = 457
 
         /**
          * Boutons de trop, rares, et sans danger : le nombre copié est affiché dans la notification, et plusieurs sont
@@ -98,12 +99,17 @@ class CodeDeVerificationCorpusTest {
          *   (SC09). Ces messages n'avaient pas de bouton avant cette date non plus ;
          * - un téléphone après « verbe : » ou « composez » sans article, dans la phrase du code (AG12, AG15, AG16,
          *   AG19) : le pendant des faux positifs AG13, AG14, AG17, AG18.
+         *
+         * Depuis le 2026-12-12 (audit adverse du polonais) : « kod » ni qualifié ni gouverné, hors de sa forme serrée
+         * (PA60), et ses formes déclinées sans mot qui les gouverne (PA61) — le prix de « Vaša narudžba 48291 čeka vas
+         * kod nas » et de « Sipariş kodu 48291374 » ; un « hasło » de quatre chiffres (PA62), celui de « Hasło akcji to
+         * 1000 nagród! ».
          */
         val MANQUES_CONNUS = listOf(
             "P09", "W04", "W05", "W17", "W18", "W29", "W07", "W06", "W08", "W28", "W81", "W82", "W10", "W90", "C02",
             "C05", "C07", "C14", "C29", "W46", "W47", "W48", "W50b", "W51", "W52", "W53", "W54", "W55", "W56", "W61",
             "W62", "W19", "W65", "W66", "T04", "E04", "Y05", "NL06", "BR36", "AF31", "AF32", "AF40", "SC01", "SC05",
-            "SC07", "SC09", "SC11", "SC12", "SC14", "AG12", "AG15", "AG16", "AG19",
+            "SC07", "SC09", "SC11", "SC12", "SC14", "AG12", "AG15", "AG16", "AG19", "PA60", "PA61", "PA62",
         )
     }
 }

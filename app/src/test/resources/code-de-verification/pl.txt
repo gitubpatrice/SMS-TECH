@@ -1,0 +1,51 @@
+## Polonais (2026-12-12) : l'annonce « kod » (forte qualifiée ou gouvernée, faible seule : cf. pl-adverse.txt) et
+## l'annonce faible « hasło », avec et sans lettres
+## polonaises ; ce qui les entoure dans cette langue (mois au génitif, fins de carte, złoty, « zadzwoń pod numer »),
+## et les mots qui n'annoncent pas un code (« kod pocztowy », « szkoda », « Skoda », « kod klienta », « kod błędu »).
+PL01§482913§Twój kod weryfikacyjny to 482913. Nie udostępniaj go nikomu.
+PL02§482913§Kod weryfikacyjny: 482913
+PL03§482913§482913 to Twój kod do logowania w Allegro. Nie podawaj go nikomu.
+PL04§482913§Twoj kod WhatsApp: 482-913. Nie udostepniaj tego kodu.
+PL05§48291374§mBank: przelew na kwotę 150,00 PLN. Hasło: 48291374
+PL06§482913§PKO BP: Kod SMS: 482913. Nie podawaj nikomu tego kodu.
+PL07§48291374§Haslo 3D Secure: 48291374. Transakcja ALLEGRO, kwota 89,99 PLN.
+PL08§482913§Kod 3D Secure: 482913. Nie podawaj go nikomu.
+PL09§482913§Twoje hasło jednorazowe to 482913
+PL10§482913§Kod odbioru paczki: 482913. Paczkomat WAW01A.
+PL11§482913§InPost: Twoja paczka 520000011234567890123456 czeka w Paczkomacie WAW01A. Kod odbioru: 482913.
+PL12§4829§Kod do domofonu: 4829
+PL13§482913§Twój kod aktywacyjny: 482 913
+PL14§482913§Użyj kodu 482913, aby potwierdzić numer telefonu.
+PL15§482913§Wpisz kod 482913 w aplikacji. Kod jest ważny 5 minut.
+PL16§482913§Kod autoryzacyjny do operacji: 482913
+PL17§482913§Hasło do logowania: 482913
+PL18§482913§Twój PIN to 482913
+PL19§48291374§Santander: kod SMS do przelewu na kwotę 1500 zł: 48291374
+PL20§482913§Kod weryfikacyjny Allegro: 482913. Ważny przez 10 minut.
+PL21§482913§Kod zamówienia 12345678. Kod odbioru: 482913.
+PL40§null§Kod pocztowy 00-950 Warszawa, ul. Marszałkowska 1234
+PL42§null§Szkoda, że nie przyjdziesz. Mam bilet na 1930.
+PL43§null§Skoda Octavia 2019, przebieg 125000 km, cena 45900 zł
+PL44§null§Twoje hasło zostało zmienione 12.12.2026. Jeśli to nie Ty, zadzwoń 801 123 456.
+PL45§null§Hasło do Wi-Fi: lato2024
+PL46§null§Kod rabatowy ZIMA20 daje 20% zniżki do 31 grudnia 2026.
+PL47§null§Twój kod wygasa 31 grudnia 2026.
+PL48§null§Kod jest ważny do 15 maja 2026
+PL49§null§Karta zakończona na 1234 została zablokowana. Kod PIN możesz zmienić w aplikacji.
+PL50§null§Kod PIN do karty o końcówce 1234 został zmieniony.
+PL51§null§Twój kod klienta to 1234567.
+PL52§null§Nr zamówienia 12345678. Dziękujemy za zakupy!
+PL53§null§Zadzwoń pod numer 1234 5678, aby odebrać kod.
+PL54§null§Twoje hasło musi mieć co najmniej 8 znaków.
+PL56§null§Hasło do sieci zmienione 12.12.2026.
+PL57§null§Twój kod BLIK wygasł. Wygeneruj nowy w aplikacji.
+PL58§null§Cena: 1500 zł. Kod promocyjny w aplikacji.
+PL59§null§Kod błędu 4012: spróbuj ponownie później.
+PL60§null§Kod produktu: 12345678
+PL61§null§Zapłać 1500 PLN kodem BLIK do 15.12.
+PL62§null§Kod do furtki zmieniony, nowy podam jutro. Mieszkanie 1205.
+PL63§null§Szkody na kwotę 4500 zł zgłoś do 30.12.
+PL64§null§Kod rabatowy na 2026 rok: sprawdź w aplikacji.
+PL66§null§Kod ważny do końca 2026 r.
+PL67§null§Twój kod lojalnościowy działa w 2026 roku.
+PL65§null§Karta kończąca się na 1234: kod PIN zmieniony.

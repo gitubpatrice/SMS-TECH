@@ -10,14 +10,16 @@ import java.text.Normalizer
  * donc retenu que s'il est le seul candidat lié à un mot qui l'annonce :
  *
  * - **l'annonce** : « code », « mot de passe », « PIN », « OTP », « TAN » (en capitales : en espagnol, « tan » veut
- *   dire « si »), « Passwort », « Kennwort », « codice », « código », « clave », « contraseña »… Elle ne compte pas
+ *   dire « si »), « Passwort », « Kennwort », « codice », « código », « clave », « contraseña », le polonais « kod »
+ *   qualifié ou gouverné (« kod weryfikacyjny », « Twój kod », « użyj kodu », cf. [KOD])… Elle ne compte pas
  *   collée à « postal », « zip », « post » ou « area » (code postal, indicatif), ni suivie d'un taux (« TAN 6,95 % »,
  *   taux annuel en espagnol et en italien), ni suivie de près d'un code fait de lettres et de chiffres (« code
  *   NOEL20 », « Digicode : 4521B ») : le code est alors celui-là, que le bouton ne sait pas copier ;
- * - **les annonces faibles** « senha », « token », « wachtwoord » : ces mots disent surtout autre chose (un mot de
- *   passe changé ou bloqué, le Wi-Fi, un ticket de file d'attente, « a token of appreciation »). Ils ne lient que le
- *   nombre qui les SUIT dans une forme serrée (« senha: 482913 », « senha de acesso é 4829 », « wachtwoord is
- *   482913 », « token 482913 ») ;
+ * - **les annonces faibles** « senha », « token », « wachtwoord », « hasło », et « kod » seul : ces mots disent
+ *   surtout autre chose (un mot de passe changé ou bloqué, le Wi-Fi, un ticket de file d'attente, « a token of
+ *   appreciation », la préposition « kod », « chez », en croate et en serbe). Ils ne lient que le nombre qui les SUIT
+ *   dans une forme serrée (« senha: 482913 », « senha de acesso é 4829 », « wachtwoord is 482913 », « token
+ *   482913 », « kod: 482913 ») ;
  * - **le candidat** : 4 à 8 chiffres (« 482913 », « 482 913 », « 482-913 », « G-482913 »), isolé, dans la MÊME
  *   phrase que l'annonce et à 40 caractères au plus avant ou après elle. Écartés : un nombre collé à une lettre, à
  *   un chiffre ou à un groupe de chiffres voisin (carte, téléphone, IBAN), une date, une décimale, un montant, un
@@ -64,8 +66,8 @@ internal object CodeDeVerification {
         else -> false
     }
 
-    /** Une plage du texte : [debut, fin[. */
-    private data class Plage(val debut: Int, val fin: Int)
+    /** Une plage du texte : [debut, fin[ ; [faible] pour une annonce faible (cf. [lie]). */
+    private data class Plage(val debut: Int, val fin: Int, val faible: Boolean = false)
 
     /**
      * Le candidat est dans la phrase de l'annonce, à [PORTEE] caractères au plus avant ou après elle, et moins de
@@ -77,14 +79,18 @@ internal object CodeDeVerification {
      * Une annonce faible ne lie que le nombre qui la suit en [LIEN_SERRE], et jamais un nombre en deux groupes de
      * quatre, la forme d'un téléphone (« desbloqueio de senha: 4002 0022 », « wachtwoord: 0900-0024 »). « token »
      * veut au moins [CHIFFRES_TOKEN] chiffres, ceux des tokens bancaires : « Token no: 1047 » est un ticket de file,
-     * « Token amount: 25000 » un acompte. Une senha peut n'en avoir que quatre.
+     * « Token amount: 25000 » un acompte. « hasło » aussi, comme les codes des banques polonaises (6 à 8) : « Hasło
+     * akcji to 1000 nagród! » est un slogan. Une senha peut n'en avoir que quatre.
      */
     private fun lie(plat: String, original: String, a: Plage, c: Plage, nonCodes: List<Plage>): Boolean {
-        if (ANNONCE_FAIBLE.matches(plat.substring(a.debut, a.fin))) {
+        if (a.faible) {
+            val mot = plat.substring(a.debut, a.fin)
             val nombre = plat.substring(c.debut, c.fin)
-            val chiffresMin = if (plat.startsWith("token", a.debut)) CHIFFRES_TOKEN else LONGUEUR_MIN
+            val haslo = HASLO.matches(mot)
+            val chiffresMin = if (mot == "token" || haslo) CHIFFRES_TOKEN else LONGUEUR_MIN
+            val lien = if (haslo || mot == "kod") LIEN_SERRE_POLONAIS else LIEN_SERRE
             return c.debut >= a.fin && c.debut - a.fin <= PORTEE &&
-                LIEN_SERRE.matches(plat.substring(a.fin, c.debut)) &&
+                lien.matches(plat.substring(a.fin, c.debut)) &&
                 !EN_DEUX_GROUPES_DE_QUATRE.matches(nombre) && nombre.count(Char::isDigit) >= chiffresMin
         }
         val (de, a2) = when {
@@ -124,8 +130,18 @@ internal object CodeDeVerification {
 
     /** Les mots qui annoncent un code (cf. la classe pour ceux qui ne comptent pas). */
     private fun annonces(plat: String, original: String): List<Plage> {
-        val trouvees = MOTS.findAll(plat).map { Plage(it.range.first, it.range.last + 1) } +
-            TAN.findAll(original).map { Plage(it.range.first, it.range.last + 1) }
+        val trouvees = MOTS.findAll(plat).map {
+            Plage(it.range.first, it.range.last + 1, faible = ANNONCE_FAIBLE.matches(it.value))
+        } + KOD.findAll(plat).mapNotNull { m ->
+            // « kod » : fort qualifié ou gouverné, faible seul, rien décliné (cf. [KOD]).
+            val fort = KOD_GOUVERNE.containsMatchIn(plat.substring(0, m.range.first)) ||
+                KOD_QUALIFIE.containsMatchIn(plat.substring(m.range.last + 1))
+            when {
+                fort -> Plage(m.range.first, m.range.last + 1)
+                m.value == "kod" -> Plage(m.range.first, m.range.last + 1, faible = true)
+                else -> null
+            }
+        } + TAN.findAll(original).map { Plage(it.range.first, it.range.last + 1) }
         return trouvees.filterNot { a ->
             val gauche = plat.substring(maxOf(0, a.debut - FENETRE_POSTAL_AVANT), a.debut)
             val droite = plat.substring(a.fin, minOf(plat.length, a.fin + FENETRE_POSTAL_APRES))
@@ -214,9 +230,15 @@ internal object CodeDeVerification {
         MONNAIE_AVANT.containsMatchIn(plat.substring(maxOf(0, p.debut - CONTEXTE), p.debut)) ||
             MONNAIE_APRES.containsMatchIn(plat.substring(p.fin, minOf(plat.length, p.fin + CONTEXTE)))
 
+    /** Une année après un mois (« 31 décembre 2026 »), ou suivie de son nom en polonais (« 2026 rok », « 2026 r. »). */
     private fun estUneAnneeDatee(plat: String, p: Plage): Boolean =
-        estUneAnnee(plat.substring(p.debut, p.fin)) &&
-            MOIS.containsMatchIn(plat.substring(maxOf(0, p.debut - CONTEXTE_MOIS), p.debut))
+        estUneAnnee(plat.substring(p.debut, p.fin)) && (
+            MOIS.containsMatchIn(plat.substring(maxOf(0, p.debut - CONTEXTE_MOIS), p.debut)) ||
+                ANNEE_NOMMEE_APRES.containsMatchIn(plat.substring(p.fin, minOf(plat.length, p.fin + CONTEXTE)))
+            )
+
+    /** 2026-12-12 — le polonais nomme l'année APRÈS elle : « na 2026 rok », « w 2026 roku », « do 2026 r. ». */
+    private val ANNEE_NOMMEE_APRES = Regex("^$BLANC*(?:r\\.|rok\\b|roku\\b)")
 
     /** « 2025-2026 », « 2025–2026 » : deux années croissantes jointes par un tiret. */
     private fun estUnePlageDAnnees(plat: String, p: Plage): Boolean {
@@ -307,8 +329,17 @@ internal object CodeDeVerification {
      * en tête (« wachtwoordhulp », « wachtwoordherstel »). Pas « chave » : la clé Pix est un téléphone, un CPF, une
      * adresse.
      */
-    private val MOTS_FAIBLES = listOf("\\bsenha\\b", "\\btoken\\b", "wachtwoord(?![a-z])")
+    // 2026-12-12 — polonais : « hasło » (le mot de passe, et l'ancien nom du code SMS des banques : « Hasło 3D Secure:
+    // 482913 ») est faible comme « wachtwoord » : il dit aussi le mot de passe changé, le Wi-Fi, le slogan. Le `ł` n'a
+    // pas de forme décomposée ([aplatir] le garde), et beaucoup l'écrivent `l`.
+    private val MOTS_FAIBLES = listOf(
+        "\\bsenha\\b",
+        "\\btoken\\b",
+        "wachtwoord(?![a-z])",
+        "(?<![a-z])has[lł]o(?![a-zł])",
+    )
     private val ANNONCE_FAIBLE = Regex(MOTS_FAIBLES.joinToString("|"))
+    private val HASLO = Regex("has[lł]o")
     private val MOTS = Regex(
         (
             listOf(
@@ -322,25 +353,79 @@ internal object CodeDeVerification {
     )
 
     /**
+     * 2026-12-12 — le polonais « kod », décliné (« kodu », « kodem », « kodzie », « kody », « kodów »), en mot entier :
+     * ni « szkoda » (dommage), ni « Skoda », ni « kodeks », ni « dekoder ».
+     *
+     * Audit adverse du jour : « kod » est aussi la préposition « chez », « lors de » du croate, du serbe et du bosnien
+     * (« Vaša narudžba 48291 čeka vas kod nas », « Kod uplate navedite poziv na broj 48291374 »), et le mot « code » du
+     * tchèque, du slovaque, du hongrois, du suédois et, décliné (« Sipariş kodu 48291374 »), du turc, où il nomme aussi
+     * une commande ou un abonné. Annonce FORTE seulement ([annonces]) :
+     *  - qualifiée par un mot polonais qui ne dit qu'un code ([KOD_QUALIFIE] : « kod weryfikacyjny », « kod SMS »,
+     *    « kod do domofonu ») ;
+     *  - ou gouvernée par le mot qui la précède ([KOD_GOUVERNE] : « Twój kod », « ten kod », « wpisz kod », « użyj
+     *    kodu », « za pomocą kodu ») ;
+     *  - sinon « kod » seul est FAIBLE, comme « hasło » (« Kod: 482913 ») ; ses formes déclinées (« kodu », « kodem »…)
+     *    ne comptent pas.
+     * Perdu, en connaissance de cause : « Kod, którym potwierdzisz operację: 482913 », « Potwierdź operację kodem
+     * 482913 », et les codes des langues voisines écrits « kod je 482913 ».
+     */
+    private val KOD = Regex("(?<![a-z])kod(?:u|em|zie|y|ow)?(?![a-z])")
+
+    /** Le mot qui gouverne « kod » juste avant lui, sans accents ([aplatir]) : « Twój kod », « użyj kodu ». */
+    private val KOD_GOUVERNE = Regex(
+        "(?<![a-zł])(?:twoj|twojego|twoim|ten|tego|tym|nowy|nowego|jednorazowy|jednorazowego|wpisz|podaj|uzyj|" +
+            "wprowadz|potwierdz|pomoca)$BLANC+$",
+    )
+
+    /**
+     * Le mot polonais qui qualifie « kod » juste après lui, ou après « do », et ne dit qu'un code : « kod
+     * weryfikacyjny », « kod SMS », « kod do autoryzacji », « kod do bramy ». Écrits à la polonaise (`operacj`,
+     * `transakcj`) : le croate « kod operacije », « kod transakcije » (« lors de ») ne s'y lit pas.
+     */
+    private val KOD_QUALIFIE = Regex(
+        "^$BLANC+(?:do$BLANC+)?(?:weryfikac|autoryzac|aktywac|jednorazow|potwierdz|dostep|logowani|odbior|resetu|" +
+            "domofon|bram|furtk|szafk|operacj|przelew|p[lł]atno|transakcj|(?:sms|blik|pin|puk|3d)(?![a-z]))",
+    )
+
+    /**
      * Ce qui peut séparer une annonce faible du nombre qui la suit : rien qu'un deux-points (« senha: »), ou au plus
      * deux mots, puis le verbe « être » (« senha de acesso é », « wachtwoord is ») ou un deux-points (« token de
      * segurança: »). Ni chiffre, ni autre ponctuation : « senha, dúvidas 4004 4828 » ne lie pas le téléphone.
      */
-    private val LIEN_SERRE = Regex(
-        "(?:$BLANC|-)*(?:" +
-            "(?:\\p{L}+(?:$BLANC|-)+){0,2}(?:e|is)(?:$BLANC|-)*:?|" +
-            "(?:\\p{L}+(?:$BLANC|-)+)?\\p{L}+(?:$BLANC|-)*:|" +
-            ":?" +
-            ")(?:$BLANC|-)*",
-    )
+    private val LIEN_SERRE = Regex("(?:$BLANC|-)*(?:$AVANT_LE_VERBE(?:e|is)$APRES_LE_VERBE|$SANS_VERBE)(?:$BLANC|-)*")
+
+    /**
+     * Le même lien pour les annonces polonaises, « hasło » et « kod » seul, dont le verbe est « to » ou « jest »
+     * (« hasło jednorazowe to ») : partagé, « to » liait aussi l'anglais « Token sent to 48291374 » (audit du
+     * 2026-12-12).
+     */
+    private val LIEN_SERRE_POLONAIS =
+        Regex("(?:$BLANC|-)*(?:$AVANT_LE_VERBE(?:to|jest)$APRES_LE_VERBE|$SANS_VERBE)(?:$BLANC|-)*")
+
+    /**
+     * Un mot de [LIEN_SERRE] : des lettres, et peut-être des chiffres, mais au moins une lettre. « Hasło 3D Secure:
+     * 48291374 », le SMS de paiement des banques polonaises, garde son code (2026-12-12) ; un NOMBRE seul coupe
+     * toujours le lien (« senha de 6 dígitos é 482913 » reste sans bouton).
+     */
+    private const val MOT_DU_LIEN = "[0-9]*\\p{L}[\\p{L}0-9]*"
+
+    /** Les morceaux de [LIEN_SERRE] : au plus deux mots avant le verbe ; ou au plus deux mots et un deux-points. */
+    private const val AVANT_LE_VERBE = "(?:$MOT_DU_LIEN(?:$BLANC|-)+){0,2}"
+    private const val APRES_LE_VERBE = "(?:$BLANC|-)*:?"
+    private const val SANS_VERBE = "(?:$MOT_DU_LIEN(?:$BLANC|-)+)?$MOT_DU_LIEN(?:$BLANC|-)*:|:?"
 
     /** « 4002 0022 », « 0900-0024 » : la forme d'un téléphone, jamais liée à une annonce faible (cf. [lie]). */
     private val EN_DEUX_GROUPES_DE_QUATRE = Regex("[0-9]{4}[^0-9][0-9]{4}")
     private val TAN = Regex("\\b(?:TAN|mTAN|smsTAN|mobileTAN)\\b")
 
-    /** Code postal, indicatif (« area code »), code guichet britannique (« sort code »). */
+    /**
+     * Code postal, indicatif (« area code »), code guichet britannique (« sort code »). En polonais, que le génitif
+     * suit sans préposition : le code postal (« kod pocztowy ») et les IDENTIFIANTS — client, produit, marchandise,
+     * code-barres, commande, erreur (« kod błędu 4012 ») —, que l'italien « codice cliente » laisse passer (F83).
+     */
     private val POSTAL_AVANT = Regex("(?:postal|zip|post|area|sort)[ \\-]?$")
-    private val POSTAL_APRES = Regex("^[ \\-]?(?:postal|postale)")
+    private val POSTAL_APRES =
+        Regex("^[ \\-]?(?:postal|postale|pocztow|klienta|produktu|towaru|kreskow|zamowien|b[lł]edu)")
     private val TAUX = Regex("^$BLANC*(?:[a-z]+$BLANC+)?[0-9]+(?:[,.][0-9]+)?$BLANC*%")
 
     /** 4 à 8 chiffres d'un bloc, ou deux groupes de 3 ou de 4 séparés d'un espace, d'une insécable ou d'un tiret. */
@@ -348,10 +433,17 @@ internal object CodeDeVerification {
         "[0-9]{3}[ \\-\u00a0\u202f][0-9]{3}(?![0-9])|[0-9]{4}[ \\-\u2013\u00a0\u202f][0-9]{4}(?![0-9])|[0-9]{4,8}",
     )
 
-    /** « R$ » est couvert par « $ » ; le réal s'écrit aussi en toutes lettres (« 1500 reais »). */
-    private val MONNAIE_AVANT = Regex("[€$£]$BLANC*$|\\b(?:eur|usd|chf|brl)$BLANC*$")
-    private val MONNAIE_APRES =
-        Regex("^$BLANC*(?:[€$£%]|eur\\b|euros?\\b|usd\\b|chf\\b|brl\\b|reais\\b|dollars?\\b)")
+    /**
+     * « R$ » est couvert par « $ » ; le réal s'écrit aussi en toutes lettres (« 1500 reais »), le złoty en abrégé
+     * (« 1500 zł », « 1500 zl ») ou en toutes lettres (« złotych »), et « PLN ». Depuis l'audit du 2026-12-12, les
+     * couronnes et le forint des pays voisins (« nad 1500 Kč », « 1500 Ft », « över 1500 kr ») et la livre turque
+     * (« 1500 TL ») : « Your code is valid on orders over 1500 kr » copiait 1500.
+     */
+    private val MONNAIE_AVANT = Regex("[€$£]$BLANC*$|\\b(?:eur|usd|chf|brl|pln)$BLANC*$")
+    private val MONNAIE_APRES = Regex(
+        "^$BLANC*(?:[€$£%]|eur\\b|euros?\\b|usd\\b|chf\\b|brl\\b|reais\\b|dollars?\\b|pln\\b|z[lł](?:ot\\p{L}*)?(?![a-z])|" +
+            "(?:kc|czk|ft|huf|kr|sek|nok|dkk|tl)\\b)",
+    )
 
     private val MOIS = Regex(
         listOf(
@@ -360,6 +452,10 @@ internal object CodeDeVerification {
             "nov", "dec", "dez", "dic", "ene", "gen",
             // Portugais (« outubro ») et néerlandais (« maart », « mrt », « mei »).
             "out", "maart", "mrt", "mei",
+            // Polonais, sans accents (« 12 grudnia 2026 », « października » → « pazdziernika ») ; « mar » et « lis »
+            // étaient déjà là ou s'y ajoutent. « sie » est aussi « się » : un code égal à une année juste après lui
+            // perd son bouton, le côté sans danger.
+            "sty", "lut", "kwi", "maj", "cze", "lip", "sie", "wrz", "paz", "lis", "gru",
         ).joinToString(
             "|",
             prefix = "\\b(?:",
@@ -372,11 +468,17 @@ internal object CodeDeVerification {
             "endet (?:mit|auf)|endend (?:mit|auf)|endung|termina(?:nte)? (?:con|in|per)|terminata (?:con|in|per)|" +
             "terminada en|acabada en|termina en|" +
             // Portugais (« cartão final 1234 », « terminado em ») et néerlandais (« eindigend op », « eindcijfers »).
-            "final|termina(?:do|da|ndo) em|eindigend op|eindigt op|eindcijfers?)$BLANC*:?$BLANC*$",
+            "final|termina(?:do|da|ndo) em|eindigend op|eindigt op|eindcijfers?|" +
+            // Polonais (« karta zakończona na 1234 », « kończąca się na », « o końcówce 1234 »).
+            "zakonczon\\p{L}* (?:na|cyframi)|konczac\\p{L}* sie (?:na|cyframi)|koncowk\\p{L}*|koncowce)" +
+            "$BLANC*:?$BLANC*$",
     )
+
+    /** Les verbes d'appel de [estUnNumeroAAppeler] ; en polonais, sans accents : « zadzwoń pod numer », « dzwoń na ». */
     private val APPEL = Regex(
-        "\\b(?:(?:appel(?:ez|er)|call|dial|chiam(?:a|are|ate|aci|ami)|llam(?:a|ar|e|anos|ame)|lig(?:ue|ar)|bel(?:len)?)" +
-            "(?:(?:$BLANC|-)+(?:nous|moi|us|me|ons|mij|nos|le|au|at|on|al|il|para|op|o)){0,2}|" +
+        "\\b(?:(?:appel(?:ez|er)|call|dial|chiam(?:a|are|ate|aci|ami)|llam(?:a|ar|e|anos|ame)|lig(?:ue|ar)|bel(?:len)?|" +
+            "(?:za)?dzwon(?:ic|cie)?)" +
+            "(?:(?:$BLANC|-)+(?:nous|moi|us|me|ons|mij|nos|le|au|at|on|al|il|para|op|o|pod|na|numer|nr|do|nas)){0,2}|" +
             "compos(?:ez|er)$BLANC+(?:le|au))$BLANC*$",
     )
 

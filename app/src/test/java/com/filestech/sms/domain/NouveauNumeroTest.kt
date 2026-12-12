@@ -175,7 +175,95 @@ class NouveauNumeroTest {
             "Coucou ma maman, nouveau numéro !",
             "Maman, mon tel est tombé dans l'eau, voici mon nouveau numéro",
             "Hoi mam, mijn telefoon is in het water gevallen",
+            "Hoi mam nieuw nummer, sla je hem op?",
             "Bom dia mãe, meu celular caiu na água",
+        ).let { arnaques ->
+            assertWithMessage("arnaques manquées").that(arnaques.filterNot(NouveauNumero::annonce)).isEmpty()
+        }
+    }
+
+    /** 2026-12-12 — le polonais, avec et sans ses lettres (le `ł` survit à la normalisation, les autres non). */
+    @Test fun `polonais - les variantes de l arnaque sont vues`() {
+        listOf(
+            "Cześć mamo, to mój nowy numer, zapisz go",
+            "Czesc mamo, to moj nowy numer",
+            "Mamo, zepsuł mi się telefon, piszę z nowego numeru",
+            "Hej tato, mam nowy numer, stary możesz usunąć",
+            "Tato, zgubiłem telefon, to mój nowy numer",
+            "Mamo, zmieniłam numer, napisz na WhatsApp",
+            "Hej mamo, nowy numer! Zapisz sobie",
+            "Babciu, telefon mi wpadł do wody, to mój numer",
+            "Mamusiu, telefon mi się zepsul, pisze z nowego numeru",
+            "Cześć tato, rozbiłem telefon, odezwij się",
+        ).let { arnaques ->
+            assertWithMessage("arnaques manquées").that(arnaques.filterNot(NouveauNumero::annonce)).isEmpty()
+        }
+    }
+
+    @Test fun `polonais - les SMS legitimes ne sont pas pris pour l arnaque`() {
+        listOf(
+            // Le numéro de l'autre, ou un numéro qui n'est pas de téléphone.
+            "Twój nowy numer jest już aktywny. Witamy w sieci Play!",
+            "Podaj mi proszę twój nowy numer",
+            "Mamo, mój nowy numer konta to 12 1020 1234 0000 1234 5678 9012",
+            "Mam nowy numer zamówienia: 12345678",
+            "Tato, mam nowy numer buta, 43 zamiast 42",
+            // La négation : le polonais passe au génitif.
+            "Nie, nie zmieniłem numeru, to dalej ten sam",
+            "Nie zgubiłem telefonu, był w samochodzie",
+            // Un téléphone hors d'usage, sans parent ni « numer » : le même numéro s'excuse.
+            "Przepraszam za spóźnienie, telefon mi padł. Rower jest jeszcze dostępny?",
+            "Sorry, rozładował mi się telefon, oddzwonię jutro",
+            // « mam » est aussi le verbe polonais « j'ai » : pas le « mam » (maman) néerlandais.
+            "Telefon mi padł, a nie mam ładowarki. Odezwę się jutro",
+            "Mam pytanie: telefon mi padł wczoraj, czy paczka doszła?",
+            // La question à l'autre, un parent désigné, un message sans rapport.
+            "Twój telefon się zepsuł? Napisz jak coś",
+            "Twoja mama ma nowy numer, wyślę ci go wieczorem",
+            "Cześć mamo, będę o 18, kupić chleb?",
+            "Gabinet stomatologiczny: mamy nowy numer telefonu, 22 123 45 67",
+        ).let { legitimes ->
+            val pris = legitimes.filter(NouveauNumero::annonce)
+            assertWithMessage("SMS légitimes pris pour l'arnaque").that(pris).isEmpty()
+        }
+    }
+
+    /**
+     * Audit adverse du 2026-12-12 : le parent s'apparie par langue. Une formule polonaise ne compte qu'avec un vocatif
+     * polonais (« mamo », « tato »), pas avec « mam » (« j'ai »), « papa » (« au revoir »), « mama » au nominatif,
+     * « mamie » au datif ni « dziadku » au locatif ; ce qui suit « numer » est une liste d'inclusion.
+     */
+    @Test fun `polonais - audit adverse, les homographes et les numeros qui ne sont pas de telephone`() {
+        listOf(
+            "Telefon mi padł, ładowarki nie mam. Będę o 18.",
+            "Sorry, rozładował mi się telefon. Kluczy nie mam, czekam pod klatką.",
+            "Mam! Telefon mi padł, ale już działa. Rower nadal aktualny?",
+            "Rozładował mi się telefon, odezwę się wieczorem. Papa!",
+            "Hej, tu Kasia z kursu. Zapisz nowy numer. Papa!",
+            "Dzień dobry, mama Kuby z tej strony. Kuba ma nowy numer telefonu, proszę zapisać.",
+            "Dzień dobry, opiekunka pani Zofii. Przychodnia ma nowy numer: 22 123 45 67, proszę przekazać mamie.",
+            "Zegarek po dziadku zostawiłem u Pana. Telefon mi padł, odezwę się.",
+            "Telefon mi padł, jestem przy dziadku w szpitalu.",
+            "Przepraszam za brak odpowiedzi, rozładował mi się telefon. Proszę podać numer konta, zrobię przelew.",
+            "Kurier InPost: telefon mi padł, proszę podać numer mieszkania.",
+            "Dzień dobry, mam nowy numer zlecenia od klienta: 48291, proszę o wycenę.",
+            "Mam nowy numer PIN do karty i nie działa.",
+            "Mam nowy numer startowy na bieg, 1234.",
+            "Zmieniłam numer na fakturze, proszę o korektę dokumentu.",
+            "Zmieniłem numer paszportu w rezerwacji, czy jest OK?",
+            "Mój nowy numer kierunkowy to 48, mieszkam teraz w Polsce.",
+        ).let { legitimes ->
+            val pris = legitimes.filter(NouveauNumero::annonce)
+            assertWithMessage("SMS légitimes pris pour l'arnaque").that(pris).isEmpty()
+        }
+        listOf(
+            // Le « mam » néerlandais garde toutes ses formes, que la première correction perdait.
+            "Hi mam nieuw nummer, sla even op",
+            "Mam nieuw nummer",
+            "Mam mijn telefoon is in het water gevallen",
+            // Le polonais, avec son vocatif, ou le mot « numer » suivi de ce que dit l'arnaque.
+            "Mama, telefon mi padł, to mój numer tymczasowy",
+            "Telefon mi padł, to mój numer, zapisz go",
         ).let { arnaques ->
             assertWithMessage("arnaques manquées").that(arnaques.filterNot(NouveauNumero::annonce)).isEmpty()
         }

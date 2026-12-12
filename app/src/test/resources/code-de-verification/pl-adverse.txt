@@ -1,0 +1,57 @@
+## Audit adverse du polonais (2026-12-12, `regles-faux-positifs-auditor`, 427 messages sur deux JVM). « kod » est aussi
+## la préposition « chez » / « lors de » du croate, du serbe et du bosnien, et le mot « code » de langues voisines où il
+## nomme aussi une commande ou un abonné : il n'est fort que qualifié (« kod weryfikacyjny », « kod do autoryzacji ») ou
+## gouverné (« Twój kod », « użyj kodu ») ; seul, il est faible comme « hasło ». « to » ne lie plus que le polonais ;
+## « hasło » veut six chiffres, comme « token » ; couronnes, forint et livre turque sont des monnaies.
+## Les vrais formats polonais gardent leur code :
+PA01§482913§ZUS: kod do aktywacji profilu PUE: 482913. Ważny 24 godziny.
+PA02§4821§ING: kod do autoryzacji 4821 dla przelewu na 1500,00 PLN do odbiorcy Jan Kowalski.
+PA03§4821§Twoja e-recepta: kod 4821. Okaż go w aptece razem z numerem PESEL 85010112345.
+PA04§4821§e-skierowanie: kod dostępu 4821, PESEL 85010112345, wystawione 12.12.2026 r.
+PA05§48291374§Play: Twój kod PUK to 48291374. Nie udostępniaj go.
+PA06§482913§Revolut: kod 482913. Nigdy nie udostępniaj tego kodu, nawet pracownikom Revolut.
+PA07§482913§OLX: Kod potwierdzający: 482913. Nie podawaj go nikomu, nawet pracownikowi OLX.
+PA08§48291374§Alior: Kod SMS 48291374 do operacji nr 2 z dnia 12.12.2026, kwota 250 zł
+PA09§482913§Za pomocą kodu 482913 potwierdzisz przelew.
+PA10§482913§482913 - Twój jednorazowy kod
+PA11§4829§Vaš PIN kod je 4829
+## La préposition croate, serbe, bosnienne : pas de bouton.
+PA20§null§Vaša narudžba 48291 čeka vas kod nas u poslovnici.
+PA21§null§Kod uplate obavezno navedite poziv na broj 48291374.
+PA22§null§Vaš dug kod nas iznosi 1250 KM. Molimo uplatite do kraja mjeseca.
+PA23§null§Vaša porudžbina 482913 je spremna za preuzimanje kod nas.
+PA24§null§Hvala na kupnji kod nas, broj računa 48291.
+PA25§null§Termin kod frizera potvrđen, broj rezervacije 48291.
+PA26§null§Paket 48291374 ostavljen je kod susjeda.
+PA27§null§Kod plaćanja karticom iznos 2500 din biće naplaćen.
+PA28§null§Pošiljka 48291374 je kod kurira, dostava danas.
+PA29§null§Zakazan pregled kod dr Horvat, broj kartona 48291.
+PA30§null§Rezervacija 48291 kod hotela Adriatic je potvrđena.
+## Le turc décliné, les monnaies voisines.
+PA31§null§Sipariş kodu 48291374 olan siparişiniz kargoya verildi.
+PA32§null§Abone kodu 48291374 için faturanız hazır.
+PA33§null§Müşteri kodu: 48291 - fatura tutarı 350 TL
+PA34§null§Kampanya kodu ile 1500 TL indirim kazandınız.
+PA35§null§Váš slevový kód obdržíte e-mailem po nákupu nad 1500 Kč.
+PA36§null§A kód 1500 Ft feletti vásárlásra érvényes.
+PA37§null§Din kod gäller vid köp över 1500 kr.
+PA38§null§Your code is valid on orders over 1500 kr.
+PA39§null§Opłata 2500 Kč kódem potvrzena.
+## « to » réservé au polonais, « hasło » à six chiffres.
+PA40§null§Token sent to 48291374
+PA41§null§Prepaid token to 48291374 issued, units 12.5 kWh
+PA42§null§Wachtwoord reset aangevraagd to 482913
+PA43§null§Hasło dnia to 2026
+PA44§null§Hasło akcji to 1000 nagród!
+## « kod » seul, faible : un identifiant ou un numéro court n'est pas lié.
+PA45§null§Kod promocyjny do zamówienia nr 48291374 został aktywowany.
+PA46§null§Kod zgłoszenia 48291374 – technik zadzwoni jutro.
+PA47§null§Kod pracownika 48291 nadany, login prześlemy jutro.
+PA48§null§Aby otrzymać kod rabatowy, wyślij SMS na numer 7155.
+PA49§null§Nie podawaj kodu, zadzwoń na infolinię 19502
+PA50§null§Kod ważny do końca 2026
+PA51§null§Szkoda, że nie dotarłeś. Kodem z kartki był 1987.
+## Le prix, en connaissance de cause : des codes polonais tournés autrement, et un mot de passe de quatre chiffres.
+PA60§482913§Kod, którym potwierdzisz operację: 482913
+PA61§482913§Potwierdź operację kodem 482913
+PA62§4829§Hasło tymczasowe to 4829. Zmień je po zalogowaniu.
