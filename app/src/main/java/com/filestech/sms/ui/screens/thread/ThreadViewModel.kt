@@ -821,6 +821,11 @@ class ThreadViewModel @Inject constructor(
     private fun rafraichirTitre() {
         viewModelScope.launch {
             com.filestech.sms.core.result.runCatchingCancellable { repo.rafraichirTitresDeGroupe(conversationId) }
+            // 2026-12-12 (courriel de Jovanna) — le nom d'un contact renommé, pour qui revient de l'application Contacts
+            // directement dans la conversation ; une seule lecture si aucun contact n'a changé. APRÈS le titre du groupe
+            // ouvert (relecture du 2026-12-12) : celui-ci oublie déjà ses membres, et n'attend pas un passage sur toutes
+            // les conversations.
+            com.filestech.sms.core.result.runCatchingCancellable { repo.rafraichirNomsDesContacts() }
         }
     }
 
