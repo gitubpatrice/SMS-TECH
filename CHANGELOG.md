@@ -3,6 +3,18 @@
 All notable changes to SMS Tech will be documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow [SemVer](https://semver.org).
 
+## [Unreleased]
+
+### Added
+
+- **Polish.** An eighth language, written by the maintainer with machine assistance and not yet reviewed by a
+  native speaker (the store listing and TRANSLATING.md say so): corrections are welcome. The interface uses the
+  informal imperative of Polish software ("Dotknij", "Wpisz") and never assumes the reader's gender; emergency
+  mode is "tryb alarmowy", because "tryb awaryjny" is the name of Android's safe mode in Polish. The SMS the app
+  sends to the user's contacts use "ty", never a gendered first person ("Nic mi nie jest" for "I am OK"), and stay
+  within two SMS segments although Polish letters leave the 160-character SMS alphabet. The privacy policy and the
+  terms open in English for Polish readers. New store listing `pl-PL`.
+
 ## [1.34.0] — 2026-12-12
 
 ### Added

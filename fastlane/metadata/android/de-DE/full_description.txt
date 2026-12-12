@@ -18,7 +18,7 @@ SMS Tech ist eine SMS-/MMS-App für Android, ohne Werbung und ohne Tracker. Sie 
 <li>Eine Unterhaltung als PDF exportieren</li>
 <li>Verschlüsselte lokale Sicherung mit einer Passphrase, die sich von Ihrer Entsperr-PIN unterscheidet</li>
 <li>Themen — Hell / Dunkel / AMOLED / „Dark Tech“</li>
-<li>Oberfläche auf Englisch, Französisch, Deutsch, Italienisch, Spanisch, Niederländisch und brasilianischem Portugiesisch</li>
+<li>Oberfläche auf Englisch, Französisch, Deutsch, Italienisch, Spanisch, Niederländisch, brasilianischem Portugiesisch und Polnisch</li>
 <li>Einstellungen → Senden → „Vor dem Senden bestätigen“: jede SMS, MMS und jeder Anhang geht erst nach Ihrer Bestätigung hinaus</li>
 </ul>
 

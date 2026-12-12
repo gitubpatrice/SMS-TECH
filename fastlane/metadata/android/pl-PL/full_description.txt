@@ -1,0 +1,39 @@
+SMS Tech to aplikacja SMS/MMS na Androida, bez reklam i trackerów. Zastępuje wbudowaną aplikację do wiadomości i przechowuje każdą wiadomość na urządzeniu – bez chmury, bez analityki, bez SDK firm trzecich wysyłających gdzieś twoje dane.
+
+<b>Funkcje</b>
+
+<ul>
+<li>SMS i MMS – pełne działanie jako domyślna aplikacja do SMS-ów, od Androida 8 (API 26) do 15+</li>
+<li>Wiadomości głosowe – nagrywane przy wciśniętym przycisku, wysyłane jako prawdziwy MMS, ograniczone do 120 s / 280 KB, aby każdy operator je przyjął</li>
+<li>Szyfrowany sejf – ukryj poufne rozmowy pod ochroną SQLCipher, z kluczem zabezpieczonym w Android Keystore. Włącz „Blokuj sejf po wyjściu”, aby sejf blokował się ponownie przy każdym przejściu aplikacji w tło</li>
+<li>PIN przynęty – drugi PIN otwierający aplikację w widoku przynęty, gdzie sejf pozostaje niewidoczny i niedostępny</li>
+<li>Tryb alarmowy – przytrzymaj przycisk 3 s, aby wysłać SMS alarmowy do kontaktów Safety call, z jednym odczytem GPS, jeśli udzielono dostępu do lokalizacji; bez tego uprawnienia SMS i tak zostanie wysłany, tylko bez współrzędnych. Szybki dostęp do numerów alarmowych kraju, w którego sieci działa telefon, oraz skróty w powiadomieniu na ekranie blokady. Numery te otwierają się w aplikacji Telefon, gotowe do połączenia: tylko jej Android pozwala dzwonić na nie bezpośrednio</li>
+<li>Odblokowanie biometryczne – odcisk palca lub twarz, z zapasowym PIN-em ustawionym przez ciebie</li>
+<li>Odpowiedź z cytatem – otwórz menu ⋮ obok wiadomości, wybierz „Odpowiedz”, a pole wiadomości pokaże krótki cytat, żeby odbiorca widział, na co odpowiadasz</li>
+<li>Tłumaczenie w innej aplikacji – otwórz menu ⋮ obok wiadomości i wybierz „Przetłumacz”, aby przekazać tekst przez systemowy Intent do zainstalowanej aplikacji tłumaczącej (Tłumacz Google, DeepL, Aves Translate …). Aplikacja nie ma wbudowanego modelu tłumaczenia i sama nie wysyła tekstu nigdzie indziej</li>
+<li>Zaplanowane wiadomości – napisz SMS, wybierz datę i godzinę, a zostanie wysłany o tej porze, nawet gdy aplikacja jest zamknięta</li>
+<li>Zablokowane numery w całym systemie – SMS Tech odzwierciedla systemową listę zablokowanych (aplikacja Telefon, Samsung Messages); blokowanie niczego nie usuwa: zablokowana rozmowa trafia do osobnego folderu</li>
+<li>Wybór załączników – Zdjęcie, Wideo, Plik, Kontakt. Zdjęcia są automatycznie przekodowywane do JPEG, aby zmieściły się w limitach MMS operatorów. Dotknij zdjęcia, aby obejrzeć je w aplikacji (powiększanie, animowane GIF-y)</li>
+<li>Wyszukiwanie pełnotekstowe we wszystkich rozmowach, z indeksem FTS4</li>
+<li>Eksport rozmowy do PDF</li>
+<li>Szyfrowana lokalna kopia zapasowa z frazą hasła inną niż PIN do odblokowania</li>
+<li>Motywy – Jasny / Ciemny / AMOLED / „Dark Tech”</li>
+<li>Interfejs w językach: angielskim, francuskim, niemieckim, włoskim, hiszpańskim, niderlandzkim, portugalskim brazylijskim i polskim</li>
+<li>Przełącznik Ustawienia → Wysyłanie → „Potwierdzaj przed wysłaniem” wymaga potwierdzenia w oknie przed wysłaniem każdego SMS-a, MMS-a lub załącznika</li>
+</ul>
+
+<b>Prywatność</b>
+
+<ul>
+<li>Bez analityki, bez raportów o awariach, bez śledzących SDK firm trzecich</li>
+<li>Brak dostępu do sieci: SMS Tech nie ma uprawnienia do internetu; MMS-y przesyła usługa MMS samego Androida. Z telefonu wychodzą tylko twoje wiadomości</li>
+<li>Uprawnienia do lokalizacji i połączeń telefonicznych służą tylko trybowi alarmowemu. Oba są opcjonalne, żadne nie jest nigdy używane w tle, a aplikacja działa bez żadnego z nich</li>
+<li>Apache License 2.0 – kod źródłowy: https://github.com/gitubpatrice/SMS-TECH</li>
+<li>Opis modelu bezpieczeństwa: https://github.com/gitubpatrice/SMS-TECH/blob/main/SECURITY.md</li>
+</ul>
+
+<b>O polskim tłumaczeniu</b>
+
+Przygotowane przez twórcę aplikacji z pomocą narzędzi automatycznych, niesprawdzone przez rodzimego użytkownika języka. Coś brzmi nie tak? https://github.com/gitubpatrice/SMS-TECH/issues
+
+Strona projektu: https://files-tech.com/sms-tech.php
