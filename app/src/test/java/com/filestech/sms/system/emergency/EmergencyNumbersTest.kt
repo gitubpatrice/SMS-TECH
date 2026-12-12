@@ -125,6 +125,26 @@ class EmergencyNumbersTest {
         assertThat(numeroDe("es", EmergencyNumbers.Service.FIRE)).isNull()
     }
 
+    @Test fun `Pologne - police 997, pompiers 998, secours 999`() {
+        // Sources officielles relues le 2026-12-12 : gov.pl (le 112 n'a pas eteint les trois
+        // numeros nationaux) et pacjent.gov.pl (au 999, le regulateur medical decroche lui-meme).
+        assertThat(EmergencyNumbers.pourLePays("pl").map { it.number })
+            .containsExactly("112", "997", "998", "999").inOrder()
+        assertThat(numeroDe("pl", EmergencyNumbers.Service.POLICE)).isEqualTo("997")
+        assertThat(numeroDe("pl", EmergencyNumbers.Service.FIRE)).isEqualTo("998")
+        assertThat(numeroDe("pl", EmergencyNumbers.Service.MEDICAL)).isEqualTo("999")
+    }
+
+    @Test fun `le 999 polonais est MEDICAL, le 999 britannique reste NATIONAL`() {
+        // Meme numero, deux services : le libelle de la tuile suit le PAYS. Ajouter la Pologne ne
+        // doit rien changer au Royaume-Uni, et le raccourci « police » polonais compose le 997.
+        assertThat(numeroDe("pl", EmergencyNumbers.Service.NATIONAL)).isNull()
+        assertThat(numeroDe("gb", EmergencyNumbers.Service.NATIONAL)).isEqualTo("999")
+        assertThat(numeroDe("gb", EmergencyNumbers.Service.MEDICAL)).isNull()
+        val raccourci = EmergencyNumbers.raccourciDans(EmergencyNumbers.pourLePays("pl"))
+        assertThat(raccourci).isEqualTo(EmergencyNumbers.Dial(EmergencyNumbers.Service.POLICE, "997"))
+    }
+
     @Test fun `les trois langues visees par la v1_28_12 sont couvertes`() {
         // L'allemand, l'italien et l'espagnol arrivent dans cette version : leurs pays doivent
         // etre dans la table AVANT, sinon la traduction livre une tuile Polizei qui fait le 17.
@@ -234,7 +254,7 @@ class EmergencyNumbersTest {
     }
 
     @Test fun `le raccourci ne ment jamais sur le service qu il compose`() {
-        // La propriete generale, sur les onze pays : le numero rendu appartient TOUJOURS au
+        // La propriete generale, sur tous les pays de la table : le numero rendu appartient TOUJOURS au
         // service annonce. C'est ce qui permet d'etiqueter le bouton sans rien synchroniser.
         for (pays in EmergencyNumbers.PAYS_COUVERTS) {
             val dials = EmergencyNumbers.pourLePays(pays)

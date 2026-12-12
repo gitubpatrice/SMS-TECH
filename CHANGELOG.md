@@ -32,6 +32,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
   Secure"), and leaves postal codes, customer, product and error codes, card endings, złoty amounts and years
   alone; "kod" alone, which is also a preposition in Croatian and Serbian, only links the number right after it.
   Poland is named among the covered countries in every language.
+- **Emergency numbers in Poland.** On a Polish network, the emergency screen shows 997 (police), 998 (fire
+  service) and 999 (ambulance) beside 112, as published on gov.pl: 112 did not replace them, and at 999 the
+  medical dispatcher answers directly. The lock-screen police shortcut dials 997. As everywhere, Android 10 and
+  later must recognise each number as an emergency number on the current network, or its tile is not shown; 112
+  always is.
 
 ## [1.34.0] — 2026-12-12
 
