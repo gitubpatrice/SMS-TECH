@@ -7,6 +7,7 @@ import com.filestech.sms.domain.settings.AppSettings
 import com.filestech.sms.security.AppLockManager
 import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.coVerifyOrder
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.CompletableDeferred
@@ -77,6 +78,23 @@ class TitresRelusAuRetourTest {
         vm.relireLesTitres()
 
         coVerify(exactly = 3) { repo.rafraichirTitresDeGroupe(null) }
+    }
+
+    /** 2026-12-12 (courriel de Jovanna) — le nom d'un contact renommé, relu avant les titres qui en profitent. */
+    @Test
+    fun `les contacts renommes sont relus avant les titres, a chaque passage`() = runTest(dispatcher) {
+        val vm = liste()
+
+        vm.relireLesTitres() // premier retour, laissé au bloc init
+        vm.relireLesTitres()
+
+        coVerify(exactly = 2) { repo.rafraichirNomsDesContacts() }
+        coVerifyOrder {
+            repo.rafraichirNomsDesContacts()
+            repo.rafraichirTitresDeGroupe(null)
+            repo.rafraichirNomsDesContacts()
+            repo.rafraichirTitresDeGroupe(null)
+        }
     }
 
     @Test

@@ -225,4 +225,16 @@ interface ConversationRepository {
      * qu'aucun contact ne nomme plus (contacts illisibles) reste tel quel.
      */
     suspend fun rafraichirTitresDeGroupe(conversationId: Long? = null)
+
+    /**
+     * 2026-12-12 (courriel de Jovanna) — le nom d'une conversation À DEUX suit le contact RENOMMÉ.
+     *
+     * Il était écrit une fois, à la création, et seulement complété ensuite s'il était vide : deux contacts renommés
+     * gardaient leur ancien nom dans la liste, malgré l'arrêt de l'application, le redémarrage du téléphone et le
+     * retrait puis le retour de la permission Contacts. Ne fait rien tant que les contacts n'ont pas changé depuis le
+     * dernier passage (une seule lecture) ; sinon, oublie tout ce que l'on sait d'eux et relit le nom de chaque
+     * conversation à deux. Un nom que plus aucun contact ne donne (contact supprimé, contacts illisibles) reste tel quel.
+     * À appeler AVANT [rafraichirTitresDeGroupe], qui profite alors des noms relus pour les membres renommés.
+     */
+    suspend fun rafraichirNomsDesContacts()
 }
