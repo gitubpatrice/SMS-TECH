@@ -83,6 +83,37 @@ the BIOMETRIC_WEAK class for fingerprint **OR** face).
 
 ## Audit history
 
+### v1.34.0 — The secret fields move to Compose's secure text field, still masked for accessibility
+
+**What changes.** Compose 1.13 deprecates the password field the app used (`PasswordVisualTransformation`). The
+ten fields that take a secret (lock screen; app PIN and panic code, with confirmation; vault PIN entry, and current,
+new and confirmed PIN on a change; backup passphrase and its repeat; restore passphrase) now use its secure text field (`OutlinedSecureTextField`), through one component,
+`ChampSecret`. Left at its defaults, the new field would have weakened four things the old one did. Each is set
+back explicitly.
+
+- **Accessibility services.** The secure field exposes its plain text as the node's editable text, and Android's
+  accessibility bridge copies that text into `AccessibilityNodeInfo.text` and into every `TYPE_VIEW_TEXT_CHANGED`
+  event, old and new text included. Any accessibility service the user has enabled would have read each PIN and
+  passphrase as it was typed; the old field gave dots. `ChampSecret` replaces the editable text with one dot per
+  character. Checked on the node Android actually builds: a typed `4821` reads `••••`. When the user taps the eye
+  of the backup dialogs, the text is shown, and accessibility services get it like any visible text, as before.
+- **The last typed character.** The default obfuscation mode shows each character for 1.5 s when Android's "Show
+  passwords" setting is on, which it is by default. The fields use the hidden mode: nothing is ever drawn in clear.
+- **Saved state.** `rememberTextFieldState()` would put the secret in the saved instance state, which leaves the
+  app's process so that the system can restore the screen. The state is kept in memory only
+  (`remember { TextFieldState() }`), as the old fields kept theirs.
+- **Undo history.** The new field records edits, the app's own included, so a wiped secret stayed one undo away.
+  Wiping a field now also clears its history.
+
+Copy and cut stay unavailable, and the input rules are unchanged (12 characters at most on the lock screen and for
+the app PIN, digits only on the lock screen, 64 in the vault dialogs).
+
+**Unchanged, known limit.** The field still builds one JVM `String` per keystroke, which cannot be wiped from memory
+(accepted in v1.13.0, audit NEW-2); the old field did the same.
+
+**Tests.** `ChampSecretTest` and `PinEntryDialogTest` (instrumented, the latter new: the dialog had no test). Each of
+the four protections listed above was removed in turn, and the tests that guard it failed.
+
 ### v1.33.0 — Reporting a scam SMS to 33700 (France)
 
 **What changes.** 33700 is the service of the French mobile operators against unwanted SMS. On an SMS received on

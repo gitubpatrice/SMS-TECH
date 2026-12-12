@@ -3,6 +3,110 @@
 All notable changes to SMS Tech will be documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow [SemVer](https://semver.org).
 
+## [1.34.0] — 2026-12-12
+
+### Added
+
+- **Take a photo from the paperclip** (asked by e-mail). "Camera" in the attachment sheet opens the phone's camera
+  app; the photo it takes joins the message like a picked one (reduced to the MMS limit, straightened). SMS Tech
+  does not declare the camera permission and never accesses the camera: the camera app writes the photo into SMS
+  Tech's private cache, where the attachments of the message being written already wait, and it follows their rules
+  (deleted when the app lock engages). Cancelled, the photo is deleted at once. With no camera app, a message says
+  so. The five tiles of the sheet now share its width, so they fit a small screen.
+- **Undo send** (Settings > Sending, off by default). When it is on, a message sent from a conversation (text,
+  attachments or voice) waits 5 seconds after Send. A bar above the message field counts down ("Sending in 4 s")
+  and offers "Undo", which sends nothing and leaves the draft, the attachments or the recording as they were. The
+  message field is read-only during the countdown, so what is shown is what will go, and "Schedule" is greyed out.
+  The countdown only runs while the user can see it: leaving the conversation or the app, or turning the screen
+  off, sends the message at once. Never delayed: emergency alerts, the safety call, replies from a notification,
+  scheduled messages and Retry.
+- **Quick replies** (Settings > Sending > Quick replies). Ready-made sentences, four by default (OK, On my way, I'll
+  call you back, Thank you!), which follow the app's language until the list is changed; up to 10, of 160
+  characters each. A button at the end of the message field opens the list: the chosen sentence fills an empty
+  field, or is added after the text already typed, and is never sent by itself. Under "Reply" in the notification
+  of a received message, Android shows the same sentences as buttons; one tapped is sent like a typed reply. Where
+  "Reply" is hidden (app lock), so are they.
+- **A scheduled message that did not go is notified** (reported by e-mail with screenshots). Nobody watches the
+  screen when it goes out: the user only found "Not sent" by opening the conversation. A notification now says
+  when the app gives up (blocked recipient, or the last of five attempts), when only some recipients got it (only
+  those the network refused are named), and when a send interrupted by the app being stopped is concluded (it may
+  have gone). It opens the conversation and has no Retry button: a scheduled message is relaunched from its list.
+- **A send that was never confirmed is notified.** A message still pending after 15 minutes was turned into a
+  failure without a word. A notification now says the send could not be confirmed and the message may have gone,
+  so check the conversation before sending again; no Retry button, to avoid a duplicate. An acknowledgement that
+  arrives in the meantime wins. Both notifications follow the privacy rules of failed sends (nothing for the vault
+  or the decoy session, anonymous when previews are hidden) and say when airplane mode is on.
+
+### Fixed
+
+- **A shared photo or text could be lost** (reported by e-mail with screenshots and logs). Sharing to SMS Tech opened
+  "New message", which lists contacts only: going back to the list to choose an existing conversation, a group for
+  instance, lost the shared item, and a share that arrived while a conversation was open was dropped without a word.
+  Sharing now opens the conversation list with a banner: tap any conversation, groups included, or start a new
+  message; "Cancel" drops the share. It waits up to 10 minutes. From a conversation or its media, the app goes back
+  to the list, and the conversation keeps its draft. In "New message", the screen stays, with a banner saying the
+  shared item goes into that message: the recipients already chosen are kept, and Back leads to the list to choose
+  an existing conversation instead. From another screen (settings, backup, vault), the list opens on top, so nothing
+  running there is interrupted. Nothing is sent before Send, and a share never enters the panic decoy session.
+- **In a group, members showed as numbers instead of their names** (reported by e-mail with screenshots). The
+  numbers arrived without "+" ("1808…"). To match a number with the contacts, Android formats it for the country the
+  phone is in, so abroad it may not find the contact saved as "+1 808…". A number of 11 to 15 digits, with no "+" and
+  no leading 0, that matches no contact is now looked up again with "+". The same lookup names senders in
+  notifications and decides the "new number" warning and "Block unknown numbers": abroad, with that option on,
+  a contact's message that came without "+" could be deleted as coming from an unknown number.
+- **A photo the phone cannot read was reported as too large** (reported by e-mail). An image the phone cannot
+  decode (unsupported format, damaged file) could not be reduced, so it was refused with "MMS limit reached
+  (280 KB). Remove an attachment or shorten the text.", advice that could change nothing. It now gets its own
+  message. The limit message also says "Remove an attachment from this message": it was read as a request to
+  delete older attachments to free up space.
+- **A message received in an open conversation stayed unread** (reported by e-mail, Galaxy S26, Android 17). A
+  conversation was only marked as read when it was opened. A message that arrived while it was on screen, or while
+  the phone slept on it and showed it again when woken, stayed unread: the list kept its unread marker, even after
+  a reply. The conversation is now marked as read whenever it is on screen and the app is unlocked, including when
+  it comes back into view, which also removes its notifications. A message that arrives while it is on screen keeps
+  its brief notification, so that its sound plays in full.
+- **In a group, messages showed under another member's name** (reported by e-mail with screenshots). Received
+  messages within a minute of each other were drawn as one burst whatever their sender, and only the first bubble
+  of a burst carries a name: the next members' messages, and the reactions and replies of iPhones ("Loved …",
+  "Replied to a message: …"), appeared under the wrong name. A burst now only joins messages from the same sender.
+- **A renamed contact kept its old name in the conversation list** (reported by e-mail, Pixel 9a, GrapheneOS). The
+  name of a one-to-one conversation was saved when it was created and only filled in afterwards when empty, so
+  renaming a contact changed nothing, not even after a restart. When a contact changes, each conversation now takes
+  its contact's current name, as the list or a conversation opens and when the app comes back to the foreground;
+  while no contact changes, a single read. A name no contact gives any more (deleted contact, permission revoked)
+  is kept.
+- **An iPhone reply in a group lost its answer.** A received MMS kept only its first text part. An iPhone reply can
+  send its text in two parts ("Replied to a message:" then the answer): every non-empty part is now kept, in
+  order, one per line.
+- **A group's title kept the number of a member saved to the contacts later.** The title is made of the members'
+  names when the group is created. It is now rebuilt from the contacts when the conversation list or the
+  conversation opens, and when the app comes back to the foreground. A name chosen by the user is never touched.
+- **A message sent while leaving its conversation could come back as a draft**, ready to be sent again on the next
+  visit: the draft was cleared after the part of the send that leaving does not interrupt.
+- **The attachments of a send in progress could be deleted** by leaving the conversation or by the remove button
+  of their chip, while the send still read their files. An image added during a send could also recompress, and
+  so delete, a photo of the message leaving, and a send that succeeded meanwhile could see its attachments put
+  back in the bar.
+- **A back press could stop a voice message halfway through its send.** It now goes through, like text and
+  attachments.
+- **A cancellation or a failed read taken for "nothing".** Three reads fell back to an empty answer on any failure, a cancellation
+  included, then acted on it: the list of blocked numbers during a sync (seen as "no blocked number"), "Mark all
+  as read" (which could write "read" to Android for messages still unread in the app), and the v1.14.7 move of
+  attachments at startup, which was then never tried again; it now runs at the next start.
+
+### Changed
+
+- **The PIN, panic code and passphrase fields** (lock screen, app PIN, vault, backup and restore) use the secure
+  text field of Compose 1.13, which replaces the deprecated one. As before, nothing is shown in clear, not even the
+  last typed character, and accessibility services receive dots only: the new field gives them the plain text
+  unless told otherwise, and the app does. Copy and cut stay unavailable, the input rules are unchanged, and a
+  wiped field keeps no undo history.
+- **Compose 1.13 and Material 3 1.5** (compose BOM 2026.11.01), compiled against Android API 37.1; targetSdk and
+  minSdk are unchanged. Lists follow Material's current spacing (10 dp above and below an item, 12 dp between icon
+  and text).
+- **"Check for updates"** in About has the colours of the Notes Tech button: the Files Tech blue as background,
+  label and icon in white, and the Notes Tech icon.
+
 ## [1.33.0] — 2026-12-05
 
 ### Added
