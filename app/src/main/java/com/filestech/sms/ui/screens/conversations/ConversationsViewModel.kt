@@ -142,6 +142,9 @@ class ConversationsViewModel @Inject constructor(
         // or that imported with displayName=null. Cheap when there's nothing to do.
         relectureDesTitres = viewModelScope.launch {
             runCatchingCancellable { mirror.refreshContactNames() }
+            // 2026-12-12 (courriel de Jovanna) — puis le nom des conversations à deux : il ne suivait pas un contact
+            // renommé. Avant les groupes, qui profitent alors des noms relus.
+            runCatchingCancellable { repo.rafraichirNomsDesContacts() }
             // 2026-12-06 (courriel de Nicole) — puis le titre des groupes : il ne suivait pas les contacts
             // enregistrés depuis leur création. Après le passage ci-dessus, jamais en même temps.
             runCatchingCancellable { repo.rafraichirTitresDeGroupe() }
@@ -372,6 +375,8 @@ class ConversationsViewModel @Inject constructor(
         }
         if (relectureDesTitres?.isActive == true) return
         relectureDesTitres = viewModelScope.launch {
+            // 2026-12-12 (courriel de Jovanna) — et le nom d'un contact renommé ; une seule lecture s'il n'a pas changé.
+            runCatchingCancellable { repo.rafraichirNomsDesContacts() }
             runCatchingCancellable { repo.rafraichirTitresDeGroupe() }
         }
     }

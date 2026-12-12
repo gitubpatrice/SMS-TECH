@@ -38,6 +38,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import timber.log.Timber
 import javax.inject.Inject
@@ -733,14 +734,36 @@ class ConversationRepositoryImpl @Inject constructor(
             if (conversationId != null) membres.forEach { m -> runCatchingCancellable { contactRepo.oublier(m.raw) } }
             contactRepo.nomDeGroupe(membres)?.takeIf { it != conv.displayName }?.let { titre -> conv to titre }
         }
-        if (nouveaux.isEmpty()) return@withContext
-        database.withTransaction {
-            for ((lu, titre) in nouveaux) {
-                val actuel = conversationDao.findById(lu.id) ?: continue
-                if (actuel.addressesCsv == lu.addressesCsv && actuel.displayName == lu.displayName) {
-                    conversationDao.setDisplayName(lu.id, titre)
-                }
+        ecrireLesNomsRelus(database, conversationDao, nouveaux)
+    }
+
+    /** 2026-12-12 — l'état des contacts au dernier passage de [rafraichirNomsDesContacts] ; `null` avant le premier. */
+    @Volatile private var etatDesContactsLu: Long? = null
+
+    /** Un passage à la fois : la liste et le fil l'appellent tous deux ; le second trouve l'état à jour et s'arrête. */
+    private val passageDesNoms = kotlinx.coroutines.sync.Mutex()
+
+    /**
+     * Une lecture tant que les contacts n'ont pas changé ; au premier passage du processus, puis après un changement,
+     * une recherche par conversation à deux, HORS de la transaction (leçon de l'issue #90). L'état n'est retenu
+     * qu'après les écritures : un passage interrompu sera refait au suivant.
+     *
+     * Un état ILLISIBLE (permission refusée, ou requête refusée par un fournisseur de constructeur — relecture du
+     * 2026-12-12) vaut [ETAT_INCONNU] : un passage au premier appel du processus, puis plus rien tant qu'il le reste.
+     * Le passage du démarrage, celui qui corrige les noms périmés, ne dépend donc pas de cette lecture.
+     */
+    override suspend fun rafraichirNomsDesContacts() = withContext(io) {
+        passageDesNoms.withLock {
+            val etat = runCatchingCancellable { contactRepo.etatDesContacts() }.getOrNull() ?: ETAT_INCONNU
+            if (etat == etatDesContactsLu) return@withLock
+            // Le nom gardé en mémoire (`ContactsReader`, le temps du processus) serait l'ancien.
+            runCatchingCancellable { contactRepo.toutOublier() }
+            val nouveaux = conversationDao.snapshotOneToOneConversations().mapNotNull { conv ->
+                val adresse = PhoneAddress.list(conv.addressesCsv).singleOrNull() ?: return@mapNotNull null
+                contactRepo.nomDuContact(adresse)?.takeIf { it != conv.displayName }?.let { nom -> conv to nom }
             }
+            ecrireLesNomsRelus(database, conversationDao, nouveaux)
+            etatDesContactsLu = etat
         }
     }
 
@@ -842,3 +865,30 @@ private suspend fun ContactRepository.nomDuContact(adresse: PhoneAddress): Strin
  */
 private suspend fun ContactRepository.nomDeGroupe(addresses: List<PhoneAddress>): String? =
     com.filestech.sms.domain.model.GroupTitle.of(addresses.map { a -> a.raw to nomDuContact(a) })
+
+/**
+ * 2026-12-12 — l'état des contacts quand il ne se lit pas (cf. `rafraichirNomsDesContacts`). Une date de modification
+ * est positive, `0` sans aucun contact : cette valeur ne peut pas en être une.
+ */
+private const val ETAT_INCONNU = Long.MIN_VALUE
+
+/**
+ * 2026-12-12 — écrit chaque nom relu (titre de groupe, nom d'une conversation à deux), dans une transaction, si la
+ * conversation a encore les membres et le nom lus avant les recherches : un membre ajouté ou un nom donné pendant les
+ * recherches n'est pas écrasé. Mis en commun par `rafraichirTitresDeGroupe` et `rafraichirNomsDesContacts`.
+ */
+private suspend fun ecrireLesNomsRelus(
+    database: AppDatabase,
+    conversationDao: ConversationDao,
+    nouveaux: List<Pair<ConversationEntity, String>>,
+) {
+    if (nouveaux.isEmpty()) return
+    database.withTransaction {
+        for ((lu, nom) in nouveaux) {
+            val actuel = conversationDao.findById(lu.id) ?: continue
+            if (actuel.addressesCsv == lu.addressesCsv && actuel.displayName == lu.displayName) {
+                conversationDao.setDisplayName(lu.id, nom)
+            }
+        }
+    }
+}

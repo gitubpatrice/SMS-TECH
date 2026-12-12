@@ -24,4 +24,8 @@ class ContactRepositoryImpl @Inject constructor(
     override suspend fun oublier(rawPhone: String) = reader.oublier(rawPhone)
 
     override suspend fun oublierLesInconnus() = reader.oublierLesInconnus()
+
+    override suspend fun toutOublier() = reader.invalidate()
+
+    override suspend fun etatDesContacts(): Long? = withContext(io) { reader.derniereModification() }
 }

@@ -17,8 +17,9 @@ import javax.inject.Singleton
 /**
  * Lightweight cache around the system contact provider.
  *
- * We resolve `phoneNumber → displayName` lazily; the cache is invalidated whenever
- * the provider notifies a change (handled in the repository via a ContentObserver).
+ * We resolve `phoneNumber → displayName` lazily. There is no ContentObserver: the cache is emptied ([invalidate]) when
+ * [derniereModification] has moved since the last pass (`ConversationRepositoryImpl.rafraichirNomsDesContacts`, at the
+ * list's opening and return to the foreground), and per number by [oublier] and [oublierLesInconnus].
  *
  * **Thread-safety.** This is a Hilt `@Singleton` consumed concurrently from receiver threads
  * (SmsDeliverReceiver, MmsDownloadedReceiver), Worker threads (TelephonySyncWorker), and
@@ -116,11 +117,27 @@ class ContactsReader @Inject constructor(
     }
 
     /**
+     * 2026-12-12 (courriel de Jovanna) — la date de la dernière modification d'un contact
+     * (`CONTACT_LAST_UPDATED_TIMESTAMP`, que le fournisseur avance à chaque changement d'un contact, son nom compris) ;
+     * `0` s'il n'y a aucun contact ; `null` si les contacts sont illisibles (permission refusée). Une seule ligne lue.
+     */
+    fun derniereModification(): Long? {
+        val colonne = ContactsContract.Contacts.CONTACT_LAST_UPDATED_TIMESTAMP
+        val uri = ContactsContract.Contacts.CONTENT_URI.buildUpon()
+            .appendQueryParameter(ContactsContract.LIMIT_PARAM_KEY, "1")
+            .build()
+        return runCatching {
+            resolver.query(uri, arrayOf(colonne), null, null, "$colonne DESC")?.use { c ->
+                if (c.moveToFirst() && !c.isNull(0)) c.getLong(0) else 0L
+            }
+        }.getOrNull()
+    }
+
+    /**
      * 2026-12-01 — oublie [rawPhone], trouvé ou introuvable : la recherche suivante relit le fournisseur. Le fil de
      * conversation l'appelle pour chacun de ses expéditeurs, à l'ouverture et au retour au premier plan (où l'on
      * revient souvent de « Ajouter aux contacts ») : qu'ils soient des contacts décide de l'avertissement « nouveau
-     * numéro » et du bandeau d'arnaque. Seuls ces numéros sont oubliés, pas les noms de toute la liste. (Le
-     * ContentObserver qu'annonce l'en-tête de cette classe n'existe pas : rien n'appelle [invalidate].)
+     * numéro » et du bandeau d'arnaque. Seuls ces numéros sont oubliés, pas les noms de toute la liste.
      */
     fun oublier(rawPhone: String) {
         val key = rawPhone.normalizePhone()

@@ -18,4 +18,17 @@ interface ContactRepository {
      * dans les contacts. Les contacts déjà trouvés restent en mémoire. Une implémentation sans cache n'a rien à oublier.
      */
     suspend fun oublierLesInconnus() = Unit
+
+    /**
+     * 2026-12-12 (courriel de Jovanna) — oublie tout ce que l'on sait des contacts, trouvés comme introuvables : un
+     * contact a été renommé, et le nom gardé en mémoire serait l'ancien. Une implémentation sans cache n'a rien à oublier.
+     */
+    suspend fun toutOublier() = Unit
+
+    /**
+     * 2026-12-12 — l'état des contacts d'Android : la date de la dernière modification d'un contact (un renommage la
+     * change), ou `null` s'ils sont illisibles (permission refusée). Deux valeurs différentes disent qu'un contact a
+     * changé entre les deux lectures. Une implémentation qui ne le sait pas rend `null`.
+     */
+    suspend fun etatDesContacts(): Long? = null
 }
