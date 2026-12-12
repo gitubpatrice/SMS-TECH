@@ -69,6 +69,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
   messages within a minute of each other were drawn as one burst whatever their sender, and only the first bubble
   of a burst carries a name: the next members' messages, and the reactions and replies of iPhones ("Loved …",
   "Replied to a message: …"), appeared under the wrong name. A burst now only joins messages from the same sender.
+- **A renamed contact kept its old name in the conversation list** (reported by e-mail, Pixel 9a, GrapheneOS). The
+  name of a one-to-one conversation was saved when it was created and only filled in afterwards when empty, so
+  renaming a contact changed nothing, not even after a restart. When a contact changes, each conversation now takes
+  its contact's current name, as the list or a conversation opens and when the app comes back to the foreground;
+  while no contact changes, a single read. A name no contact gives any more (deleted contact, permission revoked)
+  is kept.
 - **An iPhone reply in a group lost its answer.** A received MMS kept only its first text part. An iPhone reply can
   send its text in two parts ("Replied to a message:" then the answer): every non-empty part is now kept, in
   order, one per line.
