@@ -25,7 +25,8 @@ package com.filestech.sms.domain.smishing
  *    surtaxés et les domaines officiels de la France, de l'Allemagne, de l'Italie, de
  *    l'Espagne et du Royaume-Uni sont désormais là, plus les domaines officiels
  *    irlandais — et ils sont TOUS appliqués à chaque message, quel que soit le pays de
- *    l'utilisateur. Les Pays-Bas et le Brésil s'y sont ajoutés en 2026-12, avec leurs langues.
+ *    l'utilisateur. Les Pays-Bas et le Brésil s'y sont ajoutés en 2026-12, avec leurs langues, puis la
+ *    Pologne le 2026-12-12 (mots d'arnaque, menaces en phrase, domaines officiels ; aucun numéro surtaxé).
  *
  *    L'anglais est la langue SOURCE de l'application et n'avait, jusque-là, aucune liste
  *    à lui. L'Irlande a ses domaines mais pas ses numéros surtaxés : c'est une lacune
@@ -277,6 +278,9 @@ object SmishingDetector {
         "encomenda taxada", "encomenda foi taxada", "encomenda retida", "objeto retido", "objeto taxado",
         "atualize seus dados", "confirme seus dados", "verifique seus dados",
         // `token expira` / `token expirado` : voir [MOTS_URGENCE_A_FRONTIERE] (sous-chaîne d'« expiration »).
+        // ──────────────────────────────── POLONAIS ────────────────────────────────
+        // 2026-12-12 : voir [MENACES_POLONAISES], des expressions régulières, parce que le polonais
+        // s'écrit aussi bien sans ses lettres propres qu'avec.
         // FR — urgence / pression temporelle
         //
         // ⚠️ `immédiat` / `immediat` isolés ont été RETIRÉS le 2026-09-17. Deux raisons,
@@ -371,6 +375,63 @@ object SmishingDetector {
     )
 
     /**
+     * 2026-12-12 — les formules d'arnaque POLONAISES, ajoutées avec la langue. À part, et en expressions régulières,
+     * parce que le polonais s'écrit aussi SANS ses lettres propres (ą ć ę ł ń ó ś ź ż) : une seule d'entre elles fait
+     * passer le SMS en UCS-2, 70 caractères par segment au lieu de 160, et l'arnaque comme bien de vrais expéditeurs
+     * les retire. Chaque formule accepte donc les deux écritures (`[łl]`, `[ąa]`…), sans lettre ni devant ni derrière.
+     * Ce sont des MENACES : elles comptent quel que soit l'expéditeur, comme [URGENCY_KEYWORDS].
+     *
+     * Le compte et la carte bloqués ou suspendus, sous la forme collée seulement (« konto zablokowane ») : la phrase
+     * (« Twoje konto zostało / zostanie / jest zablokowane ») est dans [MENACES_AU_PASSIF], qui pèse selon l'expéditeur,
+     * parce qu'elle énonce aussi une règle (« po 3 błędnych próbach konto zostanie zablokowane » : Librus, la
+     * bibliothèque, la salle de sport ; audit adverse du 2026-12-12). La transaction ou la connexion suspecte, sauf
+     * annoncée par une mise en garde (« oszuści wysyłają SMS O podejrzanej transakcji », « uważaj NA podejrzane
+     * logowania »), la tentative de fraude, « vérifiez / confirmez / mettez à jour vos données », le supplément à payer
+     * sur un colis (l'arnaque InPost, DPD, Poczta Polska) — pas sur le colis-cadeau de Noël de l'école, du comité
+     * d'entreprise ou de Szlachetna Paczka (« dopłata do paczki świątecznej / mikołajkowej / dla rodziny ») —, le colis
+     * « qui n'a pas pu être livré », l'amende impayée. La coupure d'électricité est à part ([COUPURES_DE_COURANT]).
+     *
+     * ⚠️ Volontairement ABSENTS, parce que de vrais expéditeurs les écrivent tous les jours : `pilne` (« urgent » : la
+     * note d'une école, d'un syndic), `wymagana dopłata` seul (le supplément d'un changement de réservation),
+     * `nieopłacona faktura` (les relances des opérateurs), `ostatnie wezwanie` (la formule légale du recouvrement),
+     * `nie udało się doręczyć` (le vrai avis de passage des transporteurs), `zwrot podatku` (le remboursement d'impôt,
+     * que l'administration annonce elle-même), `paczka zatrzymana` collé (un vrai statut de douane), `próby oszustwa`
+     * au pluriel (« uważaj na próby oszustwa », la mise en garde des banques).
+     */
+    private val MENACES_POLONAISES: List<Regex> = listOf(
+        """konto(?: bankowe)? (?:zablokowane|zawieszone|zamro[żz]one)""",
+        """karta(?: p[łl]atnicza)? (?:zablokowana|zawieszona)""",
+        """(?<!(?:^|[^\p{L}])(?:o|na|przed) )podejrzan(?:a|ą|e|ej|ego) """ +
+            """(?:transakcj\p{L}*|operacj\p{L}*|logowani\p{L}*|pr[óo]b\p{L}* logowania)""",
+        """pr[óo]b[aęe] oszustwa""",
+        """(?:zweryfikuj|potwierd[źz]|zaktualizuj) (?:swoje|twoje) dane""",
+        """dop[łl]at(?:a|ę|e|y) do (?:przesy[łl]ki|paczki(?! (?:[śs]wi[ąa]teczn|miko[łl]aj|prezent|""" +
+            """[żz]ywno[śs]ciow|na [śs]wi[ęe]t|dla (?:rodzin|dzieci|dziecka|pracownik|uczni))))""",
+        """(?:paczka|przesy[łl]ka) czeka na dop[łl]at[ęe]""",
+        """(?:paczka|przesy[łl]ka) nie mog[łl]a zosta[ćc] (?:dor[ęe]czona|dostarczona)""",
+        """nieop[łl]acon\p{L}* (?:e-?)?mandat\p{L}*""",
+    ).map { Regex("""(?<!\p{L})""" + it + """(?!\p{L})""") }
+
+    /**
+     * 2026-12-12 — la coupure d'électricité de l'arnaque PGE ne compte qu'avec un mot de dette ([INDICES_DE_DETTE]) :
+     * « prąd zostanie odłączony », « planowane odłączenie energii » est aussi l'avis d'un syndic, d'une coopérative
+     * d'habitation ou du distributeur pour des travaux (audit adverse du jour). Perdu : une arnaque qui annoncerait la
+     * coupure sans aucun mot de paiement.
+     */
+    private val COUPURES_DE_COURANT: List<Regex> = listOf(
+        """od[łl][ąa]czeni[ea] (?:pr[ąa]du|energii)""",
+        """pr[ąa]d (?:zostanie|b[ęe]dzie) od[łl][ąa]czony""",
+    ).map { Regex("""(?<!\p{L})""" + it + """(?!\p{L})""") }
+
+    /** Impayé, arriéré, facture, compte à régler, « payez » : la dette qui fait d'une coupure une menace. */
+    private val INDICES_DE_DETTE = Regex(
+        """(?<!\p{L})(?:nieop[łl]acon|niezap[łl]acon|zaleg[łl]|faktur|rachun|nale[żz]no|op[łl]a[ćc]|zap[łl]a[ćc]|uregul)""",
+    )
+
+    private fun coupureImpayee(lowerBody: String): Boolean =
+        COUPURES_DE_COURANT.any { it.containsMatchIn(lowerBody) } && INDICES_DE_DETTE.containsMatchIn(lowerBody)
+
+    /**
      * 2026-12-02 — la menace AU PASSIF. [URGENCY_KEYWORDS] ne connaît que la forme collée (« compte bloqué », « konto
      * gesperrt ») ; l'arnaque écrit une phrase : « Votre compte a été suspendu », « Ihr Konto wurde vorübergehend
      * gesperrt », « Su cuenta ha sido bloqueada », « Your card has been blocked ». Mesuré le jour même : 40 formes de
@@ -456,6 +517,22 @@ object SmishingDetector {
                 negations = "niet|geen|nooit|pas",
             ),
             FormePassive("your", "account|card", "locked|suspended|blocked", "not|never|no|t|cannot"),
+            // 2026-12-12, polonais : « Twoje konto zostało zablokowane », « Twoja paczka została wstrzymana », avec
+            // ou sans les lettres polonaises ; le vouvoiement (« Pana / Pani / Państwa konto ») est aussi une 2e
+            // personne. Le participe s'accorde (`-a`, `-e`, `-y`) : les trois sont pris. « Zatrzymana » ne vaut que
+            // pour un colis, où c'est aussi le vrai statut d'une retenue en douane : la règle pèse selon l'expéditeur.
+            FormePassive(
+                possessifs = "tw[oó]j|twoj(?:a|ą|e|ej|ego|emu|im)|pana|pani|pa[nń]stwa",
+                sujets = "konto|karta",
+                participes = "zablokowan[aey]|zawieszon[aey]|zamro[żz]on[aey]",
+                negations = "nie|nigdy",
+            ),
+            FormePassive(
+                possessifs = "tw[oó]j|twoj(?:a|ą|e|ej|ego|emu|im)|pana|pani|pa[nń]stwa",
+                sujets = "paczka|przesy[łl]ka",
+                participes = "wstrzyman[aey]|zatrzyman[aey]|zablokowan[aey]",
+                negations = "nie|nigdy",
+            ),
         ).map { forme ->
             val sep = """[\s\p{Z}'’\-]+"""
             val avant = """$sep(?!(?:${forme.negations}|$AVANT_LE_SUJET)(?!\p{L}))\p{L}+"""
@@ -475,10 +552,11 @@ object SmishingDetector {
         val negations: String,
     )
 
-    /** Les auxiliaires et les articles des sept langues, jamais entre le possessif et le sujet ([MENACES_AU_PASSIF]). */
+    /** Les auxiliaires et les articles des huit langues, jamais entre le possessif et le sujet ([MENACES_AU_PASSIF]). */
     private const val AVANT_LE_SUJET =
         "est|a|été|ete|sera|va|être|etre|ist|wird|wurde|hat|habt|hast|è|e|ha|stato|stata|sarà|está|esta|sido|será|" +
             "foi|é|teve|is|wordt|werd|zijn|was|has|been|be|will|are|were|had|" +
+            "jest|by[łl][oa]?|zosta[łl][oa]?|zostanie|b[ęe]dzie|ma|masz|" +
             "der|die|das|den|dem|des|ein|eine|einer|eines|eure|eures|euer|le|la|les|l|un|une|il|lo|el|los|las|o|os|as|" +
             "um|uma|het|een|the|an"
 
@@ -500,6 +578,10 @@ object SmishingDetector {
         "ultima possibilità", "ultima possibilita",
         "última oportunidad", "ultima oportunidad",
         "última chance", "ultima chance",
+        // 2026-12-12, polonais, avec et sans ses lettres : « przedostatnia » (l'avant-dernière) est écartée par la
+        // lettre qui précède, comme « penultima ».
+        "ostatnia szansa", "ostatnią szansę", "ostatnia szanse", "ostatnią szanse",
+        "ostatnia okazja", "ostatnią okazję", "ostatnia okazje", "ostatnią okazje",
     ).map { Regex("""(?:(?<![\p{L}\-‐‑])(?<!avant\p{Zs})|(?<=aller))""" + Regex.escape(it)) }
 
     /**
@@ -527,11 +609,17 @@ object SmishingDetector {
     private val MARQUEURS_DE_REMISE = listOf(
         Regex("""\d[\s\p{Z}]?%"""),
         Regex("""\d[\s\p{Z}]*off(?!\p{L})"""),
-        Regex("""(?<!\p{L})(?:soldes|saldi|rebajas|uitverkoop|schlussverkauf|liquida[çc][ãa]o)(?!\p{L})"""),
+        Regex(
+            """(?<!\p{L})(?:soldes|saldi|rebajas|uitverkoop|schlussverkauf|liquida[çc][ãa]o|wyprzeda[żz]\p{L}*)""" +
+                """(?!\p{L})""",
+        ),
         Regex(
             """(?<!\p{L})(?:frete gr[áa]tis|livraison (?:offerte|gratuite)|env[íi]o gratis|spedizione gratuita|""" +
-                """gratis verzending|versandkostenfrei|kostenloser versand|free (?:shipping|delivery))""",
+                """gratis verzending|versandkostenfrei|kostenloser versand|free (?:shipping|delivery)|""" +
+                """(?:darmow|bezp[łl]atn)(?:a|ą) (?:dostaw|wysy[łl]k)[aęe])""",
         ),
+        // 2026-12-12 — la remise polonaise sans pourcentage : « rabat 50 zł », « zniżka », « promocja », « taniej ».
+        Regex("""(?<!\p{L})(?:rabat\p{L}*|zni[żz]k\p{L}*|promocj\p{L}*|taniej)(?!\p{L})"""),
     )
 
     /**
@@ -543,6 +631,7 @@ object SmishingDetector {
     private fun urgenceDe(lowerBody: String): Urgence = when {
         URGENCY_KEYWORDS.any { kw -> lowerBody.contains(kw) } -> Urgence.MENACE
         MOTS_URGENCE_EN_CONTEXTE.any { it.containsMatchIn(lowerBody) } -> Urgence.MENACE
+        MENACES_POLONAISES.any { it.containsMatchIn(lowerBody) } || coupureImpayee(lowerBody) -> Urgence.MENACE
         MOTS_URGENCE_A_FRONTIERE.any { it.containsMatchIn(lowerBody) } -> Urgence.MENACE
         DERNIERES_CHANCES.any { it.containsMatchIn(lowerBody) } ->
             if (MARQUEURS_DE_REMISE.any { it.containsMatchIn(lowerBody) }) Urgence.PROMOTION else Urgence.MENACE
@@ -675,6 +764,13 @@ object SmishingDetector {
         // d'une référence ou d'un code) et les 0906 / 0909, qui sont des indicatifs
         // GÉOGRAPHIQUES allemands (0906 Donauwörth, 09090 Rain, 09091 Monheim) — la même
         // collision que celle qui a écarté les motifs britanniques ci-dessous.
+        // ──────────────────────────────── POLOGNE ─────────────────────────────────
+        // 2026-12-12 — AUCUN motif ajouté, et c'est voulu. Les surtaxés polonais (70x, et les
+        // 30x / 40x moins chers) ont NEUF chiffres sans préfixe, comme tous les numéros du pays,
+        // mobiles compris : rien ne les sépare d'un numéro de commande ou de colis à neuf
+        // chiffres, ni d'un mobile italien à neuf chiffres (3xx xxxxxx), et cette collision n'a pas
+        // été balayée pays par pays. Les arnaques polonaises que décrit CERT Polska passent par un
+        // lien, que les trois autres heuristiques voient.
         // ────────────────────────── ROYAUME-UNI ET IRLANDE ────────────────────────
         // L'application est livrée EN ANGLAIS d'abord, et n'avait aucune liste pour les
         // pays anglophones : un utilisateur britannique n'était protégé par rien.
@@ -754,8 +850,19 @@ object SmishingDetector {
     private val ECRITURE_GEOGRAPHIQUE_ALLEMANDE =
         Regex("""(?<![\p{L}\p{N}])0(?:89|81\d{1,2})[\p{Zs}\-]\d{5,8}(?!\p{N})""")
 
+    /**
+     * 2026-12-12 (audit adverse du polonais) — un fixe d'Olsztyn et de sa région, indicatif 89, écrit à la polonaise :
+     * « 89 527 12 34 », « 89-527-12-34 », « 89 5271234 ». Compacté, il a la forme d'un surtaxé italien 895 / 899, et
+     * la vraie alerte de fraude d'une banque coopérative (« podejrzana transakcja… zadzwoń: 89 527 12 34 ») devenait
+     * rouge. L'italien n'écrit jamais « 89 » détaché du chiffre suivant : rien n'est perdu de ses écritures. Reste lu
+     * comme surtaxé, faute de quoi les distinguer : le même numéro d'un seul bloc (`895271234`).
+     */
+    private val ECRITURE_GEOGRAPHIQUE_POLONAISE =
+        Regex("""(?<![\p{L}\p{N}])89[\p{Zs}\-]\d{3}(?:[\p{Zs}\-]?\d{2}){2}(?!\p{N})""")
+
     private fun containsPremiumNumber(body: String): Boolean {
-        val compact = body.replace(ECRITURE_GEOGRAPHIQUE_ALLEMANDE, " ").replace(SEPARATEUR_DE_NUMERO, "")
+        val compact = body.replace(ECRITURE_GEOGRAPHIQUE_ALLEMANDE, " ").replace(ECRITURE_GEOGRAPHIQUE_POLONAISE, " ")
+            .replace(SEPARATEUR_DE_NUMERO, "")
         return PREMIUM_PATTERNS.any { it.containsMatchIn(compact) }
     }
 
@@ -856,11 +963,26 @@ object SmishingDetector {
         // lettres de `credit-agricole` (tolérance 2) — sa propre alerte de fraude était lue comme une usurpation.
         "creditoagricola.pt",
         "mercadolivre.com.br", "mercadolibre.com", "santander.com.br", "detran.sp.gov.br",
+        // ───────────────────────────────── POLOGNE ─────────────────────────────────
+        // 2026-12-12 — ajoutés avec le polonais, chacun résolu en DNS le jour même : le fisc (portail
+        // e-Urząd Skarbowy), l'identité numérique de l'État (mObywatel), le dossier patient, le péage
+        // e-TOLL, la sécurité sociale (ZUS), la poste (ses DEUX domaines, qui mènent au même site,
+        // comme `deutsche-post.de`), InPost, Allegro et OLX (les
+        // places de marché que les arnaques imitent le plus), puis les grandes banques — PKO BP et
+        // son accès en ligne `ipko`, mBank, Pekao, Santander, Millennium, Alior.
+        // Aucun dans [CONCATENATION_FIABLE] : `inpost-group.com` est un vrai domaine d'InPost, et
+        // `podatki`, `zus` vivent dans les noms de calculateurs privés (« kalkulator-zus »).
+        // `ing.pl` et `pge.pl` sont absents pour la raison d'`ing.nl` : trois lettres.
+        "podatki.gov.pl", "mobywatel.gov.pl", "pacjent.gov.pl", "etoll.gov.pl", "zus.pl",
+        "poczta-polska.pl", "pocztapolska.pl", "inpost.pl", "allegro.pl", "olx.pl",
+        "pkobp.pl", "ipko.pl", "mbank.pl", "pekao.com.pl", "santander.pl", "bankmillennium.pl", "aliorbank.pl",
         // ────────────────────────── ROYAUME-UNI ET IRLANDE ────────────────────────
         // L'anglais est la langue SOURCE de l'application et n'avait aucune liste.
         //
         // ⚠️ `anpost.com` (la poste irlandaise) est volontairement absent : `anpost` est
         // à une faute d'`inpost`, un service de casiers à colis bien réel et répandu.
+        // 2026-12-12 : `inpost.pl` est désormais dans la liste ; `anpost` n'en est pas lu comme
+        // l'usurpation, sa première lettre diffère ([estUneFauteSansChiffre]).
         "hmrc.gov.uk", "dvla.gov.uk", "royalmail.com", "postoffice.co.uk", "evri.com",
         "revenue.ie", "eflow.ie",
     )
@@ -928,6 +1050,11 @@ object SmishingDetector {
         "itau",
         "serasa",
         "detran",
+        // 2026-12-12, polonais : `podatki` (« les impôts »), `pacjent` (« le patient »), `allegro` (« gai » en
+        // italien, et le tempo en musique) sont des mots. `p0datki`, `pacj3nt`, `a11egro`, `aiiegro` restent vus.
+        "podatki",
+        "pacjent",
+        "allegro",
     )
 
     /**

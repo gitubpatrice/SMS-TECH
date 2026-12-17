@@ -97,6 +97,16 @@ object EmergencyNumbers {
         "lu" to listOf(EU, Dial(Service.POLICE, "113")),
         // Portugal — 112 unique.
         "pt" to listOf(EU),
+        // Pologne — 997 police, 998 pompiers (Państwowa Straż Pożarna), 999 secours médicaux. Le 112
+        // ne les a pas remplacés : « Wprowadzenie numeru alarmowego 112 nie wyłączyło pozostałych
+        // numerów alarmowych » (gov.pl/web/numer-alarmowy-112/inne-numery-alarmowe, relu le
+        // 2026-12-12). Au 999, « Połączenie odbiera bezpośrednio dyspozytor medyczny »
+        // (pacjent.gov.pl/pogotowie-i-numer-alarmowy) : le régulateur médical décroche lui-même.
+        //
+        // ⚠️ Le 999 est ici MEDICAL, et NATIONAL au Royaume-Uni et en Irlande : même numéro, autre
+        // service. Le libellé suit le pays, pas le numéro — la liste blanche, elle, ne connaît que
+        // le numéro et n'a rien à distinguer.
+        "pl" to listOf(EU, Dial(Service.POLICE, "997"), Dial(Service.FIRE, "998"), Dial(Service.MEDICAL, "999")),
         // Royaume-Uni et Irlande — 999, le numéro que tout le monde y connaît, sous [NATIONAL].
         //
         // Il a d'abord été étiqueté POLICE : une vérification externe (2026-09-17) a montré que

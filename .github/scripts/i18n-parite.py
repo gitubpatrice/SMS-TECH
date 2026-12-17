@@ -205,6 +205,8 @@ QUANTITES_CLDR = {
     # CLDR : `one` couvre 0 ET 1 en portugais du Bresil (« 0 mensagem »), `many` les grands
     # nombres ronds (« 1 milhao de »).
     "pt-rBR": {"one", "many", "other"},
+    # CLDR : `few` pour 2-4 (sauf 12-14), `many` pour 0, 5-21 et 25-31…, `other` pour les fractions.
+    "pl": {"one", "few", "many", "other"},
 }
 
 PLAFONDS_FASTLANE = {

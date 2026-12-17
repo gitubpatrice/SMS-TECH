@@ -3,6 +3,41 @@
 All notable changes to SMS Tech will be documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow [SemVer](https://semver.org).
 
+## [Unreleased]
+
+### Added
+
+- **Polish.** An eighth language, written by the maintainer with machine assistance and not yet reviewed by a
+  native speaker (the store listing and TRANSLATING.md say so): corrections are welcome. The interface uses the
+  informal imperative of Polish software ("Dotknij", "Wpisz") and never assumes the reader's gender; emergency
+  mode is "tryb alarmowy", because "tryb awaryjny" is the name of Android's safe mode in Polish. The SMS the app
+  sends to the user's contacts use "ty", never a gendered first person ("Nic mi nie jest" for "I am OK"), and stay
+  within two SMS segments although Polish letters leave the 160-character SMS alphabet. The privacy policy and the
+  terms open in English for Polish readers. New store listing `pl-PL`.
+- **Scam detection reads Polish.** Polish scam wording, with or without the Polish letters, which scams and many
+  real senders drop to stay within the 160-character SMS alphabet: an account or card blocked or suspended, a
+  suspicious transaction or login, a fraud attempt, "verify / confirm / update your data", a surcharge to pay on a
+  parcel (the InPost, DPD and Poczta Polska scams), a parcel that "could not be delivered", electricity cut off for
+  an unpaid bill, an unpaid fine. A threat written as a sentence ("Twoje konto zostało / zostanie zablokowane")
+  weighs by sender, as in the other languages, and a last chance with a discount from a shop's name is a promotion.
+  An adversarial audit of 427 messages kept real senders out of the red: the Christmas gift parcel a school or a
+  works council asks parents to top up, a power cut announced for works, a rule that says when an account gets
+  blocked, a warning against scams, and an Olsztyn landline (area code 89), which looked like an Italian
+  premium-rate number. The look-alike check watches the official sites of the tax office, mObywatel, the patient
+  account, e-TOLL, ZUS, Poczta Polska, InPost, Allegro, OLX and seven banks. No Polish premium-rate pattern: every
+  Polish number has nine digits, and nothing tells a premium number from an order number. The "new number"
+  warning knows "Cześć mamo, to mój nowy numer"; a Polish phrase counts only with a Polish way of addressing a
+  parent ("mamo", "tato"), so the Polish "mam" (I have) and "papa" (bye) no longer pass for a parent, and the Dutch
+  "mam" (mum) keeps working as before. The "Copy code" button reads "kod" and "hasło" (including "Hasło 3D
+  Secure"), and leaves postal codes, customer, product and error codes, card endings, złoty amounts and years
+  alone; "kod" alone, which is also a preposition in Croatian and Serbian, only links the number right after it.
+  Poland is named among the covered countries in every language.
+- **Emergency numbers in Poland.** On a Polish network, the emergency screen shows 997 (police), 998 (fire
+  service) and 999 (ambulance) beside 112, as published on gov.pl: 112 did not replace them, and at 999 the
+  medical dispatcher answers directly. The lock-screen police shortcut dials 997. As everywhere, Android 10 and
+  later must recognise each number as an emergency number on the current network, or its tile is not shown; 112
+  always is.
+
 ## [1.34.0] — 2026-12-12
 
 ### Added

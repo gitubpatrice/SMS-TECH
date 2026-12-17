@@ -1,5 +1,6 @@
 package com.filestech.sms
 
+import com.filestech.sms.domain.smishing.Expediteur
 import com.filestech.sms.domain.smishing.SmishingDetector
 import com.filestech.sms.domain.smishing.SmishingReason
 import com.google.common.truth.Truth.assertThat
@@ -557,5 +558,131 @@ class SmishingDetectorTest {
         val body = "Ihre Bestellung 11833 wurde versandt. Betrag: 806123 Cent."
         assertThat(SmishingDetector.analyze(body).reasons)
             .doesNotContain(SmishingReason.PremiumNumber)
+    }
+
+    // ──────────────── Polonais (2026-12-12) ────────────────
+
+    /**
+     * Les campagnes polonaises courantes (CERT Polska) : supplément de colis, compte bloqué, électricité coupée, amende,
+     * données à « vérifier ». Chacune avec et sans les lettres polonaises, que l'arnaque retire souvent.
+     */
+    @Test fun `pologne - les arnaques courantes sont vues`() {
+        val arnaques = listOf(
+            "InPost: wymagana jest dopłata do przesyłki 1,99 zł. Zapłać: https://bit.ly/3xYz",
+            "InPost: wymagana jest doplata do przesylki 1,99 zl. Zaplac: https://bit.ly/3xYz",
+            "Twoja paczka czeka na dopłatę. Opłać ją na inp0st.pl",
+            "Poczta Polska: paczka nie mogła zostać doręczona. Podaj adres: https://tinyurl.com/pp24",
+            "PKO BP: Twoje konto zostanie zablokowane. Zweryfikuj swoje dane: pk0bp.pl",
+            "mBank: wykryliśmy podejrzaną transakcję. Potwierdź swoje dane na https://mb4nk.pl/weryfikacja",
+            "PGE: dziś nastąpi odłączenie prądu z powodu nieopłaconego rachunku. Opłać: https://bit.ly/pge1",
+            "PGE: dzis nastapi odlaczenie pradu. Oplac 1,20 zl: https://bit.ly/pge1",
+            "Masz nieopłacony mandat. Zapłać w ciągu 24h: https://cutt.ly/mandat",
+            "Allegro: konto zawieszone. Zaloguj się: a11egro.pl",
+            "Twoje konto zostało zablokowane. Odblokuj: https://bit.ly/3xYz",
+            "Twoja przesylka zostala wstrzymana. Zaplac: https://bit.ly/3xYz",
+            "mObywatel: zweryfikuj swoje dane na m0bywatel.gov.pl",
+        )
+        val manquees = arnaques.filterNot { SmishingDetector.analyze(it).shouldWarn }
+        assertWithMessage("arnaques manquées").that(manquees).isEmpty()
+    }
+
+    /** Les vrais SMS polonais de banques, de transporteurs, d'administrations et d'enseignes restent sans bandeau. */
+    @Test fun `pologne - les SMS legitimes ne rougissent pas`() {
+        val legitimes = listOf(
+            "InPost: Twoja paczka czeka w Paczkomacie WAW01A. Kod odbioru: 482913. Szczegóły: inpost.pl",
+            "Poczta Polska: przesyłka czeka w placówce do 15.12. Śledź: emonitoring.poczta-polska.pl",
+            "PKO BP: Twój kod SMS: 48291374. Nie podawaj go nikomu. ipko.pl",
+            "mBank: podejrzana transakcja kartą 1234 została odrzucona. Jeśli to nie Ty, zadzwoń 801 300 800",
+            "ZUS: Twój wniosek został przyjęty. Sprawdź na zus.pl",
+            "e-Urząd Skarbowy: zeznanie PIT przyjęte. Szczegóły: podatki.gov.pl",
+            "Przedostatnia szansa na bilety! https://bit.ly/bilety",
+            "Pekao: Twoja karta została zablokowana na Twoje zlecenie. pekao.com.pl",
+            "Uważaj na próby oszustwa! Bank nigdy nie prosi o PIN. https://bit.ly/bezpieczni",
+            "Cześć, spotykamy się o 18 przy dworcu? Zadzwoń 600 123 456",
+            "Bank Millennium: Twój nowy PIN jest aktywny. bankmillennium.pl",
+            "Alior Bank: wyciąg dostępny w aplikacji. aliorbank.pl",
+            "An Post: your parcel is on its way. Track it at anpost.com",
+        )
+        val rougis = legitimes.filter { SmishingDetector.analyze(it).shouldWarn }
+        assertWithMessage("SMS légitimes signalés").that(rougis).isEmpty()
+    }
+
+    /**
+     * La dernière chance polonaise AVEC une remise (pourcentage, soldes, livraison offerte) est une promotion : d'un nom
+     * d'expéditeur, elle ne compte qu'à côté d'un faux domaine ou d'un surtaxé. Sans remise, elle reste une menace.
+     */
+    @Test fun `pologne - la promotion d une enseigne et la derniere chance sans remise`() {
+        val promotions = listOf(
+            "Allegro: ostatnia szansa! Wyprzedaż -50%: https://bit.ly/allegro-sale",
+            "Ostatnia okazja: darmowa dostawa do niedzieli, https://bit.ly/promo",
+            "Ostatnią szansę masz do jutra: wyprzedaz zimowa, https://bit.ly/promo",
+        )
+        val rougies = promotions.filter { SmishingDetector.analyze(it, expediteur = Expediteur.COMMERCIAL).shouldWarn }
+        assertWithMessage("promotions signalées").that(rougies).isEmpty()
+        val menace = "InPost: ostatnia szansa na odbiór paczki: https://bit.ly/3xYz"
+        assertThat(SmishingDetector.analyze(menace, expediteur = Expediteur.COMMERCIAL).shouldWarn).isTrue()
+    }
+
+    /**
+     * Audit adverse du 2026-12-12 : de vrais SMS polonais que la première version rendait rouges, chacun avec
+     * l'expéditeur qui l'envoie vraiment — le colis-cadeau de Noël à compléter (école, comité d'entreprise, Szlachetna
+     * Paczka), la coupure de courant pour travaux, la règle qui annonce un blocage, la mise en garde contre les
+     * arnaques, le fixe d'Olsztyn (indicatif 89) lu comme un surtaxé italien 895 / 899, la remise sans pourcentage.
+     */
+    @Test fun `pologne - audit adverse, les vrais SMS ne rougissent plus`() {
+        val cas = listOf(
+            Expediteur.NUMERO to "Rada Rodziców 3b: prosimy o dopłatę do paczki mikołajkowej (15 zł). https://bit.ly/3bPaczka",
+            Expediteur.CONTACT to "Rada Rodziców 3b: prosimy o dopłatę do paczki mikołajkowej (15 zł). https://bit.ly/3bPaczka",
+            Expediteur.COMMERCIAL to "Szkoła Podstawowa nr 5: dopłata do paczki świątecznej wynosi 20 zł. https://bit.ly/sp5",
+            Expediteur.COMMERCIAL to "Szlachetna Paczka: dziękujemy za dopłatę do paczki dla rodziny! https://bit.ly/sp-dzieki",
+            Expediteur.COMMERCIAL to "Spółdzielnia: 15.12 w godz. 8-14 prąd zostanie odłączony w budynku (prace serwisowe). " +
+                "Info: https://bit.ly/smlipowa",
+            Expediteur.NUMERO to "Zarządca: jutro od 9 do 12 prąd będzie odłączony (wymiana licznika). https://bit.ly/zarz1",
+            Expediteur.COMMERCIAL to "Tauron Dystrybucja: planowane odlaczenie energii 15.12, ul. Polna. https://bit.ly/tauron",
+            Expediteur.COMMERCIAL to "Librus: po 3 błędnych próbach logowania konto zostanie zablokowane na 15 min. " +
+                "Pomoc: https://bit.ly/librus-pomoc",
+            Expediteur.COMMERCIAL to "eFitness: brak płatności za karnet. Konto zostanie zawieszone 15.12. Opłać: https://bit.ly/efit",
+            Expediteur.COMMERCIAL to "Twoja karta jest zablokowana po 3 błędnych PIN-ach. Odblokujesz ją w aplikacji: " +
+                "https://bit.ly/bank-app",
+            Expediteur.COMMERCIAL to "Policja ostrzega: oszuści wysyłają SMS o podejrzanej transakcji. https://bit.ly/kwp",
+            Expediteur.COMMERCIAL to "Urząd Miasta: uważaj na podejrzane logowania do e-usług. https://bit.ly/um-bezpiecznie",
+            Expediteur.COMMERCIAL to "Bank Spółdzielczy: podejrzana transakcja kartą *1234 na 499 zł. Jeśli to nie Ty, " +
+                "zadzwoń: 89 527 12 34",
+            Expediteur.COMMERCIAL to "BS Olsztyn: Twoja karta została zablokowana na Twoje zlecenie. Kontakt: 89-527-12-34",
+            Expediteur.COMMERCIAL to "Energa Operator: planowane odłączenie energii 15.12. Informacje: 89 5234567",
+            Expediteur.COMMERCIAL to "Ostatnia szansa: rabat 50 zł na zakupy do niedzieli: https://bit.ly/rabat50",
+            Expediteur.COMMERCIAL to "Ostatnia szansa! Black Friday: wszystko taniej, https://bit.ly/bf2026",
+        )
+        val rougis = cas.filter { (expediteur, sms) ->
+            SmishingDetector.analyze(sms, expediteur = expediteur).shouldWarn
+        }
+        assertWithMessage("SMS légitimes signalés").that(rougis).isEmpty()
+
+        // Les mêmes formules restent des arnaques d'un numéro ordinaire, ou avec la dette qui fait la menace.
+        val arnaques = listOf(
+            "Twoje konto zostanie zablokowane. Odblokuj: https://bit.ly/3xYz",
+            "Twoja karta jest zablokowana. Zaloguj się: https://bit.ly/3xYz",
+            "InPost: dopłata do paczki 1,99 zł. Zapłać: https://bit.ly/3xYz",
+            "Prąd zostanie odłączony z powodu zaległości. Ureguluj: https://bit.ly/3xYz",
+        )
+        val manquees = arnaques.filterNot { SmishingDetector.analyze(it, expediteur = Expediteur.NUMERO).shouldWarn }
+        assertWithMessage("arnaques manquées").that(manquees).isEmpty()
+        // L'Italie garde son surtaxé : seul « 89 » détaché à la polonaise est retiré.
+        assertThat(SmishingDetector.analyze("Urgente: richiamare lo 899 123 456").reasons)
+            .contains(SmishingReason.PremiumNumber)
+    }
+
+    /** Les vrais domaines polonais ne sont pas des usurpations, ni l'un de l'autre. */
+    @Test fun `pologne - les vrais domaines ne sont pas des usurpations`() {
+        val vrais = listOf(
+            "podatki.gov.pl", "mobywatel.gov.pl", "pacjent.gov.pl", "etoll.gov.pl", "zus.pl", "poczta-polska.pl",
+            "pocztapolska.pl", "inpost.pl", "inpost-group.com", "inpost.eu", "allegro.pl", "allegrolokalnie.pl",
+            "olx.pl", "pkobp.pl", "ipko.pl", "mbank.pl", "pekao.com.pl", "santander.pl", "bankmillennium.pl",
+            "aliorbank.pl", "poczta.onet.pl", "poczta.wp.pl", "anpost.com",
+        )
+        for (domaine in vrais) {
+            assertWithMessage(domaine).that(SmishingDetector.analyze("Sprawdź: $domaine").reasons)
+                .doesNotContain(SmishingReason.TyposquattedDomain)
+        }
     }
 }
