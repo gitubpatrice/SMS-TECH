@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Launcher icon -->
-    <color name="ic_launcher_background">#FFFFFFFF</color>
+    <color name="ic_launcher_background">#FF059669</color>
 
     <!-- Splash window background, before Compose loads (themes.xml, values-night/themes.xml) -->
     <color name="md_theme_light_background">#FFFDFCFF</color>
