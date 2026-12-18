@@ -83,6 +83,15 @@ class ReponsesRapidesNotificationTest {
 
     private fun poster() = runBlocking { notificateur().notifyIncoming(ADRESSE, "Bonjour", MESSAGE, CONVERSATION) }
 
+    private fun reappliquer(verrouApp: Boolean) = runBlocking {
+        notificateur().reappliquerActions(
+            verrouApp = verrouApp,
+            reponseActivee = true,
+            suppressionActivee = false,
+            apercuMontre = true,
+        )
+    }
+
     private fun message(): Notification =
         shadowOf(nm).activeNotifications.single { it.tag == conversationTagFor(CONVERSATION) }.notification
 
@@ -130,11 +139,11 @@ class ReponsesRapidesNotificationTest {
         poster()
 
         verrou = LockMode.PIN
-        runBlocking { notificateur().reappliquerActions(verrouApp = true, reponseActivee = true, apercuMontre = true) }
+        reappliquer(verrouApp = true)
         assertThat(choix()).isNull()
 
         verrou = LockMode.OFF
-        runBlocking { notificateur().reappliquerActions(verrouApp = false, reponseActivee = true, apercuMontre = true) }
+        reappliquer(verrouApp = false)
         assertThat(choix()).containsExactly("Je rappelle")
     }
 

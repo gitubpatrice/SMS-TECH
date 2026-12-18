@@ -1,14 +1,17 @@
 package com.filestech.sms.system.notifications
 
 import com.filestech.sms.domain.model.Conversation
+import com.filestech.sms.domain.model.Message
 import com.filestech.sms.domain.model.PhoneAddress
 import com.filestech.sms.security.AppLockManager.LockState
 import com.filestech.sms.system.notifications.NotificationActionReceiver.Companion.ACTION_COPY_CODE
+import com.filestech.sms.system.notifications.NotificationActionReceiver.Companion.ACTION_DELETE
 import com.filestech.sms.system.notifications.NotificationActionReceiver.Companion.ACTION_MARK_READ
 import com.filestech.sms.system.notifications.NotificationActionReceiver.Companion.ACTION_REPLY
 import com.filestech.sms.system.notifications.NotificationActionReceiver.Companion.ACTION_RETRY_SEND
 import com.filestech.sms.system.notifications.NotificationActionReceiver.Companion.RefusDeCopie
 import com.filestech.sms.system.notifications.NotificationActionReceiver.Companion.conversationAMarquerLue
+import com.filestech.sms.system.notifications.NotificationActionReceiver.Companion.messageDeLaNotification
 import com.filestech.sms.system.notifications.NotificationActionReceiver.Companion.refusASignaler
 import com.filestech.sms.system.notifications.NotificationActionReceiver.Companion.refusDeCopie
 import com.filestech.sms.system.notifications.NotificationActionReceiver.Companion.refuseeSousVerrou
@@ -106,4 +109,42 @@ class ActionsSousVerrouTest {
         assertThat(refuseeSousVerrou("com.filestech.sms.action.AUTRE", appareilVerrouille = false)).isTrue()
         assertThat(refuseeSousVerrou(null, appareilVerrouille = false)).isTrue()
     }
+
+    /** 2026-12-18 — « Supprimer » efface : sous verrou de l'app, refusé comme « Répondre », téléphone déverrouillé ou non. */
+    @Test
+    fun `supprimer est refuse sous verrou de l'app, telephone deverrouille ou non`() {
+        for (appareilVerrouille in listOf(false, true)) {
+            assertThat(refuseeSousVerrou(ACTION_DELETE, appareilVerrouille)).isTrue()
+        }
+    }
+
+    /** 2026-12-18 — seul le message que la notification annonce s'efface : présent, reçu, dans cette conversation. */
+    @Test
+    fun `supprimer vise le message recu de la notification, rien d'autre`() {
+        val ordinaire = conversation(id = 7L, auCoffre = false)
+        assertThat(messageDeLaNotification(message(conversationId = 7L), ordinaire)).isTrue()
+
+        assertThat(messageDeLaNotification(null, ordinaire)).isFalse()
+        assertThat(messageDeLaNotification(message(conversationId = 8L), ordinaire)).isFalse()
+        assertThat(messageDeLaNotification(message(conversationId = 7L, recu = false), ordinaire)).isFalse()
+        assertThat(messageDeLaNotification(message(conversationId = 7L), null)).isFalse()
+    }
+
+    private fun message(conversationId: Long, recu: Boolean = true) = Message(
+        id = 42L,
+        conversationId = conversationId,
+        address = "+33611111111",
+        body = "Bonjour",
+        type = Message.Type.SMS,
+        direction = if (recu) Message.Direction.INCOMING else Message.Direction.OUTGOING,
+        date = 0L,
+        dateSent = null,
+        read = false,
+        starred = false,
+        status = Message.Status.RECEIVED,
+        errorCode = null,
+        attachmentsCount = 0,
+        subId = null,
+        scheduledAt = null,
+    )
 }

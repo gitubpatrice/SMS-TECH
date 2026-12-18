@@ -773,6 +773,8 @@
     <string name="settings_section_notifications">Notificações</string>
     <string name="settings_notifications_enabled">Ativar notificações</string>
     <string name="settings_inline_reply">Responder pela notificação</string>
+    <string name="settings_notif_delete_action">Excluir pela notificação</string>
+    <string name="settings_notif_delete_action_hint">Exclui a mensagem na hora, sem confirmação. Só aparece se a prévia mostrar o conteúdo e o SMS Tech não estiver bloqueado.</string>
 
     <!-- v1.8.0 — bug 3 fix: exposes PreviewMode + NotificationStyle in the UI. -->
     <string name="settings_notif_preview">Prévia na tela de bloqueio</string>
@@ -901,6 +903,8 @@
     <string name="notif_reply_refused_locked">O SMS Tech está bloqueado: abra-o para responder</string>
     <string name="notif_mark_read_refused_locked">Desbloqueie o celular para marcar como lida</string>
     <string name="notif_copy_code_refused_locked">Desbloqueie o celular para copiar o código</string>
+    <string name="notif_delete_refused_locked">O SMS Tech está bloqueado: abra-o para excluir</string>
+    <string name="notif_delete_refused_phone_locked">Desbloqueie o celular para excluir</string>
     <!-- 2026-12-01 — garde-fou « code reçu ailleurs » (ThreadScreen, NotificationActionReceiver). -->
     <string name="thread_code_repris_title">Você está enviando um código recebido</string>
     <string name="thread_code_repris_body">%1$s acabou de enviar o código %2$s para você. Um código recebido por SMS prova que é você mesmo: quem o obtém pode tomar sua conta (WhatsApp, e-mail, banco) ou aprovar um pagamento. Não o passe para ninguém, nem para um familiar que o peça por mensagem: o telefone dele pode estar em outras mãos. Um código de retirada de encomenda que você confia a alguém próximo pode ser enviado.</string>

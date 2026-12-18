@@ -314,22 +314,29 @@ class MainApplication : Application(), Configuration.Provider {
         // le stockage, et elle remet d'aplomb ce qui a été posé avant un redémarrage, ou quand les réglages étaient
         // illisibles. Les valeurs émises sont passées telles quelles ; rien n'est reposé quand rien ne change.
         // 2026-11-28 — et l'aperçu : passé à « masqué », il retire « Copier le code » des notifications affichées.
+        // 2026-12-18 — et le réglage « Supprimer » sur la notification, ajouté ou retiré de même.
         appScope.launch {
             settingsRepository.flow
                 .map {
-                    Triple(
-                        verrouAppActif(it),
-                        it.notifications.inlineReply,
-                        it.notifications.previewMode == PreviewMode.ALWAYS,
+                    ReglagesDesActions(
+                        verrouApp = verrouAppActif(it),
+                        reponseActivee = it.notifications.inlineReply,
+                        suppressionActivee = it.notifications.deleteAction,
+                        apercuMontre = it.notifications.previewMode == PreviewMode.ALWAYS,
                     )
                 }
                 .distinctUntilChanged()
-                .collect { (verrouApp, reponseActivee, apercuMontre) ->
+                .collect { r ->
                     runCatching {
-                        notificateurMessagesLazy.get().reappliquerActions(verrouApp, reponseActivee, apercuMontre)
+                        notificateurMessagesLazy.get().reappliquerActions(
+                            verrouApp = r.verrouApp,
+                            reponseActivee = r.reponseActivee,
+                            suppressionActivee = r.suppressionActivee,
+                            apercuMontre = r.apercuMontre,
+                        )
                     }
                         .onFailure { Timber.w(it, "Notifications de message : actions non refaites") }
-                    runCatching { notificateurEchecsLazy.get().reappliquerActions(verrouApp) }
+                    runCatching { notificateurEchecsLazy.get().reappliquerActions(r.verrouApp) }
                         .onFailure { Timber.w(it, "Notifications d'echec : actions non refaites") }
                 }
         }
@@ -580,6 +587,18 @@ class MainApplication : Application(), Configuration.Provider {
         }
     }
 }
+
+/**
+ * 2026-12-18 — ce dont dépendent les actions des notifications de message déjà affichées (cf.
+ * `IncomingMessageNotifier.reappliquerActions`). Remplace un `Triple` devenu trop étroit : quatre booléens nommés
+ * plutôt que rangés par position.
+ */
+private data class ReglagesDesActions(
+    val verrouApp: Boolean,
+    val reponseActivee: Boolean,
+    val suppressionActivee: Boolean,
+    val apercuMontre: Boolean,
+)
 
 /** v1.28.13 — ce qui décide de poser ou retirer le raccourci d'urgence de l'écran verrouillé. */
 private data class EtatDuRaccourci(

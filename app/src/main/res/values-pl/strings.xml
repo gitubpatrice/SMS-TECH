@@ -792,6 +792,8 @@
     <string name="settings_section_notifications">Powiadomienia</string>
     <string name="settings_notifications_enabled">Włącz powiadomienia</string>
     <string name="settings_inline_reply">Odpowiedź z powiadomienia</string>
+    <string name="settings_notif_delete_action">Usuwanie z powiadomienia</string>
+    <string name="settings_notif_delete_action_hint">Usuwa wiadomość od razu, bez potwierdzenia. Dostępne tylko, gdy podgląd pokazuje treść, a SMS Tech nie jest zablokowany.</string>
 
     <!-- v1.8.0 — bug 3 fix: exposes PreviewMode + NotificationStyle in the UI. -->
     <string name="settings_notif_preview">Podgląd na ekranie blokady</string>
@@ -921,6 +923,8 @@
     <string name="notif_reply_refused_locked">SMS Tech jest zablokowany: otwórz aplikację, aby odpowiedzieć</string>
     <string name="notif_mark_read_refused_locked">Odblokuj telefon, aby oznaczyć jako przeczytane</string>
     <string name="notif_copy_code_refused_locked">Odblokuj telefon, aby skopiować kod</string>
+    <string name="notif_delete_refused_locked">SMS Tech jest zablokowany: otwórz aplikację, aby usunąć</string>
+    <string name="notif_delete_refused_phone_locked">Odblokuj telefon, aby usunąć</string>
     <!-- 2026-12-01 — garde-fou « code reçu ailleurs » (ThreadScreen, NotificationActionReceiver). -->
     <string name="thread_code_repris_title">Wysyłasz otrzymany kod</string>
     <string name="thread_code_repris_body">Nadawca %1$s właśnie przysłał ci kod %2$s. Kod otrzymany SMS-em potwierdza, że to naprawdę ty: kto go zdobędzie, może przejąć twoje konto (WhatsApp, e-mail, bank) lub zatwierdzić płatność. Nigdy nikomu go nie podawaj, nawet bliskiej osobie, która prosi o niego w wiadomości: jej telefon może być w cudzych rękach. Kod odbioru paczki, który powierzasz komuś bliskiemu, możesz wysłać.</string>

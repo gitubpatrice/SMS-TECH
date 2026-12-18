@@ -46,6 +46,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
   conversation), Delete (asks for confirmation first), Archive, or No action, which keeps the row still in that
   direction. Swiping an archived conversation with Archive unarchives it. By default nothing changes: right asks to
   delete, left opens the conversation.
+- **Delete from the notification.** Settings › Notifications › "Delete from notification", off by default, adds
+  "Delete" to the notification of a received message. It deletes that message at once, without asking, like
+  "Delete" in the conversation (the copy in Android's message store and the attachments go too). The phone must be
+  unlocked first. It is offered only when the lock-screen preview shows the content (no deleting a message you have
+  not read) and SMS Tech is not locked; turning the lock on removes it from the notifications already shown. Android
+  shows three buttons at most: with a code to copy and "Reply", "Delete" takes the place of "Mark as read".
 
 ### Fixed
 
@@ -53,6 +59,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
   the archive, so the new message did not show in the list. A conversation that is both archived and muted stays
   archived: that is how to put a noisy sender away without blocking it. A synchronisation or a restore does not
   empty the archive; only a message that has just arrived counts.
+- **Deleting an unread message updates the unread count.** The conversation kept its unread badge for a message
+  that no longer existed. It could not happen from the conversation, where the message is already read; it would
+  have with "Delete" on the notification.
 
 ### Changed
 

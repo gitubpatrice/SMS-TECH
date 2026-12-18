@@ -272,7 +272,15 @@ class IncomingMessageNotifier @Inject constructor(
                 val identite = IdentiteNotif(address, messageId, notificationId, conversationId, code)
                 // 2026-12-06 — et les réponses rapides, proposées sous « Répondre ».
                 val phrases = phrasesDeReponse(context, reglages?.sending?.quickReplies)
-                ajouterActions(b, identite, notifSettings.inlineReply, verrouApp, phrases)
+                val voulues = Voulu(
+                    verrouApp = verrouApp,
+                    reponseActivee = notifSettings.inlineReply,
+                    suppressionActivee = notifSettings.deleteAction,
+                    apercuMontre = !hidePreview,
+                    sousTexte = null,
+                    phrases = phrases,
+                )
+                ajouterActions(b, identite, voulues)
                 b.addExtras(identite.versExtras())
                 if (isActiveConversation) {
                     b.setTimeoutAfter(ACTIVE_CONV_TIMEOUT_MS)
@@ -325,29 +333,24 @@ class IncomingMessageNotifier @Inject constructor(
      * bouton invitait donc à taper un texte perdu sans un mot. « Marquer comme lu », lui, reste ; il exige
      * alors le déverrouillage du TÉLÉPHONE (cf. [buildMarkReadAction]).
      */
-    private fun ajouterActions(
-        b: NotificationCompat.Builder,
-        id: IdentiteNotif,
-        reponseActivee: Boolean,
-        verrouApp: Boolean,
-        phrases: List<String>,
-    ) {
-        actionsVoulues(id, reponseActivee, verrouApp, phrases).forEach { b.addAction(it) }
+    private fun ajouterActions(b: NotificationCompat.Builder, id: IdentiteNotif, voulu: Voulu) {
+        actionsVoulues(id, voulu).forEach { b.addAction(it) }
     }
 
-    private fun actionsVoulues(
-        id: IdentiteNotif,
-        reponseActivee: Boolean,
-        verrouApp: Boolean,
-        phrases: List<String>,
-    ) = buildList {
-        // 2026-11-28 — en tête : sur un SMS de vérification, c'est le geste attendu. Trois actions au plus, ce
-        // qu'Android affiche.
-        id.code?.let { add(buildCopyCodeAction(id, it)) }
-        if (reponseProposee(reponseActivee, verrouApp)) {
-            add(buildReplyAction(id.address, id.messageId, id.notificationId, id.conversationId, phrases))
+    /** L'ordre et le plafond de trois sont décidés par [actionsDeMessage] ; ici, chacune est construite. */
+    private fun actionsVoulues(id: IdentiteNotif, voulu: Voulu) = actionsDeMessage(
+        copier = id.code != null,
+        repondre = reponseProposee(voulu.reponseActivee, voulu.verrouApp),
+        supprimer = suppressionProposee(voulu.suppressionActivee, voulu.verrouApp, voulu.apercuMontre),
+    ).mapNotNull { action ->
+        when (action) {
+            ActionDeMessage.COPIER -> id.code?.let { buildCopyCodeAction(id, it) }
+            ActionDeMessage.REPONDRE ->
+                buildReplyAction(id.address, id.messageId, id.notificationId, id.conversationId, voulu.phrases)
+            ActionDeMessage.SUPPRIMER -> buildDeleteAction(id)
+            ActionDeMessage.MARQUER_LU ->
+                buildMarkReadAction(id.address, id.messageId, id.notificationId, id.conversationId, voulu.verrouApp)
         }
-        add(buildMarkReadAction(id.address, id.messageId, id.notificationId, id.conversationId, verrouApp))
     }
 
     /**
@@ -383,10 +386,21 @@ class IncomingMessageNotifier @Inject constructor(
      * Ne repose que ce qui change : Android jette les mises à jour d'une application au-delà de quelques par
      * seconde, sans le dire.
      */
-    suspend fun reappliquerActions(verrouApp: Boolean, reponseActivee: Boolean, apercuMontre: Boolean) =
-        withContext(io) {
-            reposer(Voulu(verrouApp, reponseActivee, apercuMontre, sousTexte = null)) { true }
-        }
+    suspend fun reappliquerActions(
+        verrouApp: Boolean,
+        reponseActivee: Boolean,
+        suppressionActivee: Boolean,
+        apercuMontre: Boolean,
+    ) = withContext(io) {
+        val voulu = Voulu(
+            verrouApp = verrouApp,
+            reponseActivee = reponseActivee,
+            suppressionActivee = suppressionActivee,
+            apercuMontre = apercuMontre,
+            sousTexte = null,
+        )
+        reposer(voulu) { true }
+    }
 
     /**
      * 2026-11-15 (v1.30.1) — un geste vient d'être refusé sous verrou ([motif]) : la notification est reposée avec
@@ -400,6 +414,7 @@ class IncomingMessageNotifier @Inject constructor(
         val voulu = Voulu(
             verrouApp = verrouAppActif(reglages),
             reponseActivee = notifications.inlineReply,
+            suppressionActivee = notifications.deleteAction,
             apercuMontre = notifications.previewMode == PreviewMode.ALWAYS,
             sousTexte = context.getString(motif.texte),
             // 2026-12-01 (relecture adverse) — « Répondre » reste offert après un refus de code : un second refus
@@ -449,6 +464,8 @@ class IncomingMessageNotifier @Inject constructor(
     private data class Voulu(
         val verrouApp: Boolean,
         val reponseActivee: Boolean,
+        /** 2026-12-18 — le réglage « Supprimer » sur la notification (cf. [suppressionProposee]). */
+        val suppressionActivee: Boolean,
         val apercuMontre: Boolean,
         val sousTexte: String?,
         /** Reposer même si rien n'a changé : seule la repose arrête l'indicateur d'une réponse refusée. */
@@ -474,7 +491,7 @@ class IncomingMessageNotifier @Inject constructor(
         val id = IdentiteNotif.depuis(sbn.notification.extras)
             ?.let { if (voulu.apercuMontre && copieDuCodeProposee()) it else it.copy(code = null) }
         val actions = if (id != null) {
-            actionsVoulues(id, voulu.reponseActivee, voulu.verrouApp, voulu.phrases)
+            actionsVoulues(id, voulu)
         } else {
             actionsAncienneVersion(sbn.notification, voulu.verrouApp)
         }
@@ -662,6 +679,37 @@ class IncomingMessageNotifier @Inject constructor(
     }
 
     /**
+     * 2026-12-18 (courriel du 17-12) — **« Supprimer »** : efface le message que la notification annonce, sans
+     * confirmation (le réglage le dit). Le déverrouillage du TÉLÉPHONE est toujours exigé, verrou de l'app ou non :
+     * depuis l'écran de verrouillage, rien ne s'efface (le receveur le revérifie, cf.
+     * `NotificationActionReceiver.supprimer`). Proposée seulement selon [suppressionProposee].
+     */
+    private fun buildDeleteAction(id: IdentiteNotif): NotificationCompat.Action {
+        val intent = Intent(context, NotificationActionReceiver::class.java).apply {
+            component = ComponentName(context, NotificationActionReceiver::class.java)
+            action = NotificationActionReceiver.ACTION_DELETE
+            `package` = context.packageName
+            // Cf. [identiteAction] : distincte de celles de la réponse, du « lu » et de la copie.
+            data = identiteAction("delete", id.messageId)
+            putExtra(NotificationActionReceiver.EXTRA_ADDRESS, id.address)
+            putExtra(NotificationActionReceiver.EXTRA_MESSAGE_ID, id.messageId)
+            putExtra(NotificationActionReceiver.EXTRA_NOTIFICATION_ID, id.notificationId)
+            putExtra(NotificationActionReceiver.EXTRA_CONVERSATION_ID, id.conversationId)
+        }
+        val pi = PendingIntent.getBroadcast(
+            context,
+            id.notificationId.xor(DELETE_REQUEST_SALT),
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        return NotificationCompat.Action.Builder(
+            R.drawable.ic_notification_delete,
+            context.getString(R.string.action_delete),
+            pi,
+        ).setAuthenticationRequired(true).build()
+    }
+
+    /**
      * v1.28.6 — remplace un `cancel(messageId: Long)` qui était **mort ET faux**.
      *
      * Il annulait par `nm.cancel(id)`, sans tag, alors que tout est posté avec tag (cf. le
@@ -766,6 +814,7 @@ class IncomingMessageNotifier @Inject constructor(
         private const val REPLY_REQUEST_SALT = 0x52455050 // 'REPL'
         private const val MARK_READ_REQUEST_SALT = 0x4D524541 // 'MREA'
         private const val COPY_CODE_REQUEST_SALT = 0x434F5059 // 'COPY'
+        private const val DELETE_REQUEST_SALT = 0x44454C45 // 'DELE'
 
         /**
          * v1.3.9 — durée après laquelle Android cancel automatiquement la notification
@@ -830,6 +879,36 @@ private const val PREFIXE_TAG_CONVERSATION = "com.filestech.sms.conv."
  * le receveur refuse toute réponse. Cf. `IncomingMessageNotifier.ajouterActions`.
  */
 internal fun reponseProposee(reponseActivee: Boolean, verrouApp: Boolean): Boolean = reponseActivee && !verrouApp
+
+/**
+ * 2026-12-18 (courriel du 17-12) — « Supprimer » n'est proposé que réglage activé, verrou de l'app désactivé (le
+ * receveur refuse sous verrou, comme « Répondre » : un téléphone tenu par un tiers ne doit rien effacer) et aperçu
+ * MONTRÉ : on supprime ce qu'on a lu, jamais un message dont la notification ne dit que « Nouveau message ».
+ */
+internal fun suppressionProposee(suppressionActivee: Boolean, verrouApp: Boolean, apercuMontre: Boolean): Boolean =
+    suppressionActivee && !verrouApp && apercuMontre
+
+/** 2026-12-18 — les actions d'une notification de message, dans l'ordre où elles s'affichent. */
+internal enum class ActionDeMessage { COPIER, REPONDRE, SUPPRIMER, MARQUER_LU }
+
+/**
+ * 2026-12-18 — **l'ordre des actions, et le plafond de trois.**
+ *
+ * « Copier le code » en tête (sur un SMS de vérification, c'est le geste attendu, 2026-11-28), puis « Répondre »,
+ * « Supprimer », « Marquer comme lu ». Android n'en affiche que trois : avec un code, une réponse ET la suppression,
+ * « Marquer comme lu » cède sa place — répondre ou supprimer retire aussi la notification. La liste est coupée ici
+ * plutôt que laissée à Android, qui en montrerait quatre sur une montre et trois sur le téléphone.
+ */
+internal fun actionsDeMessage(copier: Boolean, repondre: Boolean, supprimer: Boolean): List<ActionDeMessage> =
+    buildList {
+        if (copier) add(ActionDeMessage.COPIER)
+        if (repondre) add(ActionDeMessage.REPONDRE)
+        if (supprimer) add(ActionDeMessage.SUPPRIMER)
+        add(ActionDeMessage.MARQUER_LU)
+    }.take(ACTIONS_AFFICHEES)
+
+/** Ce qu'Android affiche d'actions sur une notification. */
+private const val ACTIONS_AFFICHEES = 3
 
 /**
  * 2026-11-28 (décision de Patrice) — « Copier le code » à partir d'Android 13 seulement, là où les trois protections
@@ -916,6 +995,12 @@ enum class MotifRefus(val texte: Int) {
      * ouverte la fera confirmer (cf. `CodeRecuAilleurs`).
      */
     CODE(R.string.notif_reply_refused_code),
+
+    /** 2026-12-18 — « Supprimer » touché app verrouillée (posée avant le verrou) : rien n'a été effacé. */
+    SUPPRESSION(R.string.notif_delete_refused_locked),
+
+    /** 2026-12-18 — « Supprimer » touché téléphone verrouillé, sans que le code ait été demandé (avant Android 12). */
+    SUPPRESSION_TELEPHONE(R.string.notif_delete_refused_phone_locked),
 }
 
 /**

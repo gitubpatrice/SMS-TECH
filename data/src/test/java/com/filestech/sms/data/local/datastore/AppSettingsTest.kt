@@ -42,4 +42,9 @@ class AppSettingsTest {
         assertThat(s.conversations.swipeTowardEnd).isEqualTo(SwipeAction.DELETE)
         assertThat(s.conversations.swipeTowardStart).isEqualTo(SwipeAction.REPLY)
     }
+
+    /** « Supprimer » sur la notification efface sans confirmation : il ne s'offre qu'à qui l'a demandé. */
+    @Test fun `the delete action on notifications is off by default`() {
+        assertThat(AppSettings().notifications.deleteAction).isFalse()
+    }
 }

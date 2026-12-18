@@ -102,4 +102,21 @@ class SettingsRoundTripTest {
             }
         }
     }
+
+    /**
+     * 2026-12-18 — « Supprimer » sur la notification : écrit à l'inverse du défaut (désactivé), puis relu. Les deux
+     * sens sont exigés : un champ jamais persisté relirait toujours la même valeur.
+     */
+    @Test
+    fun notificationDeleteAction_survivesADataStoreRoundTrip() = runBlocking {
+        val avant = repo.flow.first().notifications.deleteAction
+        try {
+            for (voulu in listOf(true, false)) {
+                repo.update { s -> s.copy(notifications = s.notifications.copy(deleteAction = voulu)) }
+                assertThat(repo.flow.first().notifications.deleteAction).isEqualTo(voulu)
+            }
+        } finally {
+            repo.update { s -> s.copy(notifications = s.notifications.copy(deleteAction = avant)) }
+        }
+    }
 }
