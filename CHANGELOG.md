@@ -39,7 +39,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
   always is.
 - **Select all.** Once a conversation is selected, a "Select all" button selects every conversation on the screen,
   to archive, unarchive or delete them in one go. In the list it takes the conversations of the list, in the archive those of
-  the archive, never both.
+  the archive, never both. Once everything is ticked, the same button reads "Deselect all" and unticks everything.
 - **Archive from inside a conversation.** The ⋮ menu of a conversation has "Archive", or "Unarchive" when the
   conversation is archived; a short message confirms it, or says it failed.
 - **Choose what a swipe does.** Settings › Conversations › "Swipe right" and "Swipe left": Reply (opens the

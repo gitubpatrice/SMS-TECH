@@ -243,6 +243,7 @@
     <!-- v1.13.1 — entry from long-press ActionsSheet into multi-selection mode -->
     <string name="bulk_select_multiple">Selecionar várias</string>
     <string name="action_select_all">Selecionar tudo</string>
+    <string name="action_deselect_all">Desmarcar tudo</string>
     <!-- v1.14.0 — emergency call behavior + outcomes -->
     <string name="emergency_call_permission_denied">Permissão de chamada negada. O app de telefone será aberto.</string>
     <string name="emergency_call_os_error">Não foi possível fazer a ligação.</string>

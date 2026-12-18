@@ -249,6 +249,7 @@
     <!-- v1.13.1 — entry from long-press ActionsSheet into multi-selection mode -->
     <string name="bulk_select_multiple">Zaznacz wiele</string>
     <string name="action_select_all">Zaznacz wszystko</string>
+    <string name="action_deselect_all">Odznacz wszystko</string>
     <!-- v1.14.0 — emergency call behavior + outcomes -->
     <string name="emergency_call_permission_denied">Odmówiono uprawnienia do połączeń. Otwieranie aplikacji Telefon.</string>
     <string name="emergency_call_os_error">Nie można nawiązać połączenia.</string>
