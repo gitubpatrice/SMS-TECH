@@ -175,19 +175,23 @@ class IncomingMessageNotifier @Inject constructor(
         val channelId = canalDesMessages(notifSettings.style)
 
         // Audit F15: the legacy "WHEN_UNLOCKED" branch leaked the body in setContentText on some
-        // OEMs that disregarded VISIBILITY_PRIVATE. Both WHEN_UNLOCKED and NEVER now ship a
-        // placeholder for setContentText; the real body only flows through MessagingStyle, which
-        // honours the OS lock-screen redaction.
-        val hidePreview = when (notifSettings.previewMode) {
-            PreviewMode.ALWAYS -> false
-            PreviewMode.WHEN_UNLOCKED, PreviewMode.NEVER -> true
-        }
+        // OEMs that disregarded VISIBILITY_PRIVATE.
+        //
+        // 2026-12-18 (PR #168, Andrew Alexander) — but redacting the body for WHEN_UNLOCKED too meant the real text
+        // never reached the notification: it read "New message" even with the phone unlocked, and "Only after
+        // unlock" behaved exactly like "Never". WHEN_UNLOCKED now carries the real body as VISIBILITY_SECRET (cf.
+        // [visibiliteDuMessage]): no secure lock screen shows it, the shade does once the phone is unlocked. NEVER
+        // keeps the placeholder.
+        val mode = notifSettings.previewMode
+        val hidePreview = mode == PreviewMode.NEVER
+        // L'aperçu montré sur l'écran VERROUILLÉ : « Copier le code » et « Supprimer » en dépendent (inchangé).
+        val apercuMontre = mode == PreviewMode.ALWAYS
         val redactedPreview = context.getString(R.string.notif_preview_hidden_content)
         val visiblePreview = if (hidePreview) redactedPreview else body
         // 2026-11-28 — le code d'un SMS de vérification, pour « Copier 482913 » ; seulement quand l'aperçu est
         // montré (la notification affiche alors déjà le code, le bouton ne révèle rien de plus), et à partir
         // d'Android 13 (cf. [copieDuCodeProposee]).
-        val code = if (hidePreview || !copieDuCodeProposee()) null else CodeDeVerification.dans(body)
+        val code = if (!apercuMontre || !copieDuCodeProposee()) null else CodeDeVerification.dans(body)
         // 2026-12-01 (décision de Patrice : « seulement si suspect ») — un SMS signalé, ou dont un lien déguise son
         // adresse, n'a pas les actions qu'Android génère (puce « Ouvrir le lien », réponses suggérées) : elles
         // ouvriraient le navigateur sans le garde-fou de la conversation. Même réglage que la détection des arnaques ;
@@ -245,6 +249,8 @@ class IncomingMessageNotifier @Inject constructor(
                 // ignorent `VISIBILITY_SECRET` pour MessagingStyle. Désormais le body
                 // sensible n'est exposé QUE quand l'utilisateur a explicitement choisi
                 // PreviewMode.ALWAYS.
+                // 2026-12-18 — et WHEN_UNLOCKED, en VISIBILITY_SECRET, avec une version publique
+                // sans le texte pour un écran verrouillé qui ignorerait SECRET (cf. plus bas).
                 NotificationCompat.MessagingStyle(person).addMessage(
                     NotificationCompat.MessagingStyle.Message(
                         visiblePreview,
@@ -254,8 +260,22 @@ class IncomingMessageNotifier @Inject constructor(
                 ),
             )
             // v1.28.3 (audit global D-02) — la table vit dans la politique commune, les deux
-            // notificateurs d'échec la lisent aussi.
-            .setVisibility(notifSettings.previewMode.ecranVerrouille().versNotificationCompat())
+            // notificateurs d'échec la lisent aussi. 2026-12-18 — sauf WHEN_UNLOCKED : cf. [visibiliteDuMessage].
+            .setVisibility(visibiliteDuMessage(mode))
+            .also { b ->
+                // 2026-12-18 (PR #168, Andrew Alexander) — ce qu'un écran verrouillé qui ignorerait SECRET montrerait
+                // à la place : l'expéditeur et « Nouveau message », sans actions. Android ne l'affiche pas, lui.
+                if (mode == PreviewMode.WHEN_UNLOCKED) {
+                    b.setPublicVersion(
+                        NotificationCompat.Builder(context, channelId)
+                            .setSmallIcon(R.drawable.ic_notification_message)
+                            .setContentTitle(senderName)
+                            .setContentText(redactedPreview)
+                            .setCategory(NotificationCompat.CATEGORY_MESSAGE)
+                            .build(),
+                    )
+                }
+            }
             .setAutoCancel(true)
             .setContentIntent(openIntent)
             .setCategory(NotificationCompat.CATEGORY_MESSAGE)
@@ -276,7 +296,7 @@ class IncomingMessageNotifier @Inject constructor(
                     verrouApp = verrouApp,
                     reponseActivee = notifSettings.inlineReply,
                     suppressionActivee = notifSettings.deleteAction,
-                    apercuMontre = !hidePreview,
+                    apercuMontre = apercuMontre,
                     sousTexte = null,
                     phrases = phrases,
                 )
@@ -887,6 +907,21 @@ internal fun reponseProposee(reponseActivee: Boolean, verrouApp: Boolean): Boole
  */
 internal fun suppressionProposee(suppressionActivee: Boolean, verrouApp: Boolean, apercuMontre: Boolean): Boolean =
     suppressionActivee && !verrouApp && apercuMontre
+
+/**
+ * 2026-12-18 (PR #168, Andrew Alexander) — **la visibilité d'une notification de MESSAGE.**
+ *
+ * « Uniquement après déverrouillage » porte désormais le vrai texte, donc SECRET : Android ne la montre sur aucun
+ * écran verrouillé sécurisé, quel que soit le réglage « contenu sensible » du téléphone, et le volet la montre une
+ * fois le téléphone déverrouillé. PRIVÉ ne suffisait pas : Android ne masque une notification PRIVÉE que si
+ * l'utilisateur a choisi de cacher le contenu sensible, ce qui n'est pas le réglage par défaut — le texte se serait
+ * affiché sur l'écran verrouillé. Les deux autres modes suivent la table commune ([ecranVerrouille]), que lisent
+ * aussi les notifications d'échec : elles ne portent jamais le texte d'un message, PRIVÉ leur suffit.
+ */
+internal fun visibiliteDuMessage(mode: PreviewMode): Int = when (mode) {
+    PreviewMode.WHEN_UNLOCKED -> NotificationCompat.VISIBILITY_SECRET
+    PreviewMode.ALWAYS, PreviewMode.NEVER -> mode.ecranVerrouille().versNotificationCompat()
+}
 
 /** 2026-12-18 — les actions d'une notification de message, dans l'ordre où elles s'affichent. */
 internal enum class ActionDeMessage { COPIER, REPONDRE, SUPPRIMER, MARQUER_LU }

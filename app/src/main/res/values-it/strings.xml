@@ -774,7 +774,7 @@
     <string name="settings_notif_preview">Anteprima sulla schermata di blocco</string>
     <string name="settings_notif_preview_always">Mostra sempre nome e contenuto</string>
     <string name="settings_notif_preview_unlocked">Solo dopo lo sblocco</string>
-    <string name="settings_notif_preview_unlocked_hint">Sulla schermata di blocco compaiono il nome del mittente e un testo oscurato; il contenuto completo appare una volta sbloccato.</string>
+    <string name="settings_notif_preview_unlocked_hint">Riproduce il suono ma sulla schermata di blocco non compare nulla; una volta sbloccato il telefono, la notifica mostra il messaggio.</string>
     <string name="settings_notif_preview_never">Mai sulla schermata di blocco</string>
     <string name="settings_notif_preview_never_hint">Riproduce il suono ma sulla schermata di blocco non compare nulla — del tutto invisibile finché non sblocca e apre l\'app.</string>
     <string name="settings_notif_style">Stile delle notifiche</string>

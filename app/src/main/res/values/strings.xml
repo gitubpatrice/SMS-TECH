@@ -763,7 +763,7 @@
     <string name="settings_notif_preview">Lock-screen preview</string>
     <string name="settings_notif_preview_always">Always show name and content</string>
     <string name="settings_notif_preview_unlocked">Only after unlock</string>
-    <string name="settings_notif_preview_unlocked_hint">Sender name and a redacted body show on the lock screen; the full content appears once unlocked.</string>
+    <string name="settings_notif_preview_unlocked_hint">Plays the sound but nothing appears on the lock screen; once the phone is unlocked, the notification shows the message.</string>
     <string name="settings_notif_preview_never">Never on lock screen</string>
     <string name="settings_notif_preview_never_hint">Plays the sound but nothing appears on the lock screen — fully invisible until you unlock and open the app.</string>
     <string name="settings_notif_style">Notification style</string>

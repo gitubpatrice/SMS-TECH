@@ -764,7 +764,7 @@
     <string name="settings_notif_preview">Aperçu sur l\'écran de verrouillage</string>
     <string name="settings_notif_preview_always">Toujours afficher nom et contenu</string>
     <string name="settings_notif_preview_unlocked">Uniquement après déverrouillage</string>
-    <string name="settings_notif_preview_unlocked_hint">Le nom de l\'expéditeur et un aperçu masqué s\'affichent sur l\'écran de verrouillage ; le contenu complet apparaît après déverrouillage.</string>
+    <string name="settings_notif_preview_unlocked_hint">Le son est joué mais rien ne s\'affiche sur l\'écran de verrouillage ; une fois le téléphone déverrouillé, la notification montre le message.</string>
     <string name="settings_notif_preview_never">Jamais sur l\'écran de verrouillage</string>
     <string name="settings_notif_preview_never_hint">Le son est joué mais rien ne s\'affiche sur l\'écran de verrouillage — totalement invisible jusqu\'au déverrouillage et l\'ouverture de l\'app.</string>
     <string name="settings_notif_style">Style de notification</string>
