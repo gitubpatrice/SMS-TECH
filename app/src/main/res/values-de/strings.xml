@@ -125,7 +125,7 @@
     <string name="group_renamed">Gruppe umbenannt</string>
     <string name="group_avatar_cd">Gruppe</string>
     <string name="action_call">Anrufen</string>
-    <string name="conversations_search_hint">Nummer, Kontakt oder Nachricht suchen…</string>
+    <string name="conversations_search_hint">Suchen…</string>
     <string name="conversations_no_match">Keine passende Unterhaltung.</string>
     <string name="thread_create_contact">Kontakt erstellen</string>
     <string name="thread_update_contact">Kontakt aktualisieren</string>
@@ -237,6 +237,7 @@
     <string name="conversation_selected">Ausgewählt</string>
     <!-- v1.13.1 — entry from long-press ActionsSheet into multi-selection mode -->
     <string name="bulk_select_multiple">Mehrere auswählen</string>
+    <string name="action_select_all">Alle auswählen</string>
     <!-- v1.14.0 — emergency call behavior + outcomes -->
     <string name="emergency_call_permission_denied">Anrufberechtigung verweigert. Es wird auf die Telefon-App ausgewichen.</string>
     <string name="emergency_call_os_error">Der Anruf konnte nicht gestartet werden.</string>
@@ -769,7 +770,7 @@
     <string name="notifications_off_messages">Neue Nachrichten kommen ohne Benachrichtigung an.</string>
 
     <string name="settings_section_security">Sicherheit &amp; Privatsphäre</string>
-    <string name="settings_flag_secure">Vorschau in der Übersicht verbergen</string>
+    <string name="settings_flag_secure">Bildschirmfotos verhindern und Vorschau verbergen</string>
     <string name="settings_flag_secure_desc">Verbirgt das Vorschaubild der Unterhaltung in der Systemübersicht und verhindert Bildschirmfotos und Bildschirmaufnahmen, solange die App geöffnet ist.</string>
     <string name="settings_lock_vault_on_leave">Tresor beim Verlassen sperren</string>
     <string name="settings_lock_vault_on_leave_desc">Sperrt den verschlüsselten Tresor automatisch, sobald die App in den Hintergrund geht. Bei der Rückkehr müssen Sie erneut entsperren.</string>
@@ -1187,6 +1188,8 @@
     </plurals>
     <string name="conversations_bulk_archive_failed">Die ausgewählten Unterhaltungen konnten nicht archiviert werden. Versuchen Sie es erneut.</string>
     <string name="conversations_bulk_unarchive_failed">Die ausgewählten Unterhaltungen konnten nicht aus dem Archiv geholt werden. Versuchen Sie es erneut.</string>
+    <string name="thread_archive_failed">Diese Unterhaltung konnte nicht archiviert werden. Versuchen Sie es erneut.</string>
+    <string name="thread_unarchive_failed">Diese Unterhaltung konnte nicht aus dem Archiv geholt werden. Versuchen Sie es erneut.</string>
     <!-- v1.24.0 sliding window: head-of-thread control to widen the loaded window -->
     <string name="thread_load_older">Ältere Nachrichten laden</string>
     <string name="thread_load_older_remaining">Ältere Nachrichten laden (%1$d)</string>

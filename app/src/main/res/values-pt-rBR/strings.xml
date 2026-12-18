@@ -127,7 +127,7 @@
     <string name="group_renamed">Grupo renomeado</string>
     <string name="group_avatar_cd">Grupo</string>
     <string name="action_call">Ligar</string>
-    <string name="conversations_search_hint">Pesquisar um número, um contato, uma mensagem…</string>
+    <string name="conversations_search_hint">Pesquisar…</string>
     <string name="conversations_no_match">Nenhuma conversa encontrada.</string>
     <string name="thread_create_contact">Criar um contato</string>
     <string name="thread_update_contact">Atualizar um contato</string>
@@ -242,6 +242,7 @@
     <string name="conversation_selected">Selecionada</string>
     <!-- v1.13.1 — entry from long-press ActionsSheet into multi-selection mode -->
     <string name="bulk_select_multiple">Selecionar várias</string>
+    <string name="action_select_all">Selecionar tudo</string>
     <!-- v1.14.0 — emergency call behavior + outcomes -->
     <string name="emergency_call_permission_denied">Permissão de chamada negada. O app de telefone será aberto.</string>
     <string name="emergency_call_os_error">Não foi possível fazer a ligação.</string>
@@ -790,7 +791,7 @@
     <string name="notifications_off_messages">As novas mensagens chegam sem notificação.</string>
 
     <string name="settings_section_security">Segurança e privacidade</string>
-    <string name="settings_flag_secure">Ocultar prévia nos Recentes</string>
+    <string name="settings_flag_secure">Bloquear capturas de tela e a prévia nos Recentes</string>
     <string name="settings_flag_secure_desc">Oculta a miniatura da conversa no seletor de apps do sistema e bloqueia capturas e gravações de tela enquanto o app está aberto.</string>
     <string name="settings_lock_vault_on_leave">Bloquear o Cofre ao sair</string>
     <string name="settings_lock_vault_on_leave_desc">Bloqueia automaticamente o Cofre criptografado assim que o app vai para segundo plano. Você precisará desbloqueá-lo de novo ao voltar.</string>
@@ -1228,6 +1229,8 @@
     </plurals>
     <string name="conversations_bulk_archive_failed">Não foi possível arquivar as conversas selecionadas. Tente novamente.</string>
     <string name="conversations_bulk_unarchive_failed">Não foi possível desarquivar as conversas selecionadas. Tente novamente.</string>
+    <string name="thread_archive_failed">Não foi possível arquivar esta conversa. Tente novamente.</string>
+    <string name="thread_unarchive_failed">Não foi possível desarquivar esta conversa. Tente novamente.</string>
     <!-- v1.24.0 sliding window: head-of-thread control to widen the loaded window -->
     <string name="thread_load_older">Carregar mensagens mais antigas</string>
     <string name="thread_load_older_remaining">Carregar mensagens mais antigas (%1$d)</string>

@@ -126,7 +126,7 @@
     <string name="group_renamed">Group renamed</string>
     <string name="group_avatar_cd">Group</string>
     <string name="action_call">Call</string>
-    <string name="conversations_search_hint">Search a number, a contact, a message…</string>
+    <string name="conversations_search_hint">Search…</string>
     <string name="conversations_no_match">No matching conversation.</string>
     <string name="thread_create_contact">Create a contact</string>
     <string name="thread_update_contact">Update a contact</string>
@@ -238,6 +238,7 @@
     <string name="conversation_selected">Selected</string>
     <!-- v1.13.1 — entry from long-press ActionsSheet into multi-selection mode -->
     <string name="bulk_select_multiple">Select multiple</string>
+    <string name="action_select_all">Select all</string>
     <!-- v1.14.0 — emergency call behavior + outcomes -->
     <string name="emergency_call_permission_denied">Call permission denied. Falling back to dialer.</string>
     <string name="emergency_call_os_error">Unable to place the call.</string>
@@ -773,7 +774,7 @@
     <string name="notifications_off_messages">New messages arrive without a notification.</string>
 
     <string name="settings_section_security">Security &amp; privacy</string>
-    <string name="settings_flag_secure">Hide preview in Recents</string>
+    <string name="settings_flag_secure">Block screenshots and the Recents preview</string>
     <string name="settings_flag_secure_desc">Hides the conversation thumbnail in the system task switcher and blocks screenshots / screen recording while the app is open.</string>
     <string name="settings_lock_vault_on_leave">Lock vault on leave</string>
     <string name="settings_lock_vault_on_leave_desc">Automatically locks the encrypted vault as soon as the app goes to the background. You will need to unlock again on return.</string>
@@ -1197,6 +1198,8 @@
     </plurals>
     <string name="conversations_bulk_archive_failed">The selected conversations could not be archived. Try again.</string>
     <string name="conversations_bulk_unarchive_failed">The selected conversations could not be moved out of the archive. Try again.</string>
+    <string name="thread_archive_failed">This conversation could not be archived. Try again.</string>
+    <string name="thread_unarchive_failed">This conversation could not be moved out of the archive. Try again.</string>
     <!-- v1.24.0 sliding window: head-of-thread control to widen the loaded window -->
     <string name="thread_load_older">Load older messages</string>
     <string name="thread_load_older_remaining">Load older messages (%1$d)</string>

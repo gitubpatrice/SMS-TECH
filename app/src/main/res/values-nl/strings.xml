@@ -125,7 +125,7 @@
     <string name="group_renamed">Groep hernoemd</string>
     <string name="group_avatar_cd">Groep</string>
     <string name="action_call">Bellen</string>
-    <string name="conversations_search_hint">Zoek een nummer, contact, bericht…</string>
+    <string name="conversations_search_hint">Zoeken…</string>
     <string name="conversations_no_match">Geen overeenkomende gesprekken.</string>
     <string name="thread_create_contact">Een contact maken</string>
     <string name="thread_update_contact">Een contact bijwerken</string>
@@ -237,6 +237,7 @@
     <string name="conversation_selected">Geselecteerd</string>
     <!-- v1.13.1 — entry from long-press ActionsSheet into multi-selection mode -->
     <string name="bulk_select_multiple">Meerdere selecteren</string>
+    <string name="action_select_all">Alles selecteren</string>
     <!-- v1.14.0 — emergency call behavior + outcomes -->
     <string name="emergency_call_permission_denied">Toestemming om te bellen geweigerd. Het kiesscherm wordt geopend.</string>
     <string name="emergency_call_os_error">Kan de oproep niet starten.</string>
@@ -775,7 +776,7 @@
     <string name="notifications_off_messages">Nieuwe berichten komen binnen zonder melding.</string>
 
     <string name="settings_section_security">Beveiliging &amp; privacy</string>
-    <string name="settings_flag_secure">Voorbeeld verbergen in recente apps</string>
+    <string name="settings_flag_secure">Screenshots en voorbeeld in recente apps blokkeren</string>
     <string name="settings_flag_secure_desc">Verbergt de miniatuur van het gesprek in het taakoverzicht van het systeem en blokkeert screenshots / schermopnamen zolang de app open is.</string>
     <string name="settings_lock_vault_on_leave">Kluis vergrendelen bij verlaten</string>
     <string name="settings_lock_vault_on_leave_desc">Vergrendelt de versleutelde kluis automatisch zodra de app naar de achtergrond gaat. Bij terugkeer moet u opnieuw ontgrendelen.</string>
@@ -1199,6 +1200,8 @@
     </plurals>
     <string name="conversations_bulk_archive_failed">De geselecteerde gesprekken konden niet worden gearchiveerd. Probeer het opnieuw.</string>
     <string name="conversations_bulk_unarchive_failed">De geselecteerde gesprekken konden niet uit het archief worden gehaald. Probeer het opnieuw.</string>
+    <string name="thread_archive_failed">Dit gesprek kon niet worden gearchiveerd. Probeer het opnieuw.</string>
+    <string name="thread_unarchive_failed">Dit gesprek kon niet uit het archief worden gehaald. Probeer het opnieuw.</string>
     <!-- v1.24.0 sliding window: head-of-thread control to widen the loaded window -->
     <string name="thread_load_older">Oudere berichten laden</string>
     <string name="thread_load_older_remaining">Oudere berichten laden (%1$d)</string>

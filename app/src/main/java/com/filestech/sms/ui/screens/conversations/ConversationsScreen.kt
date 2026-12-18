@@ -12,12 +12,17 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.clearText
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.Reply
@@ -54,11 +59,14 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -281,6 +289,12 @@ fun ConversationsScreen(
                                 contentDescription = stringResource(R.string.action_cancel),
                             )
                         }
+                    },
+                    actions = {
+                        BoutonToutSelectionner(
+                            toutCoche = state.selectedIds.size >= state.conversations.size,
+                            onClick = viewModel::selectAll,
+                        )
                     },
                 )
                 return@topBar
@@ -647,31 +661,50 @@ private fun BoutonNouveauMessage(dossierBloquees: Boolean, selection: Boolean, o
     }
 }
 
+/**
+ * 2026-12-18 (courriel du 2026-12-17) — **un champ de recherche compact** : 48 dp de haut au lieu de 56, moins de
+ * marge autour, des bords arrondis, et « Rechercher… » au lieu de la longue liste de ce qu'on peut chercher. Les 48 dp
+ * sont la taille minimale des icônes tactiles : le champ ne descend pas en dessous, même avec un grand texte.
+ * Seule la version à état de l'`OutlinedTextField` règle ses marges intérieures ; `heightIn` lève son minimum de 56 dp.
+ *
+ * Le champ tient son texte et le pousse au ViewModel, jamais l'inverse : le relire depuis le ViewModel rendrait une
+ * frappe périmée, le défaut corrigé en v1.27.9 (cf. [ConversationsViewModel.searchInput]). Seul ce champ écrit la
+ * recherche de la liste ; son bouton l'efface des deux côtés. [query] n'est lu qu'à la création du champ (retour
+ * sur l'écran, rotation : le ViewModel a gardé la recherche).
+ */
 @Composable
 private fun SearchField(
     query: String,
     onQueryChange: (String) -> Unit,
     onClear: () -> Unit,
 ) {
+    val etat = remember { TextFieldState(query) }
+    val pousser by rememberUpdatedState(onQueryChange)
+    LaunchedEffect(etat) { snapshotFlow { etat.text.toString() }.collect { pousser(it) } }
     OutlinedTextField(
-        value = query,
-        onValueChange = onQueryChange,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+        state = etat,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).heightIn(min = 48.dp),
         placeholder = { Text(stringResource(R.string.conversations_search_hint)) },
         leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
         trailingIcon = {
-            if (query.isNotEmpty()) {
-                IconButton(onClick = onClear) {
-                    Icon(
-                        Icons.Outlined.Close,
-                        contentDescription = stringResource(R.string.action_close),
-                    )
-                }
+            BoutonEffacerLaRecherche(visible = etat.text.isNotEmpty()) {
+                etat.clearText()
+                onClear()
             }
         },
-        singleLine = true,
+        lineLimits = TextFieldLineLimits.SingleLine,
         keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = ImeAction.Search),
+        shape = RoundedCornerShape(24.dp),
+        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
     )
+}
+
+@Composable
+private fun BoutonEffacerLaRecherche(visible: Boolean, onClear: () -> Unit) {
+    if (!visible) return
+    IconButton(onClick = onClear) {
+        Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.action_close))
+    }
 }
 
 /**

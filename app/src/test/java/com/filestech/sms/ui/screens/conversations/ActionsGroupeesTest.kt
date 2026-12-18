@@ -134,6 +134,39 @@ class ActionsGroupeesTest {
         assertThat(vm.state.value.selectedIds).isEmpty()
     }
 
+    /** 2026-12-18 (courriel du 2026-12-17) — « Tout sélectionner » coche ce que l'écran montre, rien d'autre. */
+    @Test
+    fun `tout selectionner coche les conversations de la liste, pas celles des Archives`() = runTest(dispatcher) {
+        val vm = liste(listOf(conv(1), conv(2), conv(3, archived = true)))
+        observer(vm)
+
+        vm.selectAll()
+
+        assertThat(vm.state.value.selectedIds).containsExactly(1L, 2L)
+    }
+
+    @Test
+    fun `dans les Archives, tout selectionner coche les archivees`() = runTest(dispatcher) {
+        val vm = liste(listOf(conv(1), conv(3, archived = true), conv(4, archived = true)), archives = true)
+        observer(vm)
+
+        vm.selectAll()
+
+        assertThat(vm.state.value.selectedIds).containsExactly(3L, 4L)
+    }
+
+    @Test
+    fun `en session leurre, tout selectionner ne coche rien`() = runTest(dispatcher) {
+        val vm = liste(listOf(conv(1), conv(2)))
+        observer(vm)
+        verrou.value = AppLockManager.LockState.PanicDecoy
+
+        vm.selectAll()
+        verrou.value = AppLockManager.LockState.Unlocked
+
+        assertThat(vm.state.value.selectedIds).isEmpty()
+    }
+
     @Test
     fun `depuis les Archives, la selection est rendue a la liste`() = runTest(dispatcher) {
         coEvery { toggle.setArchivedAll(any(), any()) } returns 1
