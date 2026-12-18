@@ -759,7 +759,7 @@
     <string name="settings_notif_preview">Vorschau auf dem Sperrbildschirm</string>
     <string name="settings_notif_preview_always">Name und Inhalt immer anzeigen</string>
     <string name="settings_notif_preview_unlocked">Erst nach dem Entsperren</string>
-    <string name="settings_notif_preview_unlocked_hint">Der Name des Absenders und ein unkenntlich gemachter Text erscheinen auf dem Sperrbildschirm; der vollständige Inhalt erst nach dem Entsperren.</string>
+    <string name="settings_notif_preview_unlocked_hint">Spielt den Ton ab, aber auf dem Sperrbildschirm erscheint nichts; sobald das Telefon entsperrt ist, zeigt die Benachrichtigung die Nachricht.</string>
     <string name="settings_notif_preview_never">Nie auf dem Sperrbildschirm</string>
     <string name="settings_notif_preview_never_hint">Spielt den Ton ab, aber auf dem Sperrbildschirm erscheint nichts — vollständig unsichtbar, bis Sie entsperren und die App öffnen.</string>
     <string name="settings_notif_style">Stil der Benachrichtigungen</string>

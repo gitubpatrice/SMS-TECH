@@ -764,7 +764,7 @@
     <string name="settings_notif_preview">Voorbeeld op vergrendelscherm</string>
     <string name="settings_notif_preview_always">Altijd naam en inhoud tonen</string>
     <string name="settings_notif_preview_unlocked">Alleen na ontgrendelen</string>
-    <string name="settings_notif_preview_unlocked_hint">De naam van de afzender en een afgeschermde tekst verschijnen op het vergrendelscherm; de volledige inhoud verschijnt na ontgrendelen.</string>
+    <string name="settings_notif_preview_unlocked_hint">Speelt het geluid af, maar er verschijnt niets op het vergrendelscherm; zodra de telefoon ontgrendeld is, toont de melding het bericht.</string>
     <string name="settings_notif_preview_never">Nooit op vergrendelscherm</string>
     <string name="settings_notif_preview_never_hint">Speelt het geluid af, maar er verschijnt niets op het vergrendelscherm — volledig onzichtbaar tot u ontgrendelt en de app opent.</string>
     <string name="settings_notif_style">Meldingsstijl</string>

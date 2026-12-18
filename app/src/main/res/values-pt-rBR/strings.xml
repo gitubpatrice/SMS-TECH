@@ -780,7 +780,7 @@
     <string name="settings_notif_preview">Prévia na tela de bloqueio</string>
     <string name="settings_notif_preview_always">Sempre mostrar nome e conteúdo</string>
     <string name="settings_notif_preview_unlocked">Só depois de desbloquear</string>
-    <string name="settings_notif_preview_unlocked_hint">O nome do remetente e um texto oculto aparecem na tela de bloqueio; o conteúdo completo aparece depois do desbloqueio.</string>
+    <string name="settings_notif_preview_unlocked_hint">Toca o som, mas nada aparece na tela de bloqueio; depois que o celular for desbloqueado, a notificação mostra a mensagem.</string>
     <string name="settings_notif_preview_never">Nunca na tela de bloqueio</string>
     <string name="settings_notif_preview_never_hint">Toca o som, mas nada aparece na tela de bloqueio — totalmente invisível até você desbloquear e abrir o app.</string>
     <string name="settings_notif_style">Estilo de notificação</string>

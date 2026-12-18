@@ -799,7 +799,7 @@
     <string name="settings_notif_preview">Podgląd na ekranie blokady</string>
     <string name="settings_notif_preview_always">Zawsze pokazuj nazwę i treść</string>
     <string name="settings_notif_preview_unlocked">Dopiero po odblokowaniu</string>
-    <string name="settings_notif_preview_unlocked_hint">Na ekranie blokady widać nazwę nadawcy i zamaskowaną treść; pełna treść pojawia się po odblokowaniu.</string>
+    <string name="settings_notif_preview_unlocked_hint">Odtwarza dźwięk, ale na ekranie blokady nic się nie pojawia; po odblokowaniu telefonu powiadomienie pokazuje wiadomość.</string>
     <string name="settings_notif_preview_never">Nigdy na ekranie blokady</string>
     <string name="settings_notif_preview_never_hint">Odtwarza dźwięk, ale na ekranie blokady nic się nie pojawia – całkowicie niewidoczne, dopóki nie odblokujesz telefonu i nie otworzysz aplikacji.</string>
     <string name="settings_notif_style">Styl powiadomień</string>

@@ -62,6 +62,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 - **Deleting an unread message updates the unread count.** The conversation kept its unread badge for a message
   that no longer existed. It could not happen from the conversation, where the message is already read; it would
   have with "Delete" on the notification.
+- **"Only after unlock" shows the message once the phone is unlocked.** The setting put "New message" in place of
+  the text, exactly like "Never on lock screen", so the notification never showed the message, even with the phone
+  unlocked. It now carries the message, hidden from the lock screen: the sound plays, nothing shows while the phone
+  is locked, and the notification shows the message once it is unlocked. The sender's name no longer shows on the
+  lock screen in this mode. Android only redacts a "private" notification when the phone is set to hide sensitive
+  content, which is not the default, so a private notification would have put the message on the lock screen.
+  "Copy code" and "Delete" stay reserved for "Always show name and content". Reported and first fixed by Andrew
+  Alexander (#168).
 
 ### Changed
 
