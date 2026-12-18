@@ -42,6 +42,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
   the archive, never both. Once everything is ticked, the same button reads "Deselect all" and unticks everything.
 - **Archive from inside a conversation.** The ⋮ menu of a conversation has "Archive", or "Unarchive" when the
   conversation is archived; a short message confirms it, or says it failed.
+- **Copy the number from the ⋮ menu** of a conversation with one person. It was only in "Details", next to the
+  number, where it was not found.
 - **Choose what a swipe does.** Settings › Conversations › "Swipe right" and "Swipe left": Reply (opens the
   conversation), Delete (asks for confirmation first), Archive, or No action, which keeps the row still in that
   direction. Swiping an archived conversation with Archive unarchives it. By default nothing changes: right asks to

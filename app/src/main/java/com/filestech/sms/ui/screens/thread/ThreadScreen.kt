@@ -41,6 +41,7 @@ import androidx.compose.material.icons.automirrored.outlined.Send
 import androidx.compose.material.icons.outlined.AttachFile
 import androidx.compose.material.icons.outlined.Block
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Group
@@ -260,6 +261,12 @@ fun ThreadScreen(
             val label = resources.getString(R.string.toast_copied)
             scope.launch { snackbarHost.showSnackbar(label) }
         }
+    }
+    // 2026-12-18 — la copie d'un numéro, une seule fois : la fenêtre Détails, les destinataires d'un message, et
+    // « Copier le numéro » du menu ⋮. Même canal, marqué sensible (N4).
+    val copierUnNumero: (String) -> Unit = { numero ->
+        context.copyToClipboardSensitive(label = "phone", text = numero)
+        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
     }
 
     // v1.7.1 — Translation feature delegated to the system. After ML Kit was
@@ -676,8 +683,7 @@ fun ThreadScreen(
                     ThreadActionsMenu(
                         expanded = menuOpen,
                         hasContact = state.hasContact,
-                        isExporting = state.isExporting,
-                        canExport = state.messages.isNotEmpty(),
+                        exportPossible = state.messages.isNotEmpty() && !state.isExporting,
                         // v1.12.0 — vault overflow item, masqué en PanicDecoy.
                         inVault = state.conversation?.inVault == true,
                         onMoveVault = if (state.isPanicDecoy) null else {
@@ -692,6 +698,15 @@ fun ThreadScreen(
                         onCreateContact = { menuOpen = false; viewModel.requestCreateContact() },
                         onAddContact = { menuOpen = false; viewModel.requestAddContact() },
                         onDetails = { menuOpen = false; detailsOpen = true },
+                        // 2026-12-18 (Santiago) — le numéro d'une conversation à deux, sans passer par Détails.
+                        onCopyNumber = state.conversation?.addresses?.singleOrNull()?.raw?.let { numero ->
+                            {
+                                menuOpen = false
+                                copierUnNumero(numero)
+                                val label = resources.getString(R.string.toast_copied)
+                                scope.launch { snackbarHost.showSnackbar(label) }
+                            }
+                        },
                         onMedia = { menuOpen = false; onOpenMedia() },
                         onExportPdf = { menuOpen = false; viewModel.exportToPdf() },
                         onAppearance = { menuOpen = false; appearanceOpen = true },
@@ -1289,10 +1304,7 @@ fun ThreadScreen(
             // adresse). `singleOrNull` renvoie null pour un groupe → pas de ligne numéro.
             phoneNumber = state.conversation?.addresses?.singleOrNull()?.raw,
             // 2026-11-06 — même canal que la copie d'un message : marqué sensible (N4).
-            onCopyNumber = { numero ->
-                context.copyToClipboardSensitive(label = "phone", text = numero)
-                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-            },
+            onCopyNumber = copierUnNumero,
             participants = state.conversation?.addresses?.size ?: 0,
             messages = state.messageCount,
             firstAt = state.firstMessageAt,
@@ -1310,10 +1322,7 @@ fun ThreadScreen(
         DestinatairesMmsDialog(
             ui = ui,
             noms = state.memberNames,
-            onCopy = { numero ->
-                context.copyToClipboardSensitive(label = "phone", text = numero)
-                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-            },
+            onCopy = copierUnNumero,
             onOpenSettings = {
                 viewModel.fermerDestinataires()
                 onOpenSettings()
@@ -1525,14 +1534,14 @@ fun ThreadScreen(
 }
 
 /** 2026-12-18 — l'entrée « Archiver » du menu ⋮ : [archivee] choisit le libellé (« Désarchiver » si `true`). */
-private class EntreeArchive(val archivee: Boolean, val onClick: () -> Unit)
+internal class EntreeArchive(val archivee: Boolean, val onClick: () -> Unit)
 
 @Composable
-private fun ThreadActionsMenu(
+internal fun ThreadActionsMenu(
     expanded: Boolean,
     hasContact: Boolean,
-    isExporting: Boolean,
-    canExport: Boolean,
+    /** 2026-12-18 — des messages à exporter, et pas d'export en cours (deux paramètres jusque-là). */
+    exportPossible: Boolean,
     // v1.12.0 — vault move-in/out via overflow ; `null` = item absent (PanicDecoy).
     inVault: Boolean,
     onMoveVault: (() -> Unit)?,
@@ -1540,6 +1549,8 @@ private fun ThreadActionsMenu(
     onCreateContact: () -> Unit,
     onAddContact: () -> Unit,
     onDetails: () -> Unit,
+    /** 2026-12-18 — « Copier le numéro », pour une conversation à deux seulement (`null` ailleurs). */
+    onCopyNumber: (() -> Unit)?,
     onMedia: () -> Unit,
     onExportPdf: () -> Unit,
     onAppearance: () -> Unit,
@@ -1583,6 +1594,14 @@ private fun ThreadActionsMenu(
             text = { Text(stringResource(R.string.action_details)) },
             onClick = onDetails,
         )
+        // 2026-12-18 (Santiago) — il était dans Détails, à côté du numéro, et n'y avait pas été trouvé.
+        if (onCopyNumber != null) {
+            DropdownMenuItem(
+                leadingIcon = { Icon(Icons.Outlined.ContentCopy, contentDescription = null) },
+                text = { Text(stringResource(R.string.thread_details_copy_number)) },
+                onClick = onCopyNumber,
+            )
+        }
         DropdownMenuItem(
             leadingIcon = { Icon(Icons.Outlined.PhotoLibrary, contentDescription = null) },
             text = { Text(stringResource(R.string.media_gallery_title)) },
@@ -1591,7 +1610,7 @@ private fun ThreadActionsMenu(
         DropdownMenuItem(
             leadingIcon = { Icon(Icons.Outlined.PictureAsPdf, contentDescription = null) },
             text = { Text(stringResource(R.string.action_export_pdf)) },
-            enabled = canExport && !isExporting,
+            enabled = exportPossible,
             onClick = onExportPdf,
         )
         // v1.11.0 — Sujet 5 apparence par contact.
