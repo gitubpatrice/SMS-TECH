@@ -127,7 +127,7 @@
     <string name="group_renamed">Gruppo rinominato</string>
     <string name="group_avatar_cd">Gruppo</string>
     <string name="action_call">Chiama</string>
-    <string name="conversations_search_hint">Cerchi un numero, un contatto, un messaggio…</string>
+    <string name="conversations_search_hint">Cerca…</string>
     <string name="conversations_no_match">Nessuna conversazione corrispondente.</string>
     <string name="thread_create_contact">Crea un contatto</string>
     <string name="thread_update_contact">Aggiorna un contatto</string>
@@ -242,6 +242,7 @@
     <string name="conversation_selected">Selezionata</string>
     <!-- v1.13.1 — entry from long-press ActionsSheet into multi-selection mode -->
     <string name="bulk_select_multiple">Selezione multipla</string>
+    <string name="action_select_all">Seleziona tutto</string>
     <!-- v1.14.0 — emergency call behavior + outcomes -->
     <string name="emergency_call_permission_denied">Autorizzazione alle chiamate negata. Si ripiega sull\'app Telefono.</string>
     <string name="emergency_call_os_error">Non è stato possibile avviare la chiamata.</string>
@@ -784,7 +785,7 @@
     <string name="notifications_off_messages">I nuovi messaggi arrivano senza notifica.</string>
 
     <string name="settings_section_security">Sicurezza e privacy</string>
-    <string name="settings_flag_secure">Nascondi l\'anteprima nelle app recenti</string>
+    <string name="settings_flag_secure">Blocca gli screenshot e l\'anteprima nelle app recenti</string>
     <string name="settings_flag_secure_desc">Nasconde la miniatura della conversazione nel selettore delle app di sistema e blocca screenshot e registrazione dello schermo mentre l\'app è aperta.</string>
     <string name="settings_lock_vault_on_leave">Blocca la cassaforte all\'uscita</string>
     <string name="settings_lock_vault_on_leave_desc">Blocca automaticamente la cassaforte cifrata non appena l\'app passa in secondo piano. Al ritorno dovrà sbloccarla di nuovo.</string>
@@ -1214,6 +1215,8 @@
     </plurals>
     <string name="conversations_bulk_archive_failed">Le conversazioni selezionate non sono state archiviate. Riprovi.</string>
     <string name="conversations_bulk_unarchive_failed">Le conversazioni selezionate non sono state tolte dall\'archivio. Riprovi.</string>
+    <string name="thread_archive_failed">Questa conversazione non è stata archiviata. Riprovi.</string>
+    <string name="thread_unarchive_failed">Questa conversazione non è stata tolta dall\'archivio. Riprovi.</string>
     <!-- v1.24.0 sliding window: head-of-thread control to widen the loaded window -->
     <string name="thread_load_older">Carica i messaggi più vecchi</string>
     <string name="thread_load_older_remaining">Carica i messaggi più vecchi (%1$d)</string>

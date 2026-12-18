@@ -45,6 +45,7 @@ import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Group
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Inventory2
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.LockOpen
 import androidx.compose.material.icons.outlined.Mic
@@ -59,6 +60,7 @@ import androidx.compose.material.icons.outlined.PictureAsPdf
 import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Stop
+import androidx.compose.material.icons.outlined.Unarchive
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -693,8 +695,20 @@ fun ThreadScreen(
                         onMedia = { menuOpen = false; onOpenMedia() },
                         onExportPdf = { menuOpen = false; viewModel.exportToPdf() },
                         onAppearance = { menuOpen = false; appearanceOpen = true },
-                        isGroup = state.conversation?.isGroup == true,
-                        onRename = { menuOpen = false; renameOpen = true },
+                        onRename = if (state.conversation?.isGroup == true) {
+                            { menuOpen = false; renameOpen = true }
+                        } else {
+                            null
+                        },
+                        // 2026-12-18 (courriel du 2026-12-17) — absent en session leurre et au Coffre.
+                        archivage = state.conversation
+                            ?.takeUnless { state.isPanicDecoy || it.inVault }
+                            ?.let { conv ->
+                                EntreeArchive(archivee = conv.archived) {
+                                    menuOpen = false
+                                    viewModel.archiverLaConversation(archiver = !conv.archived)
+                                }
+                            },
                         onBlock = { menuOpen = false; askBlock = true },
                         onDelete = { menuOpen = false; askDelete = true },
                         // v1.15.1 — Programmer le draft pour plus tard. Grisé tant qu'il
@@ -896,6 +910,8 @@ fun ThreadScreen(
         // n'apparaît dans ces cas. Lambda stable (mémoïsée) : passable aux items sans casser le
         // scoping de recomposition de [ThreadMessageItem].
         val simLabeler = rememberSimLabeler()
+        // 2026-12-18 — avec TalkBack, chaque rafale dit qui l'a écrite, même à deux : cf. [etiquetteDExpediteur].
+        val talkBack = talkBackActif()
         Box(modifier = Modifier.fillMaxSize().padding(padding)) {
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -960,6 +976,7 @@ fun ThreadScreen(
                     // d'envoi par défaut) mais afficher "Vous · SIM 2" sur chaque burst sortant
                     // serait du bruit non sollicité.
                     simLabel = if (msg.isIncoming) simLabeler(msg.subId) else null,
+                    nommerLExpediteur = state.conversation?.isGroup == true || talkBack,
                     montrerEnvoiGroupe = state.conversation?.isGroup == false,
                     heuresRevelees = heuresRevelees,
                     signalableAu33700 = viewModel.signalableAu33700(msg, state),
@@ -1507,6 +1524,9 @@ fun ThreadScreen(
     }
 }
 
+/** 2026-12-18 — l'entrée « Archiver » du menu ⋮ : [archivee] choisit le libellé (« Désarchiver » si `true`). */
+private class EntreeArchive(val archivee: Boolean, val onClick: () -> Unit)
+
 @Composable
 private fun ThreadActionsMenu(
     expanded: Boolean,
@@ -1523,9 +1543,10 @@ private fun ThreadActionsMenu(
     onMedia: () -> Unit,
     onExportPdf: () -> Unit,
     onAppearance: () -> Unit,
-    /** v1.28.3 — « Renommer le groupe… », présent sur un groupe seulement. */
-    isGroup: Boolean,
-    onRename: () -> Unit,
+    /** v1.28.3 — « Renommer le groupe… », présent sur un groupe seulement (`null` ailleurs). */
+    onRename: (() -> Unit)?,
+    /** 2026-12-18 — « Archiver » ou « Désarchiver » ; `null` = entrée absente (session leurre, Coffre). */
+    archivage: EntreeArchive?,
     onBlock: () -> Unit,
     onDelete: () -> Unit,
     // v1.15.1 — Programme l'envoi du draft pour plus tard. Grisé si pas de draft.
@@ -1579,11 +1600,22 @@ private fun ThreadActionsMenu(
             text = { Text(stringResource(R.string.thread_overflow_appearance)) },
             onClick = onAppearance,
         )
-        if (isGroup) {
+        if (onRename != null) {
             DropdownMenuItem(
                 leadingIcon = { Icon(Icons.Outlined.Edit, contentDescription = null) },
                 text = { Text(stringResource(R.string.action_rename_group)) },
                 onClick = onRename,
+            )
+        }
+        // 2026-12-18 (courriel du 2026-12-17) — archiver la conversation d'ici, sans revenir à la liste.
+        if (archivage != null) {
+            val libelle = if (archivage.archivee) R.string.action_unarchive else R.string.action_archive
+            // Mêmes icônes que le bandeau des actions groupées (`BarreActionsSelection`).
+            val icone = if (archivage.archivee) Icons.Outlined.Unarchive else Icons.Outlined.Inventory2
+            DropdownMenuItem(
+                leadingIcon = { Icon(icone, contentDescription = null) },
+                text = { Text(stringResource(libelle)) },
+                onClick = archivage.onClick,
             )
         }
         // v1.12.0 — Déplacer vers le coffre / sortir du coffre.
@@ -2485,6 +2517,11 @@ private fun ThreadMessageItem(
      */
     simLabel: String? = null,
     /**
+     * 2026-12-18 (courriel du 2026-12-17) — la première bulle d'une rafale dit qui l'a écrite : dans un groupe, et
+     * partout avec TalkBack. Cf. [etiquetteDExpediteur].
+     */
+    nommerLExpediteur: Boolean = true,
+    /**
      * 2026-11-06 (issue #76) — `true` hors conversation de groupe : un message adressé à plusieurs y porte la
      * ligne qui ouvre ses destinataires. Dans un groupe, la conversation les montre déjà.
      */
@@ -2536,25 +2573,18 @@ private fun ThreadMessageItem(
         }
         // v1.3.3 #7 — étiquette d'expéditeur uniquement sur la 1ʳᵉ bulle d'un burst (Solo ou First)
         // pour ne pas surcharger visuellement les suites consécutives du même expéditeur.
-        val baseSenderLabel: String? = if (
-            burstPosition == BurstPosition.Solo ||
-            burstPosition == BurstPosition.First
-        ) {
-            if (msg.isOutgoing) {
-                stringResource(R.string.bubble_sender_self)
-            } else {
-                conversationDisplayName?.takeIf { it.isNotBlank() } ?: msg.address
-            }
-        } else null
-        // v1.22.0 (double SIM) — suffixe le libellé SIM au nom de l'expéditeur sur la 1ʳᵉ bulle du
-        // burst ("Marie · SIM 2"), ce qui distingue d'un coup d'œil les conversations reçues sur la
-        // puce locale vs étrangère. `simLabel` vaut déjà `null` hors multi-SIM (ou message sans
-        // `sub_id`), donc les cas mono-SIM et les messages historiques restent strictement inchangés.
-        val senderLabel: String? = when {
-            baseSenderLabel == null -> null
-            simLabel.isNullOrBlank() -> baseSenderLabel
-            else -> "$baseSenderLabel · $simLabel"
+        // 2026-12-18 (courriel du 2026-12-17) — et plus dans une conversation à deux, sauf avec TalkBack : cf.
+        // [etiquetteDExpediteur], qui garde aussi la SIM d'arrivée (« Marie · SIM 2 », v1.22.0).
+        val nom: String? = when {
+            !nommerLExpediteur -> null
+            msg.isOutgoing -> stringResource(R.string.bubble_sender_self)
+            else -> conversationDisplayName?.takeIf { it.isNotBlank() } ?: msg.address
         }
+        val senderLabel = etiquetteDExpediteur(
+            enTeteDeRafale = burstPosition == BurstPosition.Solo || burstPosition == BurstPosition.First,
+            nom = nom,
+            sim = simLabel,
+        )
 
         when {
             audio != null -> {

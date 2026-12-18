@@ -130,7 +130,7 @@
     <string name="group_renamed">Zmieniono nazwę grupy</string>
     <string name="group_avatar_cd">Grupa</string>
     <string name="action_call">Zadzwoń</string>
-    <string name="conversations_search_hint">Szukaj numeru, kontaktu, wiadomości…</string>
+    <string name="conversations_search_hint">Szukaj…</string>
     <string name="conversations_no_match">Brak pasujących rozmów.</string>
     <string name="thread_create_contact">Utwórz kontakt</string>
     <string name="thread_update_contact">Zaktualizuj kontakt</string>
@@ -248,6 +248,7 @@
     <string name="conversation_selected">Zaznaczona</string>
     <!-- v1.13.1 — entry from long-press ActionsSheet into multi-selection mode -->
     <string name="bulk_select_multiple">Zaznacz wiele</string>
+    <string name="action_select_all">Zaznacz wszystko</string>
     <!-- v1.14.0 — emergency call behavior + outcomes -->
     <string name="emergency_call_permission_denied">Odmówiono uprawnienia do połączeń. Otwieranie aplikacji Telefon.</string>
     <string name="emergency_call_os_error">Nie można nawiązać połączenia.</string>
@@ -809,7 +810,7 @@
     <string name="notifications_off_messages">Nowe wiadomości przychodzą bez powiadomienia.</string>
 
     <string name="settings_section_security">Bezpieczeństwo i prywatność</string>
-    <string name="settings_flag_secure">Ukryj podgląd w ostatnich aplikacjach</string>
+    <string name="settings_flag_secure">Blokuj zrzuty ekranu i podgląd w ostatnich aplikacjach</string>
     <string name="settings_flag_secure_desc">Ukrywa miniaturę rozmowy w systemowym przełączniku aplikacji i blokuje zrzuty ekranu / nagrywanie ekranu, gdy aplikacja jest otwarta.</string>
     <string name="settings_lock_vault_on_leave">Blokuj sejf po wyjściu</string>
     <string name="settings_lock_vault_on_leave_desc">Automatycznie blokuje zaszyfrowany sejf, gdy tylko aplikacja przejdzie w tło. Po powrocie trzeba go będzie ponownie odblokować.</string>
@@ -1261,6 +1262,8 @@
     </plurals>
     <string name="conversations_bulk_archive_failed">Nie udało się zarchiwizować wybranych rozmów. Spróbuj ponownie.</string>
     <string name="conversations_bulk_unarchive_failed">Nie udało się przywrócić wybranych rozmów z archiwum. Spróbuj ponownie.</string>
+    <string name="thread_archive_failed">Nie udało się zarchiwizować tej rozmowy. Spróbuj ponownie.</string>
+    <string name="thread_unarchive_failed">Nie udało się przywrócić tej rozmowy z archiwum. Spróbuj ponownie.</string>
     <!-- v1.24.0 sliding window: head-of-thread control to widen the loaded window -->
     <string name="thread_load_older">Wczytaj starsze wiadomości</string>
     <string name="thread_load_older_remaining">Wczytaj starsze wiadomości (%1$d)</string>

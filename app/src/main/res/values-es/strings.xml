@@ -128,7 +128,7 @@
     <string name="group_renamed">Nombre del grupo cambiado</string>
     <string name="group_avatar_cd">Grupo</string>
     <string name="action_call">Llamar</string>
-    <string name="conversations_search_hint">Busque un número, un contacto, un mensaje…</string>
+    <string name="conversations_search_hint">Buscar…</string>
     <string name="conversations_no_match">Ninguna conversación coincide.</string>
     <string name="thread_create_contact">Crear un contacto</string>
     <string name="thread_update_contact">Actualizar un contacto</string>
@@ -242,6 +242,7 @@
     <string name="conversation_selected">Seleccionada</string>
     <!-- v1.13.1 — entry from long-press ActionsSheet into multi-selection mode -->
     <string name="bulk_select_multiple">Selección múltiple</string>
+    <string name="action_select_all">Seleccionar todo</string>
     <!-- v1.14.0 — emergency call behavior + outcomes -->
     <string name="emergency_call_permission_denied">Permiso de llamada denegado. Se recurre a la app de teléfono.</string>
     <string name="emergency_call_os_error">No se ha podido iniciar la llamada.</string>
@@ -784,7 +785,7 @@
     <string name="notifications_off_messages">Los mensajes nuevos llegan sin notificación.</string>
 
     <string name="settings_section_security">Seguridad y privacidad</string>
-    <string name="settings_flag_secure">Ocultar la vista previa en Recientes</string>
+    <string name="settings_flag_secure">Bloquear capturas de pantalla y la vista previa en Recientes</string>
     <string name="settings_flag_secure_desc">Oculta la miniatura de la conversación en el selector de apps del sistema y bloquea las capturas y la grabación de pantalla mientras la app está abierta.</string>
     <string name="settings_lock_vault_on_leave">Bloquear la caja fuerte al salir</string>
     <string name="settings_lock_vault_on_leave_desc">Bloquea automáticamente la caja fuerte cifrada en cuanto la app pasa a segundo plano. Al volver tendrá que desbloquearla de nuevo.</string>
@@ -1214,6 +1215,8 @@
     </plurals>
     <string name="conversations_bulk_archive_failed">Las conversaciones seleccionadas no se han podido archivar. Vuelva a intentarlo.</string>
     <string name="conversations_bulk_unarchive_failed">Las conversaciones seleccionadas no se han podido sacar del archivo. Vuelva a intentarlo.</string>
+    <string name="thread_archive_failed">Esta conversación no se ha podido archivar. Vuelva a intentarlo.</string>
+    <string name="thread_unarchive_failed">Esta conversación no se ha podido sacar del archivo. Vuelva a intentarlo.</string>
     <!-- v1.24.0 sliding window: head-of-thread control to widen the loaded window -->
     <string name="thread_load_older">Cargar los mensajes más antiguos</string>
     <string name="thread_load_older_remaining">Cargar los mensajes más antiguos (%1$d)</string>

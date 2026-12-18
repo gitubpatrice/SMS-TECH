@@ -37,6 +37,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
   medical dispatcher answers directly. The lock-screen police shortcut dials 997. As everywhere, Android 10 and
   later must recognise each number as an emergency number on the current network, or its tile is not shown; 112
   always is.
+- **Select all.** Once a conversation is selected, a "Select all" button selects every conversation on the screen,
+  to archive, unarchive or delete them in one go. In the list it takes the conversations of the list, in the archive those of
+  the archive, never both.
+- **Archive from inside a conversation.** The ⋮ menu of a conversation has "Archive", or "Unarchive" when the
+  conversation is archived; a short message confirms it, or says it failed.
 
 ### Fixed
 
@@ -44,6 +49,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
   the archive, so the new message did not show in the list. A conversation that is both archived and muted stays
   archived: that is how to put a noisy sender away without blocking it. A synchronisation or a restore does not
   empty the archive; only a message that has just arrived counts.
+
+### Changed
+
+- **A smaller search field.** The search field at the top of the list is one line high and only says "Search…".
+- **Names above the bubbles only in groups.** In a conversation with one person, the bubbles no longer carry "You"
+  or the contact's name: their side and their colour already say who wrote. Group conversations keep the names.
+  With TalkBack on, the names stay, so that it says who wrote each message. On a phone with two SIMs, the SIM a
+  message went through still shows.
+- **The screenshot setting says what it does.** "Hide preview in Recents" is now "Block screenshots and the Recents
+  preview", under Settings › Security & privacy: the same setting, which has always blocked screenshots too. Turn it
+  off to take screenshots of the app.
 
 ## [1.34.0] — 2026-12-12
 

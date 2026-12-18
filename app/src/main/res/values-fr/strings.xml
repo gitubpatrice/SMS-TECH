@@ -125,7 +125,7 @@
     <string name="group_renamed">Groupe renommé</string>
     <string name="group_avatar_cd">Groupe</string>
     <string name="action_call">Appeler</string>
-    <string name="conversations_search_hint">Rechercher un numéro, un contact, un message…</string>
+    <string name="conversations_search_hint">Rechercher…</string>
     <string name="conversations_no_match">Aucune conversation correspondante.</string>
     <string name="thread_create_contact">Créer un contact</string>
     <string name="thread_update_contact">Mettre à jour un contact</string>
@@ -233,6 +233,7 @@
     <string name="conversation_selected">Sélectionnée</string>
     <!-- v1.13.1 — entrée mode sélection multiple depuis l'ActionsSheet long-press -->
     <string name="bulk_select_multiple">Sélectionner plusieurs</string>
+    <string name="action_select_all">Tout sélectionner</string>
     <!-- v1.14.0 — comportement boutons d'appel d'urgence + outcomes -->
     <string name="emergency_call_permission_denied">Permission d\'appel refusée. Repli sur le composeur.</string>
     <string name="emergency_call_os_error">Impossible de passer l\'appel.</string>
@@ -774,7 +775,7 @@
     <string name="notifications_off_messages">Les nouveaux messages arrivent sans notification.</string>
 
     <string name="settings_section_security">Sécurité &amp; confidentialité</string>
-    <string name="settings_flag_secure">Masquer l\'aperçu dans les Récents</string>
+    <string name="settings_flag_secure">Bloquer les captures d\'écran et l\'aperçu des Récents</string>
     <string name="settings_flag_secure_desc">Cache le contenu des conversations dans le sélecteur de tâches Android et bloque les captures / enregistrements d\'écran tant que l\'application est ouverte.</string>
     <string name="settings_lock_vault_on_leave">Verrouiller le coffre à la sortie</string>
     <string name="settings_lock_vault_on_leave_desc">Verrouille automatiquement le coffre chiffré dès que l\'application passe en arrière-plan. Une nouvelle authentification sera nécessaire au retour.</string>
@@ -1199,6 +1200,8 @@
     </plurals>
     <string name="conversations_bulk_archive_failed">Les conversations sélectionnées n’ont pas pu être archivées. Réessayez.</string>
     <string name="conversations_bulk_unarchive_failed">Les conversations sélectionnées n’ont pas pu être sorties des archives. Réessayez.</string>
+    <string name="thread_archive_failed">Cette conversation n’a pas pu être archivée. Réessayez.</string>
+    <string name="thread_unarchive_failed">Cette conversation n’a pas pu être sortie des archives. Réessayez.</string>
     <!-- v1.24.0 fenêtre glissante : contrôle en tête de fil pour élargir la fenêtre -->
     <string name="thread_load_older">Charger les messages plus anciens</string>
     <string name="thread_load_older_remaining">Charger les messages plus anciens (%1$d)</string>

@@ -125,6 +125,17 @@ internal fun BarreActionsSelection(
     }
 }
 
+/**
+ * 2026-12-18 (courriel du 2026-12-17) — « Tout sélectionner », dans la barre du haut pendant une sélection. Un texte,
+ * pas une icône seule : l'action Coffre, icône sans libellé, n'avait pas été trouvée (courriel du 2026-11-11). Absent
+ * quand tout ce que l'écran montre est déjà coché.
+ */
+@Composable
+internal fun BoutonToutSelectionner(toutCoche: Boolean, onClick: () -> Unit) {
+    if (toutCoche) return
+    TextButton(onClick = onClick) { Text(stringResource(R.string.action_select_all)) }
+}
+
 /** Une action de la barre : icône et libellé, un seul bouton pour TalkBack. 2026-11-27 — partagée avec le Coffre. */
 @Composable
 internal fun ActionDeSelection(

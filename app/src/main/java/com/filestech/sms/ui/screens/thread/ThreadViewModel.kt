@@ -6,6 +6,7 @@ import androidx.core.net.toUri
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.filestech.sms.R
 import com.filestech.sms.core.ext.asEvents
 import com.filestech.sms.core.ext.oneShotEvents
 import com.filestech.sms.core.ext.stripInvisibleChars
@@ -2396,6 +2397,23 @@ class ThreadViewModel @Inject constructor(
      * `takePersistableUriPermission`). `null` sur un argument = reset à la
      * valeur par défaut.
      */
+    /**
+     * 2026-12-18 (courriel du 2026-12-17) — archive la conversation ouverte, ou la rend à la liste, depuis le menu ⋮.
+     * Le fil reste ouvert, comme pour le Coffre ; le message en bas de l'écran dit ce qui a été fait. Un message reçu
+     * la fera revenir dans la liste, sauf si elle est en sourdine.
+     */
+    fun archiverLaConversation(archiver: Boolean) {
+        viewModelScope.launch {
+            val reussi = runCatchingCancellable { toggleConvState.setArchived(conversationId, archiver) }
+                .onFailure { timber.log.Timber.w(it, "archivage depuis le fil en echec") }
+                .isSuccess
+            val fait = if (archiver) R.plurals.conversations_bulk_archived else R.plurals.conversations_bulk_unarchived
+            val echec = if (archiver) R.string.thread_archive_failed else R.string.thread_unarchive_failed
+            val message = if (reussi) context.resources.getQuantityString(fait, 1, 1) else context.getString(echec)
+            _events.tryEmit(Event.ShowSnackbar(message = message, isError = !reussi))
+        }
+    }
+
     /** v1.28.3 — nommer le groupe ; la normalisation est dans le use case. */
     fun renameGroup(raw: String?) {
         viewModelScope.launch {

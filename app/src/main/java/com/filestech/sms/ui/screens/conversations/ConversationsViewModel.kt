@@ -602,6 +602,17 @@ class ConversationsViewModel @Inject constructor(
     }
 
     /**
+     * 2026-12-18 (courriel du 2026-12-17) — **coche toutes les conversations que l'écran montre** : la liste ou les
+     * Archives, recherche comprise. Une conversation masquée par la recherche n'est pas cochée, comme les actions
+     * groupées n'agissent que sur ce que l'écran montre coché ([prendreSelectionVisible]). Rien en session leurre, où
+     * la sélection n'existe pas.
+     */
+    fun selectAll() {
+        if (appLock.state.value is AppLockManager.LockState.PanicDecoy) return
+        selectedIds.value = state.value.conversations.mapTo(HashSet()) { it.id }
+    }
+
+    /**
      * v1.13.0 — action "Déplacer les N conv sélectionnées vers le coffre".
      * Boucle séquentielle (pas batch transactionnel — Room WAL absorbe et la
      * défense PanicDecoy est ré-évaluée à chaque appel). Émet un seul
