@@ -151,6 +151,9 @@ class ConversationMirror @Inject constructor(
             val inscription = insererApresEcritureSysteme(msg, corpsSysteme = body)
             // Déjà là (miroité par une synchronisation) : on ne touche pas au compteur.
             if (inscription.nouveau) touchConversation(convId, date, body, deltaUnread = +1)
+            // 2026-12-18 (courriel du 2026-12-17) — la conversation revient des Archives, même quand une
+            // synchronisation avait miroité ce SMS juste avant : c'est bien un message qui vient d'arriver.
+            if (inscription.id > 0L) conversationDao.ressortirDesArchives(convId)
             inscription.id
         }
     }
@@ -856,6 +859,9 @@ class ConversationMirror @Inject constructor(
                 )
             }
             touchConversation(convId, date, previewLabel, deltaUnread = +1)
+            // 2026-12-18 (courriel du 2026-12-17) — comme un SMS reçu. Seulement à la première écriture : la reprise
+            // d'un PDU gardé retrouve un message dont la transaction l'a déjà fait revenir.
+            conversationDao.ressortirDesArchives(convId)
             InscriptionMmsRecu(msgId, nouveau = true)
         }
     }

@@ -200,6 +200,17 @@ interface ConversationDao {
     @Query("UPDATE conversations SET archived = :archived WHERE id = :id")
     suspend fun setArchived(id: Long, archived: Boolean): Int
 
+    /**
+     * 2026-12-18 (courriel du 2026-12-17) — **un message qui arrive fait revenir sa conversation des Archives**, sauf si
+     * elle est aussi en sourdine : archivée ET en sourdine, elle est rangée pour de bon (un expéditeur bavard qu'on ne
+     * veut pas bloquer). Rend le nombre de lignes modifiées.
+     *
+     * Pour la réception en direct seulement (le receveur des SMS et celui des MMS) : jamais pour une synchronisation
+     * ni une restauration, qui réécrivent des messages anciens et videraient les Archives.
+     */
+    @Query("UPDATE conversations SET archived = 0 WHERE id = :id AND archived = 1 AND muted = 0")
+    suspend fun ressortirDesArchives(id: Long): Int
+
     @Query("UPDATE conversations SET muted = :muted WHERE id = :id")
     suspend fun setMuted(id: Long, muted: Boolean)
 
