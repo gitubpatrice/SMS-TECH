@@ -904,7 +904,7 @@ private fun SwipeableConversationRow(
      * ne doit pas pouvoir réorganiser ni faire taire les conversations de la victime.
      */
     rowActions: ConversationRowActions? = null,
-    /** v1.13.0 — visuel sélectionné (background tinted + check icon). */
+    /** v1.13.0 — visuel sélectionné : fond teinté ; case ronde cochée dans la ligne depuis le 2026-12-18. */
     selected: Boolean = false,
     /** v1.13.0 — désactive le swipe et le menu legacy en mode sélection. */
     selectionMode: Boolean = false,
@@ -965,28 +965,10 @@ private fun SwipeableConversationRow(
                     if (selectionMode && onSelectMultiple != null) onSelectMultiple()
                     else actionsSheetOpen = true
                 },
+                // 2026-12-18 — une case ronde sur CHAQUE ligne en mode sélection, cochée ou vide, à la
+                // place de la coche que la v1.13.0 posait sur la date de la seule ligne sélectionnée.
+                coche = if (selectionMode) selected else null,
             )
-            // v1.13.0 — check icon en overlay quand sélectionné. Placé en bas-
-            // droite pour ne pas masquer l'avatar ; tinté `primary` pour lisibilité
-            // sur le background sélectionné.
-            if (selected) {
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.CenterEnd)
-                        .padding(end = 16.dp)
-                        .size(28.dp)
-                        .clip(CircleShape)
-                        .background(cs.primary),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.Check,
-                        contentDescription = stringResource(R.string.conversation_selected),
-                        tint = cs.onPrimary,
-                        modifier = Modifier.size(18.dp),
-                    )
-                }
-            }
         }
     }
 

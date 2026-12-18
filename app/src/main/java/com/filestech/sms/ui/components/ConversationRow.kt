@@ -15,9 +15,11 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.VolumeOff
+import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material3.Icon
@@ -29,6 +31,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -77,6 +82,13 @@ fun ConversationRow(
      * et le balayage l'offrent déjà, et un troisième chemin alourdirait chaque ligne pour rien.
      */
     onDelete: (() -> Unit)? = null,
+    /**
+     * 2026-12-18 — case ronde de tête en mode sélection ([CaseRonde]) : `null` hors sélection (rien
+     * n'est dessiné), sinon son état. Chaque ligne montre ainsi ce qu'un toucher fera, cochée ou
+     * vide ; la coche posée depuis la v1.13.0 à droite de la seule ligne sélectionnée couvrait la date.
+     * Simple témoin : c'est le toucher de la ligne qui coche.
+     */
+    coche: Boolean? = null,
 ) {
     val cs = MaterialTheme.colorScheme
     // v1.28.3 — la règle de titre vit sur le modèle (nom choisi > nom résolu > numéros).
@@ -120,6 +132,10 @@ fun ConversationRow(
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            if (coche != null) {
+                CaseRonde(coche)
+                Spacer(Modifier.width(12.dp))
+            }
             if (showAvatars) {
                 // v1.11.0 — Sujet 5 : avatar custom optionnel posé via
                 // AppearanceDialog. `null` = fallback initiales + gradient marque.
@@ -282,6 +298,38 @@ fun ConversationRow(
                     )
                 }
             }
+        }
+    }
+}
+
+/**
+ * 2026-12-18 — case ronde du mode sélection (Patrice : « une case à cocher ronde ce serait plus
+ * joli ») : cercle vide bordé quand la ligne n'est pas cochée, disque plein à coche quand elle
+ * l'est, aux couleurs du thème. TalkBack dit « Sélectionnée » sur une ligne cochée, comme la coche
+ * d'avant ; la ligne, cliquable, fusionne cette description avec son texte.
+ */
+internal const val TAG_CASE_SELECTION = "conversation_case_selection"
+
+@Composable
+private fun CaseRonde(coche: Boolean) {
+    val cs = MaterialTheme.colorScheme
+    val libelle = androidx.compose.ui.res.stringResource(id = com.filestech.sms.R.string.conversation_selected)
+    Box(
+        modifier = Modifier
+            .size(24.dp)
+            .clip(CircleShape)
+            .then(if (coche) Modifier.background(cs.primary) else Modifier.border(2.dp, cs.outline, CircleShape))
+            .semantics { if (coche) contentDescription = libelle }
+            .testTag(TAG_CASE_SELECTION),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (coche) {
+            Icon(
+                imageVector = Icons.Outlined.Check,
+                contentDescription = null,
+                tint = cs.onPrimary,
+                modifier = Modifier.size(16.dp),
+            )
         }
     }
 }

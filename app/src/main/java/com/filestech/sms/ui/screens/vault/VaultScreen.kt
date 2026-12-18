@@ -8,10 +8,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -29,9 +27,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
@@ -773,7 +769,7 @@ fun VaultScreen(onBack: () -> Unit, onOpenThread: (Long) -> Unit, viewModel: Vau
                         LazyColumn(modifier = Modifier.fillMaxSize()) {
                             items(rows, key = { it.id }) { c ->
                                 val isSelected = selectedIds.contains(c.id)
-                                // v1.13.0 — background tinted en selected + check overlay
+                                // v1.13.0 — background tinted en selected ; case ronde dans la ligne (2026-12-18)
                                 val rowBg = if (isSelected) cs.primaryContainer.copy(alpha = 0.35f) else cs.surface
                                 Box(modifier = Modifier.background(rowBg)) {
                                     ConversationRow(
@@ -794,25 +790,9 @@ fun VaultScreen(onBack: () -> Unit, onOpenThread: (Long) -> Unit, viewModel: Vau
                                             if (selectionMode) viewModel.toggleSelection(c.id)
                                             else vaultSheetTarget = c.id
                                         },
+                                        // 2026-12-18 — case ronde sur chaque ligne, comme la liste.
+                                        coche = if (selectionMode) isSelected else null,
                                     )
-                                    if (isSelected) {
-                                        Box(
-                                            modifier = Modifier
-                                                .align(Alignment.CenterEnd)
-                                                .padding(end = 16.dp)
-                                                .size(28.dp)
-                                                .clip(CircleShape)
-                                                .background(cs.primary),
-                                            contentAlignment = Alignment.Center,
-                                        ) {
-                                            Icon(
-                                                imageVector = Icons.Outlined.Check,
-                                                contentDescription = stringResource(R.string.conversation_selected),
-                                                tint = cs.onPrimary,
-                                                modifier = Modifier.size(18.dp),
-                                            )
-                                        }
-                                    }
                                 }
                                 HorizontalDivider(color = cs.outlineVariant.copy(alpha = 0.4f))
                             }
