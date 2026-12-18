@@ -85,6 +85,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
   13 and later follows it.
 - **Archiving from the long-press menu says so.** Like the bulk actions, it now shows "1 conversation archived", or
   that it failed; it used to give no sign while the conversation left the list.
+- **A round checkbox on every row when selecting conversations**, in the list, the archive and the vault: empty,
+  or ticked once the conversation is selected. Until now nothing showed that a row could be ticked, and the
+  selected row got a check mark over its date.
 - **A smaller search field.** The search field at the top of the list is one line high and only says "Search…".
 - **Names above the bubbles only in groups.** In a conversation with one person, the bubbles no longer carry "You"
   or the contact's name: their side and their colour already say who wrote. Group conversations keep the names.
