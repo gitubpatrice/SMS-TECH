@@ -1326,16 +1326,17 @@ private fun ImportingPlaceholder(count: Int) {
 @Composable
 private fun TitreDeLaListe(archived: Boolean, blocked: Boolean) {
     androidx.compose.foundation.layout.Row(verticalAlignment = Alignment.CenterVertically) {
-        // Brand logo in front of the title. Hidden on the archived and blocked sub-pages so the crumb
-        // stays unambiguous (logo = home). cacheWidth equivalent: the image is fixed at 28 dp on
-        // screen, Coil/painterResource decodes once.
+        // The app's icon in front of the title (the checkered Files Tech mark until 1.34.0). Hidden on the
+        // archived and blocked sub-pages so the crumb stays unambiguous (logo = home). A 168 px image in
+        // `nodpi`, not the 772 px one: Compose shrinks without mipmaps, and the large one comes out jagged.
         if (!archived && !blocked) {
             androidx.compose.foundation.Image(
                 painter = androidx.compose.ui.res.painterResource(id = R.drawable.ic_app_logo),
                 contentDescription = null,
+                // The margin first: after `size`, it was taken out of the 28 dp and left an 18 dp logo.
                 modifier = Modifier
-                    .size(28.dp)
-                    .padding(end = 10.dp),
+                    .padding(end = 10.dp)
+                    .size(28.dp),
             )
         }
         Text(

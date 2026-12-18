@@ -108,13 +108,6 @@
 
     <issue
         id="IconLocation"
-        message="Found bitmap drawable `res/drawable/ic_app_logo.png` in densityless folder">
-        <location
-            file="src/main/res/drawable/ic_app_logo.png"/>
-    </issue>
-
-    <issue
-        id="IconLocation"
         message="Found bitmap drawable `res/drawable/sms_tech_icon.png` in densityless folder">
         <location
             file="src/main/res/drawable/sms_tech_icon.png"/>
