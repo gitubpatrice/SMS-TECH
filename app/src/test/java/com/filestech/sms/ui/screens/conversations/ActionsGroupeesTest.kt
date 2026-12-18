@@ -155,6 +155,26 @@ class ActionsGroupeesTest {
         assertThat(vm.state.value.selectedIds).containsExactly(3L, 4L)
     }
 
+    /** 2026-12-18 (Patrice) — tout coché, le bouton devient « Tout décocher », qui vide la sélection et la ferme. */
+    @Test
+    fun `tout coche propose tout decocher, qui vide la selection`() = runTest(dispatcher) {
+        val vm = liste(listOf(conv(1), conv(2), conv(3)))
+        observer(vm)
+
+        vm.toggleSelection(1L)
+        assertThat(vm.state.value.toutCoche).isFalse()
+        vm.selectAll()
+        assertThat(vm.state.value.toutCoche).isTrue()
+        vm.toggleSelection(2L)
+        assertThat(vm.state.value.toutCoche).isFalse()
+        vm.selectAll()
+        vm.clearSelection()
+
+        assertThat(vm.state.value.selectedIds).isEmpty()
+        assertThat(vm.state.value.selectionMode).isFalse()
+        assertThat(vm.state.value.toutCoche).isFalse()
+    }
+
     @Test
     fun `en session leurre, tout selectionner ne coche rien`() = runTest(dispatcher) {
         val vm = liste(listOf(conv(1), conv(2)))

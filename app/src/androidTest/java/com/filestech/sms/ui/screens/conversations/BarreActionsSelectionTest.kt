@@ -148,6 +148,35 @@ class BarreActionsSelectionTest {
         assertThat(supprimees).containsExactly(listOf(1L, 2L))
     }
 
+    /**
+     * 2026-12-18 (Patrice) — « Tout sélectionner » tant qu'une conversation affichée n'est pas cochée, puis
+     * « Tout décocher » : un seul des deux à la fois, chacun son geste.
+     */
+    @Test
+    fun toutSelectionnerPuisToutDecocher() {
+        val touchees = mutableListOf<String>()
+        var toutCoche by mutableStateOf(false)
+        compose.setContent {
+            BoutonToutSelectionner(
+                toutCoche = toutCoche,
+                onToutSelectionner = { touchees += "tout"; toutCoche = true },
+                onToutDeselectionner = { touchees += "aucun"; toutCoche = false },
+            )
+        }
+        val toutSelectionner = texte(R.string.action_select_all)
+        val toutDecocher = texte(R.string.action_deselect_all)
+
+        compose.onNodeWithText(toutSelectionner).assertIsDisplayed().assert(estUnBouton).performClick()
+        compose.waitForIdle()
+        assertThat(compose.onAllNodesWithTextCount(toutSelectionner)).isEqualTo(0)
+        compose.onNodeWithText(toutDecocher).assertIsDisplayed().assert(estUnBouton).performClick()
+        compose.waitForIdle()
+        assertThat(compose.onAllNodesWithTextCount(toutDecocher)).isEqualTo(0)
+        compose.onNodeWithText(toutSelectionner).assertIsDisplayed()
+
+        assertThat(touchees).containsExactly("tout", "aucun").inOrder()
+    }
+
     private fun androidx.compose.ui.test.junit4.ComposeContentTestRule.onAllNodesWithTextCount(texte: String): Int =
         onAllNodes(androidx.compose.ui.test.hasText(texte)).fetchSemanticsNodes().size
 }

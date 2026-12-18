@@ -293,8 +293,9 @@ fun ConversationsScreen(
                     },
                     actions = {
                         BoutonToutSelectionner(
-                            toutCoche = state.selectedIds.size >= state.conversations.size,
-                            onClick = viewModel::selectAll,
+                            toutCoche = state.toutCoche,
+                            onToutSelectionner = viewModel::selectAll,
+                            onToutDeselectionner = viewModel::clearSelection,
                         )
                     },
                 )

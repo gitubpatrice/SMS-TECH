@@ -226,6 +226,12 @@ class ConversationsViewModel @Inject constructor(
         val selectedIds: Set<Long> = emptySet(),
     ) {
         val selectionMode: Boolean get() = selectedIds.isNotEmpty()
+
+        /**
+         * 2026-12-18 — tout ce que l'écran montre est coché : « Tout sélectionner » devient « Tout décocher ».
+         * [selectedIds] ne garde que les conversations affichées (cf. `effectiveSelection`) : la taille suffit.
+         */
+        val toutCoche: Boolean get() = selectionMode && selectedIds.size >= conversations.size
     }
 
     /**

@@ -238,6 +238,7 @@
     <!-- v1.13.1 — entry from long-press ActionsSheet into multi-selection mode -->
     <string name="bulk_select_multiple">Meerdere selecteren</string>
     <string name="action_select_all">Alles selecteren</string>
+    <string name="action_deselect_all">Alles deselecteren</string>
     <!-- v1.14.0 — emergency call behavior + outcomes -->
     <string name="emergency_call_permission_denied">Toestemming om te bellen geweigerd. Het kiesscherm wordt geopend.</string>
     <string name="emergency_call_os_error">Kan de oproep niet starten.</string>

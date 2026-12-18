@@ -238,6 +238,7 @@
     <!-- v1.13.1 — entry from long-press ActionsSheet into multi-selection mode -->
     <string name="bulk_select_multiple">Mehrere auswählen</string>
     <string name="action_select_all">Alle auswählen</string>
+    <string name="action_deselect_all">Alle abwählen</string>
     <!-- v1.14.0 — emergency call behavior + outcomes -->
     <string name="emergency_call_permission_denied">Anrufberechtigung verweigert. Es wird auf die Telefon-App ausgewichen.</string>
     <string name="emergency_call_os_error">Der Anruf konnte nicht gestartet werden.</string>
