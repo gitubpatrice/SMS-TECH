@@ -504,10 +504,6 @@ class ConversationsViewModel @Inject constructor(
         toggle.setPinned(conversation.id, !conversation.pinned)
     }
 
-    fun toggleArchived(conversation: Conversation) = viewModelScope.launch {
-        toggle.setArchived(conversation.id, !conversation.archived)
-    }
-
     fun toggleMuted(conversation: Conversation) = viewModelScope.launch {
         toggle.setMuted(conversation.id, !conversation.muted)
     }
@@ -681,9 +677,25 @@ class ConversationsViewModel @Inject constructor(
     fun bulkArchiveSelected() = viewModelScope.launch {
         val ids = prendreSelectionVisible()
         if (ids.isEmpty()) return@launch
-        val archiver = vue != VueConversations.ARCHIVES
+        archiverEtDireLeBilan(ids, archiver = vue != VueConversations.ARCHIVES)
+    }
+
+    /**
+     * 2026-12-18 (courriel du 2026-12-17, point 7) — archive une conversation, ou la désarchive si elle l'est : le
+     * glissement réglé sur « Archiver » et l'entrée de l'appui long. Même bilan qu'une action groupée d'une
+     * conversation : la ligne quitte l'écran, le message dit pourquoi. L'appui long passait jusqu'ici par
+     * `toggleArchived`, sans bilan, et une erreur de la base y restait sans prise. Rien en session leurre, où l'écran
+     * ne propose ni l'un ni l'autre.
+     */
+    fun archiverUne(conversation: Conversation) = viewModelScope.launch {
+        if (appLock.state.value is AppLockManager.LockState.PanicDecoy) return@launch
+        archiverEtDireLeBilan(listOf(conversation.id), archiver = !conversation.archived)
+    }
+
+    /** Une transaction pour [ids] (toutes ou aucune), puis le bilan ; cf. [bulkArchiveSelected]. */
+    private suspend fun archiverEtDireLeBilan(ids: List<Long>, archiver: Boolean) {
         val modifiees = runCatchingCancellable { toggle.setArchivedAll(ids, archived = archiver) }
-            .onFailure { Timber.w(it, "archivage groupe en echec") }
+            .onFailure { Timber.w(it, "archivage en echec") }
             .getOrNull()
         emettreBilan(
             if (modifiees == null || modifiees == 0) {

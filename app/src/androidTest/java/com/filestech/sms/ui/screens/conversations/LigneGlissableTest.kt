@@ -9,6 +9,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.StateRestorationTester
@@ -41,7 +42,7 @@ class LigneGlissableTest {
     private fun decalageDeLaLigne() = compose.onNodeWithTag(LIGNE).getBoundsInRoot().left
 
     @Composable
-    private fun Ligne(actif: Boolean = true, onDebut: () -> Unit = { versLeDebut++ }) {
+    private fun Ligne(actif: Boolean = true, onDebut: (() -> Unit)? = { versLeDebut++ }) {
         LigneGlissable(
             actif = actif,
             onGlisseVersLaFin = { versLaFin++ },
@@ -135,6 +136,28 @@ class LigneGlissableTest {
         assertThat(versLeDebut).isEqualTo(0)
         assertThat(versLaFin).isEqualTo(0)
         assertThat(decalageDeLaLigne()).isEqualTo(0.dp)
+    }
+
+    /**
+     * 2026-12-18 (courriel du 2026-12-17) — un sens réglé sur « Aucune action » : la ligne ne suit pas le doigt.
+     * Mesuré doigt posé : une fois relâchée, la ligne revient en place dans les deux cas, et un test qui ne
+     * regarderait qu'après ne pourrait pas échouer. L'autre sens sert de témoin : là, la ligne suit le doigt.
+     */
+    @Test
+    fun un_sens_sans_action_ne_suit_pas_le_doigt() {
+        compose.setContent { Ligne(onDebut = null) }
+
+        compose.onNodeWithTag(CADRE).performTouchInput { down(center); moveBy(Offset(width * 0.25f, 0f)) }
+        assertThat(decalageDeLaLigne()).isGreaterThan(0.dp)
+        compose.onNodeWithTag(CADRE).performTouchInput { up() }
+        compose.waitForIdle()
+
+        compose.onNodeWithTag(CADRE).performTouchInput { down(center); moveBy(Offset(-width * 0.25f, 0f)) }
+        assertThat(decalageDeLaLigne()).isEqualTo(0.dp)
+        compose.onNodeWithTag(CADRE).performTouchInput { up() }
+        compose.waitForIdle()
+
+        assertThat(versLeDebut).isEqualTo(0)
     }
 
     /**

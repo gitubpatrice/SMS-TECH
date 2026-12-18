@@ -450,6 +450,12 @@
 
     <string name="settings_section_conversations">Unterhaltungen</string>
     <string name="settings_show_avatars">Kontaktbilder anzeigen</string>
+    <string name="settings_swipe_right">Nach rechts wischen</string>
+    <string name="settings_swipe_left">Nach links wischen</string>
+    <string name="swipe_action_none">Keine Aktion</string>
+    <string name="settings_swipe_reply_hint">Öffnet die Unterhaltung.</string>
+    <string name="settings_swipe_delete_hint">Fragt zuerst nach einer Bestätigung.</string>
+    <string name="settings_swipe_archive_hint">Bei einer archivierten Unterhaltung holt dieselbe Geste sie aus dem Archiv.</string>
     <string name="settings_signature">Automatische Signatur</string>
 
     <string name="settings_section_sending">Senden</string>

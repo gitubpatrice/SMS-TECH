@@ -453,6 +453,12 @@
 
     <string name="settings_section_conversations">Gesprekken</string>
     <string name="settings_show_avatars">Avatars tonen</string>
+    <string name="settings_swipe_right">Naar rechts vegen</string>
+    <string name="settings_swipe_left">Naar links vegen</string>
+    <string name="swipe_action_none">Geen actie</string>
+    <string name="settings_swipe_reply_hint">Opent het gesprek.</string>
+    <string name="settings_swipe_delete_hint">Vraagt eerst om bevestiging.</string>
+    <string name="settings_swipe_archive_hint">Bij een gearchiveerd gesprek haalt hetzelfde gebaar het uit het archief.</string>
     <string name="settings_signature">Automatische handtekening</string>
 
     <string name="settings_section_sending">Verzenden</string>

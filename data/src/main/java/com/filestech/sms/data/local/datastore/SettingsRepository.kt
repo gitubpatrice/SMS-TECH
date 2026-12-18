@@ -31,6 +31,7 @@ import com.filestech.sms.domain.settings.ReponsesRapides
 import com.filestech.sms.domain.settings.SecuritySettings
 import com.filestech.sms.domain.settings.SendingSettings
 import com.filestech.sms.domain.settings.SortMode
+import com.filestech.sms.domain.settings.SwipeAction
 import com.filestech.sms.domain.settings.TextScale
 import com.filestech.sms.domain.settings.ThemeMode
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -270,6 +271,8 @@ class SettingsRepository(
                 previewLines = p[K.previewLines] ?: 1,
                 showAvatars = p[K.showAvatars] ?: true,
                 signature = p[K.signature],
+                swipeTowardEnd = enumOr(p, K.swipeTowardEnd, SwipeAction.DELETE, SwipeAction::valueOf),
+                swipeTowardStart = enumOr(p, K.swipeTowardStart, SwipeAction.REPLY, SwipeAction::valueOf),
             ),
             sending = SendingSettings(
                 confirmBeforeBroadcast = p[K.confirmBroadcast] ?: true,
@@ -443,6 +446,8 @@ class SettingsRepository(
         this[K.previewLines] = s.conversations.previewLines
         this[K.showAvatars] = s.conversations.showAvatars
         s.conversations.signature?.let { this[K.signature] = it } ?: remove(K.signature)
+        this[K.swipeTowardEnd] = s.conversations.swipeTowardEnd.name
+        this[K.swipeTowardStart] = s.conversations.swipeTowardStart.name
 
         this[K.confirmBroadcast] = s.sending.confirmBeforeBroadcast
         this[K.convertMmsAfter] = s.sending.convertToMmsAfterSegments
@@ -591,6 +596,8 @@ class SettingsRepository(
         val previewLines = intPreferencesKey("conv.previewLines")
         val showAvatars = booleanPreferencesKey("conv.avatars")
         val signature = stringPreferencesKey("conv.signature")
+        val swipeTowardEnd = stringPreferencesKey("conv.swipe.end")
+        val swipeTowardStart = stringPreferencesKey("conv.swipe.start")
         val confirmBroadcast = booleanPreferencesKey("send.confirmBroadcast")
         val convertMmsAfter = intPreferencesKey("send.convertMmsAfter")
         val mmsQuality = stringPreferencesKey("send.mmsQuality")

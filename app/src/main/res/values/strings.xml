@@ -453,6 +453,12 @@
 
     <string name="settings_section_conversations">Conversations</string>
     <string name="settings_show_avatars">Show avatars</string>
+    <string name="settings_swipe_right">Swipe right</string>
+    <string name="settings_swipe_left">Swipe left</string>
+    <string name="swipe_action_none">No action</string>
+    <string name="settings_swipe_reply_hint">Opens the conversation.</string>
+    <string name="settings_swipe_delete_hint">Asks for confirmation first.</string>
+    <string name="settings_swipe_archive_hint">On an archived conversation, the same swipe unarchives it.</string>
     <string name="settings_signature">Automatic signature</string>
 
     <string name="settings_section_sending">Sending</string>

@@ -459,6 +459,12 @@
 
     <string name="settings_section_conversations">Conversas</string>
     <string name="settings_show_avatars">Mostrar avatares</string>
+    <string name="settings_swipe_right">Deslizar para a direita</string>
+    <string name="settings_swipe_left">Deslizar para a esquerda</string>
+    <string name="swipe_action_none">Nenhuma ação</string>
+    <string name="settings_swipe_reply_hint">Abre a conversa.</string>
+    <string name="settings_swipe_delete_hint">Pede confirmação antes.</string>
+    <string name="settings_swipe_archive_hint">Em uma conversa arquivada, o mesmo gesto a desarquiva.</string>
     <string name="settings_signature">Assinatura automática</string>
 
     <string name="settings_section_sending">Envio</string>

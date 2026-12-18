@@ -57,7 +57,21 @@ data class ConversationSettings(
     val previewLines: Int = 1,
     val showAvatars: Boolean = true,
     val signature: String? = null,
+    /** 2026-12-18 — glisser une ligne vers sa fin (vers la droite en français) ; par défaut, ce qu'il faisait avant. */
+    val swipeTowardEnd: SwipeAction = SwipeAction.DELETE,
+    /** 2026-12-18 — glisser une ligne vers son début (vers la gauche en français) ; par défaut, ce qu'il faisait avant. */
+    val swipeTowardStart: SwipeAction = SwipeAction.REPLY,
 )
+
+/**
+ * 2026-12-18 (courriel du 2026-12-17) — ce que fait le glissement d'une ligne de la liste, un réglage par sens.
+ * [REPLY] ouvre la conversation, [DELETE] demande confirmation avant de supprimer, [ARCHIVE] archive (ou désarchive
+ * une conversation archivée), [NONE] laisse la ligne immobile dans ce sens.
+ *
+ * ⚠️ Persisté PAR SON NOM, comme [TextScale] : on ajoute une valeur, on n'en renomme ni n'en retire aucune. Un nom
+ * inconnu retombe sur le défaut du sens (`SettingsRepository.enumOr`).
+ */
+enum class SwipeAction { REPLY, DELETE, ARCHIVE, NONE }
 
 /**
  * v1.28.8 (issue #17) — `PINNED_FIRST` est retiré : les conversations épinglées sont désormais en
