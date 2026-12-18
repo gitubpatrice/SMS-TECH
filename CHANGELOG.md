@@ -38,6 +38,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
   later must recognise each number as an emergency number on the current network, or its tile is not shown; 112
   always is.
 
+### Fixed
+
+- **A message arriving in an archived conversation brings it back to the list.** The conversation used to stay in
+  the archive, so the new message did not show in the list. A conversation that is both archived and muted stays
+  archived: that is how to put a noisy sender away without blocking it. A synchronisation or a restore does not
+  empty the archive; only a message that has just arrived counts.
+
 ## [1.34.0] — 2026-12-12
 
 ### Added
