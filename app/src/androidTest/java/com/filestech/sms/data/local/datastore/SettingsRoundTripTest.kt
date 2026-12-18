@@ -2,6 +2,7 @@ package com.filestech.sms.data.local.datastore
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.filestech.sms.domain.settings.SwipeAction
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -67,6 +68,38 @@ class SettingsRoundTripTest {
             assertThat(a.attachmentsMovedToFilesDirV147).isTrue()
             assertThat(a.dedupSameNumberV1230).isTrue()
             assertThat(a.startupDbMigrationsDone).isTrue()
+        }
+    }
+
+    /**
+     * 2026-12-18 (courriel du 2026-12-17) — les deux sens du glissement des lignes de la liste. Les valeurs écrites
+     * diffèrent des défauts : un champ jamais persisté relirait le défaut, et le test échouerait.
+     */
+    @Test
+    fun swipeActions_surviveADataStoreRoundTrip() = runBlocking {
+        val avant = repo.flow.first().conversations
+        try {
+            repo.update { s ->
+                s.copy(
+                    conversations = s.conversations.copy(
+                        swipeTowardEnd = SwipeAction.ARCHIVE,
+                        swipeTowardStart = SwipeAction.NONE,
+                    ),
+                )
+            }
+            repo.flow.first().conversations.let { c ->
+                assertThat(c.swipeTowardEnd).isEqualTo(SwipeAction.ARCHIVE)
+                assertThat(c.swipeTowardStart).isEqualTo(SwipeAction.NONE)
+            }
+        } finally {
+            repo.update { s ->
+                s.copy(
+                    conversations = s.conversations.copy(
+                        swipeTowardEnd = avant.swipeTowardEnd,
+                        swipeTowardStart = avant.swipeTowardStart,
+                    ),
+                )
+            }
         }
     }
 }

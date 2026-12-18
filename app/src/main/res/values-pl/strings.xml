@@ -467,6 +467,12 @@
 
     <string name="settings_section_conversations">Rozmowy</string>
     <string name="settings_show_avatars">Pokazuj awatary</string>
+    <string name="settings_swipe_right">Przesunięcie w prawo</string>
+    <string name="settings_swipe_left">Przesunięcie w lewo</string>
+    <string name="swipe_action_none">Brak akcji</string>
+    <string name="settings_swipe_reply_hint">Otwiera rozmowę.</string>
+    <string name="settings_swipe_delete_hint">Najpierw prosi o potwierdzenie.</string>
+    <string name="settings_swipe_archive_hint">Zarchiwizowaną rozmowę ten sam gest przywraca z archiwum.</string>
     <string name="settings_signature">Podpis automatyczny</string>
 
     <string name="settings_section_sending">Wysyłanie</string>

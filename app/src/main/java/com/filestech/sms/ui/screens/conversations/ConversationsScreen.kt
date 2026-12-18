@@ -25,7 +25,6 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.automirrored.outlined.Reply
 import androidx.compose.material.icons.outlined.Block
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.Check
@@ -56,6 +55,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -85,6 +85,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.filestech.sms.R
+import com.filestech.sms.domain.settings.SwipeAction
 import com.filestech.sms.system.settings.modeAvionActif
 import com.filestech.sms.ui.components.ContactIntents
 import com.filestech.sms.ui.components.ConversationRow
@@ -525,6 +526,8 @@ fun ConversationsScreen(
                             subtitleNumber = rowSubtitleNumber,
                             showAvatars = state.settings.conversations.showAvatars,
                             previewLines = state.settings.conversations.previewLines.coerceIn(1, 2),
+                            swipeTowardEnd = state.settings.conversations.swipeTowardEnd,
+                            swipeTowardStart = state.settings.conversations.swipeTowardStart,
                             // v1.13.0 — en mode sélection, tap = toggle de l'item, pas
                             // ouverture du thread. Hors mode sélection, comportement
                             // normal. Le swipe est désactivé en mode sélection pour
@@ -553,7 +556,7 @@ fun ConversationsScreen(
                             } else {
                                 ConversationRowActions(
                                     onTogglePin = { viewModel.togglePinned(conv) },
-                                    onToggleArchive = { viewModel.toggleArchived(conv) },
+                                    onToggleArchive = { viewModel.archiverUne(conv) },
                                     onToggleMute = { viewModel.toggleMuted(conv) },
                                     onRename = { nom -> viewModel.rename(conv, nom) },
                                 )
@@ -905,6 +908,9 @@ private fun SwipeableConversationRow(
     selected: Boolean = false,
     /** v1.13.0 — désactive le swipe et le menu legacy en mode sélection. */
     selectionMode: Boolean = false,
+    /** 2026-12-18 (courriel du 2026-12-17) — ce que fait chaque sens du glissement, d'après les Réglages. */
+    swipeTowardEnd: SwipeAction = SwipeAction.DELETE,
+    swipeTowardStart: SwipeAction = SwipeAction.REPLY,
 ) {
     val cs = MaterialTheme.colorScheme
     val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
@@ -913,39 +919,27 @@ private fun SwipeableConversationRow(
     var actionsSheetOpen by remember { mutableStateOf(false) }
     // v1.28.3 — nommer le groupe depuis l'appui long.
     var renameOpen by remember { mutableStateOf(false) }
-    // Glisser à droite : demande de suppression (confirmée par la boîte de dialogue) ; à gauche :
-    // ouvrir le fil (= répondre). Une seule fois par geste, la ligne revenue en place avant : voir
-    // [LigneGlissable], qui porte aussi le verrou contre le bug de la v1.23.2.
+    // Chaque sens fait ce que les Réglages disent (2026-12-18, courriel du 2026-12-17) ; par défaut, à droite la
+    // demande de suppression (confirmée par la boîte de dialogue), à gauche l'ouverture du fil (= répondre). Une
+    // seule fois par geste, la ligne revenue en place avant : voir [LigneGlissable], qui porte aussi le verrou contre
+    // le bug de la v1.23.2. « Archiver » passe par l'appui long ([rowActions]) : absent en session leurre, il y laisse
+    // la ligne immobile dans ce sens ([actionEffective]).
+    val versLaFin = actionEffective(swipeTowardEnd, archivable = rowActions != null)
+    val versLeDebut = actionEffective(swipeTowardStart, archivable = rowActions != null)
+    val demanderLaSuppression = { pendingDelete = true }
+    val archiver = rowActions?.onToggleArchive
+    val archivee = conversation.archived
     LigneGlissable(
         // v1.13.0 — swipe désactivé en mode sélection (cohérent avec absence
         // d'ActionsSheet sur long-press et avec le pattern Gmail / Messages).
         actif = !selectionMode,
-        onGlisseVersLaFin = { pendingDelete = true },
-        onGlisseVersLeDebut = onOpenThread,
+        onGlisseVersLaFin = rappelDuGlissement(versLaFin, onOpenThread, demanderLaSuppression, archiver),
+        onGlisseVersLeDebut = rappelDuGlissement(versLeDebut, onOpenThread, demanderLaSuppression, archiver),
         fond = { dir ->
-            // v1.2.3 audit U6: use the brand/error tokens so swipe backgrounds adapt to the
-            // current theme. Hardcoded 0xFFC62828 / 0xFF1565C0 broke on Dark Tech.
-            val (bg, icon, align) = when (dir) {
-                androidx.compose.material3.SwipeToDismissBoxValue.StartToEnd ->
-                    Triple(com.filestech.sms.ui.theme.BrandDanger, Icons.Outlined.Delete, Alignment.CenterStart)
-                androidx.compose.material3.SwipeToDismissBoxValue.EndToStart ->
-                    Triple(cs.primary, Icons.AutoMirrored.Outlined.Reply, Alignment.CenterEnd)
-                else -> Triple(cs.surface, Icons.Outlined.Delete, Alignment.Center)
-            }
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(bg)
-                    .padding(horizontal = 24.dp),
-                contentAlignment = align,
-            ) {
-                if (dir != androidx.compose.material3.SwipeToDismissBoxValue.Settled) {
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = null,
-                        tint = androidx.compose.ui.graphics.Color.White,
-                    )
-                }
+            when (dir) {
+                SwipeToDismissBoxValue.StartToEnd -> FondDeGlissement(versLaFin, archivee, Alignment.CenterStart)
+                SwipeToDismissBoxValue.EndToStart -> FondDeGlissement(versLeDebut, archivee, Alignment.CenterEnd)
+                SwipeToDismissBoxValue.Settled -> FondDeGlissement(SwipeAction.NONE, archivee, Alignment.Center)
             }
         },
     ) {

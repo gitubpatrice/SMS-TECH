@@ -422,6 +422,17 @@ fun SettingsScreen(
                     value = state.conversations.showAvatars,
                     onChange = { v -> viewModel.update { it.copy(conversations = it.conversations.copy(showAvatars = v)) } },
                 )
+                // 2026-12-18 (courriel du 2026-12-17) — ce que fait chaque sens du glissement d'une ligne de la liste.
+                ReglageDesGlissements(
+                    versLaFin = state.conversations.swipeTowardEnd,
+                    versLeDebut = state.conversations.swipeTowardStart,
+                    onVersLaFin = { a ->
+                        viewModel.update { it.copy(conversations = it.conversations.copy(swipeTowardEnd = a)) }
+                    },
+                    onVersLeDebut = { a ->
+                        viewModel.update { it.copy(conversations = it.conversations.copy(swipeTowardStart = a)) }
+                    },
+                )
                 // v1.26.1 (audit F3) — la signature était consommée à chaque SMS sortant sans
                 // qu'aucun écran ne permette de la définir. Voir [SignatureRow].
                 SignatureRow(
@@ -1584,7 +1595,7 @@ private fun PreviewModePickerDialog(
 }
 
 @Composable
-private fun PreviewModeOption(
+internal fun PreviewModeOption(
     label: String,
     hint: String?,
     selected: Boolean,
@@ -2053,7 +2064,7 @@ private fun ToggleRow(
 }
 
 @Composable
-private fun NavigationRow(
+internal fun NavigationRow(
     title: String,
     onClick: () -> Unit,
     destructive: Boolean = false,

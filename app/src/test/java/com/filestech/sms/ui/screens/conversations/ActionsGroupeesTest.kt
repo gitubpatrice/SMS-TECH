@@ -180,6 +180,44 @@ class ActionsGroupeesTest {
         assertThat(evenements).containsExactly(Event.Groupe.Archivees(nombre = 1, archivees = false))
     }
 
+    /** 2026-12-18 (courriel du 2026-12-17, point 7) — le glissement réglé sur « Archiver ». */
+    @Test
+    fun `glisser une conversation de la liste l'archive et le dit`() = runTest(dispatcher) {
+        coEvery { toggle.setArchivedAll(any(), any()) } returns 1
+        val vm = liste(listOf(conv(1), conv(2)))
+        val evenements = observer(vm)
+
+        vm.archiverUne(conv(2))
+
+        coVerify(exactly = 1) { toggle.setArchivedAll(listOf(2L), true) }
+        assertThat(evenements).containsExactly(Event.Groupe.Archivees(nombre = 1, archivees = true))
+    }
+
+    @Test
+    fun `glisser une conversation archivee la rend a la liste`() = runTest(dispatcher) {
+        coEvery { toggle.setArchivedAll(any(), any()) } returns 1
+        val vm = liste(listOf(conv(4, archived = true)), archives = true)
+        val evenements = observer(vm)
+
+        vm.archiverUne(conv(4, archived = true))
+
+        coVerify(exactly = 1) { toggle.setArchivedAll(listOf(4L), false) }
+        assertThat(evenements).containsExactly(Event.Groupe.Archivees(nombre = 1, archivees = false))
+    }
+
+    @Test
+    fun `en session leurre, glisser n'archive rien`() = runTest(dispatcher) {
+        coEvery { toggle.setArchivedAll(any(), any()) } returns 1
+        val vm = liste(listOf(conv(1)))
+        val evenements = observer(vm)
+        verrou.value = AppLockManager.LockState.PanicDecoy
+
+        vm.archiverUne(conv(1))
+
+        coVerify(exactly = 0) { toggle.setArchivedAll(any(), any()) }
+        assertThat(evenements).isEmpty()
+    }
+
     @Test
     fun `un archivage qui echoue le dit`() = runTest(dispatcher) {
         coEvery { toggle.setArchivedAll(any(), any()) } throws IllegalStateException("base indisponible")

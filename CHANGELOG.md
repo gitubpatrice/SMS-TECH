@@ -42,6 +42,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
   the archive, never both.
 - **Archive from inside a conversation.** The ⋮ menu of a conversation has "Archive", or "Unarchive" when the
   conversation is archived; a short message confirms it, or says it failed.
+- **Choose what a swipe does.** Settings › Conversations › "Swipe right" and "Swipe left": Reply (opens the
+  conversation), Delete (asks for confirmation first), Archive, or No action, which keeps the row still in that
+  direction. Swiping an archived conversation with Archive unarchives it. By default nothing changes: right asks to
+  delete, left opens the conversation.
 
 ### Fixed
 
@@ -52,6 +56,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ### Changed
 
+- **Archiving from the long-press menu says so.** Like the bulk actions, it now shows "1 conversation archived", or
+  that it failed; it used to give no sign while the conversation left the list.
 - **A smaller search field.** The search field at the top of the list is one line high and only says "Search…".
 - **Names above the bubbles only in groups.** In a conversation with one person, the bubbles no longer carry "You"
   or the contact's name: their side and their colour already say who wrote. Group conversations keep the names.

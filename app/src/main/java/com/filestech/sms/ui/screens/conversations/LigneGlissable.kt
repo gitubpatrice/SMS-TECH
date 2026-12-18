@@ -16,8 +16,10 @@ import kotlinx.coroutines.launch
 private const val SEUIL_DE_GLISSEMENT = 0.35f
 
 /**
- * Ligne de la liste qu'on fait glisser : vers la fin (à droite en français) pour demander sa
- * suppression, vers le début pour ouvrir la conversation. La ligne revient toujours en place.
+ * Ligne de la liste qu'on fait glisser, vers la fin (à droite en français) ou vers le début. La ligne
+ * revient toujours en place. 2026-12-18 (courriel du 2026-12-17) — ce que fait chaque sens se règle
+ * (`ConversationSettings.swipeTowardEnd`, `swipeTowardStart`) : un rappel `null` laisse la ligne
+ * immobile dans ce sens.
  *
  * 2026-12-06 — Material 3 1.5.0 déprécie, sans remplaçant, le `confirmValueChange` qui refusait
  * jusqu'ici l'arrivée de la ligne au bord. La ligne va maintenant au bout de son geste, puis
@@ -38,8 +40,8 @@ private const val SEUIL_DE_GLISSEMENT = 0.35f
 @Composable
 internal fun LigneGlissable(
     actif: Boolean,
-    onGlisseVersLaFin: () -> Unit,
-    onGlisseVersLeDebut: () -> Unit,
+    onGlisseVersLaFin: (() -> Unit)?,
+    onGlisseVersLeDebut: (() -> Unit)?,
     fond: @Composable RowScope.(sens: SwipeToDismissBoxValue) -> Unit,
     modifier: Modifier = Modifier,
     contenu: @Composable RowScope.() -> Unit,
@@ -53,8 +55,8 @@ internal fun LigneGlissable(
             scope.launch {
                 etat.snapTo(SwipeToDismissBoxValue.Settled)
                 when (sens) {
-                    SwipeToDismissBoxValue.StartToEnd -> versLaFin()
-                    SwipeToDismissBoxValue.EndToStart -> versLeDebut()
+                    SwipeToDismissBoxValue.StartToEnd -> versLaFin?.invoke()
+                    SwipeToDismissBoxValue.EndToStart -> versLeDebut?.invoke()
                     SwipeToDismissBoxValue.Settled -> Unit
                 }
             }
@@ -64,8 +66,8 @@ internal fun LigneGlissable(
         state = etat,
         backgroundContent = { fond(etat.dismissDirection) },
         modifier = modifier,
-        enableDismissFromStartToEnd = actif,
-        enableDismissFromEndToStart = actif,
+        enableDismissFromStartToEnd = actif && onGlisseVersLaFin != null,
+        enableDismissFromEndToStart = actif && onGlisseVersLeDebut != null,
         onDismiss = surGlissement,
         content = contenu,
     )

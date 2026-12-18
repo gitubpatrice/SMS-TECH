@@ -1,6 +1,7 @@
 package com.filestech.sms.data.local.datastore
 
 import com.filestech.sms.domain.settings.AppSettings
+import com.filestech.sms.domain.settings.SwipeAction
 import com.google.common.truth.Truth.assertThat
 import org.junit.jupiter.api.Test
 
@@ -34,5 +35,11 @@ class AppSettingsTest {
         // after the user enables retention (anchor is set on first worker tick, real purge
         // in 30 days). This guards against the v1.3.0 regression where `null` was read as 0.
         assertThat(s.security.lastAutoPurgeAt).isNull()
+    }
+
+    @Test fun `swipe defaults keep the gestures of 1_34 (delete toward the end, reply toward the start)`() {
+        val s = AppSettings()
+        assertThat(s.conversations.swipeTowardEnd).isEqualTo(SwipeAction.DELETE)
+        assertThat(s.conversations.swipeTowardStart).isEqualTo(SwipeAction.REPLY)
     }
 }
