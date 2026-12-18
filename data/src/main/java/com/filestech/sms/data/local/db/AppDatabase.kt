@@ -107,6 +107,9 @@ abstract class AppDatabase : RoomDatabase() {
         //   adresse a plusieurs, que rien ne gardait quand le message tombait dans la conversation de son
         //   expediteur (issue #76). Strictement additive ; les MMS du fournisseur systeme sont rattrapes
         //   par `RattrapageDestinatairesMms`, ceux recus en direct ne peuvent pas l'etre.
-        const val SCHEMA_VERSION = 15
+        // v16 (2026-12-02): ajoute `messages.author_reaction_emoji TEXT` — la réaction de l'auteur
+        //   d'un message sur son propre message, à côté de `reaction_emoji` (celle de l'autre
+        //   partie). Strictement additive.
+        const val SCHEMA_VERSION = 16
     }
 }

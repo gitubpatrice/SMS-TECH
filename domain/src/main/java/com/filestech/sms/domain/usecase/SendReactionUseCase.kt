@@ -5,8 +5,11 @@ import com.filestech.sms.core.result.Outcome
 import com.filestech.sms.domain.model.PhoneAddress
 import com.filestech.sms.domain.model.ReactionFormat
 import com.filestech.sms.domain.model.SendReport
+import com.filestech.sms.domain.reaction.TapbackAttachment
+import com.filestech.sms.domain.reaction.tapbackAttachmentOf
 import com.filestech.sms.domain.repository.ConversationRepository
 import com.filestech.sms.domain.sender.SenderNameProvider
+import java.util.Locale
 import javax.inject.Inject
 
 /**
@@ -67,7 +70,8 @@ class SendReactionUseCase @Inject constructor(
      *     "J'ai réagi par ❤️ à : «aperçu»" — naturel et compréhensible pour tout
      *     destinataire francophone Android. Décodé côté SMS Tech via la regex FR.
      *   - [ReactionFormat.TAPBACK_EN] :
-     *     "Reacted ❤️ to «aperçu»" — compat iMessage iPhone + Google Messages.
+     *     format Apple `Reacted ❤️ to “message”`, cf. [buildTapbackBody].
+     *     Guillemets selon la langue de l'app ([tapbackQuotesFor]).
      *   - [ReactionFormat.EMOJI_ONLY] :
      *     "❤️" — minimal, perd le contexte du message d'origine côté destinataire.
      *
@@ -132,7 +136,18 @@ class SendReactionUseCase @Inject constructor(
             // préfèrent un envoi minimaliste (EMOJI_ONLY).
             body = when (format) {
                 ReactionFormat.EMOJI_ONLY -> emoji
-                ReactionFormat.TAPBACK_EN -> buildTapbackBody(emoji, message.body)
+                ReactionFormat.TAPBACK_EN -> buildTapbackBody(
+                    emoji,
+                    message.body,
+                    // `an image`, `a movie`, `an audio message` ou `an attachment` selon les pièces
+                    // jointes, cf. [tapbackAttachmentOf]. findMessageById ne joint pas les pièces.
+                    attachment = if (message.body.isBlank() && message.attachmentsCount > 0) {
+                        tapbackAttachmentOf(conversationRepo.findAttachmentMimeTypes(message.id))
+                    } else {
+                        null
+                    },
+                    quotes = tapbackQuotesFor(Locale.getDefault()),
+                )
                 ReactionFormat.READABLE_FR -> buildReadableFrBody(
                     emoji,
                     message.body,
@@ -210,10 +225,10 @@ class SendReactionUseCase @Inject constructor(
 }
 
 /**
- * v1.3.2 — cap UCS-2 d'un segment SMS unique. Les guillemets typographiques «» forcent
- * l'encodage UCS-2 (cap 70 chars/segment vs 160 GSM-7). Au-delà, le SMS bascule en
- * multi-part = facturation ×2 chez certains opérateurs et perte du parsing Apple/Google
- * qui attend une seule trame.
+ * v1.3.2 — cap UCS-2 d'un segment SMS unique. L'emoji et les guillemets typographiques
+ * («», “”) forcent l'encodage UCS-2 (cap 70 chars/segment vs 160 GSM-7). Au-delà, le SMS
+ * bascule en multi-part = facturation ×2 chez certains opérateurs. Ne borne plus le format
+ * Tapback, qui cite le message entier (cf. [buildTapbackBody]).
  */
 private const val SMS_UCS2_SEGMENT_CAP = 70
 
@@ -231,9 +246,6 @@ private const val SMS_UCS2_SEGMENT_CAP = 70
  */
 private const val REACTION_MIN_DIGITS = 7
 
-/** v1.3.2 — wrap fixe `"Reacted "` (8) + `" to «"` (5) + `"»"` (1) + `"…"` éventuel (1). */
-private const val TAPBACK_WRAP_LENGTH = 8 + 5 + 1 + 1
-
 /**
  * v1.8.1 (bug 5 wording) — wrap fixe pour le format français lisible neutre :
  * `"Réagi par "` (10) + `" à votre message : «"` (20) + `"»"` (1) + `"…"` éventuel (1).
@@ -245,7 +257,7 @@ private const val READABLE_FR_WRAP_LENGTH = 10 + 20 + 1 + 1
 /**
  * v1.3.2 — borne SUPÉRIEURE stricte de l'aperçu, indépendante de l'emoji. Limite
  * conservatrice : un emoji multi-codepoint (drapeau composé = 4 UTF-16 units) ne doit
- * jamais faire déborder le segment. On calcule le cap réel via [previewBudget].
+ * jamais faire déborder le segment.
  */
 private const val PREVIEW_HARD_MAX = 50
 
@@ -266,46 +278,106 @@ private val FORBIDDEN_BODY_CHARS = Regex(
 )
 
 /**
- * v1.3.2 — construit le corps SMS au format Apple/Google Tapback. Fonction top-level
- * pour être testable sans instancier [SendReactionUseCase] (dont les dépendances
- * nécessiteraient des mocks). Publique (top-level) : testée directement, y compris depuis les
- * tests de régression cross-module (`AuditV180Test`/`AuditV190Test`, qui importent des classes
- * `:app`/`:data` et ne peuvent donc pas vivre dans `:domain`).
+ * Corps SMS au format qu'iOS envoie lui-même en repli SMS, et qu'il sait replier en
+ * Tapback à la réception (vérifié à la main sur iPhone : `Reacted 😤 to “…”` et
+ * `Reacted 😬 to an image` sont ce qu'iOS émet).
  *
- * Garanties :
+ * Relevé dans un historique Messages réel (`chat.db` d'un seul utilisateur, échantillon limité) :
+ * depuis iOS 26 (septembre 2025), les Tapbacks SMS et RCS citent le message entier ; avant, iOS
+ * coupait la citation à 50 caractères + `…`, ce qui tenait dans un SMS de 70 caractères. Le plus long
+ * Tapback SMS replié par l'iPhone y fait 299 caractères (5 SMS) ; ceux de plus de 400 ne passent
+ * que par RCS ou iMessage.
  *
- *   - Si [originalBody] est vide (cas MMS image pure), fallback compact
- *     `Reacted <emoji>` — la chaîne reste détectable par les parseurs Apple/Google.
- *   - Les caractères dangereux (cf. [FORBIDDEN_BODY_CHARS] : C0/C1, line separators
- *     Unicode, bidi controls RLO/LRO, BOM) sont remplacés par un espace simple ;
- *     les espaces consécutifs sont ensuite compressés (rendu propre).
- *   - L'aperçu est tronqué à un budget calculé dynamiquement
- *     (`SMS_UCS2_SEGMENT_CAP - TAPBACK_WRAP_LENGTH - emoji.length`, plafonné à
- *     [PREVIEW_HARD_MAX]) — assure 1 segment SMS UCS-2 même avec un emoji multi-
- *     codepoint (drapeau, famille ZWJ).
- *   - La troncature est **grapheme-safe** : si l'index de coupe tombe sur un high
- *     surrogate ou en plein cluster ZWJ, on recule jusqu'à un boundary propre pour
- *     ne jamais émettre un caractère corrompu côté correspondant.
- *   - Le format texte est ASCII pur côté wrap (`Reacted` / `to`) pour matcher
- *     EXACTEMENT la signature parsée par Apple/Google ; traduire en français
- *     casserait la détection automatique côté iPhone.
+ *   - Toujours la forme `Reacted <emoji> to “…”`, y compris pour ❤️ 👍 👎 😂 ‼️ ❓ : pas de
+ *     verbe Apple (`Loved “…”`) en sortie. Le décodeur, lui, accepte toujours les verbes.
+ *   - Guillemets [quotes] : `“ ”` (vérifié sur un iPhone en-US) ou `« »`, choisis par
+ *     [tapbackQuotesFor] selon la langue de l'app. Jamais `"` ASCII.
+ *   - La citation est le message ENTIER, sans compression d'espaces ni des sauts de ligne,
+ *     comme iOS et Google Messages le font eux-mêmes : iOS compare la citation au message
+ *     d'origine pour savoir à quoi rattacher la réaction, et affiche en texte une citation
+ *     incomplète. Une réaction à un long message part donc sur plusieurs SMS.
+ *   - Garde-fou : le Tapback ne dépasse jamais [TAPBACK_MAX_LENGTH] caractères (6 SMS au plus),
+ *     pour qu'un tap n'envoie jamais trente SMS. Au-delà, la citation est coupée avec `…` :
+ *     aucun téléphone ne la rattache au message entier.
+ *   - Les caractères de contrôle (hors saut de ligne) deviennent une espace ; les contrôles
+ *     bidi explicites, isolats et BOM sont RETIRÉS, comme la réception les retire du message
+ *     stocké (`stripInvisibleChars` côté SMS Tech) : une espace à leur place rendait la
+ *     citation différente du message. Les marques de direction LRM, RLM et ALM (`U+200E`,
+ *     `U+200F`, `U+061C`), que l'arabe, l'hébreu et le persan emploient dans du texte
+ *     ordinaire, sont GARDÉES : iOS compare la citation au message tel qu'il l'a reçu, marques
+ *     comprises, et SMS Tech les ignore des deux côtés.
+ *   - Corps vide + pièce jointe : `Reacted <emoji> to <noun>`, avec le mot d'iOS ([attachment],
+ *     cf. [TapbackAttachment]) : `an image`, `a movie`, `an audio message`, sinon `an attachment`.
+ *     Corps vide sans pièce jointe : `Reacted <emoji>`.
  */
-fun buildTapbackBody(emoji: String, originalBody: String): String {
-    val sanitized = originalBody
-        .replace(FORBIDDEN_BODY_CHARS, " ")
-        .replace(Regex("\\s+"), " ")
+fun buildTapbackBody(
+    emoji: String,
+    originalBody: String,
+    attachment: TapbackAttachment? = null,
+    quotes: TapbackQuotes = TapbackQuotes.CURLY,
+): String {
+    val quote = originalBody
+        .replace(TAPBACK_QUOTE_CONTROL_CHARS, " ")
+        .replace(TAPBACK_QUOTE_INVISIBLE_CHARS, "")
         .trim()
-    if (sanitized.isEmpty()) {
-        return "Reacted $emoji"
+    if (quote.isEmpty()) {
+        return if (attachment == null) "Reacted $emoji" else "Reacted $emoji to ${attachment.noun}"
     }
-    val budget = previewBudget(emoji)
-    val preview = if (sanitized.length <= budget) {
-        sanitized
+    val budget = TAPBACK_MAX_LENGTH - TAPBACK_WRAP_LENGTH - emoji.length
+    val shown = if (quote.length <= budget) {
+        quote
     } else {
-        sanitized.safeTake(budget).trimEnd() + "…"
+        quote.safeTake(budget - 1).trimEnd() + "…"
     }
-    return "Reacted $emoji to «$preview»"
+    return "Reacted $emoji to ${quotes.open}$shown${quotes.close}"
 }
+
+/**
+ * Longueur maximale d'un Tapback envoyé, en unités UTF-16 : 400, la limite de lecture des versions
+ * de SMS Tech antérieures à la lecture des longues citations (`MAX_DECODE_INPUT_LENGTH`
+ * d'[com.filestech.sms.domain.reaction.IncomingReactionDecoder], au-delà duquel le décodeur actuel
+ * ne lit plus que les formes `Reacted <emoji> to “…”`, verbes Apple et Google Messages), pour
+ * qu'elles lisent toujours nos réactions. 6 SMS UCS-2 au plus (67 caractères par partie). Le plus
+ * long Tapback SMS relevé dans `chat.db` fait 299 caractères.
+ */
+private const val TAPBACK_MAX_LENGTH = 400
+
+/** Wrap fixe d'un Tapback cité : `"Reacted "` (8) + `" to "` (4) + guillemet ouvrant (1) + fermant (1). */
+private const val TAPBACK_WRAP_LENGTH = 8 + 4 + 1 + 1
+
+/** Guillemets d'un Tapback sortant : ceux de la langue de l'utilisateur. */
+enum class TapbackQuotes(val open: String, val close: String) {
+    /** `“ ”` — anglais, néerlandais, portugais du Brésil. */
+    CURLY("“", "”"),
+
+    /** `« »` — français, italien, espagnol… et toute autre langue. */
+    GUILLEMETS("«", "»"),
+}
+
+/**
+ * Guillemets à utiliser pour [locale] (la langue effective de l'app, `Locale.getDefault()`) :
+ * `“ ”` pour l'anglais (toutes régions), le néerlandais et le portugais du Brésil, `« »`
+ * partout ailleurs.
+ */
+fun tapbackQuotesFor(locale: Locale): TapbackQuotes = when {
+    locale.language == "en" || locale.language == "nl" -> TapbackQuotes.CURLY
+    locale.language == "pt" && locale.country == "BR" -> TapbackQuotes.CURLY
+    else -> TapbackQuotes.GUILLEMETS
+}
+
+/**
+ * Contrôles C0/C1 et séparateurs de ligne Unicode, sans `\n` ni `\r` : remplacés par une espace
+ * dans la citation Tapback, qui doit sinon rester identique au message.
+ */
+private val TAPBACK_QUOTE_CONTROL_CHARS = Regex(
+    "[\\u0000-\\u0009\\u000B\\u000C\\u000E-\\u001F\\u007F-\\u009F\\u2028\\u2029]"
+)
+
+/**
+ * Contrôles bidi explicites (`U+202A-U+202E`), isolats (`U+2066-U+2069`) et BOM : retirés de la
+ * citation, comme la réception SMS Tech les retire du message. LRM, RLM et ALM n'en sont pas.
+ */
+private val TAPBACK_QUOTE_INVISIBLE_CHARS = Regex("[\\u202A-\\u202E\\u2066-\\u2069\\uFEFF]")
 
 /**
  * v1.8.1 (feedback user — nom de l'expéditeur) — construit le corps SMS au format
@@ -409,16 +481,6 @@ private fun previewBudgetForFr(emoji: String, namePrefixLength: Int = 0): Int {
         .coerceAtMost(PREVIEW_HARD_MAX)
         .coerceAtLeast(8)
 }
-
-/**
- * v1.3.2 — budget chars UTF-16 pour l'aperçu, calculé pour que le SMS final tienne
- * dans 1 segment UCS-2. Plafonné à [PREVIEW_HARD_MAX] pour préserver une marge
- * sécurité même si un futur emoji descendrait `emoji.length` à 0.
- */
-private fun previewBudget(emoji: String): Int =
-    (SMS_UCS2_SEGMENT_CAP - TAPBACK_WRAP_LENGTH - emoji.length)
-        .coerceAtMost(PREVIEW_HARD_MAX)
-        .coerceAtLeast(8) // garantie absolue de garder un peu de contexte
 
 /**
  * v1.3.2 — `String.take` grapheme-safe : recule l'index si on coupe en plein milieu

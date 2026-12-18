@@ -166,6 +166,13 @@ interface ConversationRepository {
     suspend fun findMessageById(id: Long): Message?
 
     /**
+     * Types MIME des pièces jointes du message [messageId] ([findMessageById] ne les joint pas).
+     * Lu par [com.filestech.sms.domain.usecase.SendReactionUseCase] pour écrire `… an image`
+     * seulement quand le message est vraiment une image ; vide sans pièce jointe.
+     */
+    suspend fun findAttachmentMimeTypes(messageId: Long): List<String>
+
+    /**
      * Lookup PRIMARY KEY d'un message pour un **re-dispatch** (retry d'envoi), SANS la garde
      * `inVault` de [findMessageById]. Renvoyer ici un message d'une conversation coffre est
      * légitime : l'appelant ([com.filestech.sms.domain.usecase.RetrySendUseCase]) ré-émet vers
