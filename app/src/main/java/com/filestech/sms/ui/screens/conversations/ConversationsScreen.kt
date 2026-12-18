@@ -1333,10 +1333,11 @@ private fun TitreDeLaListe(archived: Boolean, blocked: Boolean) {
             androidx.compose.foundation.Image(
                 painter = androidx.compose.ui.res.painterResource(id = R.drawable.ic_app_logo),
                 contentDescription = null,
-                // The margin first: after `size`, it was taken out of the 28 dp and left an 18 dp logo.
+                // The margin first: after `size`, it was taken out of the size and left an 18 dp logo. 24 dp, the size
+                // of the bar's other icons: 28 dp looked too large on the S24 (Patrice, 2026-12-18).
                 modifier = Modifier
                     .padding(end = 10.dp)
-                    .size(28.dp),
+                    .size(24.dp),
             )
         }
         Text(
