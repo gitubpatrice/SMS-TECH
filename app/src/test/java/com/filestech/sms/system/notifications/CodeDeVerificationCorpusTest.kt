@@ -66,8 +66,7 @@ class CodeDeVerificationCorpusTest {
          *   pas un code ;
          * - « Codice prenotazione 12345678 » (F38), « codice cliente è 1234567 » (F83), « code erreur 4012 » (F84) :
          *   des identifiants ;
-         * - « Code promo : -20% jusqu'à fin 2026 » (F76), « Kennwort: Ferienlager 2024 » (F78), « Le code de la
-         *   porte a changé en 2024 » (F91) : une année ;
+         * - « Kennwort: Ferienlager 2024 » (F78), « Le code de la porte a changé en 2024 » (F91) : une année ;
          * - « sua senha de atendimento é 1047 » (AF06), « senha 0157 chamada » (AF07) : un ticket de file d'attente,
          *   écrit exactement comme un code (« sua senha de acesso é 4829 ») ; « nunca use a senha 1234 » (AG04) : un
          *   mot de passe donné en exemple ; « Crie sua senha e 1000 pontos » (AG10) : « e » (et) lu comme « é » ;
@@ -76,10 +75,11 @@ class CodeDeVerificationCorpusTest {
          *   digicode « composez 4821 », qui retrouvent leur code.
          *
          * « Composez le code PUK ou appelez le 3900 » (F97) en était un jusqu'au 2026-12-02 : un nombre juste après un
-         * verbe d'appel n'est plus un code.
+         * verbe d'appel n'est plus un code. « Code promo : -20% jusqu'à fin 2026 » (F76) jusqu'au 2026-12-18 : un code
+         * promo n'est plus une annonce.
          */
         val FAUX_POSITIFS_CONNUS = listOf(
-            "F35", "F37", "F38", "F76", "F78", "F83", "F84", "F91", "AF06", "AF07", "AG04", "AG10", "AG13", "AG14",
+            "F35", "F37", "F38", "F78", "F83", "F84", "F91", "AF06", "AF07", "AG04", "AG10", "AG13", "AG14",
             "AG17", "AG18",
         )
 

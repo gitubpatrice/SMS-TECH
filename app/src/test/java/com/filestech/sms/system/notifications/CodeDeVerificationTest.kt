@@ -39,6 +39,19 @@ class CodeDeVerificationTest {
             "Llego tan pronto como pueda, a las 1830 más o menos",
             "Le code est le même que l'an dernier : 2500 € de caution",
             "IBAN FR76 3000 6000 0112 3456 7890 189, code banque 30006 000",
+            // 2026-12-18 (relecture Claude de la 1.35.0) — un numéro de commande, puis un code promo en lettres : un
+            // code promo n'est pas un code de vérification, dans aucune des huit langues.
+            "Pour la commande 48291374, utilisez le code promo HIVER",
+            "Commande 48291374 : votre code de réduction est HIVER",
+            "Use promo code SPRING on order 48291374",
+            "Order 48291374: your discount code is SPRING",
+            "Bestellung 48291374: Ihr Rabattcode lautet WINTER",
+            "Per l'ordine 48291374 usa il codice sconto INVERNO",
+            "Para el pedido 48291374 usa el código de descuento INVIERNO",
+            "No pedido 48291374, use o código promocional VERAO",
+            "Bestelling 48291374: je kortingscode is WINTER",
+            "Do zamówienia 48291374 użyj kodu rabatowego ZIMA",
+            "Zamówienie 48291374: Twój kod promocyjny to ZIMA",
         ],
     )
     fun `rien n'est retenu sans code annonce et isole`(message: String) {
@@ -111,6 +124,11 @@ class CodeDeVerificationTest {
             Arguments.of("Votre code de vérification est : 482913", "482913"),
             Arguments.of("482913 est votre code de vérification Amazon. Ne le partagez pas.", "482913"),
             Arguments.of("Code de sécurité : 48291374 pour valider votre opération de 25,90 €", "48291374"),
+            // 2026-12-18 — « promo » plus loin dans la phrase n'éteint pas l'annonce (cf. les codes promo écartés).
+            Arguments.of("Votre code 482913 pour valider la commande promo", "482913"),
+            // … et un mot composé qui FINIT comme « actie », « aktions » reste un vrai code.
+            Arguments.of("Uw transactiecode is 482913", "482913"),
+            Arguments.of("Ihr Transaktionscode lautet 482913", "482913"),
             Arguments.of("Votre mot de passe temporaire : 4829", "4829"),
             Arguments.of("Votre code PIN provisoire est 2019", "2019"),
             // Allemand

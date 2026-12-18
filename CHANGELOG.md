@@ -49,9 +49,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 - **Delete from the notification.** Settings › Notifications › "Delete from notification", off by default, adds
   "Delete" to the notification of a received message. It deletes that message at once, without asking, like
   "Delete" in the conversation (the copy in Android's message store and the attachments go too). The phone must be
-  unlocked first. It is offered only when the lock-screen preview shows the content (no deleting a message you have
-  not read) and SMS Tech is not locked; turning the lock on removes it from the notifications already shown. Android
-  shows three buttons at most: with a code to copy and "Reply", "Delete" takes the place of "Mark as read".
+  unlocked first. It is offered only when the lock-screen preview shows the content and the notification shows the
+  message (no deleting a message you have not read), and SMS Tech is not locked; turning the lock on removes it
+  from the notifications already shown. Android shows three buttons at most: with a code to copy and "Reply",
+  "Delete" takes the place of "Mark as read".
 
 ### Fixed
 
@@ -70,9 +71,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
   content, which is not the default, so a private notification would have put the message on the lock screen.
   "Copy code" and "Delete" stay reserved for "Always show name and content". Reported and first fixed by Andrew
   Alexander (#168).
+- **A stricter preview setting also applies to the notifications already shown.** They kept the setting they were
+  posted with, so a message on the lock screen stayed there after switching to "Only after unlock" or "Never on
+  lock screen". They now leave the lock screen at once; their text stays in the notification shade until they are
+  dismissed.
+- **"Copy code" no longer offers an order number next to a promo code.** In "Order 48291374: your discount code is
+  SPRING", the button offered 48291374. A promo code is not a verification code: such a message gets no button, in
+  all eight languages.
 
 ### Changed
 
+- **New icon**, in the Files Tech set: a white speech bubble with a padlock, on green. The themed icon of Android
+  13 and later follows it.
 - **Archiving from the long-press menu says so.** Like the bulk actions, it now shows "1 conversation archived", or
   that it failed; it used to give no sign while the conversation left the list.
 - **A smaller search field.** The search field at the top of the list is one line high and only says "Search…".
@@ -83,6 +93,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 - **The screenshot setting says what it does.** "Hide preview in Recents" is now "Block screenshots and the Recents
   preview", under Settings › Security & privacy: the same setting, which has always blocked screenshots too. Turn it
   off to take screenshots of the app.
+- Build: Gradle 9.9.3, Compose BOM 2026.12.00, androidx.biometric 1.4.0 instead of 1.1.0 (the fingerprint prompt
+  of the app lock and the vault, tried again), SQLCipher 4.21.0.
 
 ## [1.34.0] — 2026-12-12
 

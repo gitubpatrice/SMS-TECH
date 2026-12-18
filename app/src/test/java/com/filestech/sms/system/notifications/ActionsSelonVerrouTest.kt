@@ -104,14 +104,14 @@ class ActionsSelonVerrouTest {
 
     private fun reappliquer(
         verrouApp: Boolean,
-        apercuMontre: Boolean = true,
+        modeApercu: PreviewMode = apercu,
         suppressionActivee: Boolean = suppression,
     ) = runBlocking {
         messages().reappliquerActions(
             verrouApp = verrouApp,
             reponseActivee = true,
             suppressionActivee = suppressionActivee,
-            apercuMontre = apercuMontre,
+            modeApercu = modeApercu,
         )
     }
 
@@ -252,7 +252,7 @@ class ActionsSelonVerrouTest {
         posterUnCode()
         assertThat(IdentiteNotif.depuis(message()!!.extras)?.code).isEqualTo("482913")
 
-        reappliquer(verrouApp = false, apercuMontre = false)
+        reappliquer(verrouApp = false, modeApercu = PreviewMode.NEVER)
 
         assertThat(message()!!.libelles()).containsExactly(repondre, marquerLu).inOrder()
         assertThat(IdentiteNotif.depuis(message()!!.extras)?.code).isNull()
@@ -416,6 +416,12 @@ class ActionsSelonVerrouTest {
             .isEqualTo(IdentiteNotif("+1", 2L, 3, 4L))
         assertThat(IdentiteNotif.depuis(IdentiteNotif("+1", 2L, 3, 4L, "482913").versExtras())?.code)
             .isEqualTo("482913")
+        assertThat(IdentiteNotif.depuis(IdentiteNotif("+1", 2L, 3, 4L, texteMontre = true).versExtras())?.texteMontre)
+            .isTrue()
+        // Une notification d'avant la 1.35.0 ne porte pas la clé : le texte n'est pas tenu pour montré.
+        val sansCle = IdentiteNotif("+1", 2L, 3, 4L, texteMontre = true).versExtras()
+        sansCle.remove("com.filestech.sms.notif.texte_montre")
+        assertThat(IdentiteNotif.depuis(sansCle)?.texteMontre).isFalse()
         assertThat(copieDuCodeProposee(version = 32)).isFalse()
         assertThat(copieDuCodeProposee(version = 33)).isTrue()
         assertThat(IdentiteNotif.depuis(android.os.Bundle())).isNull()
