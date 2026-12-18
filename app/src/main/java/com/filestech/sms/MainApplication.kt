@@ -6,6 +6,7 @@ import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
 import com.filestech.sms.core.logging.LineNumberDebugTree
 import com.filestech.sms.core.logging.NoOpReleaseTree
+import com.filestech.sms.core.result.runCatchingCancellable
 import com.filestech.sms.data.blocking.BlockedNumbersImporter
 import com.filestech.sms.data.local.datastore.SettingsRepository
 import com.filestech.sms.data.local.db.dao.ConversationDao
@@ -314,7 +315,8 @@ class MainApplication : Application(), Configuration.Provider {
         // le stockage, et elle remet d'aplomb ce qui a été posé avant un redémarrage, ou quand les réglages étaient
         // illisibles. Les valeurs émises sont passées telles quelles ; rien n'est reposé quand rien ne change.
         // 2026-11-28 — et l'aperçu : passé à « masqué », il retire « Copier le code » des notifications affichées.
-        // 2026-12-18 — et le réglage « Supprimer » sur la notification, ajouté ou retiré de même.
+        // 2026-12-18 — et le réglage « Supprimer » sur la notification, ajouté ou retiré de même ; et la visibilité
+        // sur l'écran verrouillé, qui suit le réglage d'aperçu (relecture GPT de la 1.35.0).
         appScope.launch {
             settingsRepository.flow
                 .map {
@@ -322,21 +324,22 @@ class MainApplication : Application(), Configuration.Provider {
                         verrouApp = verrouAppActif(it),
                         reponseActivee = it.notifications.inlineReply,
                         suppressionActivee = it.notifications.deleteAction,
-                        apercuMontre = it.notifications.previewMode == PreviewMode.ALWAYS,
+                        modeApercu = it.notifications.previewMode,
                     )
                 }
                 .distinctUntilChanged()
                 .collect { r ->
-                    runCatching {
+                    // 2026-12-18 (audit 1.35.0) — `runCatchingCancellable` : une annulation n'est pas un échec.
+                    runCatchingCancellable {
                         notificateurMessagesLazy.get().reappliquerActions(
                             verrouApp = r.verrouApp,
                             reponseActivee = r.reponseActivee,
                             suppressionActivee = r.suppressionActivee,
-                            apercuMontre = r.apercuMontre,
+                            modeApercu = r.modeApercu,
                         )
                     }
                         .onFailure { Timber.w(it, "Notifications de message : actions non refaites") }
-                    runCatching { notificateurEchecsLazy.get().reappliquerActions(r.verrouApp) }
+                    runCatchingCancellable { notificateurEchecsLazy.get().reappliquerActions(r.verrouApp) }
                         .onFailure { Timber.w(it, "Notifications d'echec : actions non refaites") }
                 }
         }
@@ -590,14 +593,14 @@ class MainApplication : Application(), Configuration.Provider {
 
 /**
  * 2026-12-18 — ce dont dépendent les actions des notifications de message déjà affichées (cf.
- * `IncomingMessageNotifier.reappliquerActions`). Remplace un `Triple` devenu trop étroit : quatre booléens nommés
- * plutôt que rangés par position.
+ * `IncomingMessageNotifier.reappliquerActions`). Remplace un `Triple` devenu trop étroit : quatre valeurs nommées
+ * plutôt que rangées par position.
  */
 private data class ReglagesDesActions(
     val verrouApp: Boolean,
     val reponseActivee: Boolean,
     val suppressionActivee: Boolean,
-    val apercuMontre: Boolean,
+    val modeApercu: PreviewMode,
 )
 
 /** v1.28.13 — ce qui décide de poser ou retirer le raccourci d'urgence de l'écran verrouillé. */

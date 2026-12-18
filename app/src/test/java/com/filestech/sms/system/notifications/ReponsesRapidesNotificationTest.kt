@@ -88,7 +88,7 @@ class ReponsesRapidesNotificationTest {
             verrouApp = verrouApp,
             reponseActivee = true,
             suppressionActivee = false,
-            apercuMontre = true,
+            modeApercu = PreviewMode.ALWAYS,
         )
     }
 

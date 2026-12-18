@@ -47,6 +47,7 @@ class ApercuApresDeverrouillageTest {
     private val reglages = mockk<SettingsRepository>()
     private val conversations = mockk<ConversationDao>()
     private var apercu = PreviewMode.WHEN_UNLOCKED
+    private var suppression = true
 
     private fun appSettings() = AppSettings(
         notifications = NotificationSettings(
@@ -54,7 +55,7 @@ class ApercuApresDeverrouillageTest {
             style = NotificationStyle.HEADS_UP,
             previewMode = apercu,
             inlineReply = true,
-            deleteAction = true,
+            deleteAction = suppression,
         ),
         security = SecuritySettings(lockMode = LockMode.OFF),
     )
@@ -99,9 +100,22 @@ class ApercuApresDeverrouillageTest {
 
     private fun Notification.libelles(): List<String> = actions.orEmpty().map { it.title.toString() }
 
+    private fun Notification.reposee(): Boolean = flags and Notification.FLAG_ONLY_ALERT_ONCE != 0
+
+    /** Ce que fait `MainApplication` à chaque valeur des réglages, avec ceux de [appSettings]. */
+    private fun reappliquer(mode: PreviewMode, verrouApp: Boolean = false) = runBlocking {
+        notificateur().reappliquerActions(
+            verrouApp = verrouApp,
+            reponseActivee = true,
+            suppressionActivee = suppression,
+            modeApercu = mode,
+        )
+    }
+
     private val masque get() = contexte.getString(R.string.notif_preview_hidden_content)
     private val repondre get() = contexte.getString(R.string.notif_reply_label)
     private val marquerLu get() = contexte.getString(R.string.notif_mark_read_label)
+    private val supprimer get() = contexte.getString(R.string.action_delete)
 
     @Test
     fun `uniquement apres deverrouillage, le vrai texte en SECRET`() {
@@ -113,19 +127,23 @@ class ApercuApresDeverrouillageTest {
         assertThat(n.visibility).isEqualTo(Notification.VISIBILITY_SECRET)
     }
 
-    /** Pour un écran verrouillé qui ignorerait SECRET : l'expéditeur et « Nouveau message », sans actions. */
+    /**
+     * Pour un écran verrouillé qui ignorerait SECRET : « Nouveau message », sans actions, sans le texte, et sans
+     * l'expéditeur (relecture GPT de la 1.35.0 : le réglage promet que rien ne paraît sur l'écran verrouillé).
+     */
     @Test
-    fun `uniquement apres deverrouillage, une version publique sans le texte ni les actions`() {
+    fun `uniquement apres deverrouillage, une version publique sans le texte, les actions ni l'expediteur`() {
         poster()
 
         val n = message()
+        assertThat(n.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()).isEqualTo(ADRESSE)
         val publique = n.publicVersion
         assertThat(publique).isNotNull()
         assertThat(publique!!.texte()).isEqualTo(masque)
-        assertThat(publique.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString())
-            .isEqualTo(n.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString())
+        assertThat(publique.extras.getCharSequence(Notification.EXTRA_TITLE)).isNull()
         assertThat(publique.actions.orEmpty()).isEmpty()
         assertThat(publique.extras.toString()).doesNotContain(TEXTE)
+        assertThat(publique.extras.toString()).doesNotContain(ADRESSE)
     }
 
     /** Ni « Copier », ni le code dans les extras, ni « Supprimer » (réglage pourtant activé) : réservés à « Toujours ». */
@@ -144,20 +162,113 @@ class ApercuApresDeverrouillageTest {
     fun `une repose garde le texte, SECRET et la version publique`() {
         poster()
 
-        runBlocking {
-            notificateur().reappliquerActions(
-                verrouApp = true,
-                reponseActivee = true,
-                suppressionActivee = true,
-                apercuMontre = false,
-            )
-        }
+        reappliquer(PreviewMode.WHEN_UNLOCKED, verrouApp = true)
 
         val n = message()
         assertThat(n.libelles()).containsExactly(marquerLu)
         assertThat(n.texte()).isEqualTo(TEXTE)
         assertThat(n.visibility).isEqualTo(Notification.VISIBILITY_SECRET)
         assertThat(n.publicVersion?.texte()).isEqualTo(masque)
+    }
+
+    /** Android jette les mises à jour au-delà de quelques par seconde : même réglage, notification inchangée. */
+    @Test
+    fun `rien n'est repose quand le reglage d'apercu ne change pas`() {
+        poster()
+
+        reappliquer(PreviewMode.WHEN_UNLOCKED)
+
+        assertThat(message().reposee()).isFalse()
+    }
+
+    /**
+     * 2026-12-18 (relecture GPT de la 1.35.0) — l'aperçu rendu plus strict APRÈS la pose : la notification affichée,
+     * posée en PUBLIC, quitte l'écran verrouillé. Elle était copiée telle quelle, visibilité comprise.
+     */
+    @Test
+    fun `passer de toujours a uniquement apres deverrouillage cache la notification affichee`() {
+        apercu = PreviewMode.ALWAYS
+        poster()
+        assertThat(message().visibility).isEqualTo(Notification.VISIBILITY_PUBLIC)
+
+        apercu = PreviewMode.WHEN_UNLOCKED
+        reappliquer(PreviewMode.WHEN_UNLOCKED)
+
+        val n = message()
+        assertThat(n.reposee()).isTrue()
+        assertThat(n.visibility).isEqualTo(Notification.VISIBILITY_SECRET)
+        assertThat(n.publicVersion?.texte()).isEqualTo(masque)
+        assertThat(n.publicVersion!!.extras.toString()).doesNotContain(ADRESSE)
+        assertThat(n.texte()).isEqualTo(TEXTE)
+    }
+
+    /** « Supprimer » coupé : les actions ne changent pas, seule la visibilité commande la repose. */
+    @Test
+    fun `passer de toujours a jamais cache la notification affichee, sans version publique`() {
+        suppression = false
+        apercu = PreviewMode.ALWAYS
+        poster()
+        assertThat(message().libelles()).containsExactly(repondre, marquerLu).inOrder()
+
+        apercu = PreviewMode.NEVER
+        reappliquer(PreviewMode.NEVER)
+
+        val n = message()
+        assertThat(n.libelles()).containsExactly(repondre, marquerLu).inOrder()
+        assertThat(n.visibility).isEqualTo(Notification.VISIBILITY_SECRET)
+        assertThat(n.publicVersion).isNull()
+    }
+
+    /** Même cas d'actions inchangées entre les deux modes masqués : la version d'écran verrouillé apparaît. */
+    @Test
+    fun `passer de jamais a uniquement apres deverrouillage ajoute la version publique`() {
+        apercu = PreviewMode.NEVER
+        poster()
+        assertThat(message().publicVersion).isNull()
+
+        apercu = PreviewMode.WHEN_UNLOCKED
+        reappliquer(PreviewMode.WHEN_UNLOCKED)
+
+        val n = message()
+        assertThat(n.visibility).isEqualTo(Notification.VISIBILITY_SECRET)
+        assertThat(n.publicVersion?.texte()).isEqualTo(masque)
+    }
+
+    /**
+     * 2026-12-18 (relecture Claude de la 1.35.0) — posée en « Jamais », la notification ne dit que « Nouveau message »,
+     * et le passage à « Toujours » ne lui rend pas le texte : « Supprimer » n'y est pas ajouté (on effacerait un
+     * message jamais lu). Posée en « Uniquement après déverrouillage », elle montre le message : il l'est.
+     */
+    @Test
+    fun `passer a toujours n'ajoute supprimer qu'a une notification qui montre le message`() {
+        apercu = PreviewMode.NEVER
+        poster()
+        apercu = PreviewMode.ALWAYS
+        reappliquer(PreviewMode.ALWAYS)
+        assertThat(message().texte()).isEqualTo(masque)
+        assertThat(message().libelles()).containsExactly(repondre, marquerLu).inOrder()
+        nm.cancelAll()
+
+        apercu = PreviewMode.WHEN_UNLOCKED
+        poster()
+        apercu = PreviewMode.ALWAYS
+        reappliquer(PreviewMode.ALWAYS)
+        assertThat(message().texte()).isEqualTo(TEXTE)
+        assertThat(message().libelles()).containsExactly(repondre, supprimer, marquerLu).inOrder()
+    }
+
+    /** Dans l'autre sens, le réglage est suivi aussi : PUBLIC, et plus de version d'écran verrouillé. */
+    @Test
+    fun `revenir a toujours rend la notification affichee publique`() {
+        poster()
+
+        apercu = PreviewMode.ALWAYS
+        reappliquer(PreviewMode.ALWAYS)
+
+        val n = message()
+        assertThat(n.visibility).isEqualTo(Notification.VISIBILITY_PUBLIC)
+        assertThat(n.publicVersion).isNull()
+        assertThat(n.texte()).isEqualTo(TEXTE)
     }
 
     @Test

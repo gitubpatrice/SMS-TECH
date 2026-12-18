@@ -146,6 +146,8 @@ internal object CodeDeVerification {
             val gauche = plat.substring(maxOf(0, a.debut - FENETRE_POSTAL_AVANT), a.debut)
             val droite = plat.substring(a.fin, minOf(plat.length, a.fin + FENETRE_POSTAL_APRES))
             POSTAL_AVANT.containsMatchIn(gauche) || POSTAL_APRES.containsMatchIn(droite) ||
+                PROMO_AVANT.containsMatchIn(plat.substring(maxOf(0, a.debut - FENETRE_PROMO), a.debut)) ||
+                PROMO_APRES.containsMatchIn(plat.substring(a.fin, minOf(plat.length, a.fin + FENETRE_PROMO))) ||
                 TAUX.containsMatchIn(plat.substring(a.fin, minOf(plat.length, a.fin + FENETRE_TAUX))) ||
                 codeAlphanumeriqueVoisin(plat, original, a, apres = true) ||
                 codeAlphanumeriqueVoisin(plat, original, a, apres = false)
@@ -427,6 +429,21 @@ internal object CodeDeVerification {
     private val POSTAL_APRES =
         Regex("^[ \\-]?(?:postal|postale|pocztow|klienta|produktu|towaru|kreskow|zamowien|b[lł]edu)")
     private val TAUX = Regex("^$BLANC*(?:[a-z]+$BLANC+)?[0-9]+(?:[,.][0-9]+)?$BLANC*%")
+
+    /**
+     * 2026-12-18 (relecture Claude de la 1.35.0) — **un code promo n'est pas un code de vérification**, et le nombre
+     * voisin est d'ordinaire une commande : « Pour la commande 48291374, utilisez le code promo HIVER », « Do
+     * zamówienia 48291374 użyj kodu rabatowego ZIMA » proposaient 48291374. L'annonce est écartée quand le mot qui
+     * la qualifie dit une promotion, juste avant elle (« promo code », « discount code », « Rabattcode »,
+     * « Aktionscode », « kortingscode », « actiecode ») ou juste après (« code promo », « code de réduction »,
+     * « codice sconto », « código de descuento », « código promocional », « kod rabatowy », « kod promocyjny »,
+     * « kod zniżkowy »). En début de mot avant : « transactiecode », « Transaktionscode » annoncent un vrai code.
+     */
+    private val PROMO_AVANT = Regex(
+        "(?<![a-z])(?:promo|promotional|discount|coupon|voucher|rabatt|gutschein|aktions|kortings?|actie)$BLANC?-?$",
+    )
+    private val PROMO_APRES = Regex("^$BLANC*(?:promo|(?:de$BLANC+)?(?:reduc|descuent|descont)|sconto|rabat|znizk)")
+    private const val FENETRE_PROMO = 14
 
     /** 4 à 8 chiffres d'un bloc, ou deux groupes de 3 ou de 4 séparés d'un espace, d'une insécable ou d'un tiret. */
     private val CANDIDAT = Regex(

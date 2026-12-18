@@ -263,18 +263,9 @@ class IncomingMessageNotifier @Inject constructor(
             // notificateurs d'échec la lisent aussi. 2026-12-18 — sauf WHEN_UNLOCKED : cf. [visibiliteDuMessage].
             .setVisibility(visibiliteDuMessage(mode))
             .also { b ->
-                // 2026-12-18 (PR #168, Andrew Alexander) — ce qu'un écran verrouillé qui ignorerait SECRET montrerait
-                // à la place : l'expéditeur et « Nouveau message », sans actions. Android ne l'affiche pas, lui.
-                if (mode == PreviewMode.WHEN_UNLOCKED) {
-                    b.setPublicVersion(
-                        NotificationCompat.Builder(context, channelId)
-                            .setSmallIcon(R.drawable.ic_notification_message)
-                            .setContentTitle(senderName)
-                            .setContentText(redactedPreview)
-                            .setCategory(NotificationCompat.CATEGORY_MESSAGE)
-                            .build(),
-                    )
-                }
+                // 2026-12-18 (PR #168, Andrew Alexander) — pour un écran verrouillé qui ignorerait SECRET (cf.
+                // [versionPublique]). Android ne l'affiche pas, lui.
+                if (mode == PreviewMode.WHEN_UNLOCKED) b.setPublicVersion(versionPublique(channelId))
             }
             .setAutoCancel(true)
             .setContentIntent(openIntent)
@@ -289,14 +280,21 @@ class IncomingMessageNotifier @Inject constructor(
             .also { b ->
                 // 2026-11-15 (v1.30.1) — les actions dépendent du verrou de l'app (cf. [ajouterActions]),
                 // et l'identité reste dans la notification pour pouvoir les refaire quand il change.
-                val identite = IdentiteNotif(address, messageId, notificationId, conversationId, code)
+                val identite = IdentiteNotif(
+                    address,
+                    messageId,
+                    notificationId,
+                    conversationId,
+                    code,
+                    texteMontre = !hidePreview,
+                )
                 // 2026-12-06 — et les réponses rapides, proposées sous « Répondre ».
                 val phrases = phrasesDeReponse(context, reglages?.sending?.quickReplies)
                 val voulues = Voulu(
                     verrouApp = verrouApp,
                     reponseActivee = notifSettings.inlineReply,
                     suppressionActivee = notifSettings.deleteAction,
-                    apercuMontre = apercuMontre,
+                    mode = mode,
                     sousTexte = null,
                     phrases = phrases,
                 )
@@ -361,7 +359,13 @@ class IncomingMessageNotifier @Inject constructor(
     private fun actionsVoulues(id: IdentiteNotif, voulu: Voulu) = actionsDeMessage(
         copier = id.code != null,
         repondre = reponseProposee(voulu.reponseActivee, voulu.verrouApp),
-        supprimer = suppressionProposee(voulu.suppressionActivee, voulu.verrouApp, voulu.apercuMontre),
+        // 2026-12-18 (relecture Claude de la 1.35.0) — et seulement si la notification montre le message : posée en
+        // « Jamais », elle ne dit que « Nouveau message », et le passage à « Toujours » ne le lui rend pas.
+        supprimer = suppressionProposee(
+            voulu.suppressionActivee,
+            voulu.verrouApp,
+            voulu.apercuMontre && id.texteMontre,
+        ),
     ).mapNotNull { action ->
         when (action) {
             ActionDeMessage.COPIER -> id.code?.let { buildCopyCodeAction(id, it) }
@@ -405,18 +409,22 @@ class IncomingMessageNotifier @Inject constructor(
      * sont celles de l'émission, pas une relecture qui pourrait être en retard (relecture Claude du 2026-11-15).
      * Ne repose que ce qui change : Android jette les mises à jour d'une application au-delà de quelques par
      * seconde, sans le dire.
+     *
+     * 2026-12-18 (relecture GPT de la 1.35.0) — et leur visibilité sur l'écran verrouillé, d'après [modeApercu] : un
+     * aperçu rendu plus strict après la pose laissait lisible, sur l'écran verrouillé, une notification posée en
+     * PUBLIC.
      */
     suspend fun reappliquerActions(
         verrouApp: Boolean,
         reponseActivee: Boolean,
         suppressionActivee: Boolean,
-        apercuMontre: Boolean,
+        modeApercu: PreviewMode,
     ) = withContext(io) {
         val voulu = Voulu(
             verrouApp = verrouApp,
             reponseActivee = reponseActivee,
             suppressionActivee = suppressionActivee,
-            apercuMontre = apercuMontre,
+            mode = modeApercu,
             sousTexte = null,
         )
         reposer(voulu) { true }
@@ -435,7 +443,7 @@ class IncomingMessageNotifier @Inject constructor(
             verrouApp = verrouAppActif(reglages),
             reponseActivee = notifications.inlineReply,
             suppressionActivee = notifications.deleteAction,
-            apercuMontre = notifications.previewMode == PreviewMode.ALWAYS,
+            mode = notifications.previewMode,
             sousTexte = context.getString(motif.texte),
             // 2026-12-01 (relecture adverse) — « Répondre » reste offert après un refus de code : un second refus
             // identique ne changerait rien à la notification, qui ne serait pas reposée, et l'indicateur d'envoi
@@ -446,12 +454,15 @@ class IncomingMessageNotifier @Inject constructor(
     }
 
     /**
-     * Repose chaque notification de message affichée que [cible] retient, à l'identique hormis les actions et la
-     * ligne de [motif] (effacée quand il n'y en a pas : un « verrouillée » ne doit pas survivre au déverrouillage).
+     * Repose chaque notification de message affichée que [cible] retient, à l'identique hormis les actions, la
+     * ligne de [motif] (effacée quand il n'y en a pas : un « verrouillée » ne doit pas survivre au déverrouillage) et
+     * la visibilité sur l'écran verrouillé, qui suit le réglage d'aperçu du moment.
      *
-     * - La copie (`NotificationCompat.Builder(context, notification)`) reprend canal, style, visibilité, version
-     *   d'écran verrouillé et délai ; `setOnlyAlertOnce` évite un second son. Une notification disparue entre-temps
-     *   (lue ailleurs, effacée) ne doit pas revenir : sa présence est revérifiée juste avant, sans suspension.
+     * - La copie (`NotificationCompat.Builder(context, notification)`) reprend canal, style, texte et délai ;
+     *   `setOnlyAlertOnce` évite un second son. Le texte, lui, n'est pas refait : passé à « Jamais », une
+     *   notification posée en « Toujours » garde son texte dans le volet, mais plus sur l'écran verrouillé (SECRET).
+     * - Une notification disparue entre-temps (lue ailleurs, effacée) ne doit pas revenir : sa présence est revérifiée
+     *   juste avant, sans suspension.
      * - Conversation passée au Coffre : la notification est RETIRÉE (promesse du Coffre). En sourdine ou illisible :
      *   on n'y touche pas.
      * - Une pose par [INTERVALLE_REPOSE_MS] au plus, sous le même verrou que [notifyIncoming].
@@ -477,7 +488,7 @@ class IncomingMessageNotifier @Inject constructor(
     }
 
     /**
-     * Ce que la reconstruction doit obtenir : l'état du verrou, le réglage de réponse, l'aperçu montré ou non, la
+     * Ce que la reconstruction doit obtenir : l'état du verrou, le réglage de réponse, le réglage d'aperçu, la
      * ligne de refus. 2026-11-28 (relectures Claude et GPT) — [apercuMontre] : passé à « masqué » après la pose, le
      * réglage retire « Copier » ET le code rangé dans les extras, que lirait un service d'écoute des notifications.
      */
@@ -486,13 +497,20 @@ class IncomingMessageNotifier @Inject constructor(
         val reponseActivee: Boolean,
         /** 2026-12-18 — le réglage « Supprimer » sur la notification (cf. [suppressionProposee]). */
         val suppressionActivee: Boolean,
-        val apercuMontre: Boolean,
+        /** 2026-12-18 — le réglage d'aperçu entier : il décide aussi de la visibilité (cf. [visibiliteDuMessage]). */
+        val mode: PreviewMode,
         val sousTexte: String?,
         /** Reposer même si rien n'a changé : seule la repose arrête l'indicateur d'une réponse refusée. */
         val forcer: Boolean = false,
         /** 2026-12-06 — les réponses rapides proposées sous « Répondre », lues par [reposer]. */
         val phrases: List<String> = emptyList(),
-    )
+    ) {
+        /** L'aperçu ne paraît sur l'écran verrouillé qu'en « Toujours » : « Copier » et « Supprimer » en dépendent. */
+        val apercuMontre: Boolean get() = mode == PreviewMode.ALWAYS
+
+        /** La version d'écran verrouillé n'existe qu'en « Uniquement après déverrouillage » (cf. [versionPublique]). */
+        val avecVersionPublique: Boolean get() = mode == PreviewMode.WHEN_UNLOCKED
+    }
 
     /** @return vrai si [sbn] a été reposée. Cf. [reposer]. */
     private suspend fun reposerUne(
@@ -515,7 +533,7 @@ class IncomingMessageNotifier @Inject constructor(
         } else {
             actionsAncienneVersion(sbn.notification, voulu.verrouApp)
         }
-        if (conversation.muted || (!voulu.forcer && rienAChanger(sbn.notification, actions, voulu.sousTexte))) {
+        if (conversation.muted || (!voulu.forcer && rienAChanger(sbn.notification, actions, voulu))) {
             return false
         }
         if (attendre) delay(INTERVALLE_REPOSE_MS)
@@ -527,6 +545,11 @@ class IncomingMessageNotifier @Inject constructor(
                 .clearActions()
                 .setOnlyAlertOnce(true)
                 .setSubText(voulu.sousTexte)
+                // 2026-12-18 (relecture GPT de la 1.35.0) — la visibilité du réglage du moment, pas celle de la pose.
+                .setVisibility(visibiliteDuMessage(voulu.mode))
+                .setPublicVersion(
+                    if (voulu.avecVersionPublique) versionPublique(sbn.notification.channelId) else null,
+                )
             // 2026-12-01 — un SMS suspect garde, reposé, le refus des actions générées par Android (cf. la pose).
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 b.setAllowSystemGeneratedContextualActions(sbn.notification.allowSystemGeneratedContextualActions)
@@ -539,15 +562,34 @@ class IncomingMessageNotifier @Inject constructor(
         return toujoursAffichee
     }
 
-    /** Mêmes actions (libellé, saisie, et déverrouillage exigé là où Android le porte) et même ligne : rien à faire. */
+    /**
+     * Mêmes actions (libellé, saisie, et déverrouillage exigé là où Android le porte), même ligne, même visibilité et
+     * même présence d'une version d'écran verrouillé : rien à faire.
+     */
     private fun rienAChanger(
         n: android.app.Notification,
         voulues: List<NotificationCompat.Action>,
-        sousTexte: String?,
+        voulu: Voulu,
     ): Boolean {
         return signature(actionsDe(n)) == signature(voulues) &&
-            NotificationCompat.getSubText(n)?.toString() == sousTexte
+            NotificationCompat.getSubText(n)?.toString() == voulu.sousTexte &&
+            n.visibility == visibiliteDuMessage(voulu.mode) &&
+            (n.publicVersion != null) == voulu.avecVersionPublique
     }
+
+    /**
+     * 2026-12-18 (PR #168, Andrew Alexander ; relecture GPT de la 1.35.0) — ce qu'un écran verrouillé qui ignorerait
+     * VISIBILITY_SECRET montrerait d'un message en « Uniquement après déverrouillage » : « Nouveau message », sans le
+     * texte, sans actions, et sans l'expéditeur. Le réglage promet que rien ne paraît sur l'écran verrouillé ; le nom
+     * d'un correspondant y serait de trop (même règle que [CorrespondentVisibilityPolicy] : aperçu masqué,
+     * correspondant anonyme). Android, lui, ne l'affiche pas : SECRET n'y montre rien.
+     */
+    private fun versionPublique(canal: String): android.app.Notification =
+        NotificationCompat.Builder(context, canal)
+            .setSmallIcon(R.drawable.ic_notification_message)
+            .setContentText(context.getString(R.string.notif_preview_hidden_content))
+            .setCategory(NotificationCompat.CATEGORY_MESSAGE)
+            .build()
 
     private fun signature(actions: List<NotificationCompat.Action>) = actions.map {
         Triple(
@@ -971,6 +1013,10 @@ internal fun verrouAppActif(reglages: com.filestech.sms.domain.settings.AppSetti
  * 2026-11-28 — [code] : celui que « Copier » propose, pour que l'action survive à une repose (verrou activé ou
  * retiré). Facultatif : une notification posée par la 1.31 n'en porte pas, et reste lisible. Il n'est rangé que
  * lorsque l'aperçu est montré, donc quand le texte de la notification l'affiche déjà.
+ *
+ * 2026-12-18 (relecture Claude de la 1.35.0) — [texteMontre] : la notification porte-t-elle le vrai texte, ou
+ * « Nouveau message » ? Une repose ne refait pas le texte ; « Supprimer » n'est offert que sur un message montré.
+ * Absent (notification d'une version antérieure) : faux, le repli prudent.
  */
 internal data class IdentiteNotif(
     val address: String,
@@ -978,6 +1024,7 @@ internal data class IdentiteNotif(
     val notificationId: Int,
     val conversationId: Long,
     val code: String? = null,
+    val texteMontre: Boolean = false,
 ) {
     fun versExtras(): android.os.Bundle = android.os.Bundle().apply {
         putString(CLE_ADRESSE, address)
@@ -985,6 +1032,7 @@ internal data class IdentiteNotif(
         putInt(CLE_NOTIFICATION, notificationId)
         putLong(CLE_CONVERSATION, conversationId)
         code?.let { putString(CLE_CODE, it) }
+        putBoolean(CLE_TEXTE_MONTRE, texteMontre)
     }
 
     companion object {
@@ -993,6 +1041,7 @@ internal data class IdentiteNotif(
         private const val CLE_NOTIFICATION = "com.filestech.sms.notif.notification"
         private const val CLE_CONVERSATION = "com.filestech.sms.notif.conversation"
         private const val CLE_CODE = "com.filestech.sms.notif.code"
+        private const val CLE_TEXTE_MONTRE = "com.filestech.sms.notif.texte_montre"
 
         /** Retire le code des extras d'une notification reposée sans « Copier » (aperçu passé à « masqué »). */
         fun retirerCode(extras: android.os.Bundle) = extras.remove(CLE_CODE)
@@ -1009,6 +1058,7 @@ internal data class IdentiteNotif(
                 extras.getInt(CLE_NOTIFICATION),
                 extras.getLong(CLE_CONVERSATION),
                 extras.getString(CLE_CODE),
+                extras.getBoolean(CLE_TEXTE_MONTRE, false),
             )
         }
     }
