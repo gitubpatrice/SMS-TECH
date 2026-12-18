@@ -752,6 +752,8 @@
     <string name="settings_section_notifications">Benachrichtigungen</string>
     <string name="settings_notifications_enabled">Benachrichtigungen aktivieren</string>
     <string name="settings_inline_reply">Aus der Benachrichtigung antworten</string>
+    <string name="settings_notif_delete_action">Aus der Benachrichtigung löschen</string>
+    <string name="settings_notif_delete_action_hint">Löscht die Nachricht sofort, ohne Rückfrage. Nur verfügbar, wenn die Vorschau den Inhalt zeigt und SMS Tech nicht gesperrt ist.</string>
 
     <!-- v1.8.0 — bug 3 fix: exposes PreviewMode + NotificationStyle in the UI. -->
     <string name="settings_notif_preview">Vorschau auf dem Sperrbildschirm</string>
@@ -878,6 +880,8 @@
     <string name="notif_reply_refused_locked">SMS Tech ist gesperrt: Öffnen Sie die App, um zu antworten</string>
     <string name="notif_mark_read_refused_locked">Entsperren Sie das Telefon, um die Nachricht als gelesen zu markieren</string>
     <string name="notif_copy_code_refused_locked">Entsperren Sie das Telefon, um den Code zu kopieren</string>
+    <string name="notif_delete_refused_locked">SMS Tech ist gesperrt: Öffnen Sie die App, um zu löschen</string>
+    <string name="notif_delete_refused_phone_locked">Entsperren Sie das Telefon, um die Nachricht zu löschen</string>
     <!-- 2026-12-01 — garde-fou « code reçu ailleurs » (ThreadScreen, NotificationActionReceiver). -->
     <string name="thread_code_repris_title">Sie senden einen erhaltenen Code</string>
     <string name="thread_code_repris_body">%1$s hat Ihnen gerade den Code %2$s geschickt. Ein per SMS erhaltener Code beweist, dass Sie es sind: Wer ihn bekommt, kann Ihr Konto übernehmen (WhatsApp, E-Mail, Bank) oder eine Zahlung freigeben. Geben Sie ihn niemandem, auch keinem Angehörigen, der per Nachricht danach fragt: Sein Telefon kann in fremden Händen sein. Einen Abholcode für ein Paket, den Sie einer vertrauten Person anvertrauen, können Sie senden.</string>

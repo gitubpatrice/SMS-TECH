@@ -3514,6 +3514,13 @@ private fun NotificationsSection(
             value = notifications.inlineReply,
             onChange = { v -> onUpdate { it.copy(notifications = it.notifications.copy(inlineReply = v)) } },
         )
+        // 2026-12-18 (courriel du 17-12) — « Supprimer » sur la notification, désactivé par défaut.
+        ToggleRow(
+            title = stringResource(R.string.settings_notif_delete_action),
+            value = notifications.deleteAction,
+            onChange = { v -> onUpdate { it.copy(notifications = it.notifications.copy(deleteAction = v)) } },
+            description = stringResource(R.string.settings_notif_delete_action_hint),
+        )
         // v1.28.3 (audit global D-01) — le toggle « Vibrer » est retiré : aucun code ne le
         // lisait, la vibration appartient au canal et se règle dans les paramètres système.
         // v1.8.0 (bug 3 fix HIGH 3a) — expose PreviewMode dans l'UI.

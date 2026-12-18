@@ -757,6 +757,8 @@
     <string name="settings_section_notifications">Notifications</string>
     <string name="settings_notifications_enabled">Activer les notifications</string>
     <string name="settings_inline_reply">Répondre depuis la notification</string>
+    <string name="settings_notif_delete_action">Supprimer depuis la notification</string>
+    <string name="settings_notif_delete_action_hint">Supprime le message tout de suite, sans confirmation. Proposé seulement si l\'aperçu montre le contenu et que SMS Tech n\'est pas verrouillée.</string>
 
     <!-- v1.8.0 — bug 3 fix : expose PreviewMode + NotificationStyle dans l\'UI. -->
     <string name="settings_notif_preview">Aperçu sur l\'écran de verrouillage</string>
@@ -880,6 +882,8 @@
     <string name="notif_reply_refused_locked">SMS Tech est verrouillée : ouvrez-la pour répondre</string>
     <string name="notif_mark_read_refused_locked">Déverrouillez le téléphone pour marquer comme lu</string>
     <string name="notif_copy_code_refused_locked">Déverrouillez le téléphone pour copier le code</string>
+    <string name="notif_delete_refused_locked">SMS Tech est verrouillée : ouvrez-la pour supprimer</string>
+    <string name="notif_delete_refused_phone_locked">Déverrouillez le téléphone pour supprimer</string>
     <!-- 2026-12-01 — garde-fou « code reçu ailleurs » (ThreadScreen, NotificationActionReceiver). -->
     <string name="thread_code_repris_title">Vous envoyez un code reçu</string>
     <string name="thread_code_repris_body">%1$s vient de vous envoyer le code %2$s. Un code reçu par SMS prouve que c\'est bien vous : qui l\'obtient peut prendre votre compte (WhatsApp, messagerie, banque) ou valider un paiement. Ne le donnez à personne, même à un proche qui vous le demande par message : son téléphone peut être entre d\'autres mains. Un code de retrait de colis confié à un proche peut, lui, être envoyé.</string>

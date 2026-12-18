@@ -509,11 +509,15 @@ class ConversationEraser @Inject constructor(
         // afficher le message supprimé indéfiniment (confirmé sur une vraie sauvegarde 2026-07-23).
         // v1.28.9 (B5) — et relire ses pièces jointes sous le verrou d'écriture, comme [erase] : une
         // pièce écrite depuis la lecture partirait en cascade en laissant son fichier.
+        // 2026-12-18 — et le compteur de non-lus : « Supprimer » sur la notification efface un message NON LU, et la
+        // conversation gardait sa pastille « 1 » sur un message qui n'existait plus (même défaut que celui de
+        // `reconcileDeletions` en v1.27.2). Depuis le fil, le message était déjà lu : rien ne change.
         var tardives: List<String> = emptyList()
         database.withTransaction {
             tardives = attachmentDao.findForMessage(messageId).map { it.localUri }.filterNot { it in connus }
             messageDao.delete(messageId)
             messageDao.refreshConversationPreview(msg.conversationId)
+            conversationDao.recomputeUnreadCount(msg.conversationId)
         }
         if (tardives.isNotEmpty()) {
             val echecsTardifs = fichiers.effacerSiPlusCites(tardives)

@@ -230,6 +230,12 @@ data class NotificationSettings(
     val style: NotificationStyle = NotificationStyle.HEADS_UP,
     val previewMode: PreviewMode = PreviewMode.ALWAYS,
     val inlineReply: Boolean = true,
+    /**
+     * 2026-12-18 (courriel du 17-12) — « Supprimer » sur la notification d'un message reçu. Désactivé par défaut : le
+     * message part tout de suite, sans confirmation. Proposé seulement aperçu montré et verrou de l'app désactivé
+     * (cf. `suppressionProposee` dans `IncomingMessageNotifier`).
+     */
+    val deleteAction: Boolean = false,
 )
 
 enum class NotificationStyle { BANNER, HEADS_UP, SILENT }

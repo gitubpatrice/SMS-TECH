@@ -757,6 +757,8 @@
     <string name="settings_section_notifications">Meldingen</string>
     <string name="settings_notifications_enabled">Meldingen inschakelen</string>
     <string name="settings_inline_reply">Beantwoorden vanuit melding</string>
+    <string name="settings_notif_delete_action">Verwijderen vanuit melding</string>
+    <string name="settings_notif_delete_action_hint">Verwijdert het bericht meteen, zonder bevestiging. Alleen beschikbaar als het voorbeeld de inhoud toont en SMS Tech niet vergrendeld is.</string>
 
     <!-- v1.8.0 — bug 3 fix: exposes PreviewMode + NotificationStyle in the UI. -->
     <string name="settings_notif_preview">Voorbeeld op vergrendelscherm</string>
@@ -885,6 +887,8 @@
     <string name="notif_reply_refused_locked">SMS Tech is vergrendeld: open de app om te antwoorden</string>
     <string name="notif_mark_read_refused_locked">Ontgrendel uw telefoon om als gelezen te markeren</string>
     <string name="notif_copy_code_refused_locked">Ontgrendel uw telefoon om de code te kopiëren</string>
+    <string name="notif_delete_refused_locked">SMS Tech is vergrendeld: open de app om te verwijderen</string>
+    <string name="notif_delete_refused_phone_locked">Ontgrendel uw telefoon om te verwijderen</string>
     <!-- 2026-12-01 — garde-fou « code reçu ailleurs » (ThreadScreen, NotificationActionReceiver). -->
     <string name="thread_code_repris_title">U verstuurt een ontvangen code</string>
     <string name="thread_code_repris_body">%1$s heeft u net de code %2$s gestuurd. Een code die u per sms ontvangt, bewijst dat u het bent: wie hem krijgt, kan uw account overnemen (WhatsApp, e-mail, bank) of een betaling goedkeuren. Geef hem aan niemand, ook niet aan een dierbare die er per bericht om vraagt: diens telefoon kan in andere handen zijn. Een ophaalcode voor een pakket die u aan iemand dichtbij toevertrouwt, mag wel verstuurd worden.</string>

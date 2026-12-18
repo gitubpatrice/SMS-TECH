@@ -51,6 +51,7 @@ class ActionsSelonVerrouTest {
     private val visibilite = mockk<CorrespondentVisibilityPolicy>()
     private var verrou = LockMode.OFF
     private var apercu = PreviewMode.ALWAYS
+    private var suppression = false
 
     private fun appSettings() = AppSettings(
         notifications = NotificationSettings(
@@ -58,6 +59,7 @@ class ActionsSelonVerrouTest {
             style = NotificationStyle.HEADS_UP,
             previewMode = apercu,
             inlineReply = true,
+            deleteAction = suppression,
         ),
         security = SecuritySettings(lockMode = verrou),
     )
@@ -100,8 +102,18 @@ class ActionsSelonVerrouTest {
 
     private fun posterUnCode() = posterMessage("Votre code de vérification est 482913")
 
-    private fun reappliquer(verrouApp: Boolean, apercuMontre: Boolean = true) =
-        runBlocking { messages().reappliquerActions(verrouApp, true, apercuMontre) }
+    private fun reappliquer(
+        verrouApp: Boolean,
+        apercuMontre: Boolean = true,
+        suppressionActivee: Boolean = suppression,
+    ) = runBlocking {
+        messages().reappliquerActions(
+            verrouApp = verrouApp,
+            reponseActivee = true,
+            suppressionActivee = suppressionActivee,
+            apercuMontre = apercuMontre,
+        )
+    }
 
     private fun message(): Notification? =
         shadowOf(nm).activeNotifications.singleOrNull { it.tag == conversationTagFor(CONVERSATION) }?.notification
@@ -118,6 +130,82 @@ class ActionsSelonVerrouTest {
     private val marquerLu get() = contexte.getString(R.string.notif_mark_read_label)
     private val renvoyer get() = contexte.getString(R.string.action_retry)
     private val copier get() = contexte.getString(R.string.notif_copy_code_label, "482913")
+    private val supprimer get() = contexte.getString(R.string.action_delete)
+
+    /** 2026-12-18 (courriel du 17-12) — « Supprimer », réglage activé : avant « Marquer comme lu », déverrouillage exigé. */
+    @Test
+    fun `reglage active, supprimer s'ajoute et exige le deverrouillage du telephone`() {
+        suppression = true
+        posterMessage()
+
+        assertThat(message()!!.libelles()).containsExactly(repondre, supprimer, marquerLu).inOrder()
+        val action = message()!!.actions[1]
+        assertThat(action.isAuthenticationRequired).isTrue()
+        val intention = shadowOf(action.actionIntent).savedIntent
+        assertThat(intention.action).isEqualTo(NotificationActionReceiver.ACTION_DELETE)
+        assertThat(intention.getLongExtra(NotificationActionReceiver.EXTRA_MESSAGE_ID, -1L)).isEqualTo(MESSAGE)
+        assertThat(intention.getLongExtra(NotificationActionReceiver.EXTRA_CONVERSATION_ID, -1L))
+            .isEqualTo(CONVERSATION)
+    }
+
+    /** Trois actions au plus : avec un code et une réponse, « Marquer comme lu » cède sa place. */
+    @Test
+    fun `un code, une reponse et supprimer, marquer comme lu cede sa place`() {
+        suppression = true
+        posterUnCode()
+
+        assertThat(message()!!.libelles()).containsExactly(copier, repondre, supprimer).inOrder()
+    }
+
+    /** Sous verrou de l'app, ou aperçu masqué (on supprimerait un message jamais lu), pas de « Supprimer ». */
+    @Test
+    fun `sous verrou ou apercu masque, pas de supprimer`() {
+        suppression = true
+        verrou = LockMode.PIN
+        posterMessage()
+        assertThat(message()!!.libelles()).containsExactly(marquerLu)
+        nm.cancelAll()
+
+        verrou = LockMode.OFF
+        for (mode in listOf(PreviewMode.WHEN_UNLOCKED, PreviewMode.NEVER)) {
+            apercu = mode
+            posterMessage()
+            assertThat(message()!!.libelles()).containsExactly(repondre, marquerLu).inOrder()
+            nm.cancelAll()
+        }
+    }
+
+    /** Le réglage suit les notifications déjà affichées, dans les deux sens. */
+    @Test
+    fun `activer supprimer l'ajoute a une notification affichee, le couper le retire`() {
+        posterMessage()
+        assertThat(message()!!.libelles()).containsExactly(repondre, marquerLu).inOrder()
+
+        reappliquer(verrouApp = false, suppressionActivee = true)
+        assertThat(message()!!.libelles()).containsExactly(repondre, supprimer, marquerLu).inOrder()
+
+        reappliquer(verrouApp = true, suppressionActivee = true)
+        assertThat(message()!!.libelles()).containsExactly(marquerLu)
+
+        reappliquer(verrouApp = false, suppressionActivee = false)
+        assertThat(message()!!.libelles()).containsExactly(repondre, marquerLu).inOrder()
+    }
+
+    /** Les deux refus de « Supprimer » se disent, chacun avec sa ligne. */
+    @Test
+    fun `un refus de suppression se dit`() {
+        suppression = true
+        posterMessage()
+        val idNotification = shadowOf(nm).activeNotifications.single().id
+
+        runBlocking { messages().signalerRefus(CONVERSATION, idNotification, MotifRefus.SUPPRESSION_TELEPHONE) }
+        assertThat(message()!!.ligne()).isEqualTo(contexte.getString(R.string.notif_delete_refused_phone_locked))
+
+        verrou = LockMode.PIN
+        runBlocking { messages().signalerRefus(CONVERSATION, idNotification, MotifRefus.SUPPRESSION) }
+        assertThat(message()!!.ligne()).isEqualTo(contexte.getString(R.string.notif_delete_refused_locked))
+        assertThat(message()!!.libelles()).containsExactly(marquerLu)
+    }
 
     /** 2026-11-28 — « Copier 482913 » en tête, déverrouillage du téléphone exigé, le code porté par l'action. */
     @Test
@@ -334,6 +422,24 @@ class ActionsSelonVerrouTest {
         assertThat(conversationIdDuTag(conversationTagFor(123_456L))).isEqualTo(123_456L)
         assertThat(conversationIdDuTag("autre.7")).isNull()
         assertThat(conversationIdDuTag(null)).isNull()
+    }
+
+    /** 2026-12-18 — qui peut voir « Supprimer », et l'ordre des actions sous le plafond de trois. */
+    @Test
+    fun `regles pures de supprimer`() {
+        assertThat(suppressionProposee(suppressionActivee = true, verrouApp = false, apercuMontre = true)).isTrue()
+        assertThat(suppressionProposee(suppressionActivee = false, verrouApp = false, apercuMontre = true)).isFalse()
+        assertThat(suppressionProposee(suppressionActivee = true, verrouApp = true, apercuMontre = true)).isFalse()
+        assertThat(suppressionProposee(suppressionActivee = true, verrouApp = false, apercuMontre = false)).isFalse()
+
+        assertThat(actionsDeMessage(copier = false, repondre = false, supprimer = false))
+            .containsExactly(ActionDeMessage.MARQUER_LU)
+        assertThat(actionsDeMessage(copier = true, repondre = false, supprimer = true))
+            .containsExactly(ActionDeMessage.COPIER, ActionDeMessage.SUPPRIMER, ActionDeMessage.MARQUER_LU).inOrder()
+        assertThat(actionsDeMessage(copier = true, repondre = true, supprimer = true))
+            .containsExactly(ActionDeMessage.COPIER, ActionDeMessage.REPONDRE, ActionDeMessage.SUPPRIMER).inOrder()
+        assertThat(actionsDeMessage(copier = true, repondre = true, supprimer = false))
+            .containsExactly(ActionDeMessage.COPIER, ActionDeMessage.REPONDRE, ActionDeMessage.MARQUER_LU).inOrder()
     }
 
     private companion object {

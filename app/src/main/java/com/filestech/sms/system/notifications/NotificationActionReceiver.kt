@@ -18,6 +18,7 @@ import com.filestech.sms.ui.security.copyToClipboardSensitive
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -173,6 +174,7 @@ class NotificationActionReceiver : BroadcastReceiver() {
                     }
                     ACTION_MARK_READ -> marquerLu(conversationIdOuNull)
                     ACTION_COPY_CODE -> copierLeCode(context, intent, conversationIdOuNull, telephoneVerrouilleMesure)
+                    ACTION_DELETE -> supprimer(context, intent, conversationIdOuNull)
                     // v1.28.3 — « Renvoyer » depuis la notification d'echec d'envoi.
                     //
                     // Le geste est celui de la bulle rouge dans le fil, et il passe par le MEME
@@ -246,15 +248,22 @@ class NotificationActionReceiver : BroadcastReceiver() {
      * soit activé y arrivent encore (les autres n'ont plus ces boutons) ; « Marquer comme lu » depuis l'écran de
      * verrouillage, sur Android 11 et avant, aussi.
      */
-    private suspend fun signalerLeRefus(intent: Intent, conversationId: Long?) {
+    private suspend fun signalerLeRefus(intent: Intent, conversationId: Long?, motif: MotifRefus? = null) {
         val idNotification = intent.getIntExtra(EXTRA_NOTIFICATION_ID, -1)
         if (idNotification == -1) return
         // Borné : le receveur n'a que quelques secondes (`goAsync`), et ce signalement n'en vaut pas un dépassement.
-        withTimeoutOrNull(BUDGET_SIGNALEMENT_MS) { signalerLeRefusSansBorne(intent, conversationId, idNotification) }
-            ?: Timber.w("Refus sous verrou : signalement abandonne (budget depasse)")
+        withTimeoutOrNull(BUDGET_SIGNALEMENT_MS) {
+            signalerLeRefusSansBorne(intent, conversationId, idNotification, motif)
+        } ?: Timber.w("Refus sous verrou : signalement abandonne (budget depasse)")
     }
 
-    private suspend fun signalerLeRefusSansBorne(intent: Intent, conversationId: Long?, idNotification: Int) {
+    /** [motif] : la ligne voulue quand l'action seule ne la détermine pas (« Supprimer » : app ou téléphone). */
+    private suspend fun signalerLeRefusSansBorne(
+        intent: Intent,
+        conversationId: Long?,
+        idNotification: Int,
+        motif: MotifRefus?,
+    ) {
         runCatchingCancellable {
             when (intent.action) {
                 ACTION_REPLY -> conversationId?.let {
@@ -268,6 +277,11 @@ class NotificationActionReceiver : BroadcastReceiver() {
                 // verrouillé (cf. [refuseeSousVerrou]) : c'est le seul refus de copie qui se dit (cf. [refusASignaler]).
                 ACTION_COPY_CODE -> conversationId?.let {
                     notificateurMessagesLazy.get().signalerRefus(it, idNotification, MotifRefus.COPIE)
+                }
+                // 2026-12-18 — refusée en tête : l'app est verrouillée (cf. [refuseeSousVerrou]) ; depuis [supprimer] :
+                // le téléphone l'est.
+                ACTION_DELETE -> conversationId?.let {
+                    notificateurMessagesLazy.get().signalerRefus(it, idNotification, motif ?: MotifRefus.SUPPRESSION)
                 }
                 else -> Unit
             }
@@ -387,6 +401,52 @@ class NotificationActionReceiver : BroadcastReceiver() {
         }.onFailure { Timber.w(it, "Copier le code : echec") }
     }
 
+    /**
+     * 2026-12-18 (courriel du 17-12) — **« Supprimer »** : efface le message que la notification annonce, par le chemin
+     * de « Supprimer » dans la conversation (`ConversationRepository.deleteMessage` : copie système et pièces jointes
+     * comprises ; l'effaceur retire la notification et recalcule le compteur de non-lus).
+     *
+     * - **Sous verrou de l'app, refusée en tête** (cf. [refuseeSousVerrou]), comme « Répondre » ; elle n'y est plus
+     *   proposée (cf. `suppressionProposee`). Ce refus se dit.
+     * - **Téléphone déverrouillé seulement** : l'action l'exige (Android 12 et plus), et le receveur le revérifie —
+     *   avant Android 12, rien ne demande le code depuis l'écran de verrouillage. Ce refus se dit aussi.
+     * - **Mêmes règles que la copie du code** (cf. [refusDeCopie]) : rien en session leurre, rien pour une conversation
+     *   supprimée ou passée au Coffre depuis la pose ; ces refus restent muets (cf. [refusASignaler]).
+     * - **Le message doit être celui de la notification** (cf. [messageDeLaNotification]).
+     * - Une fois commencée, la suppression n'est pas coupée par le budget : interrompue, elle laisserait la copie
+     *   système partie sous une ligne restée.
+     */
+    private suspend fun supprimer(context: Context, intent: Intent, conversationId: Long?) {
+        val messageId = intent.getLongExtra(EXTRA_MESSAGE_ID, -1L).takeIf { it > 0L } ?: return
+        val refus = withTimeoutOrNull(BUDGET_SUPPRESSION_MS) { supprimerSiPermis(context, conversationId, messageId) }
+        if (refus == null) {
+            Timber.w("Supprimer : abandonne (budget depasse)")
+        } else if (refusASignaler(refus.getOrNull()) != null) {
+            signalerLeRefus(intent, conversationId, MotifRefus.SUPPRESSION_TELEPHONE)
+        }
+    }
+
+    /** @return le refus, ou `Result.success(null)` si rien ne s'y opposait ; un échec se journalise. */
+    private suspend fun supprimerSiPermis(
+        context: Context,
+        conversationId: Long?,
+        messageId: Long,
+    ): Result<RefusDeCopie?> {
+        val telephoneVerrouille = telephoneEncoreVerrouille(context)
+        return runCatchingCancellable {
+            val depot = conversationRepoLazy.get()
+            val conversation = conversationId?.takeIf { it > 0L }?.let { depot.findById(it) }
+            val refus = refusDeCopie(telephoneVerrouille, appLock.state.value, conversation)
+            when {
+                refus != null -> Timber.i("Supprimer : refuse (%s), rien n'est efface", refus)
+                !messageDeLaNotification(depot.findMessageById(messageId), conversation) ->
+                    Timber.i("Supprimer : message absent ou etranger a la notification, rien n'est efface")
+                else -> withContext(NonCancellable) { depot.deleteMessage(messageId) }
+            }
+            refus
+        }.onFailure { Timber.w(it, "Supprimer : echec") }
+    }
+
     private suspend fun markReadAndCancelNotifs(address: String, conversationId: Long?) {
         val depot = conversationRepoLazy.get()
         val id = conversationId?.takeIf { it > 0L && depot.findById(it) != null }
@@ -436,6 +496,17 @@ class NotificationActionReceiver : BroadcastReceiver() {
         internal fun conversationAMarquerLue(conversation: com.filestech.sms.domain.model.Conversation?): Long? =
             conversation?.takeUnless { it.inVault }?.id
 
+        /**
+         * 2026-12-18 — le message que « Supprimer » peut effacer : celui que la notification annonce — présent, REÇU,
+         * et dans la conversation qu'elle désigne. La notification reste affichée pendant que la base vit (restauration
+         * d'une sauvegarde, resynchronisation, suppression ailleurs) : un identifiant qui ne désigne plus ce message-là
+         * n'efface rien.
+         */
+        internal fun messageDeLaNotification(
+            message: com.filestech.sms.domain.model.Message?,
+            conversation: com.filestech.sms.domain.model.Conversation?,
+        ): Boolean = message != null && message.isIncoming && message.conversationId == conversation?.id
+
         /** 2026-11-28 — pourquoi « Copier le code » ne copie pas (cf. [refusDeCopie]). */
         internal enum class RefusDeCopie { TELEPHONE_VERROUILLE, SESSION_LEURRE, CONVERSATION }
 
@@ -446,6 +517,9 @@ class NotificationActionReceiver : BroadcastReceiver() {
          * - la session leurre : quelqu'un d'autre tient peut-être le téléphone ; le code est affiché, mais rien ne
          *   sort de l'application pour lui (relecture GPT du 2026-11-28) ;
          * - une conversation absente ou passée au Coffre depuis la pose (règle de « Marquer comme lu »).
+         *
+         * 2026-12-18 — les mêmes trois règles gardent « Supprimer » (cf. [supprimer]), et ses refus se disent de même
+         * (cf. [refusASignaler]).
          */
         internal fun refusDeCopie(
             telephoneVerrouille: Boolean,
@@ -507,6 +581,9 @@ class NotificationActionReceiver : BroadcastReceiver() {
         /** 2026-11-28 — « Copier 482913 » sur la notification d'un SMS qui annonce un code (cf. [copierLeCode]). */
         const val ACTION_COPY_CODE = "com.filestech.sms.action.NOTIF_COPY_CODE"
 
+        /** 2026-12-18 — « Supprimer » sur la notification d'un message reçu (cf. [supprimer]). */
+        const val ACTION_DELETE = "com.filestech.sms.action.NOTIF_DELETE"
+
         /** Le code à copier, chiffres seuls (cf. `CodeDeVerification`). */
         const val EXTRA_CODE = "extra_code"
 
@@ -518,6 +595,9 @@ class NotificationActionReceiver : BroadcastReceiver() {
 
         /** Au plus ce temps pour copier, sous les dix secondes de `goAsync` (cf. [copierLeCode]). */
         private const val BUDGET_COPIE_MS = 6_000L
+
+        /** Au plus ce temps pour décider de supprimer, sous les dix secondes de `goAsync` (cf. [supprimer]). */
+        private const val BUDGET_SUPPRESSION_MS = 6_000L
         const val EXTRA_ADDRESS = "extra_address"
         const val EXTRA_MESSAGE_ID = "extra_message_id"
         const val EXTRA_NOTIFICATION_ID = "extra_notification_id"

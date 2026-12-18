@@ -767,6 +767,8 @@
     <string name="settings_section_notifications">Notifiche</string>
     <string name="settings_notifications_enabled">Attiva le notifiche</string>
     <string name="settings_inline_reply">Rispondi dalla notifica</string>
+    <string name="settings_notif_delete_action">Elimina dalla notifica</string>
+    <string name="settings_notif_delete_action_hint">Elimina subito il messaggio, senza conferma. Disponibile solo se l\'anteprima mostra il contenuto e SMS Tech non è bloccata.</string>
 
     <!-- v1.8.0 — bug 3 fix: exposes PreviewMode + NotificationStyle in the UI. -->
     <string name="settings_notif_preview">Anteprima sulla schermata di blocco</string>
@@ -893,6 +895,8 @@
     <string name="notif_reply_refused_locked">SMS Tech è bloccata: la apra per rispondere</string>
     <string name="notif_mark_read_refused_locked">Sblocchi il telefono per segnare come letto</string>
     <string name="notif_copy_code_refused_locked">Sblocchi il telefono per copiare il codice</string>
+    <string name="notif_delete_refused_locked">SMS Tech è bloccata: la apra per eliminare</string>
+    <string name="notif_delete_refused_phone_locked">Sblocchi il telefono per eliminare</string>
     <!-- 2026-12-01 — garde-fou « code reçu ailleurs » (ThreadScreen, NotificationActionReceiver). -->
     <string name="thread_code_repris_title">Sta inviando un codice ricevuto</string>
     <string name="thread_code_repris_body">%1$s le ha appena inviato il codice %2$s. Un codice ricevuto via SMS dimostra che è proprio lei: chi lo ottiene può impadronirsi del suo account (WhatsApp, posta, banca) o autorizzare un pagamento. Non lo dia a nessuno, nemmeno a un familiare che glielo chiede per messaggio: il suo telefono può essere in altre mani. Un codice di ritiro pacco affidato a una persona vicina può essere inviato.</string>

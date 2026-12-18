@@ -324,6 +324,7 @@ class SettingsRepository(
                 style = enumOr(p, K.notifStyle, NotificationStyle.HEADS_UP, NotificationStyle::valueOf),
                 previewMode = enumOr(p, K.notifPreview, PreviewMode.ALWAYS, PreviewMode::valueOf),
                 inlineReply = p[K.inlineReply] ?: true,
+                deleteAction = p[K.notifDelete] ?: false,
             ),
             security = SecuritySettings(
                 lockMode = enumOr(p, K.lockMode, LockMode.OFF, LockMode::valueOf),
@@ -474,6 +475,7 @@ class SettingsRepository(
         this[K.notifStyle] = s.notifications.style.name
         this[K.notifPreview] = s.notifications.previewMode.name
         this[K.inlineReply] = s.notifications.inlineReply
+        this[K.notifDelete] = s.notifications.deleteAction
 
         this[K.lockMode] = s.security.lockMode.name
         this[K.autoLockDelay] = s.security.autoLockDelay.name
@@ -679,6 +681,7 @@ class SettingsRepository(
         val notifStyle = stringPreferencesKey("notif.style")
         val notifPreview = stringPreferencesKey("notif.preview")
         val inlineReply = booleanPreferencesKey("notif.inline")
+        val notifDelete = booleanPreferencesKey("notif.delete")
 
         // v1.28.3 (audit global D-01, D-03) — `notif.sound`, `notif.vibrate`, `notif.vibPattern`,
         // `notif.led`, `notif.bubbles`, `conv.groupArchived`, `adv.mmsRoaming` ne sont plus lus
