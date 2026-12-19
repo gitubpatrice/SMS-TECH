@@ -63,6 +63,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
   however the photo was sent. It now shows the icon alone, as for a received photo; a contact card shows 👤, a
   video 🎞️, an audio file 🎤, any other file 📎. Conversations that already show such a name are corrected once,
   when the app starts, and again after restoring an older backup; a text someone wrote is never changed.
+- **With dynamic colours, the screen has one background again.** On Samsung phones, the screen behind the rows was
+  light grey while the rows and the top bar were white, which left a grey strip around the search field. The
+  screen now takes the colour of its rows, as with the app's own colours, in light and dark mode.
 - **A message arriving in an archived conversation brings it back to the list.** The conversation used to stay in
   the archive, so the new message did not show in the list. A conversation that is both archived and muted stays
   archived: that is how to put a noisy sender away without blocking it. A synchronisation or a restore does not
