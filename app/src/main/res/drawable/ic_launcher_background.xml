@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2026-12-19 — the Files Tech checkerboard (blue #155ACA, red #DC2626, the colours of the Files Tech logo)
+     behind the white bubble, in place of the plain green: easier to recognise (Patrice). A vector, sharp at
+     every density. The four squares meet at the centre of the 108 dp canvas; the launcher shows the middle
+     72 dp. From Files-Tech-icones/sms-tech/icone.svg (outils/generer_icones.py, drawable/ft_background.xml). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#155ACA"
+        android:pathData="M0,0H108V108H0Z" />
+    <path
+        android:fillColor="#DC2626"
+        android:pathData="M54,0H108V54H54Z M0,54H54V108H0Z" />
+</vector>
