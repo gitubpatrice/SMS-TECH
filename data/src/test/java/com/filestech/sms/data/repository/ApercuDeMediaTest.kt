@@ -24,6 +24,9 @@ class ApercuDeMediaTest {
             "🖼️ in-1797647140292-a1b2c3d4.jpeg" to "🖼️",
             // Une pièce préparée que le rangement n'a pas pu renommer : pas de préfixe.
             "🖼️ 1797647140292-a1b2c3d4.png" to "🖼️",
+            // La même, compressée avant l'envoi (`ThreadViewModel`) : le nom de toute photo compressée jusqu'à la
+            // 1.23.2, avant que le rangement existe.
+            "🖼️ 1797647140292-1941ab2c-compressed.jpg" to "🖼️",
             // L'extension prise du type quand le fichier n'en avait pas.
             "📎 out-1797647140292-a1b2c3d4.bin" to "📎",
         )
@@ -53,6 +56,8 @@ class ApercuDeMediaTest {
             "🖼️ out-1797647140292-1941AB2C.jpg",
             // Deux espaces.
             "🖼️  out-1797647140292-1941ab2c.jpg",
+            // Un autre mot que « compressed » derrière le nom fabriqué.
+            "🖼️ 1797647140292-1941ab2c-copie.jpg",
         )
         for (texte in textes) {
             assertThat(ApercuDeMedia.sansNomDeFichier(texte)).isNull()

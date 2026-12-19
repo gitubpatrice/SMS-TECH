@@ -24,9 +24,10 @@ object ApercuDeMedia {
     /**
      * Un nom de fichier fabriqué par l'appli, et seulement lui : `out-` (pièce rangée pour l'envoi), `voice-` (message
      * vocal), `in-` (pièce reçue) ou aucun préfixe (pièce préparée, quand le rangement a échoué), puis l'heure en
-     * millisecondes, les 8 premiers caractères d'un UUID et l'extension.
+     * millisecondes, les 8 premiers caractères d'un UUID, `-compressed` pour une photo compressée avant l'envoi
+     * (`ThreadViewModel` ; le nom de toute photo compressée jusqu'à la 1.23.2) et l'extension.
      */
-    private val NOM_FABRIQUE = Regex("""(?:(?:out|voice|in)-)?\d{12,}-[0-9a-f]{8}\.[A-Za-z0-9]{1,10}""")
+    private val NOM_FABRIQUE = Regex("""(?:(?:out|voice|in)-)?\d{12,}-[0-9a-f]{8}(?:-compressed)?\.[A-Za-z0-9]{1,10}""")
 
     /**
      * Le libellé seul si [apercu] est exactement « libellé, espace, nom fabriqué par l'appli », sinon `null`.
