@@ -388,4 +388,19 @@ interface ConversationDao {
 
     @Query("SELECT COUNT(*) FROM conversations WHERE unread_count > 0 AND in_vault = 0")
     fun observeUnreadConversationCount(): Flow<Int>
+
+    /**
+     * 2026-12-19 (Santiago) — les aperçus qui peuvent finir par un nom de fichier fabriqué par l'appli
+     * (« 🖼️ out-1797647140292-1941ab2c.jpg »), Coffre compris. Le filtre écarte seulement ceux qui n'ont pas
+     * d'espace suivi d'un tiret puis d'un point ; `ApercuDeMedia.sansNomDeFichier` tranche.
+     */
+    @Query("SELECT id, last_message_preview AS apercu FROM conversations WHERE last_message_preview LIKE '% %-%.%'")
+    suspend fun findApercusANettoyer(): List<ApercuDeConversation>
+
+    /**
+     * 2026-12-19 — remplace l'aperçu de [id] par [nouveau] s'il vaut encore [ancien] : celui d'un message arrivé
+     * depuis la lecture l'emporte. Rend le nombre de lignes réécrites (0 ou 1).
+     */
+    @Query("UPDATE conversations SET last_message_preview = :nouveau WHERE id = :id AND last_message_preview = :ancien")
+    suspend fun remplacerApercu(id: Long, ancien: String, nouveau: String): Int
 }

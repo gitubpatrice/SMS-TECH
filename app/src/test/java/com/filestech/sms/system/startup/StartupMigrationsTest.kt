@@ -2,6 +2,7 @@ package com.filestech.sms.system.startup
 
 import android.content.Context
 import com.filestech.sms.data.local.datastore.SettingsRepository
+import com.filestech.sms.data.local.db.dao.ApercuDeConversation
 import com.filestech.sms.data.local.db.dao.AttachmentDao
 import com.filestech.sms.data.local.db.dao.ConversationDao
 import com.filestech.sms.data.local.db.dao.MessageDao
@@ -58,6 +59,7 @@ class StartupMigrationsTest {
     fun resetMocks() {
         clearMocks(messageDao, conversationDao, attachmentDao, mirror, answers = false)
         coEvery { attachmentDao.findByLocalUriPrefix(any()) } returns emptyList()
+        coEvery { conversationDao.findApercusANettoyer() } returns emptyList()
     }
 
     private fun context(): Context = mockk {
@@ -224,6 +226,48 @@ class StartupMigrationsTest {
         // Les autres migrations ne sont pas retenues par celle-ci.
         assertThat(advanced.unreadResetV180).isTrue()
         assertThat(advanced.dedupSameNumberV1230).isTrue()
+    }
+
+    /**
+     * 2026-12-19 (v1.35.0, Santiago) — l'aperçu « 🖼️ out-…jpg » est ramené au libellé MÊME sur une installation qui
+     * a tous les anciens drapeaux et le court-circuit global : c'est l'état exact du parc visé. Un aperçu écrit par
+     * quelqu'un, que le filtre SQL laisse passer, n'est pas réécrit.
+     */
+    @Test
+    fun v1350MediaPreviewFileNames_repairedEvenUnderTheGlobalGuard() = runTest {
+        coEvery { mirror.dedupeSameNumberConversations() } returns false
+        coEvery { conversationDao.findApercusANettoyer() } returns listOf(
+            ApercuDeConversation(1L, "🖼️ out-1797647140292-1941ab2c.jpg"),
+            ApercuDeConversation(2L, "📎 files-tech.com"),
+        )
+        coEvery { conversationDao.remplacerApercu(any(), any(), any()) } returns 1
+        val (settings, state) = fakeSettings(
+            AppSettings().copy(advanced = AppSettings().advanced.copy(startupDbMigrationsDone = true)),
+        )
+
+        migrations(settings).run()
+
+        coVerify(exactly = 1) { conversationDao.remplacerApercu(1L, "🖼️ out-1797647140292-1941ab2c.jpg", "🖼️") }
+        coVerify(exactly = 0) { conversationDao.remplacerApercu(2L, any(), any()) }
+        assertThat(state.first().advanced.mediaPreviewFileNamesRemovedV1350).isTrue()
+    }
+
+    /** Une fois le drapeau posé, la passe ne relit plus la base. */
+    @Test
+    fun v1350FlagSet_doesNotReadTheDatabase() = runTest {
+        coEvery { mirror.dedupeSameNumberConversations() } returns false
+        val (settings, _) = fakeSettings(
+            AppSettings().copy(
+                advanced = AppSettings().advanced.copy(
+                    startupDbMigrationsDone = true,
+                    mediaPreviewFileNamesRemovedV1350 = true,
+                ),
+            ),
+        )
+
+        migrations(settings).run()
+
+        coVerify(exactly = 0) { conversationDao.findApercusANettoyer() }
     }
 
     @Test

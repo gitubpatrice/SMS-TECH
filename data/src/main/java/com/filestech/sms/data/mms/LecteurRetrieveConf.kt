@@ -142,10 +142,16 @@ object LecteurRetrieveConf {
         return String(octets, 0, fin).substringBefore(';').trim().lowercase().takeIf { it.isNotEmpty() }
     }
 
-    /** Le libellé d'aperçu quand il n'y a ni légende ni sujet, sur le modèle des messageries courantes. */
+    /**
+     * Le libellé d'aperçu quand il n'y a ni légende ni sujet, sur le modèle des messageries courantes.
+     *
+     * 2026-12-19 — aussi celui d'un MMS ENVOYÉ ou importé sans texte (`ConversationMirror`), qui y ajoutait le nom
+     * du fichier ; la carte de visite y gagne son 👤, qu'elle n'avait qu'à l'envoi.
+     */
     fun libelleParDefaut(mime: String?): String {
         val m = mime?.lowercase() ?: return "[MMS]"
         return when {
+            m == "text/x-vcard" || m == "text/vcard" -> "👤"
             m.startsWith("audio/") -> "🎤"
             m.startsWith("image/") -> "🖼️"
             m.startsWith("video/") -> "🎞️"

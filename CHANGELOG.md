@@ -58,6 +58,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ### Fixed
 
+- **A photo sent without text no longer shows a file name in the conversation list** (reported with a screenshot
+  and a video). The list showed the name the app gives the file when it stores it ("🖼️ out-1797647140292-1941…"),
+  however the photo was sent. It now shows the icon alone, as for a received photo; a contact card shows 👤, a
+  video 🎞️, an audio file 🎤, any other file 📎. Conversations that already show such a name are corrected once,
+  when the app starts, and again after restoring an older backup; a text someone wrote is never changed.
 - **A message arriving in an archived conversation brings it back to the list.** The conversation used to stay in
   the archive, so the new message did not show in the list. A conversation that is both archived and muted stays
   archived: that is how to put a noisy sender away without blocking it. A synchronisation or a restore does not
