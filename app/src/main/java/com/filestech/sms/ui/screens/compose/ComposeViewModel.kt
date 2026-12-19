@@ -7,6 +7,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.filestech.sms.core.ext.RechercheTolerante
 import com.filestech.sms.core.ext.foldForSearch
 import com.filestech.sms.core.ext.normalizePhone
 import com.filestech.sms.core.ext.oneShotEvents
@@ -314,15 +315,28 @@ class ComposeViewModel @Inject constructor(
         },
     ) { q, indexed ->
         if (q.isEmpty()) return@combine indexed.map { it.ligne }
-        val needle = q.foldForSearch()
+        // 2026-12-19 (courriel de Jovanna) — le nom se cherche mot par mot et à une faute près : les contacts trouvés
+        // exactement d'abord, puis les proches, chacun dans l'ordre de la liste. Cf. [RechercheTolerante].
+        val recherche = RechercheTolerante(q)
         // v1.2.10 : `normalizePhone()` d'un texte pur (ex. "Patrice") rend "" et
         // `contains("")` matcherait TOUT → on ne tente le match numéro que si la requête
         // contient réellement des chiffres (`n.isNotBlank()`).
         val n = q.normalizePhone()
-        indexed.mapNotNull { idx ->
-            val match = idx.foldedName.contains(needle) || (n.isNotBlank() && idx.chiffres.any { it.contains(n) })
-            if (match) idx.ligne else null
+        val exactes = ArrayList<LigneContact>()
+        val proches = ArrayList<LigneContact>()
+        for (idx in indexed) {
+            val pertinence = if (n.isNotBlank() && idx.chiffres.any { it.contains(n) }) {
+                RechercheTolerante.Pertinence.EXACTE
+            } else {
+                recherche.evaluer(idx.foldedName)
+            }
+            when (pertinence) {
+                RechercheTolerante.Pertinence.EXACTE -> exactes += idx.ligne
+                RechercheTolerante.Pertinence.PROCHE -> proches += idx.ligne
+                RechercheTolerante.Pertinence.AUCUNE -> Unit
+            }
         }
+        exactes + proches
     }
         // Le repli NFD (`foldForSearch`) de tous les contacts au chargement de la liste ne doit
         // pas s'exécuter sur le Main : `combine{}.stateIn` tourne sur Main.immediate par défaut.
