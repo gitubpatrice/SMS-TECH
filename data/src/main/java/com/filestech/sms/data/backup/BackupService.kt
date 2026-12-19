@@ -10,12 +10,14 @@ import com.filestech.sms.core.crypto.PasswordKdf
 import com.filestech.sms.core.crypto.wipe
 import com.filestech.sms.core.result.AppError
 import com.filestech.sms.core.result.Outcome
+import com.filestech.sms.core.result.runCatchingCancellable
 import com.filestech.sms.core.result.runCatchingOutcome
 import com.filestech.sms.data.local.db.AppDatabase
 import com.filestech.sms.data.local.db.dao.ConversationDao
 import com.filestech.sms.data.local.db.dao.MessageDao
 import com.filestech.sms.data.local.db.entity.ConversationEntity
 import com.filestech.sms.data.local.db.entity.MessageEntity
+import com.filestech.sms.data.repository.ApercuDeMedia
 import com.filestech.sms.di.IoDispatcher
 import com.filestech.sms.domain.backup.BackupRestorer
 import com.filestech.sms.domain.backup.RestoreResult
@@ -772,6 +774,11 @@ class BackupService @Inject constructor(
                 messagesWithoutAttachments = sansPiecesJointes,
             )
         }
+        // 2026-12-19 — une sauvegarde faite avant la 1.35.0 rapporte les aperçus « 🖼️ out-… » que la réparation du
+        // démarrage a retirés une fois pour toutes ([ApercuDeMedia]) : on les retire aussi ici. Au mieux, après la
+        // transaction : un échec ne défait pas une restauration déjà validée.
+        runCatchingCancellable { ApercuDeMedia.retirerLesNomsDeFichier(conversationDao) }
+            .onFailure { Timber.w(it, "restore: media preview file names not removed") }
         // v1.28.5 (lecture ciblee, Q1) — lu APRES la transaction, et hors du verrou SQLite : c'est
         // l'etat du second facteur au moment ou le contenu devient lisible qui compte, pas celui
         // d'avant l'attente du verrou. Cf. [RestoreResult.vaultRestoredWithoutSecondFactor].

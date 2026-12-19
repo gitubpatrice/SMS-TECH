@@ -135,6 +135,19 @@ class LecteurRetrieveConfTest {
         assertThat(LecteurRetrieveConf.lire(conf(), null, maintenant).libelleApercu).isEqualTo("[MMS]")
     }
 
+    /**
+     * 2026-12-19 — le libellé sert aussi aux MMS envoyés et importés (`ConversationMirror`) : la carte de visite garde
+     * celui que l'envoi lui donnait, quelle que soit l'écriture de son type.
+     */
+    @Test
+    fun `une carte de visite seule a le libelle d'un contact`() {
+        assertThat(LecteurRetrieveConf.libelleParDefaut("text/x-vcard")).isEqualTo("👤")
+        assertThat(LecteurRetrieveConf.libelleParDefaut("text/vcard")).isEqualTo("👤")
+        assertThat(LecteurRetrieveConf.libelleParDefaut("TEXT/X-VCARD")).isEqualTo("👤")
+        assertThat(LecteurRetrieveConf.libelleParDefaut("application/pdf")).isEqualTo("📎")
+        assertThat(LecteurRetrieveConf.libelleParDefaut("image/jpeg")).isEqualTo("🖼️")
+    }
+
     /** Le jeu « quelconque » du WAP (MIBenum 0) n'est pas un jeu Java : la légende se lit en UTF-8. */
     @Test
     fun `une legende en jeu de caracteres quelconque se lit en UTF-8`() {

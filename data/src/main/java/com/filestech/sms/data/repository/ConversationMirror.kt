@@ -12,6 +12,7 @@ import com.filestech.sms.data.local.db.dao.ScheduledMessageDao
 import com.filestech.sms.data.local.db.entity.AttachmentEntity
 import com.filestech.sms.data.local.db.entity.ConversationEntity
 import com.filestech.sms.data.local.db.entity.MessageEntity
+import com.filestech.sms.data.mms.LecteurRetrieveConf
 import com.filestech.sms.data.sms.PhoneIdentity
 import com.filestech.sms.di.IoDispatcher
 import com.filestech.sms.domain.mms.DestinatairesMms
@@ -578,8 +579,8 @@ class ConversationMirror @Inject constructor(
      * [MediaAttachmentSpec] so a single multipart MMS surfaces as **one** message row in the UI
      * with N attachments — matching what `bulkImportMmsFromTelephony` does on the import side.
      *
-     * The preview line is the user's text body if any, otherwise an emoji + filename fallback so
-     * the conversation list still shows something meaningful.
+     * The preview line is the user's text body if any, otherwise the emoji of the first attachment
+     * ([mediaPreviewLabel]) so the conversation list still shows something meaningful.
      */
     override suspend fun upsertOutgoingMediaMms(
         address: String,
@@ -591,8 +592,8 @@ class ConversationMirror @Inject constructor(
         require(attachments.isNotEmpty()) { "upsertOutgoingMediaMms requires at least one attachment" }
         // v1.3.10 — `messages.body` stores the **user caption verbatim** (possibly empty), so
         // MediaAttachmentBubble can decide whether to render a caption line below the icon.
-        // `preview` is only used to keep the conversation list informative ("📎 file.pdf"
-        // when the user sent the file without a caption).
+        // `preview` is only used to keep the conversation list informative ("📎" when the
+        // user sent a file without a caption).
         val storedBody = textBody.trim()
         val preview = storedBody.ifBlank { mediaPreviewLabel(attachments.first()) }
         database.withTransaction {
@@ -737,13 +738,14 @@ class ConversationMirror @Inject constructor(
         }
     }
 
-    private fun mediaPreviewLabel(a: MediaAttachmentSpec): String = when {
-        a.mimeType.startsWith("image/") -> "🖼️ " + a.file.name
-        a.mimeType.startsWith("video/") -> "🎞️ " + a.file.name
-        a.mimeType.startsWith("audio/") -> "🎤 " + a.file.name
-        a.mimeType == "text/x-vcard" || a.mimeType == "text/vcard" -> "👤 " + a.file.name
-        else -> "📎 " + a.file.name
-    }
+    /**
+     * L'aperçu d'un MMS envoyé sans texte : le libellé seul, celui d'un MMS reçu.
+     *
+     * 2026-12-19 (Santiago, Galaxy S25, 1.34.0) — il y ajoutait le nom du fichier, qui est celui que l'appli lui donne
+     * en le rangeant (`OutgoingAttachmentStoreImpl.promoteToDurable`) : la liste affichait
+     * « 🖼️ out-1797647140292-1941ab2c.jpg ». Les aperçus déjà écrits sont rattrapés au démarrage, cf. [ApercuDeMedia].
+     */
+    private fun mediaPreviewLabel(a: MediaAttachmentSpec): String = LecteurRetrieveConf.libelleParDefaut(a.mimeType)
 
     /** v1.28.9 (F17) — ce qu'a produit l'inscription d'un MMS entrant : la ligne, et si elle est nouvelle. */
     data class InscriptionMmsRecu(val messageId: Long, val nouveau: Boolean)
@@ -1063,15 +1065,14 @@ class ConversationMirror @Inject constructor(
         }
     }
 
-    /** Returns a short emoji + type label for the conversation preview when the MMS has no text. */
+    /**
+     * The conversation preview of an imported MMS without text: the label alone, as for a received or sent one
+     * ([mediaPreviewLabel]). 2026-12-19 — it used to add the part's file name, or a word in French ("Vidéo") when
+     * there was none.
+     */
     private fun firstAttachmentPreviewLabel(parts: List<com.filestech.sms.data.sms.TelephonyReader.MmsPartImport>): String {
         val first = parts.firstOrNull() ?: return ""
-        return when {
-            first.contentType.startsWith("audio/") -> "🎤 " + (first.filename ?: "Audio")
-            first.contentType.startsWith("image/") -> "🖼️ " + (first.filename ?: "Image")
-            first.contentType.startsWith("video/") -> "🎞️ " + (first.filename ?: "Vidéo")
-            else -> "📎 " + (first.filename ?: first.contentType)
-        }
+        return LecteurRetrieveConf.libelleParDefaut(first.contentType)
     }
 
     /**
