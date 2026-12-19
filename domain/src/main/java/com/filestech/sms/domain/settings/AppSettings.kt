@@ -564,6 +564,12 @@ data class AdvancedSettings(
      */
     val emptyConversationsPurgedV1272: Boolean = false,
     /**
+     * 2026-12-19 (v1.35.0, Santiago) — les aperçus « 🖼️ out-1797647140292-1941ab2c.jpg » que les envois écrivaient
+     * jusqu'à la 1.34.0 ont été ramenés au seul libellé (`com.filestech.sms.data.repository.ApercuDeMedia`).
+     * Indépendant de [startupDbMigrationsDone] : le parc visé l'a déjà à `true`.
+     */
+    val mediaPreviewFileNamesRemovedV1350: Boolean = false,
+    /**
      * 2026-11-06 (v1.30.0) — les fils de GROUPE du fournisseur que l'import d'avant la 1.30.0 avait versés dans
      * la 1-à-1 d'un de leurs membres ont été rangés dans leur conversation de groupe
      * ([com.filestech.sms.data.sync.FilsDeGroupe.regrouper]). Posé seulement quand la passe a abouti : tant

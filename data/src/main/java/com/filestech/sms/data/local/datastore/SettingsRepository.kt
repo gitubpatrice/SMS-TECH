@@ -415,6 +415,7 @@ class SettingsRepository(
                 reactionFormatMigreV12812 = p[K.reactionFormatMigreV12812] ?: false,
                 identityDedupRepairedV1272 = p[K.identityDedupRepairedV1272] ?: false,
                 emptyConversationsPurgedV1272 = p[K.emptyConversationsPurgedV1272] ?: false,
+                mediaPreviewFileNamesRemovedV1350 = p[K.mediaPreviewFileNamesRemovedV1350] ?: false,
                 groupThreadsRegroupedV1300 = p[K.groupThreadsRegroupedV1300] ?: false,
                 lastSyncedMmsId = p[K.lastSyncedMmsId] ?: -1L,
                 copieMmsRecusDepuis = p[K.copieMmsRecusDepuis] ?: 0L,
@@ -550,6 +551,7 @@ class SettingsRepository(
         this[K.reactionFormatMigreV12812] = s.advanced.reactionFormatMigreV12812
         this[K.identityDedupRepairedV1272] = s.advanced.identityDedupRepairedV1272
         this[K.emptyConversationsPurgedV1272] = s.advanced.emptyConversationsPurgedV1272
+        this[K.mediaPreviewFileNamesRemovedV1350] = s.advanced.mediaPreviewFileNamesRemovedV1350
         this[K.groupThreadsRegroupedV1300] = s.advanced.groupThreadsRegroupedV1300
         this[K.lastSyncedMmsId] = s.advanced.lastSyncedMmsId
         this[K.copieMmsRecusDepuis] = s.advanced.copieMmsRecusDepuis
@@ -740,6 +742,10 @@ class SettingsRepository(
         /** v1.27.2 (audit Codex, LP-07) — purge des coquilles deja creees. */
         val emptyConversationsPurgedV1272 =
             booleanPreferencesKey("advanced.emptyConversationsPurgedV1272")
+
+        /** 2026-12-19 (v1.35.0) — aperçus de média sans nom de fichier, cf. `ApercuDeMedia`. */
+        val mediaPreviewFileNamesRemovedV1350 =
+            booleanPreferencesKey("advanced.mediaPreviewFileNamesRemovedV1350")
 
         /** 2026-11-06 (v1.30.0) — fils de groupe rangés dans leur conversation, cf. `FilsDeGroupe`. */
         val groupThreadsRegroupedV1300 =
