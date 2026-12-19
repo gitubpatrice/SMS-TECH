@@ -83,8 +83,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ### Changed
 
-- **New icon**, in the Files Tech set: a white speech bubble with a padlock, on green. The themed icon of Android
-  13 and later follows it, and so does the top of the conversation list, in place of the blue and red squares.
+- **New icon**, in the Files Tech set: a white speech bubble with a padlock, on the blue and red checkerboard of
+  the Files Tech logo. The themed icon of Android 13 and later follows it, and so does the top of the conversation
+  list.
 - **Archiving from the long-press menu says so.** Like the bulk actions, it now shows "1 conversation archived", or
   that it failed; it used to give no sign while the conversation left the list.
 - **A round checkbox on every row when selecting conversations**, in the list, the archive and the vault: empty,
