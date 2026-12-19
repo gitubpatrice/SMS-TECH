@@ -35,20 +35,15 @@ fun SmsTechTheme(
     val dynamicAvailable = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
         appearance.dynamicColors && !isDarkTech
 
-    val baseScheme: ColorScheme = when {
-        isDarkTech -> darkTechScheme()
-        dynamicAvailable && useDark -> dynamicDarkColorScheme(ctx).maybeAmoled(appearance.amoledTrueBlack)
-            .withBrandSnackbar()
-        dynamicAvailable && !useDark -> dynamicLightColorScheme(ctx).withBrandSnackbar()
-        useDark -> darkScheme(appearance.amoledTrueBlack)
-        else -> lightScheme()
-    }
-
-    // The custom accent doesn't make sense over the Dark Tech palette (which is the whole point).
-    val scheme = appearance.customAccentArgb
-        ?.takeIf { !isDarkTech }
-        ?.let { argb -> baseScheme.copy(primary = Color(argb)) }
-        ?: baseScheme
+    val scheme = colorSchemeFor(
+        appearance = appearance,
+        useDark = useDark,
+        dynamic = if (dynamicAvailable) {
+            { dark -> if (dark) dynamicDarkColorScheme(ctx) else dynamicLightColorScheme(ctx) }
+        } else {
+            null
+        },
+    )
 
     val view = LocalView.current
     if (!view.isInEditMode) {
@@ -72,6 +67,43 @@ fun SmsTechTheme(
         MaterialTheme(colorScheme = scheme, typography = AppTypography, shapes = AppShapes, content = content)
     }
 }
+
+/**
+ * The app's colour scheme. [dynamic] gives the phone's Material You scheme (light or dark), or is `null` when dynamic
+ * colours are off, unavailable (Android 11 and older) or overridden by Dark Tech.
+ */
+internal fun colorSchemeFor(
+    appearance: Appearance,
+    useDark: Boolean,
+    dynamic: ((dark: Boolean) -> ColorScheme)?,
+): ColorScheme {
+    val isDarkTech = appearance.themeMode == ThemeMode.DARK_TECH
+    val baseScheme: ColorScheme = when {
+        isDarkTech -> darkTechScheme()
+        dynamic != null && useDark -> dynamic(true).maybeAmoled(appearance.amoledTrueBlack)
+            .withBrandSnackbar().withSurfaceBackground()
+        dynamic != null -> dynamic(false).withBrandSnackbar().withSurfaceBackground()
+        useDark -> darkScheme(appearance.amoledTrueBlack)
+        else -> lightScheme()
+    }
+    // The custom accent doesn't make sense over the Dark Tech palette (which is the whole point).
+    return appearance.customAccentArgb
+        ?.takeIf { !isDarkTech }
+        ?.let { argb -> baseScheme.copy(primary = Color(argb)) }
+        ?: baseScheme
+}
+
+/**
+ * 2026-12-19 (Patrice, S24 FE) — **one background behind the whole screen, as in the app's own palettes.**
+ *
+ * The screen ([MaterialTheme]'s `background`, under every `Scaffold`) and its rows, bars and cards (`surface`) share
+ * one colour in all four palettes of [Color.kt][lightScheme]. Material You does not promise it: on Samsung One UI the
+ * light dynamic `background` is a light grey while `surface` stays white, and the conversation list showed a grey strip
+ * around the search field, between a white top bar and white rows. Bubbles and settings cards are chosen against
+ * `surface` ([bubbleIncomingColor], [settingsBlockColor]), so the screen takes its colour, and its text colour too.
+ */
+private fun ColorScheme.withSurfaceBackground(): ColorScheme =
+    copy(background = surface, onBackground = onSurface)
 
 private fun ColorScheme.maybeAmoled(amoled: Boolean): ColorScheme =
     if (amoled) copy(background = Color.Black, surface = Color.Black) else this
