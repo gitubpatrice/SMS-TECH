@@ -86,6 +86,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 - **New icon**, in the Files Tech set: a white speech bubble with a padlock, on the blue and red checkerboard of
   the Files Tech logo. The themed icon of Android 13 and later follows it, and so does the top of the conversation
   list.
+- **Searching a name forgives the way it is typed** (suggested by e-mail). In the conversation list and in "New
+  message", the words of a name can come in any order, each one only needing to begin a word of the name ("Karlsson
+  Anna" and "kar ann" find "Anna Karlsson"). Close names come after the exact ones: a word with one typo from five
+  letters ("Jovana" finds "Jovanna", "Karlson" finds "Karlsson"), two from eight, two swapped neighbouring letters in
+  a four-letter word ("Jhon" finds "John"), the start of a long name typed with a typo, and a first name saved without the surname
+  when the surname is typed too. Digits must match exactly. Letters such as ł, ø, đ and ß can now be typed without
+  their mark, as accented letters already could: "lukasz" finds "Łukasz", "soren" finds "Søren", "strasse" finds
+  "Straße".
 - **Archiving from the long-press menu says so.** Like the bulk actions, it now shows "1 conversation archived", or
   that it failed; it used to give no sign while the conversation left the list.
 - **A round checkbox on every row when selecting conversations**, in the list, the archive and the vault: empty,

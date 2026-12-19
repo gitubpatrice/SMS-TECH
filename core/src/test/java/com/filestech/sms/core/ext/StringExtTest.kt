@@ -101,10 +101,21 @@ class StringExtTest {
         assertThat("".foldForSearch()).isEqualTo("")
     }
 
-    @Test fun `foldForSearch leaves unrecomposable ligatures folded to lowercase only`() {
-        // Limite connue documentée : `œ`/`æ`/`ß` n'ont pas de décomposition canonique NFD,
-        // donc seule la casse est repliée (pas de dépliage vers "oe"/"ae"/"ss").
-        assertThat("Œuf".foldForSearch()).isEqualTo("œuf")
-        assertThat("CŒUR".foldForSearch()).isEqualTo("cœur")
+    /**
+     * 2026-12-19 — les lettres sans décomposition canonique NFD sont dépliées : avant, seule leur casse l'était, et
+     * « lukasz » ne trouvait pas « Łukasz ». Majuscules comprises, puisque le repli passe d'abord en minuscules.
+     */
+    @Test fun `foldForSearch unfolds the letters NFD does not decompose`() {
+        assertThat("Łukasz Wałęsa".foldForSearch()).isEqualTo("lukasz walesa")
+        assertThat("Søren Ærø".foldForSearch()).isEqualTo("soren aero")
+        assertThat("Đorđe".foldForSearch()).isEqualTo("dorde")
+        assertThat("Œuf".foldForSearch()).isEqualTo("oeuf")
+        assertThat("CŒUR".foldForSearch()).isEqualTo("coeur")
+        assertThat("Straße".foldForSearch()).isEqualTo("strasse")
+        assertThat("Þórður".foldForSearch()).isEqualTo("thordur")
+        assertThat("Ħamrun".foldForSearch()).isEqualTo("hamrun")
+        assertThat("Kılıç".foldForSearch()).isEqualTo("kilic")
+        assertThat("Col·legi".foldForSearch()).isEqualTo("col·legi")
+        assertThat("Ŀ".foldForSearch()).isEqualTo("l")
     }
 }
