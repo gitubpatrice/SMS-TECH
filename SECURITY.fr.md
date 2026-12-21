@@ -89,6 +89,44 @@ v1.2.0 est livrée avec la classe BIOMETRIC_WEAK pour l'empreinte digitale **OU*
 
 ## Historique des audits
 
+### v1.35.0 — « Uniquement après déverrouillage » garde le message hors de l'écran verrouillé et le montre une fois déverrouillé
+
+**Ce qui change.** « Uniquement après déverrouillage », l'un des trois réglages d'aperçu sur l'écran de
+verrouillage, posait le même texte de remplacement que « Jamais sur l'écran de verrouillage » (« Nouveau message »,
+audit F15) : le message ne s'affichait jamais, même téléphone déverrouillé (signalé et corrigé une première fois par
+Andrew Alexander, #168). Dans ce mode, la notification du message porte désormais le texte avec `VISIBILITY_SECRET`
+(`visibiliteDuMessage`, `IncomingMessageNotifier.kt`) : un écran de verrouillage sécurisé n'affiche rien (le son
+retentit toujours), et le volet de notifications montre le message une fois le téléphone déverrouillé. Une version
+publique (« Nouveau message », sans le texte, l'expéditeur ni aucune action) y est jointe, en repli pour un écran de
+verrouillage qui ne respecterait pas `SECRET`. « Toujours afficher le nom et le contenu » (`PUBLIC`) et « Jamais sur
+l'écran de verrouillage » (`SECRET`, texte de remplacement) ne changent pas ; « Copier le code » et « Supprimer »
+restent réservés à « Toujours ».
+
+Deux autres conceptions ont été écartées. `VISIBILITY_PRIVATE` avec une version publique (la première forme de #168) :
+Android ne montre la version publique que si le téléphone est réglé pour masquer le contenu sensible, ce qui n'est
+pas son réglage par défaut (`lock_screen_allow_private_notifications` = 1, lu sur un émulateur API 34 et sur un
+Galaxy S9) ; le message se serait donc affiché sur l'écran verrouillé. Reposer le texte sur `ACTION_USER_PRESENT` :
+sous Android 14, un récepteur enregistré à l'exécution ne reçoit rien tant que son processus est en cache et gelé, et
+cette diffusion ne peut pas se déclarer dans le manifeste.
+
+**Un réglage plus strict atteint les notifications déjà affichées.** Elles gardaient la visibilité de leur pose : un
+message posé sous « Toujours » restait lisible sur l'écran verrouillé après le passage à un réglage plus strict.
+Changer le réglage repose désormais les notifications affichées avec la nouvelle visibilité (`reappliquerActions`) ;
+leur texte reste dans le volet jusqu'à ce qu'elles soient balayées.
+
+**Limite connue.** En « Uniquement après déverrouillage », le texte est dans la notification elle-même
+(`MessagingStyle`), tenu hors de l'écran verrouillé par `SECRET` seul. L'audit SEC-01 (v1.6.1) a vu des lanceurs
+ignorer `SECRET` pour `MessagingStyle` (Xiaomi MIUI/HyperOS, Samsung One UI avant la 5). One UI 2 (Android 10,
+Galaxy S9) l'a respecté dans notre essai ; MIUI et HyperOS n'ont pas été essayés. Sur ces téléphones, « Jamais sur
+l'écran de verrouillage », qui garde le texte de remplacement dans la notification, reste le choix sûr.
+
+**Tests.** `ApercuApresDeverrouillageTest` (Robolectric, API 34, 13 tests) lit les notifications réellement posées :
+texte, visibilité, version publique et actions pour chaque réglage, et chaque changement de réglage sur une
+notification déjà affichée. Six cassages volontaires (`PRIVATE` au lieu de `SECRET`, pas de version publique, texte
+dans la version publique, Copier et Supprimer hors de « Toujours », « Jamais » en `PUBLIC`, texte masqué comme avant)
+ont chacun fait échouer un test. Sur un émulateur API 34 et sur un Galaxy S9, avec un code PIN : rien de SMS Tech sur
+l'écran verrouillé, le message dans le volet une fois déverrouillé.
+
 ### v1.34.0 — Les champs de secret passent au champ sécurisé de Compose, toujours masqués pour l'accessibilité
 
 **Ce qui change.** Compose 1.13 rend obsolète le champ de mot de passe qu'utilisait l'application
