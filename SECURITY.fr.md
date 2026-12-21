@@ -89,6 +89,23 @@ v1.2.0 est livrée avec la classe BIOMETRIC_WEAK pour l'empreinte digitale **OU*
 
 ## Historique des audits
 
+### Non publié — « Copier le code » et « Supprimer » aussi en « Uniquement après déverrouillage »
+
+**Ce qui change.** Depuis la 1.35.0, « Uniquement après déverrouillage » porte le texte du message, donc un éventuel
+code de vérification, dans sa notification ; « Copier le code » et « Supprimer » n'étaient pourtant proposés qu'en
+« Toujours ». Les deux sont désormais proposés dès que la notification porte le texte (`texteMontreSelon`,
+`IncomingMessageNotifier.kt`) : en « Toujours » et en « Uniquement après déverrouillage », jamais en « Jamais ».
+
+**Ce qui ne change pas.** En « Uniquement après déverrouillage », la notification est `VISIBILITY_SECRET` et sa
+version publique n'a aucune action : aucun des deux boutons ne paraît sur un écran de verrouillage sécurisé. Les deux
+actions exigent le déverrouillage du téléphone (`setAuthenticationRequired`), et `NotificationActionReceiver`
+revérifie que le téléphone est déverrouillé et SMS Tech non verrouillée avant de copier ou de supprimer quoi que ce
+soit. Une notification posée en « Jamais » ne les reçoit jamais, et passer à « Jamais » les retire, avec le code
+rangé dans les extras, des notifications déjà affichées.
+
+**Tests.** `ApercuApresDeverrouillageTest` et `ActionsSelonVerrouTest` (Robolectric), et `ActionsSelonApercuTest`
+(instrumenté, Android 13 et plus), qui lit la notification réellement postée dans chaque mode.
+
 ### v1.35.0 — « Uniquement après déverrouillage » garde le message hors de l'écran verrouillé et le montre une fois déverrouillé
 
 **Ce qui change.** « Uniquement après déverrouillage », l'un des trois réglages d'aperçu sur l'écran de

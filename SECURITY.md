@@ -83,6 +83,22 @@ the BIOMETRIC_WEAK class for fingerprint **OR** face).
 
 ## Audit history
 
+### Unreleased — "Copy code" and "Delete" with "Only after unlock" too
+
+**What changes.** Since 1.35.0, "Only after unlock" carries the message text, and so any verification code, in its
+notification, but "Copy code" and "Delete" were still offered with "Always" only. Both are now offered whenever the
+notification carries the text (`texteMontreSelon`, `IncomingMessageNotifier.kt`): with "Always" and "Only after
+unlock", never with "Never".
+
+**What does not change.** In "Only after unlock" the notification is `VISIBILITY_SECRET` and its public version has
+no actions, so neither button appears on a secure lock screen. Both actions require unlocking the phone
+(`setAuthenticationRequired`), and `NotificationActionReceiver` checks again that the phone is unlocked and SMS Tech
+is not locked before it copies or deletes anything. A notification posted in "Never" never gains them, and switching
+to "Never" removes them, along with the code stored in the extras, from notifications already shown.
+
+**Tests.** `ApercuApresDeverrouillageTest` and `ActionsSelonVerrouTest` (Robolectric), and `ActionsSelonApercuTest`
+(instrumented, Android 13+), which reads the notification actually posted in each mode.
+
 ### v1.35.0 — "Only after unlock" keeps the message off the lock screen and shows it once unlocked
 
 **What changes.** "Only after unlock", one of the three lock-screen preview settings, posted the same placeholder as

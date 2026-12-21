@@ -3,6 +3,18 @@
 All notable changes to SMS Tech will be documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow [SemVer](https://semver.org).
 
+## [Unreleased]
+
+### Changed
+
+- **"Copy a verification code" and "Delete" with "Only after unlock" too.** Until now both buttons were kept for
+  "Always", a choice made before "Only after unlock" showed the message (1.35.0): with that setting, the message and
+  its code are on screen once the phone is unlocked, but could be neither copied nor deleted from the notification.
+  Both buttons are now offered whenever the notification shows the message, so with "Always" and "Only after
+  unlock", never with "Never"; "Delete" still needs its setting turned on. Nothing changes on the lock screen: the
+  notification is hidden there, both buttons still require unlocking the phone, and switching to "Never" removes
+  them from notifications already shown.
+
 ## [1.36.0] — 2026-12-29
 
 ### Added

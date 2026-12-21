@@ -172,14 +172,13 @@ class IncomingMessageNotifier @Inject constructor(
         // keeps the placeholder.
         val mode = notifSettings.previewMode
         val hidePreview = mode == PreviewMode.NEVER
-        // L'aperçu montré sur l'écran VERROUILLÉ : « Copier le code » et « Supprimer » en dépendent (inchangé).
-        val apercuMontre = mode == PreviewMode.ALWAYS
         val redactedPreview = context.getString(R.string.notif_preview_hidden_content)
         val visiblePreview = if (hidePreview) redactedPreview else body
         // 2026-11-28 — le code d'un SMS de vérification, pour « Copier 482913 » ; seulement quand l'aperçu est
         // montré (la notification affiche alors déjà le code, le bouton ne révèle rien de plus), et à partir
         // d'Android 13 (cf. [copieDuCodeProposee]).
-        val code = if (!apercuMontre || !copieDuCodeProposee()) null else CodeDeVerification.dans(body)
+        // 2026-12-21 — "Only after unlock" included: see [texteMontreSelon].
+        val code = if (!texteMontreSelon(mode) || !copieDuCodeProposee()) null else CodeDeVerification.dans(body)
         // 2026-12-01 (décision de Patrice : « seulement si suspect ») — un SMS signalé, ou dont un lien déguise son
         // adresse, n'a pas les actions qu'Android génère (puce « Ouvrir le lien », réponses suggérées) : elles
         // ouvriraient le navigateur sans le garde-fou de la conversation. Même réglage que la détection des arnaques ;
@@ -339,10 +338,11 @@ class IncomingMessageNotifier @Inject constructor(
         repondre = reponseProposee(voulu.reponseActivee, voulu.verrouApp),
         // 2026-12-18 (relecture Claude de la 1.35.0) — et seulement si la notification montre le message : posée en
         // « Jamais », elle ne dit que « Nouveau message », et le passage à « Toujours » ne le lui rend pas.
+        // 2026-12-21 — "Only after unlock" included: see [texteMontreSelon].
         supprimer = suppressionProposee(
             voulu.suppressionActivee,
             voulu.verrouApp,
-            voulu.apercuMontre && id.texteMontre,
+            voulu.texteMontre && id.texteMontre,
         ),
     ).mapNotNull { action ->
         when (action) {
@@ -467,7 +467,7 @@ class IncomingMessageNotifier @Inject constructor(
 
     /**
      * Ce que la reconstruction doit obtenir : l'état du verrou, le réglage de réponse, le réglage d'aperçu, la
-     * ligne de refus. 2026-11-28 (relectures Claude et GPT) — [apercuMontre] : passé à « masqué » après la pose, le
+     * ligne de refus. 2026-11-28 (relectures Claude et GPT) — [texteMontre] : passé à « masqué » après la pose, le
      * réglage retire « Copier » ET le code rangé dans les extras, que lirait un service d'écoute des notifications.
      */
     private data class Voulu(
@@ -483,8 +483,8 @@ class IncomingMessageNotifier @Inject constructor(
         /** 2026-12-06 — les réponses rapides proposées sous « Répondre », lues par [reposer]. */
         val phrases: List<String> = emptyList(),
     ) {
-        /** L'aperçu ne paraît sur l'écran verrouillé qu'en « Toujours » : « Copier » et « Supprimer » en dépendent. */
-        val apercuMontre: Boolean get() = mode == PreviewMode.ALWAYS
+        /** 2026-12-21 — "Copy" and "Delete" follow the text the notification carries: see [texteMontreSelon]. */
+        val texteMontre: Boolean get() = texteMontreSelon(mode)
 
         /** La version d'écran verrouillé n'existe qu'en « Uniquement après déverrouillage » (cf. [versionPublique]). */
         val avecVersionPublique: Boolean get() = mode == PreviewMode.WHEN_UNLOCKED
@@ -505,7 +505,7 @@ class IncomingMessageNotifier @Inject constructor(
             return false
         }
         val id = IdentiteNotif.depuis(sbn.notification.extras)
-            ?.let { if (voulu.apercuMontre && copieDuCodeProposee()) it else it.copy(code = null) }
+            ?.let { if (voulu.texteMontre && copieDuCodeProposee()) it else it.copy(code = null) }
         val actions = if (id != null) {
             actionsVoulues(id, voulu)
         } else {
@@ -924,9 +924,12 @@ internal fun reponseProposee(reponseActivee: Boolean, verrouApp: Boolean): Boole
  * 2026-12-18 (courriel du 17-12) — « Supprimer » n'est proposé que réglage activé, verrou de l'app désactivé (le
  * receveur refuse sous verrou, comme « Répondre » : un téléphone tenu par un tiers ne doit rien effacer) et aperçu
  * MONTRÉ : on supprime ce qu'on a lu, jamais un message dont la notification ne dit que « Nouveau message ».
+ *
+ * 2026-12-21 — the message is now shown with "Only after unlock" too, once the phone is unlocked: see
+ * [texteMontreSelon].
  */
-internal fun suppressionProposee(suppressionActivee: Boolean, verrouApp: Boolean, apercuMontre: Boolean): Boolean =
-    suppressionActivee && !verrouApp && apercuMontre
+internal fun suppressionProposee(suppressionActivee: Boolean, verrouApp: Boolean, texteMontre: Boolean): Boolean =
+    suppressionActivee && !verrouApp && texteMontre
 
 /**
  * 2026-12-18 (PR #168, Andrew Alexander) — **la visibilité d'une notification de MESSAGE.**
@@ -974,6 +977,21 @@ private const val ACTIONS_AFFICHEES = 3
  */
 internal fun copieDuCodeProposee(version: Int = Build.VERSION.SDK_INT): Boolean =
     version >= Build.VERSION_CODES.TIRAMISU
+
+/**
+ * 2026-12-21 (Andrew Alexander) — **does the notification carry the message text?** Yes with "Always" AND "Only
+ * after unlock"; never with "Never". "Copy code" and "Delete" are offered wherever it does.
+ *
+ * A change of course: both buttons were kept for "Always", decided while "Only after unlock" still read "New
+ * message". "Copy" was kept there so that the code would never sit in the extras of a notification kept off the lock
+ * screen; "Delete" so that no one deletes a message they have not read (see [suppressionProposee]). PR #168, then
+ * its rework #177, made "Only after unlock" carry the text, and so the code, in those same extras: neither reason
+ * excludes it any more. With the phone unlocked, the code was on screen without "Copy 482913", and a message just
+ * read could not be deleted from its notification. Offering the buttons reveals nothing: the notification is SECRET
+ * and its public version has no actions (see [visibiliteDuMessage]), so the lock screen shows neither button, and
+ * both actions require unlocking the phone, which the receiver checks again.
+ */
+internal fun texteMontreSelon(mode: PreviewMode): Boolean = mode != PreviewMode.NEVER
 
 /**
  * 2026-11-15 (v1.30.1) — le verrou de l'app est-il actif ? Lu par les notificateurs pour choisir leurs actions.
