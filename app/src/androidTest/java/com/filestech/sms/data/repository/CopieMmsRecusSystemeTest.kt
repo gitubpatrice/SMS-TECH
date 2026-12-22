@@ -20,11 +20,14 @@ import com.filestech.sms.data.sms.PhoneNumberWireFormatter
 import com.filestech.sms.data.sms.TelephonyReader
 import com.filestech.sms.data.sms.TelephonySystemCopyEraser
 import com.filestech.sms.data.sync.CopieMmsRecus
+import com.filestech.sms.data.sync.FilsDeGroupe
 import com.filestech.sms.data.sync.JournalCopiesMms
+import com.filestech.sms.domain.mms.MmsAttachment
 import com.filestech.sms.domain.model.Contact
 import com.filestech.sms.domain.model.MessageDirection
 import com.filestech.sms.domain.model.MessageStatus
 import com.filestech.sms.domain.model.MessageType
+import com.filestech.sms.domain.model.PhoneAddress
 import com.filestech.sms.domain.repository.ContactRepository
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.CoroutineScope
@@ -345,7 +348,102 @@ class CopieMmsRecusSystemeTest {
         assertThat(nombreDeMessages(db)).isEqualTo(1)
     }
 
+    /**
+     * 2026-12-22 (issue #98, réponses du 2026-12-02) — **un MMS de GROUPE reçu arrive dans le groupe de l'autre
+     * profil**, pas dans la conversation à deux d'un de ses membres. Signalé sur GrapheneOS : au profil secondaire, il
+     * était rangé chez le premier membre par ordre alphabétique. L'autre profil a déjà une conversation à deux avec
+     * chaque membre, comme chez l'utilisateur ; les fils de groupe y sont lus comme en production ([FilsDeGroupe]).
+     * Le profil principal inscrit le message par son vrai chemin de réception ([ConversationMirror.inscrireMmsRecu]).
+     */
+    @Test
+    fun unMmsDeGroupeRecu_arriveDansLeGroupeDeLAutreProfil(): Unit = runBlocking {
+        autreProfil.conversationDao().insert(conversation(ALICE, enCoffre = false))
+        autreProfil.conversationDao().insert(conversation(BOB, enCoffre = false))
+        val inscrit = miroir(db).inscrireMmsRecu(
+            address = ALICE,
+            pieces = listOf(IncomingAttachment(image(), "image/png")),
+            caption = "Groupe 98",
+            previewLabel = "Groupe 98",
+            date = (System.currentTimeMillis() / 1000L) * 1000L - DECALAGE_MS,
+            groupMembers = listOf(PhoneAddress.of(ALICE), PhoneAddress.of(BOB)),
+            transactionKey = "cle-groupe-${System.nanoTime()}",
+            recipients = listOf(MOI, BOB),
+        )
+        assertThat(inscrit).isNotNull()
+
+        assertThat(copie.copier(depuis = 0L)).isEqualTo(1)
+
+        val idSysteme = idSystemeDe(inscrit!!.messageId)
+        val ligne = lire(idSysteme).single()
+        assertThat(ligne.direction).isEqualTo(MessageDirection.INCOMING)
+        assertThat(ligne.address).isEqualTo(ALICE)
+        val fils = filsDeGroupe(autreProfil)
+        assertThat(fils?.get(ligne.threadId)).containsExactly(ALICE, BOB)
+
+        miroir(autreProfil).bulkImportMmsFromTelephony(listOf(ligne), fils!!)
+
+        val importe = autreProfil.messageDao().findByTelephonyUri("content://mms/$idSysteme")
+        assertThat(importe).isNotNull()
+        assertThat(importe!!.address).isEqualTo(ALICE)
+        assertThat(membres(autreProfil, importe.conversationId)).containsExactly(ALICE, BOB)
+    }
+
+    /**
+     * 2026-12-22 (issue #98, réponses du 2026-12-02) — **un MMS de GROUPE avec photo envoyé par un autre profil arrive
+     * dans le groupe d'ici, avec sa photo.** Signalé sur GrapheneOS : envoyé du profil secondaire avec une image, il
+     * n'arrivait jamais au profil principal. Il est écrit comme l'écrit l'envoi ([MmsSystemWriteback.insertOutbox]
+     * puis `markSent`), et ce profil a déjà le groupe et une conversation à deux avec un membre.
+     */
+    @Test
+    fun unMmsDeGroupeAvecPhotoEnvoyeParUnAutreProfil_arriveDansLeGroupeAvecSaPhoto(): Unit = runBlocking {
+        val groupe = db.conversationDao().insert(conversation("$ALICE;$BOB", enCoffre = false))
+        db.conversationDao().insert(conversation(ALICE, enCoffre = false))
+        val idSysteme = writeback.insertOutbox(
+            recipients = listOf(ALICE, BOB),
+            attachments = listOf(MmsAttachment(image(), "image/png", MmsAttachment.Kind.IMAGE)),
+            textBody = "Photo 98",
+        )
+        assumeTrue("ecriture dans content://mms refusee (role SMS ?)", idSysteme != null && idSysteme > 0L)
+        ecrites += idSysteme!!
+        assertThat(writeback.markSent(idSysteme)).isTrue()
+
+        val ligne = lire(idSysteme).single()
+        assertThat(ligne.direction).isEqualTo(MessageDirection.OUTGOING)
+        assertThat(ligne.attachments.map { it.contentType }).containsExactly("image/png")
+        assertThat(ligne.recipients).containsExactly(ALICE, BOB)
+        val fils = filsDeGroupe(db)
+        assertThat(fils?.get(ligne.threadId)).containsExactly(ALICE, BOB)
+
+        miroir(db).bulkImportMmsFromTelephony(listOf(ligne), fils!!)
+
+        val importe = db.messageDao().findByTelephonyUri("content://mms/$idSysteme")
+        assertThat(importe).isNotNull()
+        assertThat(importe!!.direction).isEqualTo(MessageDirection.OUTGOING)
+        assertThat(importe.conversationId).isEqualTo(groupe)
+        assertThat(db.attachmentDao().findForMessage(importe.id).map { it.mimeType }).containsExactly("image/png")
+    }
+
     // ───────────────────────────── outils ─────────────────────────────
+
+    /** Les fils de groupe du fournisseur, lus comme les lit la synchronisation d'un profil qui importe dans [base]. */
+    private suspend fun filsDeGroupe(base: AppDatabase): Map<Long, List<String>>? = FilsDeGroupe(
+        reader,
+        miroir(base),
+        SettingsRepository(context, portee),
+        PhoneIdentity(PhoneNumberWireFormatter(context, SettingsRepository(context, portee))),
+    ).lire()
+
+    private suspend fun membres(base: AppDatabase, conversationId: Long): List<String> =
+        PhoneAddress.list(base.conversationDao().findById(conversationId)!!.addressesCsv).map { it.raw }
+
+    /** Une image PNG sur le disque, effacée après le cas. */
+    private fun image(): File {
+        val fichier = File(context.filesDir, "mms_attachments/test-98-${System.nanoTime()}.png")
+        fichier.parentFile?.mkdirs()
+        fichier.writeBytes(OCTETS)
+        fichiers += fichier
+        return fichier
+    }
 
     private suspend fun mmsRecu(expediteur: String, texte: String, enCoffre: Boolean, lu: Boolean = false): Long {
         val conversation = db.conversationDao().insert(conversation(expediteur, enCoffre))
@@ -502,6 +600,9 @@ class CopieMmsRecusSystemeTest {
     private companion object {
         const val ALICE = "+33612340098"
         const val BOB = "+33698760098"
+
+        /** L'utilisateur, tel que l'en-tête d'un MMS de groupe le porte parmi les destinataires. */
+        const val MOI = "+33611110098"
         const val MMS_TYPE_RETRIEVE_CONF = 132
         const val MMS_TYPE_SEND_REQ = 128
 
