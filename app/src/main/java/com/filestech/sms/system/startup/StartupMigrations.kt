@@ -87,8 +87,8 @@ class StartupMigrations @Inject constructor(
         // les bases que ces correctifs visent.
         runCatching { repairIdentityDedupV1272(advanced) }
             .onFailure { Timber.w(it, "v1.27.2 identity dedup repair failed") }
-        runCatching { purgeEmptyConversationsV1272(advanced) }
-            .onFailure { Timber.w(it, "v1.27.2 empty conversations purge failed") }
+        runCatchingCancellable { purgeEmptyConversations(advanced) }
+            .onFailure { Timber.w(it, "empty conversations purge failed") }
 
         // 2026-12-19 (v1.35.0, Santiago) — les aperçus « 🖼️ out-…jpg » déjà écrits. AVANT le court-circuit, pour la
         // raison écrite au-dessus : le parc visé l'a déjà à `true`.
@@ -192,12 +192,21 @@ class StartupMigrations @Inject constructor(
      *
      * ⚠️ Mêmes gardes que [ConversationDao.deleteIfEmpty] : brouillon, envoi programmé, Coffre.
      * « Aucun message » ne veut pas dire « rien à perdre ».
+     *
+     * 2026-12-23 (Santiago, v1.35.0) — rejouée UNE fois de plus, sous [AdvancedSettings.emptyConversationsPurgedV2] :
+     * supprimer le dernier message d'une conversation (« Supprimer » sur sa notification, ou dans le fil) en
+     * laissait une autre, datée de 1970, jusqu'au correctif de `ConversationEraser.eraseMessage`. Le nouveau drapeau
+     * suffit à la décider ; l'ancien est posé avec lui, la passe étant la même. Elle garde désormais aussi les
+     * coquilles qui portent un réglage (épinglée, en sourdine, nom, couleur, photo), cf.
+     * [ConversationDao.deleteAllEmptyConversations].
      */
-    private suspend fun purgeEmptyConversationsV1272(advanced: AdvancedSettings) {
-        if (advanced.emptyConversationsPurgedV1272) return
+    private suspend fun purgeEmptyConversations(advanced: AdvancedSettings) {
+        if (advanced.emptyConversationsPurgedV2) return
         val removed = conversationDao.get().deleteAllEmptyConversations()
-        settings.update { s -> s.copy(advanced = s.advanced.copy(emptyConversationsPurgedV1272 = true)) }
-        if (removed > 0) Timber.i("v1.27.2: %d conversation(s) coquille(s) retiree(s)", removed)
+        settings.update { s ->
+            s.copy(advanced = s.advanced.copy(emptyConversationsPurgedV1272 = true, emptyConversationsPurgedV2 = true))
+        }
+        if (removed > 0) Timber.i("%d conversation(s) coquille(s) retiree(s)", removed)
     }
 
     /**

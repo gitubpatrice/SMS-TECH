@@ -611,6 +611,26 @@ interface MessageDao {
     @Query("DELETE FROM messages WHERE id = :id")
     suspend fun delete(id: Long)
 
+    /**
+     * 2026-12-23 (relecture de la PR de Santiago) — les sentinelles de réaction (`hidden = 1`) d'une conversation qui
+     * n'aura plus aucun message visible une fois [saufMessageId] supprimé. Liste vide tant qu'un message visible reste.
+     *
+     * Une réaction ne porte aucun lien vers le message auquel elle répond, mais elle ne répond qu'à un message de SA
+     * conversation : quand plus aucun ne reste, toutes répondent à des messages supprimés. Leur copie système cite en
+     * outre le début du message (« Reacted ❤️ to «…» »).
+     */
+    @Query(
+        """
+        SELECT * FROM messages
+        WHERE conversation_id = :conversationId AND hidden = 1 AND id != :saufMessageId
+          AND NOT EXISTS (
+              SELECT 1 FROM messages
+              WHERE conversation_id = :conversationId AND hidden = 0 AND id != :saufMessageId
+          )
+        """,
+    )
+    suspend fun reactionsOrphelinesSansLui(conversationId: Long, saufMessageId: Long): List<MessageEntity>
+
     @Query("DELETE FROM messages WHERE conversation_id = :conversationId")
     suspend fun deleteAllForConversation(conversationId: Long)
 

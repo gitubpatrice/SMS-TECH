@@ -189,8 +189,15 @@ fun ConversationRow(
                         // par appel ; sur liste de 50 conversations qui recompose lors d'une
                         // arrivée SMS, c'est 100 allocations Calendar inutiles. La clef
                         // `lastMessageAt` garantit le recalcul si la date change réellement.
+                        // 2026-12-23 (Santiago) — pas de date pour une conversation sans aucun message (gardée par un
+                        // brouillon, un envoi programmé ou ses réglages) : `0` s'affichait « 1 janv. 1970 », « Dec 31,
+                        // 1969 » aux États-Unis.
                         val dateLabel = remember(conversation.lastMessageAt) {
-                            formatters.relativeRowLabel(conversation.lastMessageAt)
+                            if (conversation.lastMessageAt > 0L) {
+                                formatters.relativeRowLabel(conversation.lastMessageAt)
+                            } else {
+                                ""
+                            }
                         }
                         Text(
                             text = dateLabel,
