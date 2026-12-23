@@ -804,6 +804,9 @@
     <string name="settings_flag_secure_desc">Oculta a miniatura da conversa no seletor de apps do sistema e bloqueia capturas e gravações de tela enquanto o app está aberto.</string>
     <string name="settings_lock_vault_on_leave">Bloquear o Cofre ao sair</string>
     <string name="settings_lock_vault_on_leave_desc">Bloqueia automaticamente o Cofre criptografado assim que o app vai para segundo plano. Você precisará desbloqueá-lo de novo ao voltar.</string>
+    <string name="settings_vault_unread_dot">Novas mensagens no ícone do Cofre</string>
+    <string name="settings_vault_unread_dot_desc">Mostra um ponto no cadeado quando uma conversa do Cofre tem mensagens não lidas. Quem vir sua tela também vai vê-lo.</string>
+    <string name="vault_unread_icon">Cofre, mensagens não lidas</string>
     <string name="settings_panic_code">PIN de disfarce (modo pânico)</string>
 
     <string name="settings_section_blocking">Bloqueio de números</string>

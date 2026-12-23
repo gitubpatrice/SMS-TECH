@@ -783,6 +783,9 @@
     <string name="settings_flag_secure_desc">Verbirgt das Vorschaubild der Unterhaltung in der Systemübersicht und verhindert Bildschirmfotos und Bildschirmaufnahmen, solange die App geöffnet ist.</string>
     <string name="settings_lock_vault_on_leave">Tresor beim Verlassen sperren</string>
     <string name="settings_lock_vault_on_leave_desc">Sperrt den verschlüsselten Tresor automatisch, sobald die App in den Hintergrund geht. Bei der Rückkehr müssen Sie erneut entsperren.</string>
+    <string name="settings_vault_unread_dot">Neue Nachrichten am Tresor-Symbol</string>
+    <string name="settings_vault_unread_dot_desc">Zeigt einen Punkt auf dem Schloss, wenn eine Unterhaltung im Tresor ungelesene Nachrichten hat. Wer Ihren Bildschirm sieht, sieht ihn auch.</string>
+    <string name="vault_unread_icon">Tresor, ungelesene Nachrichten</string>
     <string name="settings_panic_code">Tarn-PIN (Panikmodus)</string>
 
     <string name="settings_section_blocking">Blockieren</string>

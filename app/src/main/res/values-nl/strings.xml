@@ -789,6 +789,9 @@
     <string name="settings_flag_secure_desc">Verbergt de miniatuur van het gesprek in het taakoverzicht van het systeem en blokkeert screenshots / schermopnamen zolang de app open is.</string>
     <string name="settings_lock_vault_on_leave">Kluis vergrendelen bij verlaten</string>
     <string name="settings_lock_vault_on_leave_desc">Vergrendelt de versleutelde kluis automatisch zodra de app naar de achtergrond gaat. Bij terugkeer moet u opnieuw ontgrendelen.</string>
+    <string name="settings_vault_unread_dot">Nieuwe berichten op het kluispictogram</string>
+    <string name="settings_vault_unread_dot_desc">Toont een stip op het hangslot wanneer een gesprek in de kluis ongelezen berichten heeft. Wie uw scherm ziet, ziet die ook.</string>
+    <string name="vault_unread_icon">Kluis, ongelezen berichten</string>
     <string name="settings_panic_code">Lok-PIN (paniekmodus)</string>
 
     <string name="settings_section_blocking">Blokkeren</string>

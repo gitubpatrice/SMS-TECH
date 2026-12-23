@@ -80,6 +80,7 @@ class ActionsGroupeesTest {
         defaultAppManager = mockk { every { isDefault() } returns true },
         io = dispatcher,
         incomingShare = relais,
+        nonLusDuCoffre = mockk(relaxed = true),
     )
 
     /** L'écran observe l'état (sans quoi la sélection visible n'est pas calculée) et les événements. */

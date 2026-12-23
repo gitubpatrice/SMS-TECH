@@ -331,6 +331,7 @@ class SettingsRepository(
                 autoLockDelay = enumOr(p, K.autoLockDelay, AutoLockDelay.ONE_MINUTE, AutoLockDelay::valueOf),
                 flagSecure = p[K.flagSecure] ?: true,
                 lockVaultOnLeave = p[K.lockVault] ?: true,
+                vaultUnreadDot = p[K.vaultUnreadDot] ?: false,
                 panicCodeEnabled = p[K.panicCode] ?: false,
                 autoDeleteOlderThanDays = p[K.autoDeleteDays],
                 lastAutoPurgeAt = p[K.lastAutoPurgeAt],
@@ -483,6 +484,7 @@ class SettingsRepository(
         this[K.autoLockDelay] = s.security.autoLockDelay.name
         this[K.flagSecure] = s.security.flagSecure
         this[K.lockVault] = s.security.lockVaultOnLeave
+        this[K.vaultUnreadDot] = s.security.vaultUnreadDot
         this[K.panicCode] = s.security.panicCodeEnabled
         s.security.autoDeleteOlderThanDays?.let { this[K.autoDeleteDays] = it } ?: remove(K.autoDeleteDays)
         s.security.lastAutoPurgeAt?.let { this[K.lastAutoPurgeAt] = it } ?: remove(K.lastAutoPurgeAt)
@@ -694,6 +696,9 @@ class SettingsRepository(
         val autoLockDelay = stringPreferencesKey("security.autoLock")
         val flagSecure = booleanPreferencesKey("security.flagSecure")
         val lockVault = booleanPreferencesKey("security.lockVault")
+
+        /** 2026-12-23 — le point sur le cadenas, cf. `SecuritySettings.vaultUnreadDot`. */
+        val vaultUnreadDot = booleanPreferencesKey("security.vaultUnreadDot")
         val panicCode = booleanPreferencesKey("security.panic")
         val autoDeleteDays = intPreferencesKey("security.autoDeleteDays")
         val lastAutoPurgeAt = longPreferencesKey("security.lastAutoPurgeAt")

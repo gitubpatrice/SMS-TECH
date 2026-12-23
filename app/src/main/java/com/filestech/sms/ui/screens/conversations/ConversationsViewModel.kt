@@ -17,6 +17,7 @@ import com.filestech.sms.di.IoDispatcher
 import com.filestech.sms.domain.model.Conversation
 import com.filestech.sms.domain.model.MessageSearchHit
 import com.filestech.sms.domain.repository.ConversationRepository
+import com.filestech.sms.domain.repository.NonLusDuCoffreRepository
 import com.filestech.sms.domain.settings.AppSettings
 import com.filestech.sms.domain.settings.SortMode
 import com.filestech.sms.domain.usecase.BlockNumberUseCase
@@ -89,6 +90,8 @@ class ConversationsViewModel @Inject constructor(
     @IoDispatcher private val io: CoroutineDispatcher,
     /** 2026-12-11 — le partage qui attend sa conversation, cf. [partageAChoisir]. */
     private val incomingShare: IncomingShareHolder,
+    /** 2026-12-23 — cf. [pointSurLeCoffre]. */
+    private val nonLusDuCoffre: NonLusDuCoffreRepository,
 ) : ViewModel() {
 
     private val archivedFlag: Boolean = savedStateHandle.get<Boolean>("archived") ?: false
@@ -444,6 +447,22 @@ class ConversationsViewModel @Inject constructor(
     val isPanicDecoy: StateFlow<Boolean> = appLock.state
         .map { it is AppLockManager.LockState.PanicDecoy }
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+    /**
+     * 2026-12-23 (Santiago, décision de Patrice) — le point sur le cadenas : une conversation du Coffre a un message non
+     * lu, et l'utilisateur l'a demandé (`SecuritySettings.vaultUnreadDot`, désactivé par défaut). Le réglage coupé, la
+     * base n'est pas lue ; la session leurre rend `false` dès le dépôt ([NonLusDuCoffreRepository]).
+     *
+     * `replayExpirationMillis = 0` (relecture Claude) : la liste revenue au premier plan après plus de 5 s — le Coffre
+     * lu entre-temps, ou le réglage coupé — repart de `false` au lieu de redessiner le dernier point le temps d'une
+     * lecture de la base.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val pointSurLeCoffre: StateFlow<Boolean> = settings.flow
+        .map { it.security.vaultUnreadDot }
+        .distinctUntilChanged()
+        .flatMapLatest { demande -> if (demande) nonLusDuCoffre.observe() else flowOf(false) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L, replayExpirationMillis = 0L), false)
 
     /**
      * 2026-12-11 — un partage venu d'une autre application attend qu'on choisisse sa conversation : la liste le dit

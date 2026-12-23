@@ -87,6 +87,12 @@ abstract class RepositoryModule {
         impl: com.filestech.sms.data.repository.MessagesRecusRepositoryImpl,
     ): com.filestech.sms.domain.repository.MessagesRecusRepository
 
+    /** 2026-12-23 — le point sur le cadenas de la liste (cf. `ConversationsViewModel.pointSurLeCoffre`). */
+    @Binds @Singleton
+    abstract fun bindNonLusDuCoffreRepository(
+        impl: com.filestech.sms.data.repository.NonLusDuCoffreRepositoryImpl,
+    ): com.filestech.sms.domain.repository.NonLusDuCoffreRepository
+
     @Binds @Singleton
     abstract fun bindScheduledMessageRepository(impl: ScheduledMessageRepositoryImpl): ScheduledMessageRepository
 

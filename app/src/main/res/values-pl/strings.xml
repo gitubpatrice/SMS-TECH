@@ -823,6 +823,9 @@
     <string name="settings_flag_secure_desc">Ukrywa miniaturę rozmowy w systemowym przełączniku aplikacji i blokuje zrzuty ekranu / nagrywanie ekranu, gdy aplikacja jest otwarta.</string>
     <string name="settings_lock_vault_on_leave">Blokuj sejf po wyjściu</string>
     <string name="settings_lock_vault_on_leave_desc">Automatycznie blokuje zaszyfrowany sejf, gdy tylko aplikacja przejdzie w tło. Po powrocie trzeba go będzie ponownie odblokować.</string>
+    <string name="settings_vault_unread_dot">Nowe wiadomości na ikonie sejfu</string>
+    <string name="settings_vault_unread_dot_desc">Pokazuje kropkę na kłódce, gdy rozmowa w sejfie ma nieprzeczytane wiadomości. Widzi ją każdy, kto patrzy na ekran.</string>
+    <string name="vault_unread_icon">Sejf, nieprzeczytane wiadomości</string>
     <string name="settings_panic_code">PIN przynęty (tryb paniki)</string>
 
     <string name="settings_section_blocking">Blokowanie</string>

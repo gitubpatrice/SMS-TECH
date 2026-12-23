@@ -44,6 +44,8 @@ import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.SearchOff
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.WarningAmber
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -115,6 +117,7 @@ fun ConversationsScreen(
     // resservait sa valeur en cache (`isPanicDecoy = false`) le temps de redemarrer, ce qui
     // faisait apparaitre l'icone du Coffre en session leurre.
     val isPanicDecoy by viewModel.isPanicDecoy.collectAsStateWithLifecycle()
+    val pointSurLeCoffre by viewModel.pointSurLeCoffre.collectAsStateWithLifecycle()
     val messageHits by viewModel.messageHits.collectAsStateWithLifecycle()
     val partageAChoisir by viewModel.partageAChoisir.collectAsStateWithLifecycle()
     val cs = MaterialTheme.colorScheme
@@ -317,6 +320,7 @@ fun ConversationsScreen(
                     if (!sousDossier) {
                         IconesDeLaListe(
                             isPanicDecoy = isPanicDecoy,
+                            pointSurLeCoffre = pointSurLeCoffre,
                             hasBlocked = state.hasBlocked,
                             onOpenVault = onOpenVault,
                             onOpenBlockedConversations = onOpenBlockedConversations,
@@ -1353,6 +1357,7 @@ private fun TitreDeLaListe(archived: Boolean, blocked: Boolean) {
 /** Les icônes de la barre, sur la liste principale seulement. */
 @Composable
 private fun IconesDeLaListe(
+    pointSurLeCoffre: Boolean,
     isPanicDecoy: Boolean,
     hasBlocked: Boolean,
     onOpenVault: () -> Unit,
@@ -1365,7 +1370,14 @@ private fun IconesDeLaListe(
     // repository-level filter back-stop this UI gate.
     if (!isPanicDecoy) {
         IconButton(onClick = onOpenVault) {
-            Icon(Icons.Outlined.Lock, contentDescription = stringResource(R.string.tab_vault))
+            // 2026-12-23 (Santiago) — un point, sans chiffre, quand une conversation du Coffre attend (réglage demandé).
+            if (pointSurLeCoffre) {
+                BadgedBox(badge = { Badge() }) {
+                    Icon(Icons.Outlined.Lock, contentDescription = stringResource(R.string.vault_unread_icon))
+                }
+            } else {
+                Icon(Icons.Outlined.Lock, contentDescription = stringResource(R.string.tab_vault))
+            }
         }
     }
     // 2026-11-06 — le dossier des conversations bloquées, à côté du coffre (idée de Patrice). Seulement

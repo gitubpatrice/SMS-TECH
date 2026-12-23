@@ -122,6 +122,15 @@ interface ConversationDao {
     suspend fun countInVault(): Int
 
     /**
+     * 2026-12-23 (Santiago) — une conversation du Coffre a-t-elle un message non lu ? Le point sur le cadenas de la
+     * liste, quand l'utilisateur l'a demandé. Sourdine comprise (relecture Claude) : le Coffre ne notifie rien, la
+     * sourdine n'y change donc rien d'autre, et il n'offre aucun moyen de la lever — une conversation mise en sourdine
+     * avant d'y entrer n'aurait jamais allumé le point.
+     */
+    @Query("SELECT EXISTS(SELECT 1 FROM conversations WHERE in_vault = 1 AND unread_count > 0)")
+    fun observeVaultHasUnread(): Flow<Boolean>
+
+    /**
      * v1.27.10 — identifiants des conversations du coffre, pour la porte de sortie destructive
      * « PIN du coffre oublie ». On rend des IDENTIFIANTS et non un `DELETE` de masse : la
      * suppression doit passer par `ConversationRepository.delete`, qui propage d'abord au

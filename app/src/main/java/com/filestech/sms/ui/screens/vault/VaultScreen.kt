@@ -45,6 +45,7 @@ import com.filestech.sms.core.result.Outcome
 import com.filestech.sms.data.local.datastore.SettingsRepository
 import com.filestech.sms.domain.model.Conversation
 import com.filestech.sms.domain.repository.ConversationRepository
+import com.filestech.sms.domain.settings.ConversationSettings
 import com.filestech.sms.domain.settings.LockMode
 import com.filestech.sms.domain.usecase.ToggleConversationStateUseCase
 import com.filestech.sms.security.VaultManager
@@ -84,6 +85,14 @@ class VaultViewModel @Inject constructor(
 ) : ViewModel() {
     val state: StateFlow<List<Conversation>> =
         repo.observeVault().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), emptyList())
+
+    /**
+     * 2026-12-23 (Santiago, v1.35.0) — les lignes du Coffre suivent les réglages d'affichage de la liste (« Avatars »,
+     * lignes d'aperçu). Elles prenaient les valeurs par défaut de `ConversationRow` : avatars montrés, une ligne.
+     */
+    val affichage: StateFlow<ConversationSettings> = settings.flow
+        .map { it.conversations }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), ConversationSettings())
 
     /**
      * v1.25.4 — conditions d'entrée du Coffre, **ou `null` tant qu'elles ne sont pas lues**.
@@ -343,6 +352,7 @@ class VaultViewModel @Inject constructor(
 @Composable
 fun VaultScreen(onBack: () -> Unit, onOpenThread: (Long) -> Unit, viewModel: VaultViewModel = hiltViewModel()) {
     val rows by viewModel.state.collectAsStateWithLifecycle()
+    val affichage by viewModel.affichage.collectAsStateWithLifecycle()
     // v1.25.4 — `null` tant que les réglages n'ont pas répondu. Voir [VaultViewModel.EntryGate].
     val entryGate by viewModel.entryGate.collectAsStateWithLifecycle()
     val gateResolved = entryGate != null
@@ -774,6 +784,9 @@ fun VaultScreen(onBack: () -> Unit, onOpenThread: (Long) -> Unit, viewModel: Vau
                                 Box(modifier = Modifier.background(rowBg)) {
                                     ConversationRow(
                                         conversation = c,
+                                        // 2026-12-23 — comme la liste (`ConversationsScreen`), cf. [VaultViewModel.affichage].
+                                        showAvatars = affichage.showAvatars,
+                                        previewLines = affichage.previewLines.coerceIn(1, 2),
                                         // v1.13.0 — tap en sélection = toggle, sinon ouvre
                                         // le thread comme avant.
                                         onClick = {

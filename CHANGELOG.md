@@ -5,6 +5,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ## [Unreleased]
 
+### Added
+
+- **New messages on the vault icon (optional).** The vault posts no notification at all, so nothing outside it said
+  that a message had arrived there. A new setting, Settings › Security & privacy, puts a dot (no number) on the
+  padlock of the conversation list while a vault conversation has unread messages. It is off by default, because
+  anyone who sees the screen sees the dot too; in the decoy session it never shows, like the padlock itself.
+
 ### Fixed
 
 - **Deleting the last message of a conversation no longer leaves an empty row dated 1970.** "Delete" on the
@@ -20,6 +27,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
   closes instead of staying empty with a Send button that did nothing; it only closes while it is the screen on top,
   so a second close during the transition, or a forward made at that moment, cannot remove the conversation list
   underneath.
+- **The vault follows the "Avatars" and preview-line settings.** Turning avatars off hid them in the conversation list
+  but not in the vault, which also always showed a single line of preview.
 
 ## [1.35.0] — 2026-12-21
 
