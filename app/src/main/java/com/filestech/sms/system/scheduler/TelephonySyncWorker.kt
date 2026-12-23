@@ -123,10 +123,15 @@ class TelephonySyncWorker @AssistedInject constructor(
             //
             // 2026-12-06 (courriel de Nicole) — et ce qu'il passe en échec SE DIT : personne n'était là pour le voir.
             // Lu avant, relu après, cf. [annoncerNonConfirmes]. Une annulation du travail n'est plus avalée.
+            //
+            // 2026-12-23 (Patrice : « ok pour 30 minutes ») — un MMS attend [ATTENTE_MAX_SERVICE_MMS_MS], comme son propre
+            // chien de garde (`ChienDeGardeMmsWorker`) : Android peut le garder autant en attendant le réseau mobile.
             com.filestech.sms.core.result.runCatchingCancellable {
-                val cutoff = System.currentTimeMillis() - PENDING_TIMEOUT_MS
-                val enAttente = messageDao.findStalePending(cutoff, limit = MAX_NON_CONFIRMES_ANNONCES)
-                val promoted = messageDao.timeoutStalePending(cutoff)
+                val maintenant = System.currentTimeMillis()
+                val cutoff = maintenant - PENDING_TIMEOUT_MS
+                val cutoffMms = maintenant - ATTENTE_MAX_SERVICE_MMS_MS
+                val enAttente = messageDao.findStalePending(cutoff, cutoffMms, limit = MAX_NON_CONFIRMES_ANNONCES)
+                val promoted = messageDao.timeoutStalePending(cutoff, cutoffMms)
                 if (promoted > 0) Timber.i("Watchdog: %d stale PENDING -> FAILED", promoted)
                 annoncerNonConfirmes(enAttente)
             }.onFailure { Timber.w(it, "PENDING watchdog failed") }
@@ -345,7 +350,8 @@ class TelephonySyncWorker @AssistedInject constructor(
          * d'une HEURE, et non plus d'un quart d'heure comme l'attente du message.
          *
          * En Wi-Fi, le service MMS d'Android peut retenir un MMS jusqu'à trente minutes en attendant le
-         * réseau mobile. Le chien de garde Room le passe en échec au bout de quinze, et un vrai `SENT`
+         * réseau mobile. Le chien de garde Room le passait en échec au bout de quinze (trente depuis le
+         * 2026-12-23, cf. [ATTENTE_MAX_SERVICE_MMS_MS]), et un vrai `SENT`
          * arrivé ensuite le rétablit désormais ; mais la purge, au même seuil, avait déjà détruit sa copie
          * dans `content://mms` : « envoyé » dans SMS Tech, absent pour les autres applications et les
          * sauvegardes du système. La purge vise les lignes dont l'accusé n'arrivera JAMAIS (processus
@@ -353,7 +359,10 @@ class TelephonySyncWorker @AssistedInject constructor(
          */
         internal const val OUTBOX_PURGE_AGE_MS = 60L * 60L * 1_000L
 
-        /** L'attente la plus longue du service MMS d'Android avant de rendre son verdict (lue dans AOSP). */
+        /**
+         * L'attente la plus longue du service MMS d'Android avant de rendre son verdict (lue dans AOSP). Depuis le
+         * 2026-12-23, aussi le seuil du chien de garde général pour un MMS, et celui de `ChienDeGardeMmsWorker`.
+         */
         internal const val ATTENTE_MAX_SERVICE_MMS_MS = 30L * 60L * 1_000L
         // v1.6.1 (audit QUAL-01) — MS_PER_DAY et SAFETY_NET_DAYS centralisés dans
         // [com.filestech.sms.domain.purge.PurgePolicy]. Importés en tête de fichier.

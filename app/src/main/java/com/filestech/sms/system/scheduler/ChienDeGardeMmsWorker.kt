@@ -81,18 +81,22 @@ class ChienDeGardeMmsWorker @AssistedInject constructor(
 
     companion object {
         /**
-         * Le délai entre la prise en charge par Android et le verdict « non confirmé » : « quelques minutes », comme
-         * promis à Santiago.
+         * Le délai entre la prise en charge par Android et le verdict « non confirmé » : une demi-heure (« quelques
+         * minutes » promis à Santiago le 19-12 ; trente retenues par Patrice le 23-12, cf. plus bas).
          *
          * Une fois le réseau MMS obtenu, le service MMS d'Android rend son verdict en six minutes et quelques au
          * pire : trois essais HTTP au plus, chacun borné par un délai de connexion puis un délai de lecture que fixe
          * l'opérateur (une minute chacun par défaut), avec 2, 4 puis 8 s de pause entre eux (lu dans AOSP le
-         * 2026-12-23 : `MmsRequest`, `MmsHttpClient`, `CarrierConfigManager`). Dix minutes les couvrent. Seule
-         * l'attente du RÉSEAU mobile peut durer davantage (jusqu'à [TelephonySyncWorker.ATTENTE_MAX_SERVICE_MMS_MS],
-         * `MmsNetworkManager`) : le message y est dit « non confirmé », ce qui est vrai, et l'accusé qui arrive ensuite
-         * le rétablit.
+         * 2026-12-23 : `MmsRequest`, `MmsHttpClient`, `CarrierConfigManager`). Mais avant cela, Android peut attendre
+         * le RÉSEAU mobile jusqu'à une demi-heure ([TelephonySyncWorker.ATTENTE_MAX_SERVICE_MMS_MS],
+         * `MmsNetworkManager`), en Wi-Fi par exemple.
+         *
+         * 2026-12-23 (Patrice : « ok pour 30 minutes », sur l'avis de la relecture Claude) — d'abord dix minutes, qui
+         * disaient « non confirmé », avec un avis, un message qu'Android gardait encore en attendant ce réseau. La
+         * minuterie attend désormais cette demi-heure, comme le chien de garde général pour un MMS. Un accusé arrivé
+         * plus tard encore remplace toujours l'échec supposé.
          */
-        internal const val DELAI_MIN = 10L
+        internal const val DELAI_MIN = TelephonySyncWorker.ATTENTE_MAX_SERVICE_MMS_MS / 60_000L
 
         private const val TENTATIVES_MAX = 3
         private const val CLE_MESSAGE = "message"

@@ -533,6 +533,11 @@ interface MessageDao {
      * 2026-12-23 (courriel de Santiago) — l'âge est celui de la TENTATIVE en cours : `send_attempt_at`, posée par une
      * relance ([openNextSendAttempt]), sinon `date`. Lire `date` seule, heure de création que la relance garde, faisait
      * passer en « non confirmé » le renvoi d'un vieux message pendant qu'il partait encore.
+     *
+     * 2026-12-23 (Patrice : « ok pour 30 minutes ») — un MMS (`type = 1`) a son propre seuil, [mmsOlderThanMs] : le
+     * service MMS d'Android peut attendre le réseau mobile une demi-heure avant de rendre son verdict, et le chien de
+     * garde d'un MMS (`ChienDeGardeMmsWorker`) attend autant. Au seuil d'un SMS ([olderThanMs]), ouvrir l'appli un quart
+     * d'heure après l'envoi d'une photo la disait « non confirmée » pendant qu'Android la gardait encore.
      */
     @Query(
         """
@@ -540,10 +545,10 @@ interface MessageDao {
            SET status = 3, error_code = -2
          WHERE status = 0
            AND direction = 1
-           AND COALESCE(send_attempt_at, date) < :olderThanMs
+           AND COALESCE(send_attempt_at, date) < CASE WHEN type = 1 THEN :mmsOlderThanMs ELSE :olderThanMs END
         """,
     )
-    suspend fun timeoutStalePending(olderThanMs: Long): Int
+    suspend fun timeoutStalePending(olderThanMs: Long, mmsOlderThanMs: Long): Int
 
     /**
      * 2026-12-23 (courriel de Santiago) — le jumeau de [timeoutStalePending] pour UN envoi : celui que le chien de garde
@@ -579,20 +584,20 @@ interface MessageDao {
      * arrivé entre-temps l'emporte). Les lignes de service (`hidden`, trace d'une réaction) n'en sont pas : la
      * conversation ne les montre pas, l'avis renverrait vers un message introuvable. Les plus récentes
      * d'abord, [limit] au plus : un retard de plusieurs jours ne doit pas inonder le volet. Même âge que
-     * [timeoutStalePending] : celui de la tentative en cours.
+     * [timeoutStalePending] : celui de la tentative en cours, et les mêmes seuils (celui d'un MMS à part).
      */
     @Query(
         """
         SELECT * FROM messages
          WHERE status = 0
            AND direction = 1
-           AND COALESCE(send_attempt_at, date) < :olderThanMs
+           AND COALESCE(send_attempt_at, date) < CASE WHEN type = 1 THEN :mmsOlderThanMs ELSE :olderThanMs END
            AND hidden = 0
          ORDER BY date DESC
          LIMIT :limit
         """,
     )
-    suspend fun findStalePending(olderThanMs: Long, limit: Int): List<MessageEntity>
+    suspend fun findStalePending(olderThanMs: Long, mmsOlderThanMs: Long, limit: Int): List<MessageEntity>
 
     /**
      * Snapshot read for backup pipeline.
