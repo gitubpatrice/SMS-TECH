@@ -539,6 +539,34 @@ interface MessageDao {
     suspend fun timeoutStalePending(olderThanMs: Long): Int
 
     /**
+     * 2026-12-23 (courriel de Santiago) — le jumeau de [timeoutStalePending] pour UN envoi : celui que le chien de garde
+     * d'un MMS (`ChienDeGardeMmsWorker`) surveille. Même échec supposé (`error_code = -2`, qu'un vrai accusé remplace
+     * ensuite, cf. [promoteStatusMonotonic]), mais sur la seule ligne [id], encore en attente, et pour la tentative
+     * [attempt] seulement — la minuterie d'une tentative périmée ne touche pas la suivante. L'âge n'est pas lu : `date`
+     * est celle de la création du message, pas de l'envoi, et un renvoi la garde.
+     *
+     * [createdAt] — cette `date` justement, que rien ne réécrit — fait de [id] l'identité de CE message (relecture
+     * data-room du 2026-12-23) : l'effacement d'urgence détruit la base, et sa numérotation repart de 1 ; une minuterie
+     * d'avant pourrait sinon frapper le message neuf qui a reçu le même identifiant. Ni l'une ni l'autre ne sont
+     * facultatives : une minuterie sans identité n'est pas armée (`MmsSender`).
+     *
+     * @return 1 si la ligne vient de passer en échec, 0 sinon (accusé arrivé, ligne supprimée ou remplacée, autre
+     *   tentative).
+     */
+    @Query(
+        """
+        UPDATE messages
+           SET status = 3, error_code = -2
+         WHERE id = :id
+           AND status = 0
+           AND direction = 1
+           AND send_attempt = :attempt
+           AND date = :createdAt
+        """,
+    )
+    suspend fun timeoutPendingSend(id: Long, attempt: Int, createdAt: Long): Int
+
+    /**
      * 2026-12-06 (courriel de Nicole) — les envois que [timeoutStalePending] s'apprête à passer en échec, pour les
      * NOTIFIER : même sélection, lue avant, et chaque ligne relue après (seul un échec `-2` relu est annoncé — un accusé
      * arrivé entre-temps l'emporte). Les lignes de service (`hidden`, trace d'une réaction) n'en sont pas : la

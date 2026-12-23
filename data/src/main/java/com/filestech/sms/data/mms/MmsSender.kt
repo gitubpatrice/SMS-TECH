@@ -11,9 +11,11 @@ import androidx.core.content.FileProvider
 import com.filestech.sms.core.result.AppError
 import com.filestech.sms.core.result.Outcome
 import com.filestech.sms.data.local.db.dao.MessageDao
+import com.filestech.sms.data.local.db.entity.MessageEntity
 import com.filestech.sms.di.IoDispatcher
 import com.filestech.sms.domain.mms.MmsAttachment
 import com.filestech.sms.domain.mms.MmsDispatcher
+import com.filestech.sms.domain.mms.SurveillanceDesEnvoisMms
 import com.filestech.sms.pdu.NotifyRespInd
 import com.filestech.sms.pdu.PduComposer
 import com.filestech.sms.pdu.PduHeaders
@@ -53,6 +55,8 @@ class MmsSender @Inject constructor(
     private val messageDao: MessageDao,
     private val wireFormatter: com.filestech.sms.data.sms.PhoneNumberWireFormatter,
     @IoDispatcher private val io: CoroutineDispatcher,
+    // 2026-12-23 (courriel de Santiago) — le chien de garde propre à chaque envoi, cf. [dispatchMms].
+    private val surveillance: SurveillanceDesEnvoisMms,
 ) : MmsDispatcher {
 
     /**
@@ -179,6 +183,13 @@ class MmsSender @Inject constructor(
         subId: Int?,
         encodePdu: () -> ByteArray?,
     ): Outcome<Unit> = lockFor(localMessageId).withLock {
+        // 2026-12-23 — la ligne que le chien de garde de cet envoi surveillera (cf. plus bas) : sa tentative et sa date de
+        // création, qui font son identité. Lue ICI, avant toute écriture dans `content://mms` (relecture Claude) : plus
+        // bas, une annulation à cette suspension laissait la ligne système insérée sans retour arrière.
+        val surveillee = com.filestech.sms.core.result.runCatchingCancellable {
+            messageDao.findById(localMessageId)
+        }.getOrNull()
+
         // v1.2.6 audit F2 idempotence retry + v1.2.7 audit Q2 atomicité — délimité par le mutex
         // au-dessus : un retry concurrent attend la fin de la séquence (find → delete → insert
         // → setMmsSystemId) avant de lire à son tour.
@@ -230,6 +241,7 @@ class MmsSender @Inject constructor(
         }
 
         val pi = buildSentIntent(localMessageId, pduFile, mmsSystemId)
+        armerLeChienDeGarde(localMessageId, surveillee)
 
         try {
             val sm = subscriptionAwareManager(subId)
@@ -240,6 +252,28 @@ class MmsSender @Inject constructor(
             rollback(localMessageId, mmsSystemId, pduFile)
             Outcome.Failure(AppError.Telephony("sendMultimediaMessage failed", t))
         }
+    }
+
+    /**
+     * 2026-12-23 (courriel de Santiago du 19-12) — **le chien de garde de CET envoi.** Si le verdict d'Android ne revient
+     * jamais (service MMS du système bloqué, téléphone redémarré avant la réponse), la ligne restait « Envoi… » jusqu'au
+     * passage suivant de `TelephonySyncWorker`, à l'ouverture de l'appli ou dans 12 h. Celui-ci la passe en « non
+     * confirmé » quelques minutes plus tard, appli fermée.
+     *
+     * Armé JUSTE AVANT la remise à Android (relecture GPT) : un processus tué entre la remise et l'armement laissait un
+     * envoi sans minuterie. Si la remise échoue aussitôt, la ligne passe en échec et la minuterie, qui ne touche qu'une
+     * ligne encore en attente, n'y fait rien. Non suspendu, sous filet : un échec à l'armer n'empêche pas l'envoi.
+     *
+     * Pas de minuterie sans identité (relectures GPT et Claude) : une ligne illisible ici l'armerait pour « n'importe
+     * quelle tentative, n'importe quelle date », ce qu'elle existe pour exclure. Le chien de garde général reste le filet.
+     */
+    private fun armerLeChienDeGarde(localMessageId: Long, surveillee: MessageEntity?) {
+        if (surveillee == null) {
+            Timber.w("MMS watchdog not armed for local=%d: row unreadable", localMessageId)
+            return
+        }
+        runCatching { surveillance.surveiller(localMessageId, surveillee.sendAttempt, surveillee.date) }
+            .onFailure { Timber.w(it, "MMS watchdog not armed for local=%d", localMessageId) }
     }
 
     /**
