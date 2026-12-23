@@ -43,11 +43,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 - **A picture message no longer stays on "Sending…" when Android never answers.** After a failure on the carrier's
   side, Android's MMS service can stop returning any result, and a phone restart loses the ones it was holding: the
   messages stayed on "Sending…" until the app was opened again at least a quarter of an hour later, or until the
-  twelve-hour background check. Each picture or voice message now has its own check, about ten minutes after it is
+  twelve-hour background check. Each picture or voice message now has its own check, half an hour after it is
   handed to Android (later while the phone sleeps, when Android holds background work back), that runs with the app
-  closed and across a restart. If no answer has come by then, the message is marked as not confirmed, with a
-  notification that says it may have been sent; the real answer, if it comes later (for example once the mobile
-  network is back), replaces it and removes the notification.
+  closed and across a restart. Half an hour is how long Android itself may keep a picture message while it waits
+  for the mobile network, on Wi-Fi for example; the check made when the app opens now waits as long for a picture
+  message, instead of a quarter of an hour, so it no longer calls "not confirmed" a message Android is still
+  holding. If no answer has come by then, the message is marked as not confirmed, with a notification that says it
+  may have been sent; the real answer, if it comes later, replaces it and removes the notification.
 
 ## [1.35.0] — 2026-12-21
 

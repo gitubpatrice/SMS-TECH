@@ -62,6 +62,7 @@ class ChienDeGardeDUnEnvoiTest {
         uri: String = "content://mms/1",
         id: Long = 0,
         date: Long = System.currentTimeMillis(),
+        type: MessageType = MessageType.MMS,
     ): Long = runBlocking {
         db.messageDao().insert(
             MessageEntity(
@@ -70,7 +71,7 @@ class ChienDeGardeDUnEnvoiTest {
                 telephonyUri = uri,
                 address = "+15551234567",
                 body = "",
-                type = MessageType.MMS,
+                type = type,
                 direction = direction,
                 date = date,
                 dateSent = null,
@@ -102,9 +103,47 @@ class ChienDeGardeDUnEnvoiTest {
         val dao = db.messageDao()
         val id = mms()
 
-        assertThat(dao.timeoutStalePending(System.currentTimeMillis() - QUART_D_HEURE_MS)).isEqualTo(0)
+        val maintenant = System.currentTimeMillis()
+
+        assertThat(dao.timeoutStalePending(maintenant - QUART_D_HEURE_MS, maintenant - DEMI_HEURE_MS)).isEqualTo(0)
 
         assertThat(ligne(id)?.status).isEqualTo(MessageStatus.PENDING)
+    }
+
+    /**
+     * 2026-12-23 (Patrice : « ok pour 30 minutes ») — le chien de garde général attend une demi-heure un MMS, que
+     * le service MMS d'Android peut garder autant en attendant le réseau mobile, et un quart d'heure un SMS. Vingt
+     * minutes après l'envoi, seul le SMS est dit « non confirmé ».
+     */
+    @Test
+    fun leChienDeGardeGeneralAttendUneDemiHeureUnMms(): Unit = runBlocking {
+        val dao = db.messageDao()
+        val maintenant = System.currentTimeMillis()
+        val photo = mms(date = maintenant - VINGT_MINUTES_MS)
+        val texte = mms(uri = "content://sms/2", date = maintenant - VINGT_MINUTES_MS, type = MessageType.SMS)
+        val seuilSms = maintenant - QUART_D_HEURE_MS
+        val seuilMms = maintenant - DEMI_HEURE_MS
+
+        assertThat(dao.findStalePending(seuilSms, seuilMms, limit = 10).map { it.id }).containsExactly(texte)
+        assertThat(dao.timeoutStalePending(seuilSms, seuilMms)).isEqualTo(1)
+
+        assertThat(ligne(photo)?.status).isEqualTo(MessageStatus.PENDING)
+        assertThat(ligne(texte)?.status).isEqualTo(MessageStatus.FAILED)
+    }
+
+    /** Contrôle positif du précédent : passé la demi-heure, le MMS est rattrapé lui aussi. */
+    @Test
+    fun unMmsSansReponseDepuisPlusDUneDemiHeureFinitNonConfirme(): Unit = runBlocking {
+        val dao = db.messageDao()
+        val maintenant = System.currentTimeMillis()
+        val photo = mms(date = maintenant - DEMI_HEURE_MS - 60_000L)
+        val seuilSms = maintenant - QUART_D_HEURE_MS
+        val seuilMms = maintenant - DEMI_HEURE_MS
+
+        assertThat(dao.findStalePending(seuilSms, seuilMms, limit = 10).map { it.id }).containsExactly(photo)
+        assertThat(dao.timeoutStalePending(seuilSms, seuilMms)).isEqualTo(1)
+
+        assertThat(ligne(photo)?.errorCode).isEqualTo(SendErrorCode.WATCHDOG_TIMEOUT)
     }
 
     /** La minuterie de la tentative 0 sonne après le renvoi : elle ne touche pas la tentative 1. */
@@ -190,5 +229,9 @@ class ChienDeGardeDUnEnvoiTest {
         const val AVANT = 1_766_000_000_000L
         const val APRES = 1_766_000_600_000L
         const val QUART_D_HEURE_MS = 15L * 60L * 1_000L
+        const val VINGT_MINUTES_MS = 20L * 60L * 1_000L
+
+        /** Le seuil d'un MMS, celui de `TelephonySyncWorker` : l'attente du service MMS d'Android. */
+        const val DEMI_HEURE_MS = com.filestech.sms.system.scheduler.TelephonySyncWorker.ATTENTE_MAX_SERVICE_MMS_MS
     }
 }

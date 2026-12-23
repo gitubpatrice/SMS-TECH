@@ -121,10 +121,21 @@ class ChienDeGardeMmsTest {
     }
 
     @Test
-    fun `la minuterie part dix minutes apres la prise en charge`() {
+    fun `la minuterie part trente minutes apres la prise en charge`() {
         val requete = ChienDeGardeMmsWorker.requete(EnvoiSurveille(ID, 4, CREE_LE))
 
-        assertThat(requete.workSpec.initialDelay).isEqualTo(TimeUnit.MINUTES.toMillis(10))
+        assertThat(requete.workSpec.initialDelay).isEqualTo(TimeUnit.MINUTES.toMillis(30))
+    }
+
+    /**
+     * 2026-12-23 (Patrice : « ok pour 30 minutes ») — la minuterie n'est pas plus pressée que le service MMS d'Android,
+     * qui peut attendre le réseau mobile une demi-heure, ni que le chien de garde général pour un MMS.
+     */
+    @Test
+    fun `la minuterie attend au moins l'attente du service MMS d'Android`() {
+        val requete = ChienDeGardeMmsWorker.requete(EnvoiSurveille(ID, 4, CREE_LE))
+
+        assertThat(requete.workSpec.initialDelay).isAtLeast(TelephonySyncWorker.ATTENTE_MAX_SERVICE_MMS_MS)
     }
 
     @Test

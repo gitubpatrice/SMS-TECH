@@ -180,7 +180,7 @@ class SendAttemptStatusTest {
     // arrivé ensuite ne pouvait plus rien écrire. Ces tests passent par la VRAIE requête du chien de
     // garde, `timeoutStalePending`, et non par une imitation.
 
-    private suspend fun chienDeGarde(): Int = db.messageDao().timeoutStalePending(APRES_LE_MESSAGE)
+    private suspend fun chienDeGarde(): Int = db.messageDao().timeoutStalePending(APRES_LE_MESSAGE, APRES_LE_MESSAGE)
 
     @Test
     fun unEnvoiTardifRemplaceLEchecDuChienDeGarde(): Unit = runBlocking {
@@ -309,7 +309,7 @@ class SendAttemptStatusTest {
         assertThat(dao.findById(id)?.sendAttemptAt).isEqualTo(RELANCE)
 
         // Le seuil du chien de garde (« il y a un quart d'heure ») tombe après la création, avant la relance.
-        assertThat(dao.findStalePending(APRES_LE_MESSAGE, limit = 10)).isEmpty()
+        assertThat(dao.findStalePending(APRES_LE_MESSAGE, APRES_LE_MESSAGE, limit = 10)).isEmpty()
         assertThat(chienDeGarde()).isEqualTo(0)
         assertThat(statusOf(id)).isEqualTo(MessageStatus.PENDING)
     }
@@ -323,8 +323,8 @@ class SendAttemptStatusTest {
         dao.openNextSendAttempt(id, RELANCE)
 
         val apresLaRelance = RELANCE + 1
-        assertThat(dao.findStalePending(apresLaRelance, limit = 10).map { it.id }).containsExactly(id)
-        assertThat(dao.timeoutStalePending(apresLaRelance)).isEqualTo(1)
+        assertThat(dao.findStalePending(apresLaRelance, apresLaRelance, limit = 10).map { it.id }).containsExactly(id)
+        assertThat(dao.timeoutStalePending(apresLaRelance, apresLaRelance)).isEqualTo(1)
         assertThat(statusOf(id)).isEqualTo(MessageStatus.FAILED)
         assertThat(dao.findById(id)?.errorCode).isEqualTo(SendErrorCode.WATCHDOG_TIMEOUT)
     }
