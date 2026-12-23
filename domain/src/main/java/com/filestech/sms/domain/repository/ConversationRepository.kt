@@ -135,6 +135,11 @@ interface ConversationRepository {
         force: Boolean = false,
         apresPurge: suspend (VaultPurgeResult) -> Unit = {},
     ): VaultPurgeResult
+
+    /**
+     * Supprime un message, sa copie système et ses pièces jointes. 2026-12-23 — la conversation part avec son DERNIER
+     * message, sauf si un brouillon, un envoi programmé ou le Coffre la retiennent (pas de ligne vide datée de 1970).
+     */
     suspend fun deleteMessage(messageId: Long)
 
     /**

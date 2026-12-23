@@ -7,6 +7,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.filestech.sms.data.local.db.AppDatabase
 import com.filestech.sms.data.local.db.entity.ConversationEntity
 import com.filestech.sms.data.local.db.entity.MessageEntity
+import com.filestech.sms.data.local.db.entity.ScheduledMessageEntity
 import com.filestech.sms.data.sms.SystemCopyEraser
 import com.filestech.sms.domain.model.MessageDirection
 import com.filestech.sms.domain.model.MessageStatus
@@ -24,9 +25,14 @@ import org.junit.runner.RunWith
  * « Supprimer » sur la notification efface un message que personne n'a encore ouvert. L'effaceur recalculait
  * l'aperçu de la conversation, pas son compteur de non-lus : la liste aurait gardé une pastille « 1 » sur un message
  * qui n'existait plus. Depuis le fil, le message supprimé était déjà lu, et le défaut ne se voyait pas.
+ *
+ * 2026-12-23 (Santiago, v1.35.0) — **ni de conversation vide.** Le même geste sur la notification d'un nouveau
+ * correspondant ou d'un code à usage unique, donc sur le SEUL message d'une conversation, laissait une ligne sans aperçu
+ * datée du 1er janvier 1970 (« Dec 31, 1969 » aux États-Unis). Un brouillon ou un envoi programmé la retiennent ; le
+ * Coffre aussi (`VaultPurgeRetryTest`).
  */
 @RunWith(AndroidJUnit4::class)
-class SupprimerUnMessageNonLuTest {
+class SupprimerUnMessageTest {
 
     private lateinit var db: AppDatabase
     private val annulations = AnnulateurDeNotificationsEspion()
@@ -64,7 +70,63 @@ class SupprimerUnMessageNonLuTest {
 
         eraser().eraseMessage(premier)
 
-        assertThat(db.conversationDao().findById(ALICE)?.unreadCount).isEqualTo(0)
+        // Le dernier : la conversation part avec lui, pastille comprise.
+        assertThat(db.conversationDao().findById(ALICE)).isNull()
+    }
+
+    @Test
+    fun supprimerLeSeulMessageRetireLaConversation(): Unit = runBlocking {
+        conversation(nonLus = 1)
+        val code = recu(lu = false, date = 1_000L, corps = "Your code is 482913")
+
+        eraser().eraseMessage(code)
+
+        assertThat(db.messageDao().findById(code)).isNull()
+        assertThat(db.conversationDao().findById(ALICE)).isNull()
+        assertThat(annulations.messages).containsExactly(ALICE to code)
+    }
+
+    /** Témoin : un message sur deux supprimé laisse la conversation, datée et résumée par celui qui reste. */
+    @Test
+    fun supprimerUnMessageSurDeuxGardeLaConversation(): Unit = runBlocking {
+        conversation(nonLus = 0)
+        recu(lu = true, date = 1_000L, corps = "Premier")
+        val second = recu(lu = true, date = 2_000L, corps = "Second")
+
+        eraser().eraseMessage(second)
+
+        val restante = db.conversationDao().findById(ALICE)
+        assertThat(restante?.lastMessageAt).isEqualTo(1_000L)
+        assertThat(restante?.lastMessagePreview).isEqualTo("Premier")
+    }
+
+    @Test
+    fun unBrouillonGardeLaConversation(): Unit = runBlocking {
+        conversation(nonLus = 0, brouillon = "À finir")
+        val seul = recu(lu = true, date = 1_000L)
+
+        eraser().eraseMessage(seul)
+
+        assertThat(db.conversationDao().findById(ALICE)?.draft).isEqualTo("À finir")
+    }
+
+    @Test
+    fun unEnvoiProgrammeGardeLaConversation(): Unit = runBlocking {
+        conversation(nonLus = 0)
+        val seul = recu(lu = true, date = 1_000L)
+        db.scheduledMessageDao().upsert(
+            ScheduledMessageEntity(
+                conversationId = ALICE,
+                addressesCsv = ADRESSE,
+                body = "Plus tard",
+                scheduledAt = System.currentTimeMillis() + 3_600_000L,
+                createdAt = System.currentTimeMillis(),
+            ),
+        )
+
+        eraser().eraseMessage(seul)
+
+        assertThat(db.conversationDao().findById(ALICE)).isNotNull()
     }
 
     /** Témoin : un message déjà lu (le cas du fil) laisse le compteur des autres tel quel. */
@@ -95,7 +157,7 @@ class SupprimerUnMessageNonLuTest {
         annulations,
     )
 
-    private suspend fun conversation(nonLus: Int) {
+    private suspend fun conversation(nonLus: Int, brouillon: String? = null) {
         db.conversationDao().insert(
             ConversationEntity(
                 id = ALICE,
@@ -105,16 +167,17 @@ class SupprimerUnMessageNonLuTest {
                 lastMessagePreview = "",
                 lastMessageAt = 0L,
                 unreadCount = nonLus,
+                draft = brouillon,
             ),
         )
     }
 
-    private suspend fun recu(lu: Boolean, date: Long): Long = db.messageDao().insert(
+    private suspend fun recu(lu: Boolean, date: Long, corps: String = "Bonjour"): Long = db.messageDao().insert(
         MessageEntity(
             conversationId = ALICE,
             telephonyUri = null,
             address = ADRESSE,
-            body = "Bonjour",
+            body = corps,
             type = MessageType.SMS,
             direction = MessageDirection.INCOMING,
             date = date,

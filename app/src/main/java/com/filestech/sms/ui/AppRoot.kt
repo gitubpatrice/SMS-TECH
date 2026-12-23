@@ -453,7 +453,10 @@ fun AppRoot() {
             val args = backStackEntry.toRoute<Thread>()
             ThreadScreen(
                 conversationId = args.conversationId,
-                onBack = { nav.popBackStack() },
+                // 2026-12-23 — seulement si ce fil est encore en haut de la pile (comparé PAR ID, comme Agenda #99) :
+                // le fil se referme aussi seul quand sa conversation disparaît, et un second retour pendant la
+                // transition retirerait la liste (écran blanc).
+                onBack = { if (nav.currentBackStackEntry?.id == backStackEntry.id) nav.popBackStack() },
                 // v1.4.0 (F5 forward feature) — forward to existing conversation. Pop the source thread
                 // so the back stack reads [Conversations -> Thread(dest)] instead of
                 // [Conversations -> Thread(source) -> Thread(dest)] which would surprise

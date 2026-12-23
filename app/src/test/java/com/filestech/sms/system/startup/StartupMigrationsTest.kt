@@ -233,6 +233,46 @@ class StartupMigrationsTest {
      * a tous les anciens drapeaux et le court-circuit global : c'est l'état exact du parc visé. Un aperçu écrit par
      * quelqu'un, que le filtre SQL laisse passer, n'est pas réécrit.
      */
+    /**
+     * 2026-12-23 (Santiago, v1.35.0) — le parc visé a déjà la première purge derrière lui (`V1272` à `true`) : les
+     * conversations vidées par la suppression de leur dernier message sont venues après. La passe tourne quand même.
+     */
+    @Test
+    fun emptyConversationsPurge_runsAgainOnAFleetThatHadTheFirstOne() = runTest {
+        coEvery { mirror.dedupeSameNumberConversations() } returns false
+        coEvery { conversationDao.deleteAllEmptyConversations() } returns 2
+        val (settings, state) = fakeSettings(
+            AppSettings().copy(
+                advanced = AppSettings().advanced.copy(
+                    startupDbMigrationsDone = true,
+                    emptyConversationsPurgedV1272 = true,
+                ),
+            ),
+        )
+
+        migrations(settings).run()
+
+        coVerify(exactly = 1) { conversationDao.deleteAllEmptyConversations() }
+        assertThat(state.first().advanced.emptyConversationsPurgedV2).isTrue()
+    }
+
+    @Test
+    fun emptyConversationsPurgedV2Set_doesNotRunThePurge() = runTest {
+        coEvery { mirror.dedupeSameNumberConversations() } returns false
+        val (settings, _) = fakeSettings(
+            AppSettings().copy(
+                advanced = AppSettings().advanced.copy(
+                    startupDbMigrationsDone = true,
+                    emptyConversationsPurgedV2 = true,
+                ),
+            ),
+        )
+
+        migrations(settings).run()
+
+        coVerify(exactly = 0) { conversationDao.deleteAllEmptyConversations() }
+    }
+
     @Test
     fun v1350MediaPreviewFileNames_repairedEvenUnderTheGlobalGuard() = runTest {
         coEvery { mirror.dedupeSameNumberConversations() } returns false

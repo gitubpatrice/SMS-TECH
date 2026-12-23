@@ -512,12 +512,19 @@ class ConversationEraser @Inject constructor(
         // 2026-12-18 — et le compteur de non-lus : « Supprimer » sur la notification efface un message NON LU, et la
         // conversation gardait sa pastille « 1 » sur un message qui n'existait plus (même défaut que celui de
         // `reconcileDeletions` en v1.27.2). Depuis le fil, le message était déjà lu : rien ne change.
+        // 2026-12-23 (Santiago, v1.35.0) — et la conversation, quand ce message était son DERNIER. « Supprimer » sur la
+        // notification d'un nouveau correspondant ou d'un code à usage unique — une conversation d'un seul message —
+        // laissait une ligne sans aperçu datée du 1er janvier 1970 (« Dec 31, 1969 » aux États-Unis) : la coquille que
+        // `reconcileDeletions` retire depuis la v1.27.2 quand la suppression vient d'une autre appli. Mêmes gardes
+        // ([ConversationDao.deleteIfEmpty]) : un brouillon, un envoi programmé ou le Coffre la gardent. Depuis le fil, la
+        // conversation qui disparaît referme l'écran (`ThreadScreen`).
         var tardives: List<String> = emptyList()
         database.withTransaction {
             tardives = attachmentDao.findForMessage(messageId).map { it.localUri }.filterNot { it in connus }
             messageDao.delete(messageId)
             messageDao.refreshConversationPreview(msg.conversationId)
             conversationDao.recomputeUnreadCount(msg.conversationId)
+            conversationDao.deleteIfEmpty(msg.conversationId)
         }
         if (tardives.isNotEmpty()) {
             val echecsTardifs = fichiers.effacerSiPlusCites(tardives)
