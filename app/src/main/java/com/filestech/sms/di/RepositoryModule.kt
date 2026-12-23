@@ -24,6 +24,7 @@ import com.filestech.sms.domain.emergency.IAmOkMessageProvider
 import com.filestech.sms.domain.location.LocationProvider
 import com.filestech.sms.domain.mms.MmsDispatcher
 import com.filestech.sms.domain.mms.OutgoingAttachmentStore
+import com.filestech.sms.domain.mms.SurveillanceDesEnvoisMms
 import com.filestech.sms.domain.notification.AllNotificationsCanceller
 import com.filestech.sms.domain.notification.ConversationNotificationCanceller
 import com.filestech.sms.domain.pdf.PdfExporter
@@ -52,6 +53,7 @@ import com.filestech.sms.system.notifications.IncomingMessageNotifier
 import com.filestech.sms.system.pdf.ConversationPdfExporter
 import com.filestech.sms.system.safety.AndroidSafetyMessageTexts
 import com.filestech.sms.system.scheduler.ScheduledMessageSchedulerImpl
+import com.filestech.sms.system.scheduler.SurveillanceDesEnvoisMmsWorkManager
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -112,6 +114,10 @@ abstract class RepositoryModule {
 
     @Binds @Singleton
     abstract fun bindScheduledMessageScheduler(impl: ScheduledMessageSchedulerImpl): ScheduledMessageScheduler
+
+    // 2026-12-23 (courriel de Santiago) — le chien de garde propre à chaque envoi MMS.
+    @Binds @Singleton
+    abstract fun bindSurveillanceDesEnvoisMms(impl: SurveillanceDesEnvoisMmsWorkManager): SurveillanceDesEnvoisMms
 
     @Binds @Singleton
     abstract fun bindVaultMover(impl: VaultManager): VaultMover

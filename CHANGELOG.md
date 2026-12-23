@@ -29,6 +29,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
   underneath.
 - **The vault follows the "Avatars" and preview-line settings.** Turning avatars off hid them in the conversation list
   but not in the vault, which also always showed a single line of preview.
+- **A picture message no longer stays on "Sending…" when Android never answers.** After a failure on the carrier's
+  side, Android's MMS service can stop returning any result, and a phone restart loses the ones it was holding: the
+  messages stayed on "Sending…" until the app was opened again at least a quarter of an hour later, or until the
+  twelve-hour background check. Each picture or voice message now has its own check, ten minutes after Android took it, that runs
+  with the app closed and across a restart. If no answer has come by then, the message is marked as not confirmed,
+  with a notification that says it may have been sent; the real answer, if it comes later (for example once the
+  mobile network is back), replaces it and removes the notification.
 
 ## [1.35.0] — 2026-12-21
 

@@ -14,6 +14,7 @@ import com.filestech.sms.data.local.db.dao.MessageDao
 import com.filestech.sms.di.IoDispatcher
 import com.filestech.sms.domain.mms.MmsAttachment
 import com.filestech.sms.domain.mms.MmsDispatcher
+import com.filestech.sms.domain.mms.SurveillanceDesEnvoisMms
 import com.filestech.sms.pdu.NotifyRespInd
 import com.filestech.sms.pdu.PduComposer
 import com.filestech.sms.pdu.PduHeaders
@@ -53,6 +54,8 @@ class MmsSender @Inject constructor(
     private val messageDao: MessageDao,
     private val wireFormatter: com.filestech.sms.data.sms.PhoneNumberWireFormatter,
     @IoDispatcher private val io: CoroutineDispatcher,
+    // 2026-12-23 (courriel de Santiago) — le chien de garde propre à chaque envoi, cf. [dispatchMms].
+    private val surveillance: SurveillanceDesEnvoisMms,
 ) : MmsDispatcher {
 
     /**
@@ -230,16 +233,27 @@ class MmsSender @Inject constructor(
         }
 
         val pi = buildSentIntent(localMessageId, pduFile, mmsSystemId)
+        // 2026-12-23 — la ligne que le chien de garde surveillera, lue sous le verrou du message : sa tentative (un
+        // renvoi concurrent attend, et sa propre minuterie remplacera celle-ci) et sa date de création (son identité).
+        val surveillee = com.filestech.sms.core.result.runCatchingCancellable {
+            messageDao.findById(localMessageId)
+        }.getOrNull()
 
         try {
             val sm = subscriptionAwareManager(subId)
             sm.sendMultimediaMessage(context, pduUri, null, null, pi)
-            Outcome.Success(Unit)
         } catch (t: Throwable) {
             Timber.w(t, "SmsManager.sendMultimediaMessage failed")
             rollback(localMessageId, mmsSystemId, pduFile)
-            Outcome.Failure(AppError.Telephony("sendMultimediaMessage failed", t))
+            return@withLock Outcome.Failure(AppError.Telephony("sendMultimediaMessage failed", t))
         }
+        // 2026-12-23 (courriel de Santiago du 19-12) — Android a le message : si son verdict ne revient jamais (service
+        // MMS du système bloqué, téléphone redémarré avant la réponse), la ligne restait « Envoi… » jusqu'au passage
+        // suivant de `TelephonySyncWorker`. Le chien de garde de CET envoi la passe en « non confirmé » quelques minutes
+        // plus tard, appli fermée. HORS du `try` : un échec à l'armer ne doit pas défaire un envoi déjà parti.
+        runCatching { surveillance.surveiller(localMessageId, surveillee?.sendAttempt, surveillee?.date) }
+            .onFailure { Timber.w(it, "MMS watchdog not armed for local=%d", localMessageId) }
+        Outcome.Success(Unit)
     }
 
     /**
