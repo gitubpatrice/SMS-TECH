@@ -178,15 +178,6 @@ class ConversationRepositoryImpl @Inject constructor(
      * session is a panic decoy** — same rationale as [observeVault]: deep-linking to a vault
      * thread (saved nav state, share-target shortcut, future widget) must not bypass the gate.
      */
-    /**
-     * 2026-12-23 — la garde de la session leurre vit ici, sur la donnée, comme pour [observeVault] : le cadenas y est
-     * caché, et un consommateur futur ne doit pas pouvoir y apprendre qu'un message attend au Coffre.
-     */
-    override fun observeVaultHasUnread(): Flow<Boolean> =
-        combine(appLock.state, conversationDao.observeVaultHasUnread()) { lockState, nonLu ->
-            nonLu && lockState !is AppLockManager.LockState.PanicDecoy
-        }.distinctUntilChanged().flowOn(io)
-
     override fun observeOne(id: Long): Flow<Conversation?> =
         combine(
             appLock.state,

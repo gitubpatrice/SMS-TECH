@@ -20,12 +20,6 @@ interface ConversationRepository {
      */
     fun observeAllNonVault(): Flow<List<Conversation>>
     fun observeVault(): Flow<List<Conversation>>
-
-    /**
-     * 2026-12-23 — `true` quand une conversation du Coffre (hors sourdine) a un message non lu, Coffre fermé compris :
-     * c'est le point sur le cadenas. Toujours `false` en session leurre — voir l'implémentation.
-     */
-    fun observeVaultHasUnread(): Flow<Boolean>
     fun observeOne(id: Long): Flow<Conversation?>
 
     /**

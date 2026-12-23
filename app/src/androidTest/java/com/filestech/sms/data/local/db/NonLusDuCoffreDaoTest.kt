@@ -16,8 +16,8 @@ import org.junit.runner.RunWith
 /**
  * 2026-12-23 (Santiago) — `ConversationDao.observeVaultHasUnread`, la lecture du point sur le cadenas.
  *
- * Vrai seulement pour une conversation DU Coffre, non lue, hors sourdine : un non-lu de la liste ordinaire a déjà sa
- * pastille et ne doit pas allumer le cadenas, et une conversation en sourdine ne notifie pas non plus.
+ * Vrai seulement pour une conversation DU Coffre, non lue : un non-lu de la liste ordinaire a déjà sa pastille et ne
+ * doit pas allumer le cadenas. La sourdine compte aussi : le Coffre n'offre aucun moyen de la lever.
  */
 @RunWith(AndroidJUnit4::class)
 class NonLusDuCoffreDaoTest {
@@ -44,15 +44,22 @@ class NonLusDuCoffreDaoTest {
         assertThat(db.conversationDao().observeVaultHasUnread().first()).isTrue()
     }
 
-    /** Contrôles « rien » : hors Coffre, lu, en sourdine, Coffre vide. */
+    /** Une conversation mise en sourdine avant d'entrer au Coffre allume le point comme les autres. */
     @Test
-    fun niHorsCoffreNiLuNiEnSourdine(): Unit = runBlocking {
+    fun uneConversationEnSourdineAllumeLePointAussi(): Unit = runBlocking {
+        db.conversationDao().insert(conv("+33600000001", inVault = true, nonLus = 2, enSourdine = true))
+
+        assertThat(db.conversationDao().observeVaultHasUnread().first()).isTrue()
+    }
+
+    /** Contrôles « rien » : hors Coffre, lu, Coffre vide. */
+    @Test
+    fun niHorsCoffreNiLu(): Unit = runBlocking {
         val dao = db.conversationDao()
         assertThat(dao.observeVaultHasUnread().first()).isFalse()
 
         dao.insert(conv("+33600000001", inVault = false, nonLus = 3))
         dao.insert(conv("+33600000002", inVault = true, nonLus = 0))
-        dao.insert(conv("+33600000003", inVault = true, nonLus = 2, enSourdine = true))
 
         assertThat(dao.observeVaultHasUnread().first()).isFalse()
     }

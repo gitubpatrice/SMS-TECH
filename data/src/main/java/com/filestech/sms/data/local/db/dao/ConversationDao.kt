@@ -123,9 +123,11 @@ interface ConversationDao {
 
     /**
      * 2026-12-23 (Santiago) — une conversation du Coffre a-t-elle un message non lu ? Le point sur le cadenas de la
-     * liste, quand l'utilisateur l'a demandé. Une conversation en sourdine ne compte pas, comme pour ses notifications.
+     * liste, quand l'utilisateur l'a demandé. Sourdine comprise (relecture Claude) : le Coffre ne notifie rien, la
+     * sourdine n'y change donc rien d'autre, et il n'offre aucun moyen de la lever — une conversation mise en sourdine
+     * avant d'y entrer n'aurait jamais allumé le point.
      */
-    @Query("SELECT EXISTS(SELECT 1 FROM conversations WHERE in_vault = 1 AND unread_count > 0 AND muted = 0)")
+    @Query("SELECT EXISTS(SELECT 1 FROM conversations WHERE in_vault = 1 AND unread_count > 0)")
     fun observeVaultHasUnread(): Flow<Boolean>
 
     /**

@@ -3,6 +3,7 @@ package com.filestech.sms.ui.screens.conversations
 import androidx.lifecycle.SavedStateHandle
 import com.filestech.sms.data.sync.TelephonySyncManager
 import com.filestech.sms.domain.repository.ConversationRepository
+import com.filestech.sms.domain.repository.NonLusDuCoffreRepository
 import com.filestech.sms.domain.settings.AppSettings
 import com.filestech.sms.security.AppLockManager
 import com.google.common.truth.Truth.assertThat
@@ -26,14 +27,16 @@ import org.junit.jupiter.api.Test
  *
  * Le Coffre ne notifie rien : un point visible par quiconque regarde l'écran est un choix, pas un défaut. Réglage
  * coupé (par défaut), la base n'est même pas lue. La session leurre est gardée dans le dépôt
- * (`ConversationRepositoryImpl.observeVaultHasUnread`), pas ici.
+ * (`NonLusDuCoffreRepositoryImplTest`), pas ici.
  */
 class PointSurLeCoffreTest {
 
     private val dispatcher = UnconfinedTestDispatcher()
     private val repo = mockk<ConversationRepository>(relaxed = true) {
         every { observeAllNonVault() } returns flowOf(emptyList())
-        every { observeVaultHasUnread() } returns flowOf(true)
+    }
+    private val nonLus = mockk<NonLusDuCoffreRepository> {
+        every { observe() } returns flowOf(true)
     }
 
     @BeforeEach
@@ -48,7 +51,7 @@ class PointSurLeCoffreTest {
         val abonnement = launch { vm.pointSurLeCoffre.collect {} }
 
         assertThat(vm.pointSurLeCoffre.value).isFalse()
-        verify(exactly = 0) { repo.observeVaultHasUnread() }
+        verify(exactly = 0) { nonLus.observe() }
         abonnement.cancel()
     }
 
@@ -79,6 +82,7 @@ class PointSurLeCoffreTest {
             defaultAppManager = mockk { every { isDefault() } returns true },
             io = dispatcher,
             incomingShare = com.filestech.sms.system.share.IncomingShareHolder(),
+            nonLusDuCoffre = nonLus,
         )
     }
 }

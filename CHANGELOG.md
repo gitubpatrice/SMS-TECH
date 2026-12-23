@@ -10,8 +10,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 - **New messages on the vault icon (optional).** The vault posts no notification at all, so nothing outside it said
   that a message had arrived there. A new setting, Settings › Security & privacy, puts a dot (no number) on the
   padlock of the conversation list while a vault conversation has unread messages. It is off by default, because
-  anyone who sees the screen sees the dot too; a muted conversation does not light it, and in the decoy session it
-  never shows, like the padlock itself.
+  anyone who sees the screen sees the dot too; in the decoy session it never shows, like the padlock itself.
 
 ### Fixed
 

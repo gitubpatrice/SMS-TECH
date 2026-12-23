@@ -58,6 +58,7 @@ class TitresRelusAuRetourTest {
         defaultAppManager = mockk { every { isDefault() } returns true },
         io = dispatcher,
         incomingShare = com.filestech.sms.system.share.IncomingShareHolder(),
+        nonLusDuCoffre = mockk(relaxed = true),
     )
 
     @Test
