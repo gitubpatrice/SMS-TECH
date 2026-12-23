@@ -446,6 +446,18 @@ class ConversationsViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     /**
+     * 2026-12-23 (Santiago, décision de Patrice) — le point sur le cadenas : une conversation du Coffre a un message non
+     * lu, et l'utilisateur l'a demandé (`SecuritySettings.vaultUnreadDot`, désactivé par défaut). Le réglage coupé, la
+     * base n'est pas lue ; la session leurre rend `false` dès le dépôt ([ConversationRepository.observeVaultHasUnread]).
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val pointSurLeCoffre: StateFlow<Boolean> = settings.flow
+        .map { it.security.vaultUnreadDot }
+        .distinctUntilChanged()
+        .flatMapLatest { demande -> if (demande) repo.observeVaultHasUnread() else flowOf(false) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), false)
+
+    /**
      * 2026-12-11 — un partage venu d'une autre application attend qu'on choisisse sa conversation : la liste le dit
      * par un bandeau ([BandeauPartage]), et toucher une ligne le lui donne (`AppRoot`). Un transfert ou le texte d'un
      * lien `sms:` n'y figurent pas : ils ont déjà leur conversation, ou l'attendent de « Nouveau message ». Jamais en

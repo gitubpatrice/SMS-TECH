@@ -787,6 +787,9 @@
     <string name="settings_flag_secure_desc">Hides the conversation thumbnail in the system task switcher and blocks screenshots / screen recording while the app is open.</string>
     <string name="settings_lock_vault_on_leave">Lock vault on leave</string>
     <string name="settings_lock_vault_on_leave_desc">Automatically locks the encrypted vault as soon as the app goes to the background. You will need to unlock again on return.</string>
+    <string name="settings_vault_unread_dot">New messages on the vault icon</string>
+    <string name="settings_vault_unread_dot_desc">Shows a dot on the padlock when a vault conversation has unread messages. Anyone who sees your screen will see it too.</string>
+    <string name="vault_unread_icon">Vault, unread messages</string>
     <string name="settings_panic_code">Decoy PIN (panic mode)</string>
 
     <string name="settings_section_blocking">Blocking</string>

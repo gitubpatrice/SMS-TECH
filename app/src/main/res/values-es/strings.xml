@@ -798,6 +798,9 @@
     <string name="settings_flag_secure_desc">Oculta la miniatura de la conversación en el selector de apps del sistema y bloquea las capturas y la grabación de pantalla mientras la app está abierta.</string>
     <string name="settings_lock_vault_on_leave">Bloquear la caja fuerte al salir</string>
     <string name="settings_lock_vault_on_leave_desc">Bloquea automáticamente la caja fuerte cifrada en cuanto la app pasa a segundo plano. Al volver tendrá que desbloquearla de nuevo.</string>
+    <string name="settings_vault_unread_dot">Mensajes nuevos en el icono de la caja fuerte</string>
+    <string name="settings_vault_unread_dot_desc">Muestra un punto en el candado cuando una conversación de la caja fuerte tiene mensajes sin leer. Quien vea su pantalla también lo verá.</string>
+    <string name="vault_unread_icon">Caja fuerte, mensajes sin leer</string>
     <string name="settings_panic_code">PIN señuelo (modo pánico)</string>
 
     <string name="settings_section_blocking">Bloqueo</string>

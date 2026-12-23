@@ -3,6 +3,21 @@
 All notable changes to SMS Tech will be documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow [SemVer](https://semver.org).
 
+## [Unreleased]
+
+### Added
+
+- **New messages on the vault icon (optional).** The vault posts no notification at all, so nothing outside it said
+  that a message had arrived there. A new setting, Settings › Security & privacy, puts a dot (no number) on the
+  padlock of the conversation list while a vault conversation has unread messages. It is off by default, because
+  anyone who sees the screen sees the dot too; a muted conversation does not light it, and in the decoy session it
+  never shows, like the padlock itself.
+
+### Fixed
+
+- **The vault follows the "Avatars" and preview-line settings.** Turning avatars off hid them in the conversation list
+  but not in the vault, which also always showed a single line of preview.
+
 ## [1.35.0] — 2026-12-21
 
 ### Added

@@ -788,6 +788,9 @@
     <string name="settings_flag_secure_desc">Cache le contenu des conversations dans le sélecteur de tâches Android et bloque les captures / enregistrements d\'écran tant que l\'application est ouverte.</string>
     <string name="settings_lock_vault_on_leave">Verrouiller le coffre à la sortie</string>
     <string name="settings_lock_vault_on_leave_desc">Verrouille automatiquement le coffre chiffré dès que l\'application passe en arrière-plan. Une nouvelle authentification sera nécessaire au retour.</string>
+    <string name="settings_vault_unread_dot">Nouveaux messages sur l\'icône du coffre</string>
+    <string name="settings_vault_unread_dot_desc">Affiche un point sur le cadenas quand une conversation du coffre a des messages non lus. Toute personne qui voit votre écran le verra aussi.</string>
+    <string name="vault_unread_icon">Coffre-fort, messages non lus</string>
     <string name="settings_panic_code">PIN leurre (mode panique)</string>
 
     <string name="settings_section_blocking">Blocage</string>

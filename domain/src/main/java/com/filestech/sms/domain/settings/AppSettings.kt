@@ -246,6 +246,11 @@ data class SecuritySettings(
     val autoLockDelay: AutoLockDelay = AutoLockDelay.ONE_MINUTE,
     val flagSecure: Boolean = true,
     val lockVaultOnLeave: Boolean = true,
+    /**
+     * 2026-12-23 (Santiago, décision de Patrice) — un point sur le cadenas de la liste quand une conversation du Coffre
+     * a un message non lu. DÉSACTIVÉ par défaut : le Coffre ne notifie rien, et quiconque voit l'écran verrait le point.
+     */
+    val vaultUnreadDot: Boolean = false,
     val panicCodeEnabled: Boolean = false,
     /**
      * v1.9.0 — config du Safety call (opt-in, désactivé par défaut).

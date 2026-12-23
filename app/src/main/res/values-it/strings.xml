@@ -798,6 +798,9 @@
     <string name="settings_flag_secure_desc">Nasconde la miniatura della conversazione nel selettore delle app di sistema e blocca screenshot e registrazione dello schermo mentre l\'app è aperta.</string>
     <string name="settings_lock_vault_on_leave">Blocca la cassaforte all\'uscita</string>
     <string name="settings_lock_vault_on_leave_desc">Blocca automaticamente la cassaforte cifrata non appena l\'app passa in secondo piano. Al ritorno dovrà sbloccarla di nuovo.</string>
+    <string name="settings_vault_unread_dot">Nuovi messaggi sull\'icona della cassaforte</string>
+    <string name="settings_vault_unread_dot_desc">Mostra un punto sul lucchetto quando una conversazione della cassaforte ha messaggi non letti. Chiunque veda il suo schermo lo vedrà a sua volta.</string>
+    <string name="vault_unread_icon">Cassaforte, messaggi non letti</string>
     <string name="settings_panic_code">PIN esca (modalità panico)</string>
 
     <string name="settings_section_blocking">Blocco</string>
