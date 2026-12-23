@@ -82,8 +82,8 @@ class ChienDeGardeDUnEnvoiTest {
     private suspend fun ligne(id: Long) = db.messageDao().findById(id)
 
     /** La minuterie telle que `MmsSender` l'arme : identifiant, tentative, et la date de création lue à l'envoi. */
-    private suspend fun chienDeGarde(id: Long, tentative: Int?): Int =
-        db.messageDao().timeoutPendingSend(id, tentative, ligne(id)?.date)
+    private suspend fun chienDeGarde(id: Long, tentative: Int = 0): Int =
+        db.messageDao().timeoutPendingSend(id, tentative, checkNotNull(ligne(id)).date)
 
     @Test
     fun unEnvoiSansReponsePasseEnEchecSuppose(): Unit = runBlocking {
@@ -124,17 +124,6 @@ class ChienDeGardeDUnEnvoiTest {
     }
 
     @Test
-    fun sansTentativeQuelleQuElleSoit(): Unit = runBlocking {
-        val dao = db.messageDao()
-        val id = mms()
-        chienDeGarde(id, 0)
-        dao.openNextSendAttempt(id)
-
-        // Ni tentative ni date : la ligne n'a pas pu être lue à l'envoi ; la minuterie s'applique quand même.
-        assertThat(dao.timeoutPendingSend(id, null, null)).isEqualTo(1)
-    }
-
-    @Test
     fun unEnvoiRegleNEstPasTouche(): Unit = runBlocking {
         val dao = db.messageDao()
         val envoye = mms(MessageStatus.SENT, uri = "content://mms/1")
@@ -142,9 +131,9 @@ class ChienDeGardeDUnEnvoiTest {
         dao.promoteStatusMonotonic(echoue, MessageStatus.FAILED, 3, errorCode = 4, attempt = null)
         val recu = mms(MessageStatus.PENDING, MessageDirection.INCOMING, uri = "content://mms/3")
 
-        assertThat(chienDeGarde(envoye, null)).isEqualTo(0)
-        assertThat(chienDeGarde(echoue, null)).isEqualTo(0)
-        assertThat(chienDeGarde(recu, null)).isEqualTo(0)
+        assertThat(chienDeGarde(envoye)).isEqualTo(0)
+        assertThat(chienDeGarde(echoue)).isEqualTo(0)
+        assertThat(chienDeGarde(recu)).isEqualTo(0)
 
         assertThat(ligne(envoye)?.status).isEqualTo(MessageStatus.SENT)
         // Le vrai échec garde le code d'Android, qui dit pourquoi.

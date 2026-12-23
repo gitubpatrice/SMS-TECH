@@ -19,7 +19,7 @@ import java.util.concurrent.TimeUnit
  */
 class ChienDeGardeMmsTest {
 
-    private fun ligne(status: MessageStatus, errorCode: Int? = null) = MessageEntity(
+    private fun ligne(status: MessageStatus, errorCode: Int? = null, hidden: Boolean = false) = MessageEntity(
         id = ID,
         conversationId = 3L,
         telephonyUri = null,
@@ -31,6 +31,7 @@ class ChienDeGardeMmsTest {
         dateSent = null,
         status = status,
         errorCode = errorCode,
+        hidden = hidden,
     )
 
     /** La base imitée : la ligne telle que [relire] la rend, que [promouvoir] fait basculer comme la vraie requête. */
@@ -39,7 +40,7 @@ class ChienDeGardeMmsTest {
     private val annoncees = mutableListOf<Long>()
     private val retirees = mutableListOf<Long>()
 
-    private suspend fun passer(tentative: Int? = 0, apresLAnnonce: () -> Unit = {}): Boolean =
+    private suspend fun passer(tentative: Int = 0, apresLAnnonce: () -> Unit = {}): Boolean =
         passerEnEchecLEnvoiSansReponse(
             envoi = EnvoiSurveille(ID, tentative, CREE_LE),
             promouvoir = { envoi ->
@@ -108,6 +109,17 @@ class ChienDeGardeMmsTest {
         assertThat(retirees).containsExactly(ID)
     }
 
+    /** Une ligne de service (trace d'une réaction) passe en échec, sans avis : la conversation ne la montre pas. */
+    @Test
+    fun `une ligne cachee passe en echec sans annonce`() = runTest {
+        enBase = ligne(MessageStatus.PENDING, hidden = true)
+
+        assertThat(passer()).isTrue()
+
+        assertThat(enBase?.status).isEqualTo(MessageStatus.FAILED)
+        assertThat(annoncees).isEmpty()
+    }
+
     @Test
     fun `la minuterie part dix minutes apres la prise en charge`() {
         val requete = ChienDeGardeMmsWorker.requete(EnvoiSurveille(ID, 4, CREE_LE))
@@ -116,15 +128,17 @@ class ChienDeGardeMmsTest {
     }
 
     @Test
-    fun `l'envoi fait l'aller-retour, sans tentative ni date compris`() {
-        val complet = EnvoiSurveille(ID, 4, CREE_LE)
-        val sansRien = EnvoiSurveille(ID, null, null)
+    fun `l'envoi fait l'aller-retour, et une identite incomplete ne donne rien`() {
+        val envoi = EnvoiSurveille(ID, 4, CREE_LE)
+        val donnees = ChienDeGardeMmsWorker.requete(envoi).workSpec.input
 
-        assertThat(ChienDeGardeMmsWorker.entree(ChienDeGardeMmsWorker.requete(complet).workSpec.input))
-            .isEqualTo(complet)
-        assertThat(ChienDeGardeMmsWorker.entree(ChienDeGardeMmsWorker.requete(sansRien).workSpec.input))
-            .isEqualTo(sansRien)
+        assertThat(ChienDeGardeMmsWorker.entree(donnees)).isEqualTo(envoi)
         assertThat(ChienDeGardeMmsWorker.entree(androidx.work.Data.EMPTY)).isNull()
+        // Chaque partie manquante, l'une après l'autre : sans elle, la minuterie ne touche à rien.
+        for (cle in donnees.keyValueMap.keys) {
+            val amputee = androidx.work.Data.Builder().putAll(donnees.keyValueMap - cle).build()
+            assertThat(ChienDeGardeMmsWorker.entree(amputee)).isNull()
+        }
     }
 
     @Test

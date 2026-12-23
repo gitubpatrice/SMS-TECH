@@ -98,13 +98,6 @@ class ChienDeGardeMmsWorker @AssistedInject constructor(
         private const val CLE_MESSAGE = "message"
         private const val CLE_TENTATIVE = "tentative"
         private const val CLE_CREE_LE = "cree_le"
-        private const val AUCUN_MESSAGE = -1L
-
-        /** `null` ne s'écrit pas dans un `Data` : cette valeur, qu'aucun `send_attempt` ne prend, le représente. */
-        private const val TOUTE_TENTATIVE = Int.MIN_VALUE
-
-        /** De même pour une date de création inconnue : aucune ligne n'est datée de là. */
-        private const val DATE_INCONNUE = Long.MIN_VALUE
 
         internal fun nom(messageId: Long): String = "mms_chien_de_garde_$messageId"
 
@@ -114,20 +107,22 @@ class ChienDeGardeMmsWorker @AssistedInject constructor(
                 .setInputData(
                     workDataOf(
                         CLE_MESSAGE to envoi.messageId,
-                        CLE_TENTATIVE to (envoi.tentative ?: TOUTE_TENTATIVE),
-                        CLE_CREE_LE to (envoi.creeLe ?: DATE_INCONNUE),
+                        CLE_TENTATIVE to envoi.tentative,
+                        CLE_CREE_LE to envoi.creeLe,
                     ),
                 )
                 .build()
 
-        /** L'envoi que porte [donnees], ou `null` sans message : l'inverse de [requete]. */
+        /**
+         * L'envoi que porte [donnees] : l'inverse de [requete]. `null` s'il en manque une partie — une minuterie sans
+         * identité complète ne touche à rien.
+         */
         internal fun entree(donnees: Data): EnvoiSurveille? {
-            val messageId = donnees.getLong(CLE_MESSAGE, AUCUN_MESSAGE).takeIf { it != AUCUN_MESSAGE } ?: return null
-            return EnvoiSurveille(
-                messageId = messageId,
-                tentative = donnees.getInt(CLE_TENTATIVE, TOUTE_TENTATIVE).takeIf { it != TOUTE_TENTATIVE },
-                creeLe = donnees.getLong(CLE_CREE_LE, DATE_INCONNUE).takeIf { it != DATE_INCONNUE },
-            )
+            val valeurs = donnees.keyValueMap
+            val messageId = valeurs[CLE_MESSAGE] as? Long ?: return null
+            val tentative = valeurs[CLE_TENTATIVE] as? Int ?: return null
+            val creeLe = valeurs[CLE_CREE_LE] as? Long ?: return null
+            return EnvoiSurveille(messageId, tentative, creeLe)
         }
 
         internal fun planifier(context: Context, envoi: EnvoiSurveille) {
@@ -138,17 +133,17 @@ class ChienDeGardeMmsWorker @AssistedInject constructor(
 }
 
 /**
- * L'envoi qu'une minuterie surveille : le message, sa tentative (`null` : quelle qu'elle soit) et sa date de création
- * (`null` : non vérifiée), qui avec l'identifiant désigne CE message, cf. `MessageDao.timeoutPendingSend`.
+ * L'envoi qu'une minuterie surveille : le message, sa tentative et sa date de création, qui avec l'identifiant désigne
+ * CE message, cf. `MessageDao.timeoutPendingSend`.
  */
-internal data class EnvoiSurveille(val messageId: Long, val tentative: Int?, val creeLe: Long?)
+internal data class EnvoiSurveille(val messageId: Long, val tentative: Int, val creeLe: Long)
 
 /** L'implémentation du port domaine : une minuterie WorkManager par envoi, cf. [ChienDeGardeMmsWorker]. */
 @Singleton
 class SurveillanceDesEnvoisMmsWorkManager @Inject constructor(
     @ApplicationContext private val context: Context,
 ) : SurveillanceDesEnvoisMms {
-    override fun surveiller(messageId: Long, tentative: Int?, creeLe: Long?) =
+    override fun surveiller(messageId: Long, tentative: Int, creeLe: Long) =
         ChienDeGardeMmsWorker.planifier(context, EnvoiSurveille(messageId, tentative, creeLe))
 }
 
@@ -157,8 +152,10 @@ class SurveillanceDesEnvoisMmsWorkManager @Inject constructor(
  *
  * Seule la ligne que CE passage a fait basculer est annoncée ([promouvoir] rend 1) : celle que le chien de garde
  * général a déjà passée en échec l'a déjà été, celle qu'un accusé a réglée n'a rien à dire. L'annonce suit la règle de
- * [annoncerLesNonConfirmes] : relue après la pose, et retirée si un accusé est arrivé entre-temps. Sortie du worker pour
- * être testée sans WorkManager.
+ * [annoncerLesNonConfirmes] : relue après la pose, et retirée si un accusé est arrivé entre-temps. Une ligne de service
+ * (`hidden`) passe en échec sans annonce, comme dans le chemin général (`MessageDao.findStalePending`) : la
+ * conversation ne la montre pas, l'avis renverrait vers un message introuvable. Sortie du worker pour être testée sans
+ * WorkManager.
  *
  * @return la ligne vient de passer en échec.
  */
@@ -171,6 +168,6 @@ internal suspend fun passerEnEchecLEnvoiSansReponse(
 ): Boolean {
     val avant = relire(envoi.messageId) ?: return false
     if (promouvoir(envoi) == 0) return false
-    annoncerLesNonConfirmes(listOf(avant), relire, retirer, annoncer)
+    if (!avant.hidden) annoncerLesNonConfirmes(listOf(avant), relire, retirer, annoncer)
     return true
 }

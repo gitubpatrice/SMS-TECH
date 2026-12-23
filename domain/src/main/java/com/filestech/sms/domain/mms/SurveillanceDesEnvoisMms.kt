@@ -14,12 +14,11 @@ package com.filestech.sms.domain.mms
 interface SurveillanceDesEnvoisMms {
 
     /**
-     * Arme (ou réarme) le chien de garde du message [messageId], pour la tentative [tentative] : `null`, quelle que
-     * soit la tentative en cours. Au plus un par message : un renvoi remplace celui de la tentative précédente.
+     * Arme (ou réarme) le chien de garde du message [messageId], pour la tentative [tentative] seulement. Au plus un par
+     * message : un renvoi remplace celui de la tentative précédente.
      *
      * @param creeLe la date de création de la ligne (`date`, jamais réécrite), qui avec [messageId] désigne CE message :
-     *   un identifiant peut être redonné après l'effacement d'urgence, qui détruit la base et sa numérotation. `null` :
-     *   non vérifiée.
+     *   un identifiant peut être redonné après l'effacement d'urgence, qui détruit la base et sa numérotation.
      */
-    fun surveiller(messageId: Long, tentative: Int?, creeLe: Long?)
+    fun surveiller(messageId: Long, tentative: Int, creeLe: Long)
 }
