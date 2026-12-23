@@ -3,6 +3,24 @@
 All notable changes to SMS Tech will be documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow [SemVer](https://semver.org).
 
+## [Unreleased]
+
+### Fixed
+
+- **Deleting the last message of a conversation no longer leaves an empty row dated 1970.** "Delete" on the
+  notification of a new sender or of a one-time code (a conversation holding that message only) removed the message
+  but kept the conversation in the list, without a preview and dated January 1st, 1970 ("Dec 31, 1969" in the
+  Americas). The conversation now goes with its last message, as when the message is deleted from another app, and
+  its notifications with it. A draft, a scheduled message or one of its settings (pinned, muted, name, colour,
+  photo) keeps it, so a muted sender does not start ringing again; a conversation in the vault stays. Hidden
+  reactions to the deleted messages go with the last one, their copy in the phone's message store included (it
+  quotes the start of the message). Deleting the only message from inside the conversation closes it. The empty rows
+  already created are removed once at startup, except those that carry a setting. A conversation kept without any
+  message shows no date instead of 1970. The conversation screen, left open on a conversation that disappears, now
+  closes instead of staying empty with a Send button that did nothing; it only closes while it is the screen on top,
+  so a second close during the transition, or a forward made at that moment, cannot remove the conversation list
+  underneath.
+
 ## [1.35.0] — 2026-12-21
 
 ### Added

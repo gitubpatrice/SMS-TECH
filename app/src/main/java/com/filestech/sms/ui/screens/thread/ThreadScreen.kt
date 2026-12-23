@@ -215,10 +215,16 @@ fun ThreadScreen(
     // pendant `onStop`, donc l'effet se déclenche alors que l'écran n'est PAS au premier plan :
     // dépiler à ce moment-là viserait l'écran voisin, exactement le dépilement parasite corrigé
     // en v1.25.4. `withResumed` diffère la sortie au retour de l'utilisateur.
+    //
+    // 2026-12-23 — même sortie quand la conversation a DISPARU (son dernier message supprimé, ici ou depuis sa
+    // notification ; réconciliation ; fusion) : le fil restait vide, « Envoyer » muet. Une seule clé pour les deux
+    // causes : deux effets pourraient dépiler deux fois, et le second retirerait la liste (écran blanc).
     val vaultHidden by viewModel.vaultHidden.collectAsStateWithLifecycle()
+    val conversationDisparue = state.conversationVue && state.conversation == null
+    val sortir = vaultHidden || conversationDisparue
     val threadNavOwner = LocalLifecycleOwner.current
-    LaunchedEffect(vaultHidden) {
-        if (vaultHidden) {
+    LaunchedEffect(sortir) {
+        if (sortir) {
             threadNavOwner.lifecycle.withResumed { onBack() }
         }
     }

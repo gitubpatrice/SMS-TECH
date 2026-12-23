@@ -564,6 +564,12 @@ data class AdvancedSettings(
      */
     val emptyConversationsPurgedV1272: Boolean = false,
     /**
+     * 2026-12-23 (Santiago, v1.35.0) — la même purge, une seconde fois : supprimer le DERNIER message d'une conversation
+     * (depuis sa notification, ou depuis le fil) la laissait vide, datée du 1er janvier 1970, jusqu'au correctif de
+     * `ConversationEraser.eraseMessage`. Indépendant de [startupDbMigrationsDone] : le parc visé l'a déjà à `true`.
+     */
+    val emptyConversationsPurgedV2: Boolean = false,
+    /**
      * 2026-12-19 (v1.35.0, Santiago) — les aperçus « 🖼️ out-1797647140292-1941ab2c.jpg » que les envois écrivaient
      * jusqu'à la 1.34.0 ont été ramenés au seul libellé (`com.filestech.sms.data.repository.ApercuDeMedia`).
      * Indépendant de [startupDbMigrationsDone] : le parc visé l'a déjà à `true`.
