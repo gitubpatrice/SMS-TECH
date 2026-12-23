@@ -107,6 +107,9 @@ abstract class AppDatabase : RoomDatabase() {
         //   adresse a plusieurs, que rien ne gardait quand le message tombait dans la conversation de son
         //   expediteur (issue #76). Strictement additive ; les MMS du fournisseur systeme sont rattrapes
         //   par `RattrapageDestinatairesMms`, ceux recus en direct ne peuvent pas l'etre.
-        const val SCHEMA_VERSION = 15
+        // v16 (2026-12-23): ajoute `messages.send_attempt_at INTEGER` — l'heure de la tentative ouverte par une
+        //   relance, que le chien de garde general lit a la place de `date` (creation) : relancer un vieux message
+        //   ne le fait plus passer aussitot en « non confirme ». Strictement additive.
+        const val SCHEMA_VERSION = 16
     }
 }

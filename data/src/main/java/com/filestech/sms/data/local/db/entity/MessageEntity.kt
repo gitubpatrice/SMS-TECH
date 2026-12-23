@@ -163,4 +163,20 @@ data class MessageEntity(
      */
     @kotlinx.serialization.Transient
     @ColumnInfo(name = "mms_recipients") val mmsRecipients: String? = null,
+    /**
+     * Schema v16 (2026-12-23, courriel de Santiago) — **l'heure d'ouverture de la tentative en cours**, posée par chaque
+     * relance ([com.filestech.sms.domain.repository.OutgoingMessageMirror.resetOutgoingForRetry]). `null` tant que le
+     * message n'a pas été relancé : sa seule tentative date alors de [date].
+     *
+     * Le chien de garde général (`MessageDao.timeoutStalePending`) jugeait l'âge d'un envoi en attente à [date], qui est
+     * celle de la CRÉATION du message et qu'une relance garde. Relancer un message de la veille le rendait donc aussitôt
+     * « trop vieux » : le passage suivant (ouverture de l'appli, démarrage) le disait « non confirmé » pendant qu'il
+     * partait encore — un MMS peut attendre son réseau plusieurs minutes —, et invitait à le renvoyer une deuxième fois.
+     * Il lit désormais l'heure de la tentative.
+     *
+     * `@Transient` pour la sauvegarde, comme [mmsRecipients] : le parseur strict d'une version antérieure refuserait la
+     * clé. Une restauration n'y perd rien : un message restauré n'est jamais en attente.
+     */
+    @kotlinx.serialization.Transient
+    @ColumnInfo(name = "send_attempt_at") val sendAttemptAt: Long? = null,
 )

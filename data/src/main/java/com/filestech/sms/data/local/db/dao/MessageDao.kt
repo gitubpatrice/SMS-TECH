@@ -329,13 +329,16 @@ interface MessageDao {
      * [promoteStatusMonotonic]), la ligne peut passer `SENT` pendant que l'avertissement de doublon est
      * ouvert : confirmer renvoyait alors un message confirmé envoyé (relecture Claude du 2026-11-15).
      *
+     * 2026-12-23 (courriel de Santiago) — et l'heure de cette tentative, [now], dans la même écriture : le chien de garde
+     * général juge l'âge d'un envoi à elle ([timeoutStalePending]), plus à la création du message.
+     *
      * @return le nombre de lignes rouvertes : 0 si la ligne n'existe plus ou n'est plus en échec.
      */
     @Query(
-        "UPDATE messages SET status = 0, error_code = NULL, send_attempt = send_attempt + 1 " +
-            "WHERE id = :id AND status = 3",
+        "UPDATE messages SET status = 0, error_code = NULL, send_attempt = send_attempt + 1, " +
+            "send_attempt_at = :now WHERE id = :id AND status = 3",
     )
-    suspend fun openNextSendAttempt(id: Long): Int
+    suspend fun openNextSendAttempt(id: Long, now: Long): Int
 
     /** v1.28.3 (F23) — numéro de la tentative en cours, ou `null` si la ligne n'existe plus. */
     @Query("SELECT send_attempt FROM messages WHERE id = :id")
@@ -526,6 +529,10 @@ interface MessageDao {
      * later (an MMS on Wi-Fi can wait up to 30 min for the mobile network), [promoteStatusMonotonic]
      * lets it replace the `-2` row. Before, `FAILED` was the top of the ladder and the late `SENT`
      * was dropped, leaving "Not sent" under the recipient's reply.
+     *
+     * 2026-12-23 (courriel de Santiago) — l'âge est celui de la TENTATIVE en cours : `send_attempt_at`, posée par une
+     * relance ([openNextSendAttempt]), sinon `date`. Lire `date` seule, heure de création que la relance garde, faisait
+     * passer en « non confirmé » le renvoi d'un vieux message pendant qu'il partait encore.
      */
     @Query(
         """
@@ -533,7 +540,7 @@ interface MessageDao {
            SET status = 3, error_code = -2
          WHERE status = 0
            AND direction = 1
-           AND date < :olderThanMs
+           AND COALESCE(send_attempt_at, date) < :olderThanMs
         """,
     )
     suspend fun timeoutStalePending(olderThanMs: Long): Int
@@ -571,14 +578,15 @@ interface MessageDao {
      * NOTIFIER : même sélection, lue avant, et chaque ligne relue après (seul un échec `-2` relu est annoncé — un accusé
      * arrivé entre-temps l'emporte). Les lignes de service (`hidden`, trace d'une réaction) n'en sont pas : la
      * conversation ne les montre pas, l'avis renverrait vers un message introuvable. Les plus récentes
-     * d'abord, [limit] au plus : un retard de plusieurs jours ne doit pas inonder le volet.
+     * d'abord, [limit] au plus : un retard de plusieurs jours ne doit pas inonder le volet. Même âge que
+     * [timeoutStalePending] : celui de la tentative en cours.
      */
     @Query(
         """
         SELECT * FROM messages
          WHERE status = 0
            AND direction = 1
-           AND date < :olderThanMs
+           AND COALESCE(send_attempt_at, date) < :olderThanMs
            AND hidden = 0
          ORDER BY date DESC
          LIMIT :limit

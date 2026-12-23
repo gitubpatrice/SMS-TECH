@@ -3,6 +3,7 @@ package com.filestech.sms.di
 import com.filestech.sms.data.backup.BackupService
 import com.filestech.sms.data.local.datastore.SettingsRepository
 import com.filestech.sms.data.location.LocationResolver
+import com.filestech.sms.data.mms.LecteurDeMmsARenvoyerRoom
 import com.filestech.sms.data.mms.MmsSender
 import com.filestech.sms.data.mms.OutgoingAttachmentStoreImpl
 import com.filestech.sms.data.repository.BlockedNumberRepositoryImpl
@@ -22,6 +23,7 @@ import com.filestech.sms.domain.backup.BackupRestorer
 import com.filestech.sms.domain.clipboard.ClipboardCleaner
 import com.filestech.sms.domain.emergency.IAmOkMessageProvider
 import com.filestech.sms.domain.location.LocationProvider
+import com.filestech.sms.domain.mms.LecteurDeMmsARenvoyer
 import com.filestech.sms.domain.mms.MmsDispatcher
 import com.filestech.sms.domain.mms.OutgoingAttachmentStore
 import com.filestech.sms.domain.mms.SurveillanceDesEnvoisMms
@@ -118,6 +120,10 @@ abstract class RepositoryModule {
     // 2026-12-23 (courriel de Santiago) — le chien de garde propre à chaque envoi MMS.
     @Binds @Singleton
     abstract fun bindSurveillanceDesEnvoisMms(impl: SurveillanceDesEnvoisMmsWorkManager): SurveillanceDesEnvoisMms
+
+    // 2026-12-23 (courriel de Santiago) — ce qu'il faut pour renvoyer un MMS en échec.
+    @Binds @Singleton
+    abstract fun bindLecteurDeMmsARenvoyer(impl: LecteurDeMmsARenvoyerRoom): LecteurDeMmsARenvoyer
 
     @Binds @Singleton
     abstract fun bindVaultMover(impl: VaultManager): VaultMover

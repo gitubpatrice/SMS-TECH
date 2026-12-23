@@ -27,7 +27,13 @@ interface MmsDispatcher {
         requestDeliveryReport: Boolean = false,
     ): Outcome<Unit>
 
-    /** Encode et dispatche un MMS multimédia ([attachments] + [textBody] optionnel). */
+    /**
+     * Encode et dispatche un MMS multimédia ([attachments] + [textBody] optionnel).
+     *
+     * @param attempt 2026-12-23 — la tentative d'envoi de [localMessageId] (`0` au premier envoi, le numéro rendu par
+     *   [com.filestech.sms.domain.repository.OutgoingMessageMirror.resetOutgoingForRetry] pour un renvoi). Le résultat
+     *   d'Android la porte : celui d'une tentative périmée ne s'applique pas à la suivante.
+     */
     suspend fun sendMediaMms(
         localMessageId: Long,
         recipients: List<String>,
@@ -35,5 +41,6 @@ interface MmsDispatcher {
         textBody: String? = null,
         subId: Int? = null,
         requestDeliveryReport: Boolean = false,
+        attempt: Int = 0,
     ): Outcome<Unit>
 }

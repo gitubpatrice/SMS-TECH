@@ -2607,6 +2607,11 @@ identifiant, aucun état, aucun accès réseau, aucune persistance).
   conversation affiche un message. Un vrai renvoi de MMS (via `MmsDispatcher`, avec un
   `requestCode` portant la tentative comme F23 l'a fait pour les SMS) reste reporté — il faut deux
   téléphones pour le vérifier.
+  → **2026-12-23 (version suivant la 1.35.0)** : fait pour les MMS adressés à une seule personne.
+  `RetrySendUseCase` refait le message à partir de ses pièces jointes gardées (refus, avant toute
+  écriture, s'il en manque une) et le renvoie par `MmsDispatcher` ; le `PendingIntent` du résultat
+  porte la tentative dans ses extras et dans son `requestCode`, et `MmsSentReceiver` ignore le
+  résultat d'une tentative remplacée. Les MMS de groupe restent refusés.
 - Envisager de resserrer la règle keep des PDU AOSP de `** { *; }` à une règle par méthode `-keep
   class … { method-name; }` une fois établie une liste exhaustive des méthodes appelées par
   réflexion — économise ~20-50 Ko dans l'APK mais exige une traçabilité d'audit rigoureuse.
