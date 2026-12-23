@@ -277,6 +277,12 @@ internal class RecordingMmsDispatcher(
     var appels = 0
     var dernierTexte: String? = null
 
+    /** 2026-12-23 — ce que le renvoi d'un MMS remet : pièces, tentative, SIM, accusé de remise demandé. */
+    var dernieresPieces: List<com.filestech.sms.domain.mms.MmsAttachment> = emptyList()
+    var derniereTentative: Int? = null
+    var derniereSim: Int? = null
+    var dernierAccuseDemande: Boolean? = null
+
     override suspend fun sendVoiceMms(
         localMessageId: Long,
         recipients: List<String>,
@@ -297,10 +303,15 @@ internal class RecordingMmsDispatcher(
         textBody: String?,
         subId: Int?,
         requestDeliveryReport: Boolean,
+        attempt: Int,
     ): Outcome<Unit> {
         appels++
         destinatairesTentes += recipients
         dernierTexte = textBody
+        dernieresPieces = attachments
+        derniereTentative = attempt
+        derniereSim = subId
+        dernierAccuseDemande = requestDeliveryReport
         return outcome
     }
 }

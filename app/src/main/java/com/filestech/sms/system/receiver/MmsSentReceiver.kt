@@ -83,16 +83,21 @@ class MmsSentReceiver : BroadcastReceiver() {
         val localId = intent.getLongExtra(MmsSender.EXTRA_LOCAL_ID, -1L)
         val pduPath = intent.getStringExtra(MmsSender.EXTRA_PDU_FILE)
         val mmsSystemId = intent.getLongExtra(MmsSender.EXTRA_MMS_SYSTEM_ID, -1L)
+        // 2026-12-23 — la tentative d'envoi de ce résultat. Absente d'un accusé posé par une version antérieure : c'est
+        // alors la tentative 0, puisqu'avant celle-ci un MMS ne se renvoyait jamais (refus `MmsRetryUnsupported` depuis la
+        // v1.28.3). La laisser sans filtre (relecture GPT du 2026-12-23) laissait l'accusé tardif d'un envoi fait avant la
+        // mise à jour régler le renvoi fait après.
+        val attempt = intent.getIntExtra(MmsSender.EXTRA_ATTEMPT, 0)
         // 2026-10-29 (issue #53) — la réponse de l'opérateur, jointe par Android au résultat.
         val issue = issueDeLEnvoiMms(resultCode, intent.getByteArrayExtra(SmsManager.EXTRA_MMS_DATA))
 
         val pending = goAsync()
         scope.launch {
             try {
-                if (localId >= 0) {
+                if (localId >= 0 && tentativeEnCours(localId, attempt)) {
                     when (issue) {
-                        IssueEnvoiMms.Envoye -> handleOk(localId, mmsSystemId)
-                        is IssueEnvoiMms.Echec -> handleFailure(localId, mmsSystemId, issue.code)
+                        IssueEnvoiMms.Envoye -> handleOk(localId, mmsSystemId, attempt)
+                        is IssueEnvoiMms.Echec -> handleFailure(localId, mmsSystemId, issue.code, attempt)
                     }
                 }
                 // The OS keeps its own copy of the PDU through the dispatch pipeline; ours
@@ -104,7 +109,24 @@ class MmsSentReceiver : BroadcastReceiver() {
         }
     }
 
-    private suspend fun handleOk(localId: Long, mmsSystemId: Long) {
+    /**
+     * 2026-12-23 (relecture GPT du chien de garde) — **le résultat d'une tentative remplacée ne règle pas la suivante.**
+     * Un renvoi rouvre la ligne sous un nouveau numéro de tentative AVANT de lui donner une nouvelle ligne système : dans
+     * cet intervalle, l'accusé tardif de la tentative précédente passait la garde par `mmsSystemId`
+     * ([matchesCurrentRow]) et s'appliquait au renvoi. Il est ignoré en entier, ligne système comprise : le renvoi
+     * efface lui-même la ligne système qu'il remplace (`MmsSender.dispatchMms`). L'écriture porte aussi la tentative
+     * ([handleOk], [handleFailure]), pour qu'une relance arrivée entre cette lecture et elle ne soit pas réglée non plus.
+     *
+     * Cf. [resultatDeLaTentativeEnCours].
+     */
+    private suspend fun tentativeEnCours(localId: Long, attempt: Int): Boolean {
+        val enCours = runCatchingCancellable { messageDaoLazy.get().sendAttemptOf(localId) }.getOrNull()
+        if (resultatDeLaTentativeEnCours(attempt, enCours)) return true
+        Timber.i("MMS result for local=%d skipped: attempt %d, current attempt %d", localId, attempt, enCours)
+        return false
+    }
+
+    private suspend fun handleOk(localId: Long, mmsSystemId: Long, attempt: Int) {
         // v1.2.7 audit Q5 — anti-broadcast-tardif. Sous Doze ou throttling Samsung One UI, un
         // result-broadcast d'une PREMIÈRE tentative peut arriver APRÈS qu'un retry a déjà
         // succès et que Room pointe sur un autre mmsSystemId. Sans ce check, on flippe SENT
@@ -117,7 +139,7 @@ class MmsSentReceiver : BroadcastReceiver() {
         }
 
         // 2026-12-06 — un accusé qui prend remplace un échec supposé (chien de garde) : sa notification part avec.
-        if (mirrorLazy.get().updateOutgoingStatus(localId, MessageStatus.SENT)) {
+        if (mirrorLazy.get().updateOutgoingStatus(localId, MessageStatus.SENT, attempt = attempt)) {
             echecNotifierLazy.get().retirer(localId)
         }
         if (mmsSystemId <= 0L) return
@@ -161,7 +183,7 @@ class MmsSentReceiver : BroadcastReceiver() {
         const val SETTINGS_READ_TIMEOUT_MS: Long = 3_000L
     }
 
-    private suspend fun handleFailure(localId: Long, mmsSystemId: Long, rc: Int) {
+    private suspend fun handleFailure(localId: Long, mmsSystemId: Long, rc: Int, attempt: Int) {
         // v1.2.7 audit Q5 — même garde que handleOk. Un broadcast FAILED retardé venant d'une
         // tentative ancienne ne doit pas flipper l'état actuel (qui peut être déjà SENT pour
         // un retry plus récent).
@@ -171,7 +193,7 @@ class MmsSentReceiver : BroadcastReceiver() {
         }
 
         Timber.w("MMS sent failed for id=%d code=%d", localId, rc)
-        ecrireEtAnnoncerEchecMms(localId, rc, mirrorLazy.get()) { id ->
+        ecrireEtAnnoncerEchecMms(localId, rc, mirrorLazy.get(), attempt) { id ->
             val ligne = runCatchingCancellable { messageDaoLazy.get().findById(id) }.getOrNull()
             echecNotifierLazy.get().notifierEchec(id, ligne?.address, ligne?.conversationId, mms = true)
         }
@@ -189,7 +211,8 @@ class MmsSentReceiver : BroadcastReceiver() {
  * 2026-12-04 — **l'échec d'un MMS sortant est écrit, puis annoncé** : seule la ligne « Non envoyé » sous la bulle le
  * disait, et l'utilisateur dont l'appli était fermée ne l'apprenait qu'en rouvrant le fil. Même règle que pour un SMS
  * (`SmsSentReceiver`) : on n'annonce QUE si l'écriture a pris. Elle est monotone, donc un accusé tardif sur une ligne
- * déjà en échec, ou sur une ligne disparue, n'écrit rien et ne repose pas de notification.
+ * déjà en échec, ou sur une ligne disparue, n'écrit rien et ne repose pas de notification. 2026-12-23 — ni celui d'une
+ * autre tentative ([attempt]).
  *
  * @return l'écriture a pris.
  */
@@ -197,12 +220,21 @@ internal suspend fun ecrireEtAnnoncerEchecMms(
     localId: Long,
     code: Int,
     miroir: OutgoingMessageMirror,
+    attempt: Int,
     annoncer: suspend (Long) -> Unit,
 ): Boolean {
-    val ecrit = miroir.updateOutgoingStatus(localId, MessageStatus.FAILED, errorCode = code)
+    val ecrit = miroir.updateOutgoingStatus(localId, MessageStatus.FAILED, errorCode = code, attempt = attempt)
     if (ecrit) annoncer(localId)
     return ecrit
 }
+
+/**
+ * 2026-12-23 — **le résultat de la tentative [tentativeDuResultat] s'applique-t-il à la ligne, aujourd'hui en
+ * [tentativeEnCours] ?** Seulement si c'est la même : celui d'une tentative remplacée par un renvoi est ignoré. Ligne
+ * illisible ou disparue ([tentativeEnCours] nul) : appliqué, l'écriture filtrée par tentative tranchera.
+ */
+internal fun resultatDeLaTentativeEnCours(tentativeDuResultat: Int, tentativeEnCours: Int?): Boolean =
+    tentativeEnCours == null || tentativeDuResultat == tentativeEnCours
 
 /** Ce que devient un MMS sortant au retour d'Android. */
 internal sealed interface IssueEnvoiMms {

@@ -2542,6 +2542,11 @@ no state, no network access, no persistence).
   `AppError.MmsRetryUnsupported` **before** `resetOutgoingForRetry`, and the thread shows a
   message. A real MMS re-dispatch (via `MmsDispatcher`, with an attempt-bearing `requestCode`
   as F23 did for SMS) is still deferred — it needs two phones to verify.
+  → **2026-12-23 (version after 1.35.0)** : done for one-to-one MMS. `RetrySendUseCase` rebuilds
+  the message from its stored attachments (refused, before any write, if one is missing) and
+  re-dispatches it through `MmsDispatcher`; the sent-result `PendingIntent` carries the attempt
+  in its extras and its `requestCode`, and `MmsSentReceiver` ignores the result of a replaced
+  attempt. Group MMS rows are still refused.
 - Consider tightening the AOSP PDU keep rule from `** { *; }` to per-method `-keep
   class … { method-name; }` once we have an exhaustive list of reflected methods —
   saves ~20-50 KB in the APK but requires audit-trail discipline.

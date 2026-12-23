@@ -113,7 +113,7 @@ class ChienDeGardeDUnEnvoiTest {
         val dao = db.messageDao()
         val id = mms()
         chienDeGarde(id, 0)
-        assertThat(dao.openNextSendAttempt(id)).isEqualTo(1)
+        assertThat(dao.openNextSendAttempt(id, System.currentTimeMillis())).isEqualTo(1)
 
         assertThat(chienDeGarde(id, 0)).isEqualTo(0)
         assertThat(ligne(id)?.status).isEqualTo(MessageStatus.PENDING)

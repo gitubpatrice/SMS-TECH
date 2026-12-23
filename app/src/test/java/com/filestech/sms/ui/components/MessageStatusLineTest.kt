@@ -7,19 +7,28 @@ import com.google.common.truth.Truth.assertThat
 import org.junit.jupiter.api.Test
 
 /**
- * 2026-10-29 (issue #53) — ce que dit la ligne sous une bulle. Les deux cas qui comptent : un MMS
- * refusé par l'opérateur montre le code, et un MMS en échec ne promet plus « appuyer pour
- * réessayer » (un MMS ne se relance pas). Le libellé d'un SMS, lui, ne change pas.
+ * 2026-10-29 (issue #53) — ce que dit la ligne sous une bulle. Un MMS refusé par l'opérateur montre le code, et le
+ * libellé d'un SMS ne change pas.
+ *
+ * 2026-12-23 (courriel de Santiago) — un MMS en échec adressé à une seule personne se relance désormais : il promet donc,
+ * comme un SMS, « appuyer pour réessayer », et sa bulle à pièce jointe porte la relance. Un MMS de groupe, que la relance
+ * refuse, garde « Non envoyé » et l'action d'heure.
  */
 class MessageStatusLineTest {
 
-    private fun message(type: Message.Type, status: Message.Status, errorCode: Int? = null) = Message(
+    private fun message(
+        type: Message.Type,
+        status: Message.Status,
+        errorCode: Int? = null,
+        address: String = "+33600000000",
+        direction: Message.Direction = Message.Direction.OUTGOING,
+    ) = Message(
         id = 1L,
         conversationId = 1L,
-        address = "+33600000000",
+        address = address,
         body = "",
         type = type,
-        direction = Message.Direction.OUTGOING,
+        direction = direction,
         date = 0L,
         dateSent = null,
         read = true,
@@ -39,9 +48,20 @@ class MessageStatusLineTest {
     }
 
     @Test
-    fun `MMS en echec - non envoye, sans promesse de relance`() {
+    fun `MMS en echec a une personne - il promet la relance, comme un SMS`() {
         assertThat(libelleDeStatut(message(Message.Type.MMS, Message.Status.FAILED, errorCode = 1)))
-            .isEqualTo(LibelleDeStatut(R.string.thread_status_failed_mms))
+            .isEqualTo(LibelleDeStatut(R.string.thread_status_failed))
+    }
+
+    @Test
+    fun `MMS de groupe en echec - non envoye, sans promesse de relance`() {
+        val groupe = message(
+            Message.Type.MMS,
+            Message.Status.FAILED,
+            errorCode = 1,
+            address = "+33600000001;+33600000002",
+        )
+        assertThat(libelleDeStatut(groupe)).isEqualTo(LibelleDeStatut(R.string.thread_status_failed_mms))
     }
 
     @Test
@@ -59,5 +79,35 @@ class MessageStatusLineTest {
         assertThat(libelleDeStatut(message(Message.Type.SMS, Message.Status.PENDING)))
             .isEqualTo(LibelleDeStatut(R.string.thread_status_pending))
         assertThat(libelleDeStatut(message(Message.Type.SMS, Message.Status.RECEIVED))).isNull()
+    }
+
+    // ── 2026-12-23 — l'action d'une bulle à pièce jointe ─────────────────────────────────────────────────────────
+
+    private val heure = ActionHeure(R.string.action_show_time) {}
+
+    @Test
+    fun `photo en echec a une personne - la bulle porte la relance`() {
+        var relances = 0
+        val action = actionDUneBulleAPiece(message(Message.Type.MMS, Message.Status.FAILED, errorCode = 1), heure) {
+            relances++
+        }
+        assertThat(action?.libelle).isEqualTo(R.string.action_retry)
+        action?.basculer?.invoke()
+        assertThat(relances).isEqualTo(1)
+    }
+
+    /** Contrôles négatifs : rien d'autre ne prend la place de l'action d'heure. */
+    @Test
+    fun `envoye, de groupe, recu ou SMS - l'action d'heure reste`() {
+        val pasRelancables = listOf(
+            message(Message.Type.MMS, Message.Status.SENT),
+            message(Message.Type.MMS, Message.Status.PENDING),
+            message(Message.Type.MMS, Message.Status.FAILED, errorCode = 1, address = "+33600000001;+33600000002"),
+            message(Message.Type.MMS, Message.Status.FAILED, errorCode = 1, direction = Message.Direction.INCOMING),
+            message(Message.Type.SMS, Message.Status.FAILED, errorCode = 1),
+        )
+        for (m in pasRelancables) {
+            assertThat(actionDUneBulleAPiece(m, heure) { error("pas de relance") }).isSameInstanceAs(heure)
+        }
     }
 }

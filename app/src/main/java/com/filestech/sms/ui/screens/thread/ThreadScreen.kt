@@ -145,6 +145,7 @@ import com.filestech.sms.ui.components.ReplyQuotePreview
 import com.filestech.sms.ui.components.SmsTechSnackbarHost
 import com.filestech.sms.ui.components.SmsTechSnackbarVisuals
 import com.filestech.sms.ui.components.VisionneuseDesPiecesJointes
+import com.filestech.sms.ui.components.actionDUneBulleAPiece
 import com.filestech.sms.ui.components.rememberOuvertureDesPiecesJointes
 import com.filestech.sms.ui.components.rememberSortieDesPiecesJointes
 import com.filestech.sms.ui.components.showError
@@ -524,8 +525,10 @@ fun ThreadScreen(
                     resources.getString(
                         when (e.error) {
                             is AppError.RecipientBlocked -> R.string.error_send_recipient_blocked
-                            // v1.28.3 (audit global B-1) — la bulle rouge d'un MMS ne se relance
-                            // pas d'ici ; le dire vaut mieux qu'un « Échec » qui fait recommencer.
+                            // v1.28.3 (audit global B-1) — la bulle rouge d'un MMS ne se relançait
+                            // pas d'ici ; le dire valait mieux qu'un « Échec » qui fait recommencer.
+                            // 2026-12-23 — un MMS à un seul destinataire se relance désormais ; ce
+                            // refus ne reste que si une pièce jointe a disparu du stockage.
                             is AppError.MmsRetryUnsupported -> R.string.error_retry_mms_unsupported
                             is AppError.GroupEchoRetryUnsupported -> R.string.error_retry_group_echo
                             else -> R.string.error_send_failed
@@ -2575,6 +2578,11 @@ private fun ThreadMessageItem(
         val actionHeure = remember(msg.id, heureDOffice, heureRevelee, heuresRevelees) {
             actionHeure(heureDOffice, heureRevelee) { heuresRevelees.basculer(msg.id) }
         }
+        // 2026-12-23 (courriel de Santiago) — une photo ou un vocal en échec se relance par sa ligne d'état et son menu :
+        // le toucher de la bulle ouvre la pièce ou lance la lecture. Cf. [actionDUneBulleAPiece].
+        val actionPiece = remember(msg, actionHeure, actions) {
+            actionDUneBulleAPiece(msg, actionHeure) { actions.onTapFailed(msg) }
+        }
         val burstPosition = computeBurstPosition(prev, msg, next)
         val audio = msg.audioAttachment
         // v1.3.3 bug #2 — pour les pièces jointes NON-audio (image/video/file), on délègue à
@@ -2630,7 +2638,7 @@ private fun ThreadMessageItem(
                     repliedToPreview = repliedToPreview,
                     showTimestamp = showTimestamp,
                     senderLabel = senderLabel,
-                    actionHeure = actionHeure,
+                    actionHeure = actionPiece,
                     actionsPieceJointe = actionsPieceJointe,
                 )
             }
@@ -2660,7 +2668,7 @@ private fun ThreadMessageItem(
                     onRemoveReaction = { actions.onRemoveReaction(msg) },
                     repliedToPreview = repliedToPreview,
                     senderLabel = senderLabel,
-                    actionHeure = actionHeure,
+                    actionHeure = actionPiece,
                     actionsPieceJointe = actionsPieceJointe,
                 )
             }

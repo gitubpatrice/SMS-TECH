@@ -86,7 +86,10 @@ fun AudioMessageBubble(
     showTimestamp: Boolean = false,
     /** v1.3.3 #7 — étiquette d'expéditeur ; voir [MessageBubble] pour la sémantique. */
     senderLabel: String? = null,
-    /** 2026-11-12 (issue #87) — l'heure et l'état à la demande, par le menu ⋮ seul : le toucher lance la lecture. */
+    /**
+     * 2026-11-12 (issue #87) — l'heure et l'état à la demande, par le menu ⋮ seul : le toucher lance la lecture.
+     * 2026-12-23 — sur un vocal en échec, la relance, par le menu et par la ligne d'état (cf. `actionDUneBulleAPiece`).
+     */
     actionHeure: ActionHeure? = null,
     /** 2026-11-30 — ouvrir le message vocal dans une autre application, le partager, l'enregistrer. */
     actionsPieceJointe: ActionsPieceJointe? = null,
@@ -328,13 +331,14 @@ fun AudioMessageBubble(
         }
     }
 
-    // 2026-10-29 (issue #53) — ligne commune aux trois bulles, cf. [MessageStatusLine]. Un vocal
-    // en échec n'y promet plus « appuyer pour réessayer » : un MMS ne se relance pas.
+    // 2026-10-29 (issue #53) — ligne commune aux trois bulles, cf. [MessageStatusLine]. 2026-12-23 — un vocal en échec
+    // s'y relance d'un toucher : l'écran y met la relance (cf. `actionDUneBulleAPiece`).
     MessageStatusLine(
         message = message,
         isOut = isOut,
         showTimestamp = showTimestamp,
         modifier = Modifier.padding(horizontal = 24.dp),
+        relance = actionHeure,
     )
 }
 

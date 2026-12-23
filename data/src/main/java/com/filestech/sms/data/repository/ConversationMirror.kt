@@ -511,7 +511,8 @@ class ConversationMirror @Inject constructor(
     /** v1.26.1 (audit M8), v1.28.3 (F23) — voir [OutgoingMessageMirror.resetOutgoingForRetry]. */
     override suspend fun resetOutgoingForRetry(localId: Long): Int? = withContext(io) {
         // 2026-11-15 (v1.30.1) — rien n'est rouvert sur une ligne qui n'est plus en échec.
-        if (messageDao.openNextSendAttempt(localId) == 0) return@withContext null
+        // 2026-12-23 — l'heure de la tentative part avec elle : c'est d'elle que le chien de garde général juge l'âge.
+        if (messageDao.openNextSendAttempt(localId, System.currentTimeMillis()) == 0) return@withContext null
         messageDao.sendAttemptOf(localId)
     }
 
@@ -534,8 +535,7 @@ class ConversationMirror @Inject constructor(
         date: Long,
         subId: Int?,
     ): Long = withContext(io) {
-        val durationLabel = formatDurationLabel(durationMs)
-        val preview = "🎤 $durationLabel"
+        val preview = ApercuVocal.de(durationMs)
         database.withTransaction {
             val convId = ensureConversation(listOf(PhoneAddress.of(address)))
             val msg = MessageEntity(
@@ -906,13 +906,6 @@ class ConversationMirror @Inject constructor(
                 anciennes
             }
         }
-
-    private fun formatDurationLabel(ms: Long): String {
-        val totalSec = (ms / 1000).coerceAtLeast(0)
-        val m = totalSec / 60
-        val s = totalSec % 60
-        return "%d:%02d".format(m, s)
-    }
 
     /**
      * One-shot pass that walks every conversation with a missing display name and resolves it via

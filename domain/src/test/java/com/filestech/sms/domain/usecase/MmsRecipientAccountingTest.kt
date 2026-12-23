@@ -78,6 +78,7 @@ class MmsRecipientAccountingTest {
             textBody: String?,
             subId: Int?,
             requestDeliveryReport: Boolean,
+            attempt: Int,
         ): Outcome<Unit> {
             destinatairesTentes += recipients
             return outcome

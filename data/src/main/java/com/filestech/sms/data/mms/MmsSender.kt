@@ -94,6 +94,7 @@ class MmsSender @Inject constructor(
             // pur (ex: ".") ou via un toggle settings opt-in.
             textBody = null,
             subId = subId,
+            attempt = 0,
             encodePdu = {
                 builder.buildVoiceSendReq(
                     audioFile = audioFile,
@@ -118,6 +119,7 @@ class MmsSender @Inject constructor(
         textBody: String?,
         subId: Int?,
         requestDeliveryReport: Boolean,
+        attempt: Int,
     ): Outcome<Unit> = withContext(io) {
         if (recipients.isEmpty()) return@withContext Outcome.Failure(AppError.Validation("no recipients"))
         if (attachments.isEmpty() && textBody.isNullOrBlank()) {
@@ -137,6 +139,7 @@ class MmsSender @Inject constructor(
             attachments = attachments,
             textBody = textBody,
             subId = subId,
+            attempt = attempt,
             encodePdu = {
                 builder.buildMultipartSendReq(
                     attachments = attachments,
@@ -181,6 +184,7 @@ class MmsSender @Inject constructor(
         attachments: List<MmsAttachment>,
         textBody: String?,
         subId: Int?,
+        attempt: Int,
         encodePdu: () -> ByteArray?,
     ): Outcome<Unit> = lockFor(localMessageId).withLock {
         // 2026-12-23 — la ligne que le chien de garde de cet envoi surveillera (cf. plus bas) : sa tentative et sa date de
@@ -240,7 +244,7 @@ class MmsSender @Inject constructor(
             return@withLock Outcome.Failure(AppError.Storage(t))
         }
 
-        val pi = buildSentIntent(localMessageId, pduFile, mmsSystemId)
+        val pi = buildSentIntent(localMessageId, pduFile, mmsSystemId, attempt)
         armerLeChienDeGarde(localMessageId, surveillee)
 
         try {
@@ -378,19 +382,25 @@ class MmsSender @Inject constructor(
      * routing (vs. an `<intent-filter>` + `setPackage`) keeps the receiver `exported=false`
      * on Android 12+ while still being reachable, and works around Samsung One UI's
      * static-receiver routing quirks.
+     *
+     * 2026-12-23 — **la tentative [attempt] voyage avec le résultat** (relecture GPT du chien de garde), comme côté SMS
+     * depuis F23. Le `requestCode` ne dépendait que de l'identifiant : le renvoi d'un message réutilisait le même
+     * `PendingIntent`, et `FLAG_UPDATE_CURRENT` réécrivait les extras de celui que le service MMS tenait encore pour la
+     * tentative précédente. Le résultat tardif de celle-ci arrivait donc avec les extras de la nouvelle, et la réglait.
+     * Le numéro de tentative entre désormais dans le code ([mmsSentRequestCode]) et dans les extras.
      */
-    private fun buildSentIntent(localMessageId: Long, pduFile: File, mmsSystemId: Long): PendingIntent {
+    private fun buildSentIntent(localMessageId: Long, pduFile: File, mmsSystemId: Long, attempt: Int): PendingIntent {
         val intent = Intent(ACTION_MMS_SENT)
             .setClassName(context, "com.filestech.sms.system.receiver.MmsSentReceiver")
             .apply {
                 putExtra(EXTRA_LOCAL_ID, localMessageId)
                 putExtra(EXTRA_PDU_FILE, pduFile.absolutePath)
                 putExtra(EXTRA_MMS_SYSTEM_ID, mmsSystemId)
+                putExtra(EXTRA_ATTEMPT, attempt)
             }
-        val requestCode = (localMessageId xor (localMessageId ushr 32)).toInt() and 0x7FFFFFFF
         return PendingIntent.getBroadcast(
             context,
-            requestCode,
+            mmsSentRequestCode(localMessageId, attempt),
             intent,
             drapeauxDeLAccuseDEnvoi(Build.VERSION.SDK_INT),
         )
@@ -413,9 +423,23 @@ class MmsSender @Inject constructor(
         const val EXTRA_PDU_FILE: String = "com.filestech.sms.extra.PDU_FILE"
         const val EXTRA_MMS_SYSTEM_ID: String = "com.filestech.sms.extra.MMS_SYSTEM_ID"
 
+        /**
+         * 2026-12-23 — la tentative d'envoi que porte le résultat. Absente d'un `PendingIntent` créé par une version
+         * antérieure : le receveur l'applique alors sans filtre, comme avant.
+         */
+        const val EXTRA_ATTEMPT: String = "com.filestech.sms.extra.MMS_ATTEMPT"
+
         private const val MMS_OUT_DIR: String = "mms_outgoing"
     }
 }
+
+/**
+ * 2026-12-23 — `requestCode` de l'accusé d'envoi d'un MMS : distinct d'une tentative à l'autre du même message, et d'un
+ * message à l'autre. La règle est celle des accusés SMS ([smsTrackingRequestCode], F23), sur une seule partie ; l'action
+ * différente sépare les deux familles.
+ */
+internal fun mmsSentRequestCode(localMessageId: Long, attempt: Int): Int =
+    com.filestech.sms.data.sms.smsTrackingRequestCode(MmsSender.ACTION_MMS_SENT, localMessageId, 0, attempt)
 
 /**
  * 2026-11-06 — où envoyer la réponse au MMSC. `null` : au MMSC de l'APN, choisi par Android, le cas

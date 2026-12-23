@@ -11,8 +11,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
   that a message had arrived there. A new setting, Settings › Security & privacy, puts a dot (no number) on the
   padlock of the conversation list while a vault conversation has unread messages. It is off by default, because
   anyone who sees the screen sees the dot too; in the decoy session it never shows, like the padlock itself.
+- **A failed picture or voice message is resent in one tap.** Until now only a text message could be resent from the
+  conversation; a failed picture message said "send it again from the composer", which meant attaching the picture
+  again. Its red "Failed — tap to retry" line, and "Retry" in its ⋮ menu, now resend it with the same attachments, the
+  same caption and the same SIM; tapping the picture itself still opens it. A message whose answer never came asks
+  first, as for a text, since it may have been sent. This covers messages to one person: a group message, which
+  went out as one message to several people, still has to be sent again from the composer, and so does a message
+  whose attachment is no longer on the phone.
 
 ### Fixed
+
+- **Resending an old failed message is no longer marked "not confirmed" at once.** The background check that closes
+  messages left without an answer judged them by the time they were first written, so a message resent a day after
+  it failed could be closed by that check while it was still being sent. It now counts from the resend.
 
 - **Deleting the last message of a conversation no longer leaves an empty row dated 1970.** "Delete" on the
   notification of a new sender or of a one-time code (a conversation holding that message only) removed the message

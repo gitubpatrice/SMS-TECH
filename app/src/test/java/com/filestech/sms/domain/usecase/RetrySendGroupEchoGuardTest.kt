@@ -48,7 +48,8 @@ class RetrySendGroupEchoGuardTest {
         coEvery { blocked.isBlocked(any()) } returns false
 
         val sims = SimDEnvoi(mockk(relaxed = true), kotlinx.coroutines.Dispatchers.Unconfined)
-        val issue = RetrySendUseCase(repo, sender, mirror, blocked, sims).invoke(7L)
+        // 2026-12-23 — la voie MMS en doublures strictes : refusé avant, rien ne doit l'atteindre.
+        val issue = RetrySendUseCase(repo, sender, mirror, blocked, sims, mockk(), mockk(), mockk()).invoke(7L)
 
         assertThat(issue).isEqualTo(Outcome.Failure(AppError.GroupEchoRetryUnsupported))
         coVerify(exactly = 0) { mirror.resetOutgoingForRetry(any()) }
