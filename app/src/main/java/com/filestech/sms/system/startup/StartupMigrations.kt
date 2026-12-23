@@ -196,7 +196,9 @@ class StartupMigrations @Inject constructor(
      * 2026-12-23 (Santiago, v1.35.0) — rejouée UNE fois de plus, sous [AdvancedSettings.emptyConversationsPurgedV2] :
      * supprimer le dernier message d'une conversation (« Supprimer » sur sa notification, ou dans le fil) en
      * laissait une autre, datée de 1970, jusqu'au correctif de `ConversationEraser.eraseMessage`. Le nouveau drapeau
-     * suffit à la décider ; l'ancien est posé avec lui, la passe étant la même.
+     * suffit à la décider ; l'ancien est posé avec lui, la passe étant la même. Elle garde désormais aussi les
+     * coquilles qui portent un réglage (épinglée, en sourdine, nom, couleur, photo), cf.
+     * [ConversationDao.deleteAllEmptyConversations].
      */
     private suspend fun purgeEmptyConversations(advanced: AdvancedSettings) {
         if (advanced.emptyConversationsPurgedV2) return

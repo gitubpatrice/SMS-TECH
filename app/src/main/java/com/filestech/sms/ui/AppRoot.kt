@@ -451,19 +451,20 @@ fun AppRoot() {
         }
         composable<Thread> { backStackEntry ->
             val args = backStackEntry.toRoute<Thread>()
+            // 2026-12-23 — seulement si ce fil est encore en haut de la pile (comparé PAR ID, comme Agenda #99) : le
+            // fil se referme aussi seul quand sa conversation disparaît, et un second retrait pendant la transition
+            // retirerait la liste. Pour Retour comme pour les deux transferts, qui retirent le fil avant d'ouvrir le suivant.
+            val retirerCeFil: () -> Unit = { if (nav.currentBackStackEntry?.id == backStackEntry.id) nav.popBackStack() }
             ThreadScreen(
                 conversationId = args.conversationId,
-                // 2026-12-23 — seulement si ce fil est encore en haut de la pile (comparé PAR ID, comme Agenda #99) :
-                // le fil se referme aussi seul quand sa conversation disparaît, et un second retour pendant la
-                // transition retirerait la liste (écran blanc).
-                onBack = { if (nav.currentBackStackEntry?.id == backStackEntry.id) nav.popBackStack() },
+                onBack = retirerCeFil,
                 // v1.4.0 (F5 forward feature) — forward to existing conversation. Pop the source thread
                 // so the back stack reads [Conversations -> Thread(dest)] instead of
                 // [Conversations -> Thread(source) -> Thread(dest)] which would surprise
                 // the user on back press. 2026-11-14 — also used when a group MMS lands in the
                 // conversation of its non-blocked members (`ThreadViewModel.Event.OuvrirConversation`).
                 onForwardToConversation = { destId ->
-                    nav.popBackStack()
+                    retirerCeFil()
                     nav.navigate(Thread(destId))
                 },
                 // v1.4.0 (F5 forward feature) — forward to a new recipient: route to ComposeScreen.
@@ -472,7 +473,7 @@ fun AppRoot() {
                 // the newly-created thread, where `consumeIncomingShareIfAny` picks it
                 // up at hydration.
                 onForwardToNewContact = {
-                    nav.popBackStack()
+                    retirerCeFil()
                     nav.navigate(Compose())
                 },
                 // 2026-12-01 — le fil du 33700 après un signalement, par-dessus le fil signalé : Retour y ramène.

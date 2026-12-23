@@ -489,6 +489,12 @@ class ConversationEraser @Inject constructor(
         val pieces = runCatchingCancellable { attachmentDao.findForMessage(messageId) }
             .onFailure { Timber.w(it, "deleteMessage: lecture des pieces jointes de %d echouee, abandon", messageId) }
             .getOrNull() ?: return
+        // 2026-12-23 (relecture de la PR de Santiago) — les réactions qui ne répondront plus à rien : vide tant qu'un
+        // autre message visible reste. Lues ici, avec la même règle que les pièces jointes : une lecture qui échoue
+        // arrête la suppression avant qu'on ait touché à quoi que ce soit.
+        val reactions = runCatchingCancellable { messageDao.reactionsOrphelinesSansLui(msg.conversationId, messageId) }
+            .onFailure { Timber.w(it, "deleteMessage: lecture des reactions de %d echouee, abandon", messageId) }
+            .getOrNull() ?: return
         // v1.28.9 (F17) — le PDU gardé de ce MMS part AVANT lui : rejoué après la suppression, il le
         // ressusciterait. S'il résiste, la suppression s'arrête, comme pour une lecture ratée — le message
         // reste à l'écran et le geste peut être refait.
@@ -499,6 +505,14 @@ class ConversationEraser @Inject constructor(
         }
         runCatching { systemCopy.erase(msg) }
             .onFailure { Timber.w(it, "deleteMessage: system copy of %d not erased", messageId) }
+        // 2026-12-23 — une réaction part seulement si sa copie système est partie : sinon sa ligne reste, et avec elle la
+        // conversation. Retirer la ligne en laissant la copie ferait revenir la réaction à la prochaine synchronisation,
+        // en bulle visible, dans une conversation recréée.
+        val reactionsEffacees = reactions.filter { reaction ->
+            runCatching { systemCopy.erase(reaction) }
+                .onFailure { Timber.w(it, "deleteMessage: system copy of reaction %d not erased", reaction.id) }
+                .getOrDefault(false)
+        }.map { it.id }
         // v1.28.9 (constat 1) — un fichier que cite un autre message — autre destinataire, écho de
         // groupe — ou un envoi programmé reste : seul ce message est écarté du compte.
         val connus = pieces.mapTo(LinkedHashSet()) { it.localUri }
@@ -515,16 +529,18 @@ class ConversationEraser @Inject constructor(
         // 2026-12-23 (Santiago, v1.35.0) — et la conversation, quand ce message était son DERNIER. « Supprimer » sur la
         // notification d'un nouveau correspondant ou d'un code à usage unique — une conversation d'un seul message —
         // laissait une ligne sans aperçu datée du 1er janvier 1970 (« Dec 31, 1969 » aux États-Unis) : la coquille que
-        // `reconcileDeletions` retire depuis la v1.27.2 quand la suppression vient d'une autre appli. Mêmes gardes
-        // ([ConversationDao.deleteIfEmpty]) : un brouillon, un envoi programmé ou le Coffre la gardent. Depuis le fil, la
-        // conversation qui disparaît referme l'écran (`ThreadScreen`).
+        // `reconcileDeletions` retire depuis la v1.27.2 quand la suppression vient d'une autre appli. Un brouillon, un
+        // envoi programmé, le Coffre ou un réglage de la conversation la gardent ([ConversationDao.deleteIfEmptiedByUser]).
+        // Depuis le fil, la conversation qui disparaît referme l'écran (`ThreadScreen`).
         var tardives: List<String> = emptyList()
+        var retiree = false
         database.withTransaction {
             tardives = attachmentDao.findForMessage(messageId).map { it.localUri }.filterNot { it in connus }
             messageDao.delete(messageId)
+            reactionsEffacees.forEach { messageDao.delete(it) }
             messageDao.refreshConversationPreview(msg.conversationId)
             conversationDao.recomputeUnreadCount(msg.conversationId)
-            conversationDao.deleteIfEmpty(msg.conversationId)
+            retiree = conversationDao.deleteIfEmptiedByUser(msg.conversationId) > 0
         }
         if (tardives.isNotEmpty()) {
             val echecsTardifs = fichiers.effacerSiPlusCites(tardives)
@@ -534,6 +550,9 @@ class ConversationEraser @Inject constructor(
         }
         // v1.28.6 — et sa notification, qui portait son texte.
         notifications.cancelForMessage(msg.conversationId, messageId)
+        // 2026-12-23 — et, la conversation partie, toutes les siennes (un échec d'envoi, d'autres messages déjà
+        // supprimés ailleurs) : comme pour la suppression d'une conversation entière.
+        if (retiree) notifications.cancelAllForConversation(msg.conversationId)
     }
 
     /**

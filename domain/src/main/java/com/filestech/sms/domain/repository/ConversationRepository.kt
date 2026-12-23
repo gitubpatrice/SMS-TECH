@@ -138,7 +138,8 @@ interface ConversationRepository {
 
     /**
      * Supprime un message, sa copie système et ses pièces jointes. 2026-12-23 — la conversation part avec son DERNIER
-     * message, sauf si un brouillon, un envoi programmé ou le Coffre la retiennent (pas de ligne vide datée de 1970).
+     * message, sauf si un brouillon, un envoi programmé, le Coffre ou un de ses réglages la retiennent (pas de ligne vide
+     * datée de 1970) ; les réactions qui ne répondent plus à rien partent avec lui, copie système comprise.
      */
     suspend fun deleteMessage(messageId: Long)
 
