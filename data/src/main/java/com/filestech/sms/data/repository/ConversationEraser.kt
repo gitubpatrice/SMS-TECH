@@ -507,7 +507,8 @@ class ConversationEraser @Inject constructor(
             .onFailure { Timber.w(it, "deleteMessage: system copy of %d not erased", messageId) }
         // 2026-12-23 — une réaction part seulement si sa copie système est partie : sinon sa ligne reste, et avec elle la
         // conversation. Retirer la ligne en laissant la copie ferait revenir la réaction à la prochaine synchronisation,
-        // en bulle visible, dans une conversation recréée.
+        // en bulle visible, dans une conversation recréée. L'identité d'une réaction se prouve sans son texte (date, sens,
+        // adresse : la limite connue de `SystemCopyEraser.preuveSuffisante`), comme quand on supprime la conversation.
         val reactionsEffacees = reactions.filter { reaction ->
             runCatching { systemCopy.erase(reaction) }
                 .onFailure { Timber.w(it, "deleteMessage: system copy of reaction %d not erased", reaction.id) }

@@ -368,7 +368,9 @@ interface ConversationDao {
      * application.
      *
      * « Archivée » n'en est pas un : le prochain message la sortirait des Archives ([ressortirDesArchives]), sauf si elle
-     * est aussi en sourdine — et la sourdine est gardée.
+     * est aussi en sourdine — et la sourdine est gardée. Relevé par les deux relectures : si la suppression est défaite
+     * (copie système restée, puis « Resynchroniser »), la conversation revient hors des Archives. Accepté : c'est la
+     * suppression elle-même qui a échoué, et une ligne vide gardée dans les Archives serait le défaut corrigé ici.
      *
      * Ne compte que les lignes restantes, sentinelles de réaction comprises : l'effaceur retire d'abord celles qui ne
      * répondent plus à rien (cf. `ConversationEraser.eraseMessage`).
