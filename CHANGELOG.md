@@ -28,6 +28,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ### Fixed
 
+- **An ordinary message is no longer taken for a reaction.** A received text was removed from the conversation, and shown
+  as a badge on one of your messages, when it merely looked like a reaction: "Marie a réagi par téléphone à votre
+  message", "Reacted really badly to «…»", or a single short word in a non-Latin script or with an accent ("É", "да",
+  "好的") received within five minutes of one of your messages. Only real emojis count now. A reaction received just after
+  one you sent is no longer attached to the invisible trace of yours, where nobody could see it.
 - **The microphone button no longer turns into a blank disc.** Its icon was always white, while the button follows the
   theme colour, which Android's dynamic colours can make very light, or plain white. The icon now follows the theme
   too, and so do the "call a relative" tile of the emergency screen and the "Reply" swipe of the conversation list. The
