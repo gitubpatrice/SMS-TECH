@@ -2,19 +2,21 @@ package com.filestech.sms.domain.usecase
 
 import com.filestech.sms.core.result.AppError
 import com.filestech.sms.core.result.Outcome
+import com.filestech.sms.domain.model.Message
 import com.filestech.sms.domain.model.PhoneAddress
 import com.filestech.sms.domain.model.ReactionFormat
 import com.filestech.sms.domain.model.SendReport
 import com.filestech.sms.domain.reaction.TapbackAttachment
 import com.filestech.sms.domain.reaction.tapbackAttachmentOf
 import com.filestech.sms.domain.repository.ConversationRepository
+import com.filestech.sms.domain.repository.TypesDesPiecesJointes
 import com.filestech.sms.domain.sender.SenderNameProvider
 import java.util.Locale
 import javax.inject.Inject
 
 /**
- * v1.3.1 — envoie une réaction emoji à **l'expéditeur du message réagi** comme un SMS
- * texte standard contenant uniquement l'emoji (ex. "❤️"). Délègue à [SendSmsUseCase]
+ * v1.3.1 — envoie une réaction emoji à **l'expéditeur du message réagi**, par un SMS texte
+ * ordinaire au format choisi dans les réglages ([ReactionFormat]). Délègue à [SendSmsUseCase]
  * pour la dispatch réelle (mêmes guards : default SMS app, blocklist, side-effects
  * provider + Room mirror).
  *
@@ -36,7 +38,8 @@ import javax.inject.Inject
  *
  *   - de vérifier que [com.filestech.sms.domain.settings.SendingSettings
  *     .sendReactionsToRecipient] est activée,
- *   - d'avoir affiché le dialog de confirmation au premier envoi si nécessaire,
+ *   - d'avoir affiché le dialog de confirmation au premier envoi, et à CHAQUE envoi qui prend plus
+ *     d'un SMS (cf. [texte]),
  *   - de ne PAS invoquer ce use case pour un retrait
  *     ([com.filestech.sms.domain.repository.SetReactionResult.Removed]).
  *
@@ -55,7 +58,15 @@ class SendReactionUseCase @Inject constructor(
     // null). Inclus dans le format READABLE_FR uniquement (TAPBACK_EN / EMOJI_ONLY
     // restent identiques pour préserver la compat iMessage et la concision).
     private val senderNameProvider: SenderNameProvider,
+    private val typesDesPiecesJointes: TypesDesPiecesJointes,
 ) {
+    /**
+     * Le texte que [invoke] enverrait, ou `null` si le message n'existe plus. Le format Tapback cite le message entier :
+     * sa réaction peut prendre jusqu'à six SMS, et l'appelant compte ce texte pour l'annoncer avant l'envoi.
+     */
+    suspend fun texte(messageId: Long, emoji: String, format: ReactionFormat): String? =
+        conversationRepo.findMessageById(messageId)?.let { corps(it, emoji, format) }
+
     /**
      * Envoie [emoji] à l'expéditeur du message [messageId]. Retourne :
      *
@@ -128,38 +139,7 @@ class SendReactionUseCase @Inject constructor(
 
         return sendSms(
             recipients = listOf(target),
-            // v1.8.0 (bug 5 fix) — switch sur les 3 formats de réaction. Le format
-            // par défaut [ReactionFormat.READABLE_FR] est le naturel francophone
-            // "J'ai réagi par ❤️ à : «...»" — lisible pour tout destinataire
-            // Android non-SMS Tech. Les autres formats restent disponibles pour les
-            // users qui ont beaucoup de contacts iPhone (TAPBACK_EN) ou qui
-            // préfèrent un envoi minimaliste (EMOJI_ONLY).
-            body = when (format) {
-                ReactionFormat.EMOJI_ONLY -> emoji
-                ReactionFormat.TAPBACK_EN -> buildTapbackBody(
-                    emoji,
-                    message.body,
-                    // `an image`, `a movie`, `an audio message` ou `an attachment` selon les pièces
-                    // jointes, cf. [tapbackAttachmentOf]. findMessageById ne joint pas les pièces.
-                    attachment = if (message.body.isBlank() && message.attachmentsCount > 0) {
-                        tapbackAttachmentOf(conversationRepo.findAttachmentMimeTypes(message.id))
-                    } else {
-                        null
-                    },
-                    quotes = tapbackQuotesFor(Locale.getDefault()),
-                )
-                ReactionFormat.READABLE_FR -> buildReadableFrBody(
-                    emoji,
-                    message.body,
-                    // v1.8.1 — résolu à l'envoi (Settings override > Profile
-                    // Android > null). Lecture rapide (~1-5 ms), faite à
-                    // chaque envoi pour refléter immédiatement un changement
-                    // de nom dans Settings sans avoir à redémarrer l'app.
-                    senderName = senderNameProvider.resolveDisplayName(),
-                )
-                // v1.9.0 — format compact + contexte : "❤️ «aperçu»".
-                ReactionFormat.EMOJI_WITH_QUOTE -> buildEmojiWithQuoteBody(emoji, message.body)
-            },
+            body = corps(message, emoji, format),
             // F3 — pas de signature pour une réaction.
             appendSignature = false,
             // Pas de réponse contextuelle (la réaction est ponctuelle, ajouter un
@@ -177,6 +157,28 @@ class SendReactionUseCase @Inject constructor(
         )
     }
 
+    /** Le corps du SMS de réaction, selon le format choisi. */
+    private suspend fun corps(message: Message, emoji: String, format: ReactionFormat): String = when (format) {
+        ReactionFormat.EMOJI_ONLY -> emoji
+        ReactionFormat.TAPBACK_EN -> buildTapbackBody(
+            emoji,
+            message.body,
+            // `an image`, `a movie`, `an audio message` ou `an attachment` selon les pièces jointes, cf.
+            // [tapbackAttachmentOf].
+            attachment = if (message.body.isBlank() && message.attachmentsCount > 0) {
+                tapbackAttachmentOf(typesDesPiecesJointes.de(message.id))
+            } else {
+                null
+            },
+            quotes = tapbackQuotesFor(Locale.getDefault()),
+        )
+        // v1.8.1 — le nom est relu à chaque envoi (réglage > profil Android > aucun) : un changement dans les réglages
+        // compte tout de suite.
+        ReactionFormat.READABLE_FR ->
+            buildReadableFrBody(emoji, message.body, senderName = senderNameProvider.resolveDisplayName())
+        // v1.9.0 — format compact + contexte : "❤️ «aperçu»".
+        ReactionFormat.EMOJI_WITH_QUOTE -> buildEmojiWithQuoteBody(emoji, message.body)
+    }
 
     /**
      * X1 — vrai numéro téléphonique dialable. Refuse :

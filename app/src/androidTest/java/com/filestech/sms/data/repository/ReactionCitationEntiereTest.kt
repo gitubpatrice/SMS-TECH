@@ -109,6 +109,7 @@ class ReactionCitationEntiereTest {
         val applique = reagir("👍 to “Je suis en route”")
 
         assertThat(applique?.targetMessageId).isEqualTo(leSien)
+        assertThat(applique?.aSonPropreMessage).isTrue()
         val ligne = db.messageDao().findById(leSien)!!
         assertThat(ligne.authorReactionEmoji).isEqualTo("👍")
         assertThat(ligne.reactionEmoji).isNull()
@@ -144,6 +145,32 @@ class ReactionCitationEntiereTest {
 
         assertThat(reagir("Reacted 👍 to «Ça va\u202F? On part à 9h»")?.targetMessageId).isEqualTo(notre)
         assertThat(reagir("Reacted 👍 to «Ça va ? On part à 9h»")?.targetMessageId).isEqualTo(notre)
+    }
+
+    /** 2026-12-24 — une égalité sur SON message passe avant une ressemblance sur le nôtre. */
+    @Test
+    fun leSienMotPourMotPasseAvantLeDebutDuNotre(): Unit = runBlocking {
+        envoyer("On verra demain", date = 1_000L)
+        val leSien = recevoir("On verra…", date = 2_000L)
+
+        val applique = reagir("👍 to “On verra…”")
+
+        assertThat(applique?.targetMessageId).isEqualTo(leSien)
+        assertThat(applique?.aSonPropreMessage).isTrue()
+    }
+
+    /** 2026-12-24 — « I… » irait au premier message commençant par « I », et le SMS disparaîtrait du fil. */
+    @Test
+    fun uneCitationCoupeeTropCourteNeDesignePersonne(): Unit = runBlocking {
+        val notre = envoyer("Il pleut", date = 1_000L)
+
+        assertThat(reagir("Loved “I…”")).isNull()
+        assertThat(db.messageDao().findById(notre)!!.reactionEmoji).isNull()
+
+        // Contrôle positif : mot pour mot, la longueur ne compte pas.
+        val court = envoyer("I…", date = 2_000L)
+        assertThat(reagir("Loved “I…”")?.targetMessageId).isEqualTo(court)
+        assertThat(reagir("Loved “Il pleu…”")?.targetMessageId).isEqualTo(notre)
     }
 
     private suspend fun recevoir(corps: String, date: Long): Long = mirror.upsertIncomingSms(

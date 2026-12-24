@@ -44,7 +44,8 @@ class SendReactionPropreMessageTest {
         coEvery { repo.findMessageById(5L) } returns envoye
 
         for (format in ReactionFormat.entries) {
-            val issue = SendReactionUseCase(sendSms, repo, mockk(relaxed = true)).invoke(5L, "❤️", format)
+            val issue = SendReactionUseCase(sendSms, repo, mockk(relaxed = true)) { emptyList() }
+                .invoke(5L, "❤️", format)
             assertThat(issue).isInstanceOf(Outcome.Failure::class.java)
         }
         coVerify(exactly = 0) { sendSms.invoke(any(), any(), any(), any(), any(), any(), any()) }

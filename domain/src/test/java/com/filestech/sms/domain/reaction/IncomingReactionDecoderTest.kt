@@ -407,6 +407,10 @@ class IncomingReactionDecoderTest {
             "○", "●", "✓", "★", "♪", "①", "■", "⌘", "↨", "🂡", "🄰", "Reacted ⌀ to «Hello»",
             // Du texte caché en lettres invisibles, hors d'un drapeau.
             "👍\uDB40\uDC61\uDB40\uDC62",
+            // Les formes d'iPhone et de Google Messages (PR #164), courtes et longues.
+            "Reacted badly to “I quit”", "Reacted énervé to “I quit”", "Reacted énervé to an image",
+            "○ to “Hello”", "Super👍 to “Hello”",
+            "Reacted énervé to “${"a".repeat(450)}”", "été to “${"a".repeat(450)}”", "○ to “${"a".repeat(450)}”",
         )
         for (texte in ordinaires) {
             assertWithMessage(texte).that(IncomingReactionDecoder.decode(texte)).isNull()
@@ -432,6 +436,11 @@ class IncomingReactionDecoderTest {
                 "J'ai réagi par $emoji à : «Hello»",
                 "J'ai réagi par $emoji",
                 "$emoji «Hello»",
+                "Reacted $emoji to “Hello”",
+                "Reacted $emoji to an image",
+                "$emoji to “Hello”",
+                "$emoji to “${"a".repeat(450)}”",
+                "Reacted $emoji to “${"a".repeat(450)}”",
                 emoji,
             )
             for (forme in formes) {

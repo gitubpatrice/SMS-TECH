@@ -537,7 +537,7 @@
     <string name="settings_resync_desc">Ponownie importuje wszystkie SMS-y z systemu Android. Przydatne, gdy wiadomości obecnych w telefonie brakuje w aplikacji. Nie przywraca tego, co zostało usunięte: usunięcie kasuje też kopię w telefonie. Bez duplikatów.</string>
     <string name="settings_resync_started">Ponowna synchronizacja uruchomiona w tle.</string>
     <string name="settings_send_reactions_title">Wysyłaj moje reakcje odbiorcy</string>
-    <string name="settings_send_reactions_desc">Gdy dodasz reakcję emoji (serce, kciuk w górę…), do odbiorcy zostanie wysłany SMS zawierający tylko to emoji. Liczony jak zwykły SMS według stawek twojego planu. Usunięcie lub zmiana reakcji niczego ponownie nie wysyła.</string>
+    <string name="settings_send_reactions_desc">Gdy dodasz reakcję emoji (serce, kciuk w górę…), do autora wiadomości zostanie wysłany SMS w formacie wybranym poniżej, według stawek twojego planu. Zmiana reakcji wysyła kolejny; usunięcie niczego nie wysyła. Jeśli potrzebny jest więcej niż jeden SMS, najpierw pojawi się pytanie.</string>
     <!-- v1.8.0 — bug 5 fix : 3 options at a glance.
          Title kept (was already pointing to "reaction format"). Desc legacy kept for downgrade. -->
     <string name="settings_reaction_format_title">Format reakcji</string>
@@ -736,7 +736,12 @@
     <string name="action_edit">Edytuj</string>
     <string name="snack_generic_error">Coś poszło nie tak.</string>
     <string name="reaction_send_confirm_title">Wysłać reakcję?</string>
-    <string name="reaction_send_confirm_body">Do odbiorcy zostanie wysłany SMS zawierający tylko to emoji. Liczy się jak zwykły SMS (według taryfy). Możesz to wyłączyć w „Ustawienia > Wysyłanie”.</string>
+    <plurals name="reaction_send_confirm_body">
+        <item quantity="one">Do odbiorcy zostanie wysłany %1$d SMS, według stawek twojego planu. Możesz to wyłączyć w „Ustawienia > Wysyłanie”.</item>
+        <item quantity="few">Ta reakcja cytuje wiadomość, więc zajmie %1$d SMS-y, każdy według stawek twojego planu. W „Ustawienia > Wysyłanie” możesz wybrać krótszy format albo to wyłączyć.</item>
+        <item quantity="many">Ta reakcja cytuje wiadomość, więc zajmie %1$d SMS-ów, każdy według stawek twojego planu. W „Ustawienia > Wysyłanie” możesz wybrać krótszy format albo to wyłączyć.</item>
+        <item quantity="other">Ta reakcja cytuje wiadomość, więc zajmie %1$d SMS-a, każdy według stawek twojego planu. W „Ustawienia > Wysyłanie” możesz wybrać krótszy format albo to wyłączyć.</item>
+    </plurals>
     <string name="reaction_send_confirm_never_ask">Nie pytaj ponownie, wysyłaj od razu</string>
     <string name="reaction_send_confirm_fallback_recipient">ten kontakt</string>
     <string name="attachment_image_label">Obraz</string>

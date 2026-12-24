@@ -38,13 +38,14 @@ import com.filestech.sms.ui.theme.bubbleIncomingColor
  * mais le centre se fond maintenant dans la bulle plutôt que d'introduire une 3ᵉ
  * couleur (gris) qui cassait l'unité visuelle de la conversation.
  *
- * Tap = appelle [onClick] (typiquement : retire la réaction côté ViewModel/Room).
+ * Tap = appelle [onClick] (retire MA réaction). `null` quand il n'y a que celle du correspondant : le badge n'est alors
+ * pas un bouton, et TalkBack ne propose pas de la retirer.
  */
 @Composable
 fun EmojiReactionBadge(
     emoji: String,
     bgColor: Color,
-    onClick: () -> Unit,
+    onClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     val cs = MaterialTheme.colorScheme
@@ -70,10 +71,10 @@ fun EmojiReactionBadge(
             .background(bgColor)
             .border(width = 1.5.dp, color = cs.surface, shape = shape)
             .semantics {
-                role = Role.Button
+                if (onClick != null) role = Role.Button
                 contentDescription = badgeContentDescription
             }
-            .clickable(onClickLabel = removeLabel, onClick = onClick)
+            .then(if (onClick != null) Modifier.clickable(onClickLabel = removeLabel, onClick = onClick) else Modifier)
             .padding(horizontal = 6.dp, vertical = 2.dp),
         contentAlignment = Alignment.Center,
     ) {
@@ -98,7 +99,7 @@ fun EmojiReactionBadge(
 fun BubbleReactionOverlay(
     reactionEmoji: String?,
     isOutgoing: Boolean,
-    onRemoveReaction: () -> Unit,
+    onRemoveReaction: (() -> Unit)?,
     content: @Composable () -> Unit,
 ) {
     if (reactionEmoji == null) {

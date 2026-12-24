@@ -512,7 +512,7 @@
     <string name="settings_resync_desc">Réimporte tous les SMS depuis le système Android. Utile si des messages présents sur le téléphone manquent dans l\'app. Ne récupère pas ce que vous avez effacé : la suppression retire aussi la copie du téléphone. Sans doublons.</string>
     <string name="settings_resync_started">Resynchronisation lancée en arrière-plan.</string>
     <string name="settings_send_reactions_title">Envoyer mes réactions au correspondant</string>
-    <string name="settings_send_reactions_desc">Quand vous posez une réaction emoji (cœur, pouce…), un SMS contenant uniquement l\'emoji est envoyé au correspondant. Cela compte comme un SMS normal au tarif de votre forfait. Le retrait ou le changement d\'une réaction ne renvoie rien.</string>
+    <string name="settings_send_reactions_desc">Quand vous posez une réaction emoji (cœur, pouce…), un SMS est envoyé à l\'auteur du message, au format choisi ci-dessous et au tarif de votre forfait. Changer une réaction en envoie un autre ; la retirer n\'envoie rien. S\'il faut plus d\'un SMS, la question vous est posée d\'abord.</string>
     <!-- v1.8.0 — bug 5 fix : 3 options en un coup d\'œil. -->
     <string name="settings_reaction_format_title">Format des réactions</string>
     <string name="settings_reaction_format_fr">Français lisible</string>
@@ -701,7 +701,11 @@
     <string name="action_edit">Modifier</string>
     <string name="snack_generic_error">Une erreur s\'est produite.</string>
     <string name="reaction_send_confirm_title">Envoyer la réaction ?</string>
-    <string name="reaction_send_confirm_body">Un SMS contenant uniquement cet emoji sera envoyé à votre correspondant. Cela compte comme un SMS normal (tarif forfait). Vous pouvez désactiver cet envoi dans Réglages → Envoi.</string>
+    <plurals name="reaction_send_confirm_body">
+        <item quantity="one">%1$d SMS sera envoyé à votre correspondant, au tarif de votre forfait. Vous pouvez désactiver cet envoi dans Réglages → Envoi.</item>
+        <item quantity="many">Cette réaction cite le message : elle prend %1$d SMS, chacun au tarif de votre forfait. Vous pouvez choisir un format plus court ou désactiver cet envoi dans Réglages → Envoi.</item>
+        <item quantity="other">Cette réaction cite le message : elle prend %1$d SMS, chacun au tarif de votre forfait. Vous pouvez choisir un format plus court ou désactiver cet envoi dans Réglages → Envoi.</item>
+    </plurals>
     <string name="reaction_send_confirm_never_ask">Ne plus demander, envoyer directement</string>
     <string name="reaction_send_confirm_fallback_recipient">ce contact</string>
     <string name="attachment_image_label">Image</string>

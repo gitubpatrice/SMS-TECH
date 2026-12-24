@@ -25,9 +25,40 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
   first, as for a text, since it may have been sent. This covers messages to one person: a group message, which
   went out as one message to several people, still has to be sent again from the composer, and so does a message
   whose attachment is no longer on the phone.
+- **See others react to their own messages.** An iPhone or Google Messages user can react to a message they sent you,
+  and that reaction used to arrive as text; it now shows on their message. A message's badge shows both people's
+  reactions; tapping it still removes only yours. Reacting to your own messages is still not offered. Reactions received
+  in a group are not recognized yet and still arrive as text. Contributed by Andrew Alexander (#164), like the two
+  Tapback entries below.
 
 ### Fixed
 
+- **Tapback reactions for English (US) iPhones and Google Messages.** The "Tapback (iMessage compat)" format was built
+  around French quotation marks, `Reacted ❤️ to «first 50 characters…»`, and worked with them. English (US) iPhones and
+  Google Messages use “ ” and quote the whole message, so they showed it as plain text. The quotation marks now follow
+  the app's language (“ ” in English, Dutch and Brazilian Portuguese, « » elsewhere, as before), every emoji goes out as
+  `Reacted ❤️ to “message”`, and the whole message is quoted, line breaks included, because iOS matches the quote
+  against the original. A reaction to a long message therefore takes several SMS (about 5 for 300 characters), as
+  Settings now says; past 400 characters (6 SMS) the quote is cut with "…", which an iPhone shows as text, and which
+  older SMS Tech versions, reading up to 400 characters, still recognize. With no text, the word iPhones use is
+  sent: `Reacted ❤️ to an image` (a still picture), `… a movie` (a video), `… an audio message` (audio), or
+  `… an attachment` (any other file); iPhones and Google Messages show these as text. Older SMS Tech versions show
+  reactions in “ ” as text.
+  **Before a reaction that takes more than one SMS, SMS Tech now says how many and asks**, even after "Don't ask again".
+  The dialog and the setting used to say that only the emoji was sent, and that changing a reaction sent nothing: they
+  now say what is sent.
+- **Reactions from English (US) iPhones and Google Messages are shown as reactions.** Reactions in « » were already
+  recognized. English (US) iPhones send `Reacted 😤 to “message”`, `Loved “message”` or `Reacted 😬 to an image`; Google
+  Messages sends `👍 to “message”`. These arrived as text, since “ ” and Apple's verbs were not recognized. They now
+  attach to the quoted message; a quote ending in "…" prefers the message that is exactly that text over a longer one,
+  and under six characters it is not guessed at: the SMS stays text.
+  `an image` goes to the latest message sent with still pictures; `an attachment`, `a movie` and `an audio message` go
+  to the latest with any other file; with none, the SMS stays text, so a typed "Liked an image" is kept. Non-breaking
+  spaces and the direction marks of Arabic, Hebrew and Persian no longer break the match. A reaction to a long message
+  is recognized too: iPhones and Google Messages quote it whole, so a reaction to a 505-character message is 513
+  characters long. Past 400 characters only their forms are read (`Liked “…”`, `Reacted 😂 to “…”`, `👍 to “…”`), without
+  a pattern search over the quote, so a very long SMS is still read in one pass. "Removed a heart from …" still arrives
+  as text.
 - **An ordinary message is no longer taken for a reaction.** A received text was removed from the conversation, and shown
   as a badge on one of your messages, when it merely looked like a reaction: "Marie a réagi par téléphone à votre
   message", "Reacted really badly to «…»", or a single short word in a non-Latin script or with an accent ("É", "да",
@@ -119,10 +150,6 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
   message (no deleting a message you have not read), and SMS Tech is not locked; turning the lock on removes it
   from the notifications already shown. Android shows three buttons at most: with a code to copy and "Reply",
   "Delete" takes the place of "Mark as read".
-- **See others react to their own messages.** An iPhone or Google Messages user can react to a message they sent you,
-  and that reaction used to arrive as text; it now shows on their message. A message's badge shows both people's
-  reactions; tapping it still removes only yours. Reacting to your own messages is still not offered. Reactions received
-  in a group are not recognized yet and still arrive as text.
 
 ### Fixed
 
@@ -156,28 +183,6 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 - **"Copy code" no longer offers an order number next to a promo code.** In "Order 48291374: your discount code is
   SPRING", the button offered 48291374. A promo code is not a verification code: such a message gets no button, in
   all eight languages.
-- **Tapback reactions for English (US) iPhones and Google Messages.** The "Tapback (iMessage compat)" format was built
-  around French quotation marks, `Reacted ❤️ to «first 50 characters…»`, and worked with them. English (US) iPhones and
-  Google Messages use “ ” and quote the whole message, so they showed it as plain text. The quotation marks now follow
-  the app's language (“ ” in English, Dutch and Brazilian Portuguese, « » elsewhere, as before), every emoji goes out as
-  `Reacted ❤️ to “message”`, and the whole message is quoted, line breaks included, because iOS matches the quote
-  against the original. A reaction to a long message therefore takes several SMS (about 5 for 300 characters), as
-  Settings now says; past 400 characters (6 SMS) the quote is cut with "…", which an iPhone shows as text, and which
-  older SMS Tech versions, reading up to 400 characters, still recognize. With no text, the word iPhones use is
-  sent: `Reacted ❤️ to an image` (a still picture), `… a movie` (a video), `… an audio message` (audio), or
-  `… an attachment` (any other file); iPhones and Google Messages show these as text. Older SMS Tech versions show
-  reactions in “ ” as text.
-- **Reactions from English (US) iPhones and Google Messages are shown as reactions.** Reactions in « » were already
-  recognized. English (US) iPhones send `Reacted 😤 to “message”`, `Loved “message”` or `Reacted 😬 to an image`; Google
-  Messages sends `👍 to “message”`. These arrived as text, since “ ” and Apple's verbs were not recognized. They now
-  attach to the quoted message; a quote ending in "…" prefers the message that is exactly that text over a longer one.
-  `an image` goes to the latest message sent with still pictures; `an attachment`, `a movie` and `an audio message` go
-  to the latest with any other file; with none, the SMS stays text, so a typed "Liked an image" is kept. Non-breaking
-  spaces and the direction marks of Arabic, Hebrew and Persian no longer break the match. A reaction to a long message
-  is recognized too: iPhones and Google Messages quote it whole, so a reaction to a 505-character message is 513
-  characters long. Past 400 characters only their forms are read (`Liked “…”`, `Reacted 😂 to “…”`, `👍 to “…”`), without
-  a pattern search over the quote, so a very long SMS is still read in one pass. "Removed a heart from …" still arrives
-  as text.
 
 ### Changed
 
@@ -207,7 +212,6 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
   off to take screenshots of the app.
 - Build: Gradle 9.9.3, Compose BOM 2026.12.00, androidx.biometric 1.4.0 instead of 1.1.0 (the fingerprint prompt
   of the app lock and the vault, tried again), SQLCipher 4.21.0.
-- **Database schema 16**: one column added (`messages.author_reaction_emoji`), additive migration.
 
 ## [1.34.0] — 2026-12-12
 

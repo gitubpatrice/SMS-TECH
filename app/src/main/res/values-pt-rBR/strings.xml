@@ -528,7 +528,7 @@
     <string name="settings_resync_desc">Reimporta todos os SMS do sistema Android. Útil quando mensagens presentes no celular estão faltando no app. Não recupera o que você excluiu: excluir também remove a cópia do celular. Sem duplicatas.</string>
     <string name="settings_resync_started">Ressincronização iniciada em segundo plano.</string>
     <string name="settings_send_reactions_title">Enviar minhas reações ao destinatário</string>
-    <string name="settings_send_reactions_desc">Quando você reage com um emoji (coração, polegar para cima…), um SMS contendo apenas o emoji é enviado ao destinatário. Conta como um SMS normal, na tarifa do seu plano. Remover ou trocar uma reação não envia nada.</string>
+    <string name="settings_send_reactions_desc">Quando você reage com um emoji (coração, polegar para cima…), um SMS é enviado a quem escreveu a mensagem, no formato escolhido abaixo e na tarifa do seu plano. Trocar uma reação envia outro; remover não envia nada. Se for preciso mais de um SMS, você é consultado antes.</string>
     <!-- v1.8.0 — bug 5 fix : 3 options at a glance.
          Title kept (was already pointing to "reaction format"). Desc legacy kept for downgrade. -->
     <string name="settings_reaction_format_title">Formato das reações</string>
@@ -717,7 +717,11 @@
     <string name="action_edit">Editar</string>
     <string name="snack_generic_error">Algo deu errado.</string>
     <string name="reaction_send_confirm_title">Enviar a reação?</string>
-    <string name="reaction_send_confirm_body">Um SMS contendo apenas este emoji será enviado ao seu destinatário. Conta como um SMS normal (tarifa do plano). Você pode desativar isso em Configurações → Envio.</string>
+    <plurals name="reaction_send_confirm_body">
+        <item quantity="one">%1$d SMS será enviado ao seu destinatário, na tarifa do seu plano. Você pode desativar isso em Configurações → Envio.</item>
+        <item quantity="many">Esta reação cita a mensagem, por isso ocupa %1$d SMS, cada um na tarifa do seu plano. Você pode escolher um formato mais curto ou desativar isso em Configurações → Envio.</item>
+        <item quantity="other">Esta reação cita a mensagem, por isso ocupa %1$d SMS, cada um na tarifa do seu plano. Você pode escolher um formato mais curto ou desativar isso em Configurações → Envio.</item>
+    </plurals>
     <string name="reaction_send_confirm_never_ask">Não perguntar de novo, enviar direto</string>
     <string name="reaction_send_confirm_fallback_recipient">este contato</string>
     <string name="attachment_image_label">Imagem</string>

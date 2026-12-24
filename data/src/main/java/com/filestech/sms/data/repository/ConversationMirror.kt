@@ -290,7 +290,7 @@ class ConversationMirror @Inject constructor(
      *   - [com.filestech.sms.domain.reaction.IncomingReactionDecoder.DecodedReaction
      *     .Kind.Tapback] — verbose `Reacted <emoji> [to «…»]` shape. Always safe to
      *     bind to ANY recent message in the conversation. Match by quote (when
-     *     [bodyPrefix] is non-null), our messages first, then theirs (cf. [cibleDeCitation]),
+     *     [bodyPrefix] is non-null), ours before theirs at equal match (cf. [cibleDeCitation]),
      *     or by "most recent outgoing"
      *     (when the remote reacted to a message with no text body, voice / image).
      *   - [com.filestech.sms.domain.reaction.IncomingReactionDecoder.DecodedReaction
@@ -324,6 +324,8 @@ class ConversationMirror @Inject constructor(
         val conversationId: Long,
         val targetMessageId: Long,
         val targetBody: String,
+        /** `true` quand le correspondant a réagi à son PROPRE message, et non à l'un des nôtres. */
+        val aSonPropreMessage: Boolean = false,
     )
 
     suspend fun applyIncomingReaction(
@@ -408,6 +410,7 @@ class ConversationMirror @Inject constructor(
             conversationId = existing.id,
             targetMessageId = target.id,
             targetBody = target.body,
+            aSonPropreMessage = target.direction == MessageDirection.INCOMING,
         )
     }
 
@@ -1669,20 +1672,19 @@ private fun String.forQuoteMatch(): String =
 private val DIRECTION_MARKS = Regex("[\\u200E\\u200F\\u061C]")
 
 /**
- * Le message visé par une réaction citée ([bodyPrefix], `…` final retiré par le décodeur si
- * [wasTruncated]), dans la conversation [conversationId].
+ * Le message visé par une réaction citée ([bodyPrefix], `…` final retiré par le décodeur si [wasTruncated]), dans la
+ * conversation [conversationId]. Fenêtre des [limite] derniers messages de chaque sens, le plus récent d'abord. Dans
+ * l'ordre :
  *
- * **Nos messages d'abord** : on réagit d'ordinaire à ce qu'on a reçu, donc le correspondant
- * à NOS messages. Fenêtre de nos [limite] derniers envois (`TAPBACK_FALLBACK_LOOKUP_LIMIT`),
- * comme avant que les siens comptent : une conversation où il écrit beaucoup ne repousse pas
- * nos messages hors de portée. Puis, citation coupée, le LIKE SQL sur nos envois
- * plus anciens. **Les siens ensuite**, même fenêtre : un iPhone ou Google Messages laisse
- * réagir à son propre message (`👍 to “son message”`), cas plus rare.
+ *  1. **notre message, mot pour mot** : on réagit d'ordinaire à ce qu'on a reçu, donc le correspondant à NOS messages.
+ *     Mot pour mot aussi quand la citation finit par `…` : un iPhone cite le message entier, et « On verra… » ne doit
+ *     pas aller à un « On verra demain » plus récent ;
+ *  2. **le sien, mot pour mot** : un iPhone ou Google Messages laisse réagir à son propre message. Avant tout préfixe :
+ *     une égalité sur le sien vaut mieux qu'une ressemblance sur le nôtre ;
+ *  3. citation coupée seulement, **le début** du nôtre (plus anciens compris, par le LIKE SQL), puis du sien.
  *
- * Dans chaque fenêtre, le plus récent d'abord : match EXACT (v1.6.2, « Hello » ≠ « Hello
- * world »), tenté aussi quand la citation finit par `…` — un iPhone cite le message entier, et
- * « On verra… » ne doit pas aller à un « On verra demain » plus récent —, puis, citation
- * coupée seulement, match préfixe (v1.4.1).
+ * Sous [CITATION_COUPEE_MIN] caractères, une citation coupée ne désigne personne : « I… » irait au premier message
+ * commençant par « I », et le SMS disparaîtrait du fil. Il reste alors un texte.
  */
 private suspend fun MessageDao.cibleDeCitation(
     conversationId: Long,
@@ -1692,17 +1694,24 @@ private suspend fun MessageDao.cibleDeCitation(
 ): MessageEntity? {
     val prefixe = bodyPrefix.forQuoteMatch()
     val citation = if (wasTruncated) "$prefixe…" else prefixe
-    fun List<MessageEntity>.cible(): MessageEntity? =
-        firstOrNull { it.body.forQuoteMatch() == citation }
-            ?: if (wasTruncated) firstOrNull { it.body.forQuoteMatch().startsWith(prefixe) } else null
+    fun List<MessageEntity>.egal() = firstOrNull { it.body.forQuoteMatch() == citation }
+    fun List<MessageEntity>.commencant() = firstOrNull { it.body.forQuoteMatch().startsWith(prefixe) }
 
-    // Paresseux : le LIKE SQL ne part que si la fenêtre récente n'a rien donné.
-    suspend fun anciensEnvois(): MessageEntity? =
-        if (wasTruncated) findMostRecentOutgoingByBodyPrefix(conversationId, escapeForSqlLike(bodyPrefix)) else null
-    return findRecentOutgoingForConversation(conversationId, limite).cible()
-        ?: anciensEnvois()
-        ?: findRecentIncomingForConversation(conversationId, limite).cible()
+    val nosEnvois = findRecentOutgoingForConversation(conversationId, limite)
+    nosEnvois.egal()?.let { return it }
+    val lesSiens = findRecentIncomingForConversation(conversationId, limite)
+    lesSiens.egal()?.let { return it }
+    if (!wasTruncated || prefixe.length < CITATION_COUPEE_MIN) return null
+    return nosEnvois.commencant()
+        ?: findMostRecentOutgoingByBodyPrefix(conversationId, escapeForSqlLike(bodyPrefix))
+        ?: lesSiens.commencant()
 }
+
+/**
+ * Longueur minimale d'une citation coupée. SMS Tech ne coupe jamais sous huit caractères (`coerceAtLeast(8)` dans
+ * `SendReactionUseCase`), moins l'espace ou le demi-emoji retirés en bout ; les anciens iPhone coupaient à cinquante.
+ */
+private const val CITATION_COUPEE_MIN = 6
 
 /**
  * Escapes the three SQL LIKE wildcards (`%`, `_`, `\`) so a body containing them

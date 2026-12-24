@@ -176,7 +176,7 @@ fun MediaAttachmentBubble(
             BubbleReactionOverlay(
                 reactionEmoji = message.combinedReactions,
                 isOutgoing = isOut,
-                onRemoveReaction = onRemoveReaction,
+                onRemoveReaction = onRemoveReaction.takeIf { message.myReaction != null },
             ) {
                 MediaPreview(attachment, shape, bgColor, isOut) { ouvrir(attachment) }
             }

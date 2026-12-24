@@ -9,6 +9,7 @@ import com.google.common.truth.Truth.assertThat
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
+import io.mockk.slot
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test
 
@@ -47,10 +48,34 @@ class SendReactionSimTest {
         coEvery { sendSms.invoke(any(), any(), any(), any(), any(), any(), any()) } returns
             Outcome.Success(SendReport(dispatched = listOf(1L), failed = emptyList(), blocked = emptyList()))
 
-        val issue = SendReactionUseCase(sendSms, repo, mockk(relaxed = true))
+        val issue = SendReactionUseCase(sendSms, repo, mockk(relaxed = true)) { emptyList() }
             .invoke(5L, "❤️", ReactionFormat.EMOJI_ONLY, subId = 22)
 
         assertThat(issue).isInstanceOf(Outcome.Success::class.java)
         coVerify(exactly = 1) { sendSms.invoke(any(), "❤️", 22, null, false, "", any()) }
+    }
+
+    /** 2026-12-24 (PR #164) — le texte annoncé à l'utilisateur (nombre de SMS) est celui qui part, dans chaque format. */
+    @Test
+    fun `le texte compte avant l'envoi est celui qui part`() = runTest {
+        for (message in listOf(recu, recu.copy(body = "", attachmentsCount = 1))) {
+            val repo = mockk<ConversationRepository>()
+            coEvery { repo.findMessageById(5L) } returns message
+            for (format in ReactionFormat.entries) {
+                val sendSms = mockk<SendSmsUseCase>()
+                val parti = slot<String>()
+                coEvery { sendSms.invoke(any(), capture(parti), any(), any(), any(), any(), any()) } returns
+                    Outcome.Success(SendReport(dispatched = listOf(1L), failed = emptyList(), blocked = emptyList()))
+                val envoi = SendReactionUseCase(sendSms, repo, mockk(relaxed = true)) { listOf("video/mp4") }
+
+                val annonce = envoi.texte(5L, "❤️", format)
+                envoi.invoke(5L, "❤️", format)
+
+                assertThat(parti.captured).isEqualTo(annonce)
+                if (format == ReactionFormat.TAPBACK_EN && message.body.isEmpty()) {
+                    assertThat(annonce).isEqualTo("Reacted ❤️ to a movie")
+                }
+            }
+        }
     }
 }

@@ -440,8 +440,11 @@ class ThreadViewModel @Inject constructor(
          * porté pour qu'au moment du confirm le caller puisse re-vérifier que la réaction
          * n'a pas été changée/retirée entre temps (anti-race F4 : sans messageId on
          * pourrait envoyer un emoji obsolète).
+         *
+         * 2026-12-24 (PR #164) — demandé aussi, « Ne plus demander » coché ou non, pour toute réaction qui prend plus
+         * d'un SMS : [nombreDeSms] est ce qui partira.
          */
-        data class RequestReactionConfirm(val messageId: Long, val emoji: String) : Event
+        data class RequestReactionConfirm(val messageId: Long, val emoji: String, val nombreDeSms: Int) : Event
 
         /**
          * 2026-11-14 — le message vient de partir dans une AUTRE conversation : celle des membres non bloqués d'un
@@ -1581,17 +1584,14 @@ class ThreadViewModel @Inject constructor(
      * bulle se met à jour automatiquement via le Flow d'observation de la conversation.
      *
      * v1.3.1 — si la préférence [com.filestech.sms.domain.settings.SendingSettings
-     * .sendReactionsToRecipient] est activée ET que la transition est une **première pose**
-     * ([SetReactionResult.First] : null → emoji), on prévient le correspondant en envoyant
-     * un SMS contenant uniquement l'emoji. Au tout premier envoi (jamais validé), un
-     * dialog de confirmation s'affiche via [Event.RequestReactionConfirm] ; l'envoi réel
-     * a lieu seulement après [confirmReactionSend]. Une fois la case "Ne plus demander"
-     * cochée, les envois suivants sont silencieux.
+     * .sendReactionsToRecipient] est activée, une réaction posée ([SetReactionResult.First]) ou
+     * changée ([SetReactionResult.Changed]) part au correspondant par SMS, au format choisi.
+     * Au tout premier envoi (jamais validé), un dialog de confirmation s'affiche via
+     * [Event.RequestReactionConfirm] ; l'envoi réel a lieu seulement après [confirmReactionSend].
+     * Une fois la case "Ne plus demander" cochée, les envois d'UN SMS partent sans demander ; ceux
+     * qui en prennent plusieurs (le format Tapback cite le message entier) demandent toujours.
      *
-     * Les transitions [SetReactionResult.Changed] (A → B) et [SetReactionResult.Removed]
-     * (emoji → null) sont **toujours silencieuses** côté réseau pour ne pas spammer le
-     * correspondant en cas d'hésitation. Voir KDoc [ConversationRepository.setReaction]
-     * pour la sémantique complète.
+     * Retirer une réaction ([SetReactionResult.Removed]) n'envoie rien.
      */
     fun setReaction(messageId: Long, emoji: String?) {
         viewModelScope.launch {
@@ -1659,10 +1659,13 @@ class ThreadViewModel @Inject constructor(
                 // Changed, we assume the user has already validated the wire pattern
                 // and dispatch silently.
                 val isFirstEver = result is SetReactionResult.First
-                if (sending.reactionConfirmDismissed || !isFirstEver) {
+                // 2026-12-24 (PR #164) — l'accord donné une fois vaut pour UN SMS. Au-delà, on redemande, chiffre à l'appui.
+                val nombreDeSms = sendReaction.texte(targetMessageId, targetEmoji, sending.reactionFormat)
+                    ?.let { segCounter.count(it).segmentCount } ?: 1
+                if (nombreDeSms <= 1 && (sending.reactionConfirmDismissed || !isFirstEver)) {
                     dispatchReactionSms(targetMessageId, targetEmoji, sending.reactionFormat)
                 } else {
-                    _events.tryEmit(Event.RequestReactionConfirm(targetMessageId, targetEmoji))
+                    _events.tryEmit(Event.RequestReactionConfirm(targetMessageId, targetEmoji, nombreDeSms))
                 }
             }.onFailure {
                 timber.log.Timber.w(it, "setReaction post-emit failed for %d", targetMessageId)
