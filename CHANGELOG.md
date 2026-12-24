@@ -29,7 +29,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
   and that reaction used to arrive as text; it now shows on their message. A message's badge shows both people's
   reactions; tapping it still removes only yours. Reacting to your own messages is still not offered. Reactions received
   in a group are not recognized yet and still arrive as text. Contributed by Andrew Alexander (#164), like the two
-  Tapback entries below.
+  Tapback entries below. These reactions are not part of a backup: older versions would refuse the whole file.
 
 ### Fixed
 
@@ -52,8 +52,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
   Messages sends `👍 to “message”`. These arrived as text, since “ ” and Apple's verbs were not recognized. They now
   attach to the quoted message; a quote ending in "…" prefers the message that is exactly that text over a longer one,
   and under six characters it is not guessed at: the SMS stays text.
-  `an image` goes to the latest message sent with still pictures; `an attachment`, `a movie` and `an audio message` go
-  to the latest with any other file; with none, the SMS stays text, so a typed "Liked an image" is kept. Non-breaking
+  `an image` goes to the latest message sent with still pictures, `a movie` with a video, `an audio message` with audio,
+  and `an attachment` with any file but a still picture; with none, the SMS stays text, so a typed "Liked an image" is kept. Non-breaking
   spaces and the direction marks of Arabic, Hebrew and Persian no longer break the match. A reaction to a long message
   is recognized too: iPhones and Google Messages quote it whole, so a reaction to a 505-character message is 513
   characters long. Past 400 characters only their forms are read (`Liked “…”`, `Reacted 😂 to “…”`, `👍 to “…”`), without

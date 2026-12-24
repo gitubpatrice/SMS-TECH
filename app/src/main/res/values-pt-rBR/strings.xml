@@ -769,7 +769,7 @@
     <string name="reaction_picker_validate_count">Enviar reação %1$s</string>
     <!-- v1.6.0 — a11y reaction badge (TalkBack) -->
     <string name="reaction_badge_content_description">Reação %1$s</string>
-    <string name="reaction_badge_remove_action">Remover reação</string>
+    <string name="reaction_badge_remove_action">Remover sua reação</string>
     <!-- v1.6.1 — body of the system notification fired when someone reacts to our message -->
     <string name="reaction_notif_body_with_preview">Reagiu com %1$s a: %2$s</string>
     <string name="reaction_notif_body_no_preview">Reagiu com %1$s à sua mensagem</string>

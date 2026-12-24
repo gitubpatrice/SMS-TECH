@@ -82,6 +82,14 @@ class ReactionCitationEntiereTest {
     }
 
     @Test
+    fun lEspaceAvantLesPointsNeChangePasLeMessageVise(): Unit = runBlocking {
+        val vise = envoyer("On verra …", date = 1_000L)
+        envoyer("On verra demain", date = 2_000L)
+
+        assertThat(reagir("Loved “On verra …”")?.targetMessageId).isEqualTo(vise)
+    }
+
+    @Test
     fun sansMessageExactLaCitationCoupeeRetombeSurLePrefixe(): Unit = runBlocking {
         envoyer("On verra plus tard", date = 1_000L)
         val vise = envoyer("On verra demain", date = 2_000L)
@@ -189,8 +197,7 @@ class ReactionCitationEntiereTest {
             bodyPrefix = decode.previewPrefix,
             kind = decode.kind,
             wasTruncated = decode.wasTruncated,
-            toAttachment = decode.toAttachment,
-            toImage = decode.toImage,
+            pieceJointe = decode.pieceJointe,
         )
     }
 

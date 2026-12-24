@@ -304,25 +304,23 @@ class IncomingReactionDecoderTest {
         val reacted = IncomingReactionDecoder.decode("Reacted 😬 to an image")
         assertThat(reacted!!.emoji).isEqualTo("😬")
         assertThat(reacted.previewPrefix).isNull()
-        assertThat(reacted.toAttachment).isTrue()
+        assertThat(reacted.pieceJointe).isEqualTo(TapbackAttachment.IMAGE)
         assertThat(reacted.kind).isEqualTo(IncomingReactionDecoder.DecodedReaction.Kind.Tapback)
 
         val loved = IncomingReactionDecoder.decode("Loved an image")
         assertThat(loved!!.emoji).isEqualTo("❤️")
         assertThat(loved.previewPrefix).isNull()
-        assertThat(loved.toAttachment).isTrue()
-        assertThat(loved.toImage).isTrue()
+        assertThat(loved.pieceJointe).isEqualTo(TapbackAttachment.IMAGE)
         // Les autres formes ne visent pas une image.
-        assertThat(IncomingReactionDecoder.decode("Loved “x”")!!.toAttachment).isFalse()
+        assertThat(IncomingReactionDecoder.decode("Loved “x”")!!.pieceJointe).isNull()
 
         val attachment = IncomingReactionDecoder.decode("Reacted 🙏 to an attachment")
         assertThat(attachment!!.emoji).isEqualTo("🙏")
-        assertThat(attachment.toAttachment).isTrue()
-        assertThat(attachment.toImage).isFalse()
+        assertThat(attachment.pieceJointe).isEqualTo(TapbackAttachment.OTHER)
         assertThat(IncomingReactionDecoder.decode("Liked an attachment")!!.emoji).isEqualTo("👍")
     }
 
-    @Test fun `decodes Apple reactions to a movie or an audio message like an attachment`() {
+    @Test fun `decodes Apple reactions to a movie or an audio message`() {
         // Formes relevées dans un historique Messages réel (`chat.db`), y compris en SMS.
         mapOf(
             "Loved a movie" to "❤️",
@@ -333,8 +331,8 @@ class IncomingReactionDecoderTest {
             val decoded = IncomingReactionDecoder.decode(body)
             assertThat(decoded!!.emoji).isEqualTo(emoji)
             assertThat(decoded.previewPrefix).isNull()
-            assertThat(decoded.toAttachment).isTrue()
-            assertThat(decoded.toImage).isFalse()
+            val genre = if ("movie" in body) TapbackAttachment.MOVIE else TapbackAttachment.AUDIO
+            assertThat(decoded.pieceJointe).isEqualTo(genre)
         }
         assertThat(IncomingReactionDecoder.decode("Loved a moviegoer")).isNull()
     }
@@ -374,7 +372,7 @@ class IncomingReactionDecoderTest {
         assertThat(result.previewPrefix).isEqualTo("text here\nwith full newline quoted as well")
         assertThat(result.kind).isEqualTo(IncomingReactionDecoder.DecodedReaction.Kind.Tapback)
         assertThat(result.wasTruncated).isFalse()
-        assertThat(result.toAttachment).isFalse()
+        assertThat(result.pieceJointe).isNull()
     }
 
     @Test fun `decodes Google Messages form with other quotes and emoji`() {
@@ -410,6 +408,10 @@ class IncomingReactionDecoderTest {
             // Les formes d'iPhone et de Google Messages (PR #164), courtes et longues.
             "Reacted badly to “I quit”", "Reacted énervé to “I quit”", "Reacted énervé to an image",
             "○ to “Hello”", "Super👍 to “Hello”",
+            // Tapés à la main : un iPhone met toujours des guillemets courbes.
+            "Loved \"Dune\"", "Liked \"Oppenheimer\"", "Loved \"${"a".repeat(450)}\"",
+            // Un seul guillemet, à la fois ouvrant et fermant, puis des espaces.
+            "👍 to \"" + " ".repeat(450), "Liked “" + " ".repeat(450), "\"" + " ".repeat(450),
             "Reacted énervé to “${"a".repeat(450)}”", "été to “${"a".repeat(450)}”", "○ to “${"a".repeat(450)}”",
         )
         for (texte in ordinaires) {

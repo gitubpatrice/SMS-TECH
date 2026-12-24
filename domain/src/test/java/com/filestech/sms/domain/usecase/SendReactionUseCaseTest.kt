@@ -55,9 +55,9 @@ class SendReactionUseCaseTest {
     }
 
     @Test fun `a cut quote never splits an emoji`() {
-        val out = buildTapbackBody("❤️", "x".repeat(381) + "😀😀😀")
+        val out = buildTapbackBody("❤️", "x".repeat(382) + "😀😀😀")
         assertThat(out.length).isAtMost(400)
-        assertThat(Character.isHighSurrogate(out[out.length - 3])).isFalse()
+        assertThat(out).isEqualTo("Reacted ❤️ to “" + "x".repeat(382) + "…”")
     }
 
     @Test fun `inner whitespace and new lines are kept so iOS can match the message`() {

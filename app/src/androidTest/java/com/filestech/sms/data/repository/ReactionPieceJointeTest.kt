@@ -86,6 +86,15 @@ class ReactionPieceJointeTest {
     }
 
     @Test
+    fun uneVideoNeVaPasAuVocalPlusRecent(): Unit = runBlocking {
+        val video = envoyer("video/mp4", date = 1_000L)
+        val vocal = envoyer("audio/amr", date = 2_000L)
+
+        assertThat(reagir("Loved a movie")?.targetMessageId).isEqualTo(video)
+        assertThat(reagir("Reacted 👍 to an audio message")?.targetMessageId).isEqualTo(vocal)
+    }
+
+    @Test
     fun sansMessageDuBonGenreLeSmsResteUnTexte(): Unit = runBlocking {
         envoyer("audio/amr", date = 1_000L)
 
@@ -100,8 +109,7 @@ class ReactionPieceJointeTest {
             bodyPrefix = decode.previewPrefix,
             kind = decode.kind,
             wasTruncated = decode.wasTruncated,
-            toAttachment = decode.toAttachment,
-            toImage = decode.toImage,
+            pieceJointe = decode.pieceJointe,
         )
     }
 

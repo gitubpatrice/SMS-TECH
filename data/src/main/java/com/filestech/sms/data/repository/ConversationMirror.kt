@@ -24,7 +24,8 @@ import com.filestech.sms.domain.model.PhoneAddress
 import com.filestech.sms.domain.model.PhoneAddress.Companion.toCsv
 import com.filestech.sms.domain.reaction.IncomingReactionDecoder
 import com.filestech.sms.domain.reaction.IncomingReactionDecoder.DecodedReaction.Kind
-import com.filestech.sms.domain.reaction.isTapbackImage
+import com.filestech.sms.domain.reaction.TapbackAttachment
+import com.filestech.sms.domain.reaction.designe
 import com.filestech.sms.domain.repository.ContactRepository
 import com.filestech.sms.domain.repository.OutgoingMessageMirror
 import kotlinx.coroutines.CoroutineDispatcher
@@ -347,17 +348,11 @@ class ConversationMirror @Inject constructor(
          */
         wasTruncated: Boolean = false,
         /**
-         * `true` pour une réaction d'iPhone à une pièce jointe (`Loved an image`,
-         * `Loved an attachment`) : cible = dernier sortant AVEC pièce jointe du même genre
-         * ([toImage]) parmi les [TAPBACK_FALLBACK_LOOKUP_LIMIT] derniers ; aucun → `null`, et
-         * le SMS est enregistré comme texte.
+         * Le genre de pièce jointe visé (`Loved an image`, `Liked a movie`), ou `null` : cible = dernier sortant qui en
+         * porte une ([designe]) parmi les [TAPBACK_FALLBACK_LOOKUP_LIMIT] derniers ; aucun → `null`, et le SMS est
+         * enregistré comme texte.
          */
-        toAttachment: Boolean = false,
-        /**
-         * Avec [toAttachment] : `true` pour `an image` (le message visé n'a que des images
-         * fixes), `false` pour `an attachment` (tout le reste), cf. [isTapbackImage].
-         */
-        toImage: Boolean = false,
+        pieceJointe: TapbackAttachment? = null,
     ): ReactionApplied? = withContext(io) {
         val addr = PhoneAddress.of(address)
         if (addr.normalized.isEmpty()) return@withContext null
@@ -380,13 +375,13 @@ class ConversationMirror @Inject constructor(
             ?: return@withContext null
         val target = when (kind) {
             Kind.Tapback -> {
-                if (toAttachment) {
+                if (pieceJointe != null) {
                     messageDao.findRecentOutgoingForConversation(
                         conversationId = existing.id,
                         limit = TAPBACK_FALLBACK_LOOKUP_LIMIT,
                     ).firstOrNull { entity ->
                         entity.attachmentsCount > 0 &&
-                            isTapbackImage(attachmentDao.findForMessage(entity.id).map { it.mimeType }) == toImage
+                            pieceJointe.designe(attachmentDao.findForMessage(entity.id).map { it.mimeType })
                     }
                 } else if (bodyPrefix != null) {
                     messageDao.cibleDeCitation(existing.id, bodyPrefix, wasTruncated, TAPBACK_FALLBACK_LOOKUP_LIMIT)
@@ -1662,11 +1657,12 @@ private val WHITESPACE_RUNS = Regex("[\\s\\u00A0\\u202F]+")
  * [collapseWhitespace], sans les marques de direction LRM, RLM et ALM (U+200E, U+200F,
  * U+061C). L'arabe, l'hébreu et le persan les emploient dans un texte ordinaire ; la
  * réception (`stripInvisibleChars`) les retire de la citation qu'un iPhone renvoie, alors
- * que notre corps sortant les garde. Les autres invisibles ne sont pas traités : aucune
+ * que notre corps sortant les garde. Sans l'espace d'un « On verra … » non plus : le décodeur la
+ * retire avec les points de la citation. Les autres invisibles ne sont pas traités : aucune
  * langue ne les emploie dans un message ordinaire.
  */
 private fun String.forQuoteMatch(): String =
-    this.replace(DIRECTION_MARKS, "").collapseWhitespace()
+    this.replace(DIRECTION_MARKS, "").collapseWhitespace().replace(" …", "…")
 
 /** LRM, RLM, ALM : cf. [forQuoteMatch]. */
 private val DIRECTION_MARKS = Regex("[\\u200E\\u200F\\u061C]")

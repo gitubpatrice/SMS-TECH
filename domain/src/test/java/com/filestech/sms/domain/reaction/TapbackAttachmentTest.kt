@@ -12,7 +12,7 @@ class TapbackAttachmentTest {
     @Test fun `still images are an image`() {
         assertThat(tapbackAttachmentOf(listOf("image/jpeg"))).isEqualTo(TapbackAttachment.IMAGE)
         assertThat(tapbackAttachmentOf(listOf("image/png", "IMAGE/HEIC"))).isEqualTo(TapbackAttachment.IMAGE)
-        assertThat(isTapbackImage(listOf("image/jpeg"))).isTrue()
+        assertThat(TapbackAttachment.IMAGE.designe(listOf("image/jpeg"))).isTrue()
     }
 
     @Test fun `videos are a movie and audio is an audio message`() {
@@ -27,18 +27,29 @@ class TapbackAttachmentTest {
             assertThat(tapbackAttachmentOf(listOf(it))).isEqualTo(TapbackAttachment.OTHER)
         }
         listOf("image/gif", "video/mp4", "audio/amr", "text/x-vcard").forEach {
-            assertThat(isTapbackImage(listOf(it))).isFalse()
+            assertThat(TapbackAttachment.IMAGE.designe(listOf(it))).isFalse()
         }
     }
 
     @Test fun `mixed types are an attachment`() {
         assertThat(tapbackAttachmentOf(listOf("image/jpeg", "video/mp4"))).isEqualTo(TapbackAttachment.OTHER)
         assertThat(tapbackAttachmentOf(listOf("video/mp4", "audio/amr"))).isEqualTo(TapbackAttachment.OTHER)
-        assertThat(isTapbackImage(listOf("image/jpeg", "video/mp4"))).isFalse()
+        assertThat(TapbackAttachment.IMAGE.designe(listOf("image/jpeg", "video/mp4"))).isFalse()
     }
 
     @Test fun `no attachment is nothing`() {
         assertThat(tapbackAttachmentOf(emptyList())).isNull()
-        assertThat(isTapbackImage(emptyList())).isFalse()
+        assertThat(TapbackAttachment.IMAGE.designe(emptyList())).isFalse()
+    }
+
+    @Test fun `a word names its own kind, and an attachment anything but a still image`() {
+        assertThat(TapbackAttachment.MOVIE.designe(listOf("video/mp4"))).isTrue()
+        assertThat(TapbackAttachment.MOVIE.designe(listOf("audio/amr"))).isFalse()
+        assertThat(TapbackAttachment.AUDIO.designe(listOf("video/mp4"))).isFalse()
+        listOf("image/gif", "video/mp4", "audio/amr", "text/x-vcard").forEach {
+            assertThat(TapbackAttachment.OTHER.designe(listOf(it))).isTrue()
+        }
+        assertThat(TapbackAttachment.OTHER.designe(listOf("image/jpeg"))).isFalse()
+        assertThat(TapbackAttachment.OTHER.designe(emptyList())).isFalse()
     }
 }

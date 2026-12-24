@@ -171,8 +171,7 @@ class SmsDeliverReceiver : BroadcastReceiver() {
                             // v1.6.2 — propage le flag de troncature pour que le matcher
                             // choisisse entre exact match (court) et préfixe (long tronqué).
                             wasTruncated = decoded.wasTruncated,
-                            toAttachment = decoded.toAttachment,
-                            toImage = decoded.toImage,
+                            pieceJointe = decoded.pieceJointe,
                         )
                     } catch (ce: kotlinx.coroutines.CancellationException) {
                         throw ce

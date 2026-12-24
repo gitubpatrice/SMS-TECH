@@ -32,13 +32,13 @@ fun tapbackAttachmentOf(mimeTypes: List<String>): TapbackAttachment? = when {
 }
 
 /**
- * `true` quand le message ne porte que des images fixes, cf. [tapbackAttachmentOf].
- *
- * Partagé par l'envoi ([com.filestech.sms.domain.usecase.SendReactionUseCase]) et la réception
- * (`ConversationMirror.applyIncomingReaction`), pour que les deux sens classent un message pareil.
- * À la réception, `a movie` et `an audio message` sont lus comme `an attachment`.
+ * `true` quand un message aux pièces [mimeTypes] peut être celui que ce mot désigne. Une image, une vidéo ou un vocal ne
+ * désigne que son genre ; `an attachment` désigne toute pièce qui n'est pas une image fixe.
  */
-fun isTapbackImage(mimeTypes: List<String>): Boolean = tapbackAttachmentOf(mimeTypes) == TapbackAttachment.IMAGE
+fun TapbackAttachment.designe(mimeTypes: List<String>): Boolean {
+    val genre = tapbackAttachmentOf(mimeTypes)
+    return if (this == TapbackAttachment.OTHER) genre != null && genre != TapbackAttachment.IMAGE else genre == this
+}
 
 private fun String.isStillImageMimeType(): Boolean =
     startsWith("image/", ignoreCase = true) && !equals("image/gif", ignoreCase = true)

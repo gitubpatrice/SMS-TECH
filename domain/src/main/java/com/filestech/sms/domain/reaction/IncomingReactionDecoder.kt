@@ -65,17 +65,11 @@ object IncomingReactionDecoder {
          */
         val wasTruncated: Boolean = false,
         /**
-         * `true` pour `Reacted <emoji> to an image` / `Loved an attachment`… : la réaction vise
-         * une pièce jointe, le caller la pose sur le dernier message sortant AVEC pièce jointe,
-         * et non sur le dernier message tout court. `a movie` et `an audio message` aussi.
+         * Le genre de pièce jointe visé par `Reacted <emoji> to an image` / `Loved a movie`… ; `null` pour une réaction à
+         * un texte. L'appelant la pose sur le dernier message sortant qui porte une telle pièce
+         * ([TapbackAttachment.designe]), et non sur le dernier message tout court.
          */
-        val toAttachment: Boolean = false,
-        /**
-         * Avec [toAttachment] : `true` pour `… an image`, `false` pour `… an attachment`, `… a movie`
-         * et `… an audio message`. Le caller vise alors un message dont les pièces jointes sont des
-         * images fixes, ou non (cf. [isTapbackImage]).
-         */
-        val toImage: Boolean = false,
+        val pieceJointe: TapbackAttachment? = null,
     ) {
         enum class Kind { Tapback, EmojiOnly }
     }
@@ -257,7 +251,7 @@ object IncomingReactionDecoder {
         }
 
         // Apple, reaction to an attachment : `Reacted 😬 to an image` / `Loved an attachment`,
-        // `… a movie`, `… an audio message` (the last two are read like `an attachment`).
+        // `… a movie`, `… an audio message`.
         // No preview : the caller binds it to the most recent outgoing message with an
         // attachment, or stores the SMS as text when there is none ("Liked an image" typed
         // by hand in a conversation without attachments stays a message).
@@ -268,8 +262,7 @@ object IncomingReactionDecoder {
                 emoji = emoji,
                 previewPrefix = null,
                 kind = DecodedReaction.Kind.Tapback,
-                toAttachment = true,
-                toImage = m.groupValues[3] == "image",
+                pieceJointe = TapbackAttachment.entries.first { it.noun == m.groupValues[3].replace(ESPACES, " ") },
             )
         }
 
@@ -387,7 +380,8 @@ object IncomingReactionDecoder {
         val brut = body.trim()
         val trimmed = body.replace('\u00A0', ' ').replace('\u202F', ' ').trim()
         val closed = trimmed.lastOrNull()?.let { it in CLOSING_QUOTES } == true
-        val open = if (closed) trimmed.take(LONG_QUOTE_HEAD_MAX).indexOfAny(OPENING_QUOTES) else -1
+        // Avant le dernier caractère : un `"` seul, ouvrant ET fermant, donnait une citation de longueur négative.
+        val open = if (closed) trimmed.dropLast(1).take(LONG_QUOTE_HEAD_MAX).indexOfAny(OPENING_QUOTES) else -1
         val head = if (open >= 0) LONG_QUOTE_HEAD_REGEX.matchEntire(trimmed.substring(0, open + 1)) else null
         val emoji = head?.let(::longQuoteEmoji) ?: return null
         val rawPreview = brut.substring(open + 1, brut.length - 1)
@@ -421,7 +415,8 @@ object IncomingReactionDecoder {
      * Run on at most [LONG_QUOTE_HEAD_MAX] chars.
      */
     private val LONG_QUOTE_HEAD_REGEX = Regex(
-        """^(?:(Loved|Liked|Disliked|Laughed at|Emphasized|Questioned)|Reacted\s+(\S+)\s+to|(\S+)\s+to)\s+[“"«]$""",
+        """^(?:(Loved|Liked|Disliked|Laughed at|Emphasized|Questioned)\s+[“«]|""" +
+            """(?:Reacted\s+(\S+)|(\S+))\s+to\s+[“"«])$""",
     )
 
     /**
@@ -434,6 +429,8 @@ object IncomingReactionDecoder {
      */
     private fun looksLikeEmojiOnly(text: String): Boolean =
         text.length <= EMOJI_ONLY_MAX_UNITS && text.none { it.code < 128 } && estUnEmoji(text)
+
+    private val ESPACES = Regex("\\s+")
 
     /** Lone Unicode horizontal ellipsis SMS Tech appends when the preview was truncated. */
     private const val TRUNCATION_MARKER: String = "…"
@@ -470,9 +467,12 @@ object IncomingReactionDecoder {
     /**
      * `Loved “<message>”` — what iOS sends over SMS for a classic Tapback. Seen in a real
      * Messages history (`chat.db`) for all six verbs, always with curly quotes.
+     *
+     * No straight `"` here, unlike the forms that carry an emoji : `Loved "Dune"` is a sentence someone types, and
+     * nothing else would tell it from a reaction.
      */
     private val APPLE_CLASSIC_REGEX = Regex(
-        """^(Loved|Liked|Disliked|Laughed at|Emphasized|Questioned)\s+[“"«](.+?)[”"»]$""",
+        """^(Loved|Liked|Disliked|Laughed at|Emphasized|Questioned)\s+[“«](.+?)[”»]$""",
         RegexOption.DOT_MATCHES_ALL,
     )
 
@@ -483,7 +483,7 @@ object IncomingReactionDecoder {
      */
     private val APPLE_ATTACHMENT_REGEX = Regex(
         """^(?:Reacted\s+(\S+)\s+to|(Loved|Liked|Disliked|Laughed at|Emphasized|Questioned))\s+""" +
-            """(?:an\s+(image|attachment)|a\s+movie|an\s+audio\s+message)$""",
+            """(an\s+image|an\s+attachment|a\s+movie|an\s+audio\s+message)$""",
     )
 
     /**
