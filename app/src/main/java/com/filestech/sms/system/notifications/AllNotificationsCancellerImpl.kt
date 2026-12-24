@@ -29,4 +29,9 @@ class AllNotificationsCancellerImpl @Inject constructor(
         runCatching { manager.cancelAll() }
             .onFailure { Timber.w(it, "wipe: annulation des notifications") }
     }
+
+    override fun retirerLesSonneries() {
+        val manager = context.getSystemService(NotificationManager::class.java) ?: return
+        SonneriesDeConversation.retirerTousLesCanaux(manager)
+    }
 }

@@ -345,6 +345,16 @@
     <string name="vault_biometric_pending">In attesa dell\'impronta…</string>
     <!-- v1.11.0 — Sujet 5 apparence par contact -->
     <string name="thread_overflow_appearance">Aspetto…</string>
+    <string name="thread_sound_action">Suono di notifica…</string>
+    <string name="thread_sound_title">Suono di notifica</string>
+    <string name="thread_sound_body_default">Android apre la propria pagina delle impostazioni: tocchi «Suono» per sceglierne uno.\n\nQuesta conversazione suonerà poi con quel suono, anche se lo stile di notifica di SMS Tech è «Silenziose». Se silenzia la conversazione, resta muta.\n\nI backup non conservano questa scelta.</string>
+    <string name="thread_sound_body_own">Questa conversazione ha un suono proprio.</string>
+    <string name="thread_sound_choose">Scegli un suono</string>
+    <string name="thread_sound_reset">Usa il suono predefinito</string>
+    <string name="thread_sound_reset_done">Questa conversazione usa di nuovo il suono predefinito.</string>
+    <string name="thread_sound_failed">Il suono non è stato cambiato. Riprovi.</string>
+    <string name="channel_conversation_label">Conversazione con un suono proprio</string>
+    <string name="channel_conversation_desc">Creato dal menu di una conversazione. Per la sua privacy, qui il contatto non è indicato.</string>
     <string name="appearance_dialog_title">Aspetto della conversazione</string>
     <string name="appearance_section_bubble_color">Colore del fumetto inviato</string>
     <string name="appearance_section_avatar">Immagine del contatto</string>

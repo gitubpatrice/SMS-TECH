@@ -342,6 +342,17 @@
     <string name="vault_biometric_pending">Waiting for fingerprint…</string>
     <!-- v1.11.0 — Sujet 5 apparence par contact -->
     <string name="thread_overflow_appearance">Appearance…</string>
+    <!-- 2026-12-24 — a conversation's own sound (Android notification channel). -->
+    <string name="thread_sound_action">Notification sound…</string>
+    <string name="thread_sound_title">Notification sound</string>
+    <string name="thread_sound_body_default">Android opens its own settings page: tap “Sound” there to choose one.\n\nThis conversation then rings with that sound, even if the notification style of SMS Tech is “Silent”. If you mute the conversation, it stays silent.\n\nBackups do not keep this choice.</string>
+    <string name="thread_sound_body_own">This conversation has its own sound.</string>
+    <string name="thread_sound_choose">Choose a sound</string>
+    <string name="thread_sound_reset">Use the default sound</string>
+    <string name="thread_sound_reset_done">This conversation uses the default sound again.</string>
+    <string name="thread_sound_failed">The sound could not be changed. Try again.</string>
+    <string name="channel_conversation_label">Conversation with its own sound</string>
+    <string name="channel_conversation_desc">Created from the menu of a conversation. For your privacy, the contact is not named here.</string>
     <string name="appearance_dialog_title">Conversation appearance</string>
     <string name="appearance_section_bubble_color">Outgoing bubble color</string>
     <string name="appearance_section_avatar">Contact avatar</string>

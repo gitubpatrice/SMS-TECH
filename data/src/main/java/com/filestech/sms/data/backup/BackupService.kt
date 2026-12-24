@@ -637,7 +637,8 @@ class BackupService @Inject constructor(
                     reused++
                 } else {
                     val newId = conversationDao.insert(
-                        backupConv.copy(id = 0L, threadId = null),
+                        // 2026-12-24 — le canal d'une sonnerie vit dans Android, pas dans la sauvegarde.
+                        backupConv.copy(id = 0L, threadId = null, notificationChannelId = null),
                     )
                     convIdMap[backupConv.id] = newId
                     created++

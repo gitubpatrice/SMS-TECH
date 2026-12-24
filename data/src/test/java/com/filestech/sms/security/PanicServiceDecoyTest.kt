@@ -134,6 +134,7 @@ class PanicServiceDecoyTest {
         // Les notifications, elles, partent dans les DEUX sessions : une purge de leurre qui les
         // laisserait la ou la vraie les efface serait une difference observable (I1).
         verify(exactly = 1) { notifications.cancelAll() }
+        verify(exactly = 1) { notifications.retirerLesSonneries() }
         // Le presse-papiers aussi : l'extrait copie juste avant ne doit pas survivre a la purge,
         // et il part dans les deux sessions pour ne pas les rendre distinguables.
         verify(exactly = 1) { pressePapiers.clear() }
@@ -217,6 +218,7 @@ class PanicServiceDecoyTest {
         // 2026-09-12, et par l'audit 3 axes pre-release au meme moment (son S2).
         coVerify(exactly = 1) { securityStore.clearAll() }
         verify(exactly = 1) { notifications.cancelAll() }
+        verify(exactly = 1) { notifications.retirerLesSonneries() }
         verify(exactly = 1) { pressePapiers.clear() }
         // 2026-11-19 (issue #98) — les copies de MMS reçus du journal, avant que les réglages ne l'emportent.
         coVerify(exactly = 1) { copiesMms.effacerLeJournal() }
@@ -331,6 +333,7 @@ class PanicServiceDecoyTest {
         assertThat(residu.copiesSystemeRestantes).isEqualTo(0)
         coVerify(exactly = 1) { securityStore.clearAll() }
         verify(exactly = 1) { notifications.cancelAll() }
+        verify(exactly = 1) { notifications.retirerLesSonneries() }
     }
 
     /**

@@ -29,4 +29,11 @@ interface AllNotificationsCanceller {
 
     /** Annule toutes les notifications de l'application, quelle que soit leur origine. */
     fun cancelAll()
+
+    /**
+     * 2026-12-24 — retire les canaux des sonneries propres à une conversation. Ils vivent dans Android, hors de la base :
+     * sans ce geste, la page des notifications les montrerait encore après la purge. Android peut garder, lui, un compte
+     * anonyme des catégories supprimées ; l'application n'y peut rien.
+     */
+    fun retirerLesSonneries()
 }

@@ -96,6 +96,8 @@ class MainApplication : Application(), Configuration.Provider {
 
     @Inject lateinit var notificateurEchecsLazy: dagger.Lazy<OutgoingFailureNotifier>
 
+    @Inject lateinit var sonneriesLazy: dagger.Lazy<com.filestech.sms.system.notifications.SonneriesDeConversation>
+
     /** v1.24.0 — migrations one-shot cold-start qui ouvrent la base, regroupées et gardées. */
     @Inject lateinit var startupMigrations: com.filestech.sms.system.startup.StartupMigrations
 
@@ -342,6 +344,13 @@ class MainApplication : Application(), Configuration.Provider {
                     runCatchingCancellable { notificateurEchecsLazy.get().reappliquerActions(r.verrouApp) }
                         .onFailure { Timber.w(it, "Notifications d'echec : actions non refaites") }
                 }
+        }
+
+        // 2026-12-24 — les canaux des sonneries suivent la base (conversation supprimée, fusionnée, entrée au Coffre).
+        // Base illisible : on le note, et les canaux restent tels quels.
+        appScope.launch(ioDispatcher) {
+            runCatchingCancellable { sonneriesLazy.get().suivre() }
+                .onFailure { Timber.w(it, "Sonneries : suivi interrompu") }
         }
 
         // v1.10.0 SEC-11 — drift recovery post-reboot. `elapsedRealtime` est

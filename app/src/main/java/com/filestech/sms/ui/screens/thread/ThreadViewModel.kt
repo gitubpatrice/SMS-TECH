@@ -1382,7 +1382,7 @@ class ThreadViewModel @Inject constructor(
         // quatre le savaient déjà.
         //
         // L'écran active « Programmer » dès qu'il y a du texte OU une pièce jointe
-        // (`ThreadScreen.canSchedule`), `ScheduledMessageRepositoryImpl` applique exactement la
+        // (`onScheduleSend` dans `ThreadScreen`), `ScheduledMessageRepositoryImpl` applique exactement la
         // même règle, et `ScheduleMessageUseCase` ne contrôle pas le corps du tout. Seul ce
         // garde-ci exigeait encore du texte — vestige d'un planificateur qui ne savait envoyer
         // que du texte, comme le dit le commentaire du repository. L'utilisateur qui joignait une
