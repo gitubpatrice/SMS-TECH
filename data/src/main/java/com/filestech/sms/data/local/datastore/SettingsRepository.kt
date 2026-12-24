@@ -321,7 +321,13 @@ class SettingsRepository(
             ),
             notifications = NotificationSettings(
                 enabled = p[K.notifEnabled] ?: true,
-                style = enumOr(p, K.notifStyle, NotificationStyle.HEADS_UP, NotificationStyle::valueOf),
+                // « Bannière seule », retiré le 2026-12-24, ne sonnait pas : le laisser retomber sur la valeur par
+                // défaut ferait sonner le téléphone de qui l'avait choisi.
+                style = if (p[K.notifStyle] == K.STYLE_BANNIERE_SEULE) {
+                    NotificationStyle.SILENT
+                } else {
+                    enumOr(p, K.notifStyle, NotificationStyle.HEADS_UP, NotificationStyle::valueOf)
+                },
                 previewMode = enumOr(p, K.notifPreview, PreviewMode.ALWAYS, PreviewMode::valueOf),
                 inlineReply = p[K.inlineReply] ?: true,
                 deleteAction = p[K.notifDelete] ?: false,
@@ -685,6 +691,9 @@ class SettingsRepository(
         val sendIAmOkSmsOnReset = booleanPreferencesKey("security.sendIAmOkSmsOnReset")
         val notifEnabled = booleanPreferencesKey("notif.enabled")
         val notifStyle = stringPreferencesKey("notif.style")
+
+        /** Nom enregistré du style « Bannière seule », retiré le 2026-12-24. */
+        const val STYLE_BANNIERE_SEULE = "BANNER"
         val notifPreview = stringPreferencesKey("notif.preview")
         val inlineReply = booleanPreferencesKey("notif.inline")
         val notifDelete = booleanPreferencesKey("notif.delete")

@@ -1628,7 +1628,7 @@ internal fun PreviewModeOption(
  * .NotificationStyle] (anciennement dead field). Wire l'enum à l'effet réel côté
  * [com.filestech.sms.system.notifications.IncomingMessageNotifier] :
  *  - HEADS_UP → canal IMPORTANCE_HIGH (default Android, heads-up + son)
- *  - BANNER et SILENT → canal IMPORTANCE_LOW dédié (heads-up et son masqués par l'OS)
+ *  - SILENT → canal IMPORTANCE_LOW dédié (heads-up et son masqués par l'OS)
  */
 /**
  * v1.8.0 (bug 5 fix) — picker pour [com.filestech.sms.domain.model.ReactionFormat].
@@ -1780,12 +1780,6 @@ private fun NotificationStylePickerDialog(
                     hint = stringResource(R.string.settings_notif_style_heads_up_hint),
                     selected = current == com.filestech.sms.domain.settings.NotificationStyle.HEADS_UP,
                     onClick = { onSelect(com.filestech.sms.domain.settings.NotificationStyle.HEADS_UP) },
-                )
-                PreviewModeOption(
-                    label = stringResource(R.string.settings_notif_style_banner),
-                    hint = stringResource(R.string.settings_notif_style_banner_hint),
-                    selected = current == com.filestech.sms.domain.settings.NotificationStyle.BANNER,
-                    onClick = { onSelect(com.filestech.sms.domain.settings.NotificationStyle.BANNER) },
                 )
                 PreviewModeOption(
                     label = stringResource(R.string.settings_notif_style_silent),
@@ -3543,8 +3537,6 @@ private fun NotificationsSection(
         val styleLabel = when (notifications.style) {
             com.filestech.sms.domain.settings.NotificationStyle.HEADS_UP ->
                 stringResource(R.string.settings_notif_style_heads_up)
-            com.filestech.sms.domain.settings.NotificationStyle.BANNER ->
-                stringResource(R.string.settings_notif_style_banner)
             com.filestech.sms.domain.settings.NotificationStyle.SILENT ->
                 stringResource(R.string.settings_notif_style_silent)
         }

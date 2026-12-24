@@ -796,10 +796,8 @@
     <string name="settings_notif_style">Estilo de las notificaciones</string>
     <string name="settings_notif_style_heads_up">En primer plano (predeterminado)</string>
     <string name="settings_notif_style_heads_up_hint">El aviso aparece sobre la pantalla actual con sonido y luego se queda en el panel de notificaciones.</string>
-    <string name="settings_notif_style_banner">Solo aviso</string>
-    <string name="settings_notif_style_banner_hint">Sin ventana emergente, sin sonido. Solo un icono en el panel.</string>
     <string name="settings_notif_style_silent">Silenciosas</string>
-    <string name="settings_notif_style_silent_hint">Se encaminan por un canal de baja importancia. El sistema quita el sonido y la aparición en primer plano.</string>
+    <string name="settings_notif_style_silent_hint">Sin ventana emergente, sin sonido. Solo un icono en el panel.</string>
     <string name="settings_notif_open_system">Abrir los ajustes de notificación del sistema</string>
     <string name="settings_notif_open_system_desc">Compruebe o corrija permisos, canales y sonido a nivel del sistema.</string>
     <string name="notifications_off_title">Notificaciones desactivadas</string>

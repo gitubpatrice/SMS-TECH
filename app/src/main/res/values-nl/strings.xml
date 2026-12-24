@@ -785,10 +785,8 @@
     <string name="settings_notif_style">Meldingsstijl</string>
     <string name="settings_notif_style_heads_up">Pop-up (standaard)</string>
     <string name="settings_notif_style_heads_up_hint">Een banner verschijnt met geluid boven het huidige scherm en schuift daarna in het meldingenpaneel.</string>
-    <string name="settings_notif_style_banner">Alleen banner</string>
-    <string name="settings_notif_style_banner_hint">Geen pop-up, geen geluid. Alleen een pictogram in het meldingenpaneel.</string>
     <string name="settings_notif_style_silent">Stil</string>
-    <string name="settings_notif_style_silent_hint">Loopt via een meldingskanaal met lage prioriteit. Het systeem onderdrukt het geluid en de pop-up.</string>
+    <string name="settings_notif_style_silent_hint">Geen pop-up, geen geluid. Alleen een pictogram in het meldingenpaneel.</string>
     <string name="settings_notif_open_system">Systeeminstellingen voor meldingen openen</string>
     <string name="settings_notif_open_system_desc">Controleer of corrigeer toestemmingen, kanalen en geluid op systeemniveau.</string>
     <string name="notifications_off_title">Meldingen staan uit</string>

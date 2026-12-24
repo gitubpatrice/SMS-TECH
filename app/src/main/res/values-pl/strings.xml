@@ -822,10 +822,8 @@
     <string name="settings_notif_style">Styl powiadomień</string>
     <string name="settings_notif_style_heads_up">Wyskakujące (domyślnie)</string>
     <string name="settings_notif_style_heads_up_hint">Baner wyskakuje nad bieżącym ekranem z dźwiękiem, a potem trafia do obszaru powiadomień.</string>
-    <string name="settings_notif_style_banner">Tylko baner</string>
-    <string name="settings_notif_style_banner_hint">Bez wyskakującego okienka i bez dźwięku. Tylko ikona w obszarze powiadomień.</string>
     <string name="settings_notif_style_silent">Ciche</string>
-    <string name="settings_notif_style_silent_hint">Kierowane do kanału o niskiej ważności. System wycisza dźwięk i nie pokazuje wyskakującego powiadomienia.</string>
+    <string name="settings_notif_style_silent_hint">Bez wyskakującego okienka i bez dźwięku. Tylko ikona w obszarze powiadomień.</string>
     <string name="settings_notif_open_system">Otwórz systemowe ustawienia powiadomień</string>
     <string name="settings_notif_open_system_desc">Sprawdź lub popraw uprawnienia, kanały i dźwięk na poziomie systemu.</string>
     <string name="notifications_off_title">Powiadomienia są wyłączone</string>

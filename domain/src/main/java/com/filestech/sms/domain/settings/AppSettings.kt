@@ -238,7 +238,11 @@ data class NotificationSettings(
     val deleteAction: Boolean = false,
 )
 
-enum class NotificationStyle { BANNER, HEADS_UP, SILENT }
+/**
+ * Enregistré PAR SON NOM. 2026-12-24 — « Bannière seule » (`BANNER`) a été retiré : il faisait exactement la même chose
+ * que [SILENT]. Une valeur `BANNER` déjà enregistrée se lit [SILENT] (cf. `SettingsRepository`).
+ */
+enum class NotificationStyle { HEADS_UP, SILENT }
 enum class PreviewMode { ALWAYS, WHEN_UNLOCKED, NEVER }
 
 data class SecuritySettings(
