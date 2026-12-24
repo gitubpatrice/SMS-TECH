@@ -24,7 +24,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
   same caption and the same SIM; tapping the picture itself still opens it. A message whose answer never came asks
   first, as for a text, since it may have been sent. This covers messages to one person: a group message, which
   went out as one message to several people, still has to be sent again from the composer, and so does a message
-  whose attachment is no longer on the phone.
+  whose attachment SMS Tech does not hold itself: one restored from a backup, or sent from another app. Deleting a
+  resent message also removes its copy from the phone's message store.
 - **See others react to their own messages.** An iPhone or Google Messages user can react to a message they sent you,
   and that reaction used to arrive as text; it now shows on their message. A message's badge shows both people's
   reactions; tapping it still removes only yours. Reacting to your own messages is still not offered. Reactions received

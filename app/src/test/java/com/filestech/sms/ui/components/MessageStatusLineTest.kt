@@ -1,6 +1,7 @@
 package com.filestech.sms.ui.components
 
 import com.filestech.sms.R
+import com.filestech.sms.domain.model.Attachment
 import com.filestech.sms.domain.model.Message
 import com.filestech.sms.domain.model.SendErrorCode
 import com.google.common.truth.Truth.assertThat
@@ -22,6 +23,8 @@ class MessageStatusLineTest {
         errorCode: Int? = null,
         address: String = "+33600000000",
         direction: Message.Direction = Message.Direction.OUTGOING,
+        /** Une photo d'ici par défaut, pour un MMS : seul un MMS dont les fichiers sont à nous se relance. */
+        pieces: List<Attachment> = if (type == Message.Type.MMS) listOf(piece("/photo.jpg")) else emptyList(),
     ) = Message(
         id = 1L,
         conversationId = 1L,
@@ -35,10 +38,33 @@ class MessageStatusLineTest {
         starred = false,
         status = status,
         errorCode = errorCode,
-        attachmentsCount = 0,
+        attachmentsCount = pieces.size,
+        attachments = pieces,
         subId = null,
         scheduledAt = null,
     )
+
+    private fun piece(localUri: String) = Attachment(
+        id = 1L,
+        messageId = 1L,
+        mimeType = "image/jpeg",
+        fileName = null,
+        sizeBytes = 10L,
+        localUri = localUri,
+        width = null,
+        height = null,
+        durationMs = null,
+    )
+
+    /** 2026-12-24 — restauré sans ses pièces, ou importé d'Android : la relance le refuse, rien ne doit la promettre. */
+    @Test
+    fun `MMS en echec dont les fichiers ne sont pas ici - non envoye, sans promesse de relance`() {
+        for (pieces in listOf(emptyList(), listOf(piece("content://mms/part/12")))) {
+            val m = message(Message.Type.MMS, Message.Status.FAILED, errorCode = 1, pieces = pieces)
+            assertThat(libelleDeStatut(m)).isEqualTo(LibelleDeStatut(R.string.thread_status_failed_mms))
+            assertThat(actionDUneBulleAPiece(m, heure) { error("pas de relance") }).isSameInstanceAs(heure)
+        }
+    }
 
     @Test
     fun `MMS refuse par l'operateur - le code s'affiche`() {
