@@ -294,6 +294,8 @@ fun EmergencyScreen(
                     number = "★",
                     label = stringResource(R.string.emergency_call_close_label),
                     containerColor = MaterialTheme.colorScheme.primary,
+                    // 2026-12-24 — the theme's own pair: white was unreadable on a light `primary` (dynamic colours).
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
                     onClick = {
                         if (safetyContacts.size == 1) {
                             callRelative(safetyContacts.first().phoneNumber)
@@ -556,9 +558,9 @@ private fun couleurDuService(service: EmergencyNumbers.Service): Color = when (s
  * secours, appel direct ou composeur pour un proche. Hauteur fixe 72dp pour tap
  * target accessible + uniformité visuelle.
  *
- * Couleur de fond fournie par caller, texte blanc systématique. Toutes les
- * couleurs utilisées (BrandDanger / 00796B / 1565C0 / E65100 / primary)
- * vérifiées WCAG AA ≥ 4.5:1 contre blanc.
+ * Couleur de fond fournie par caller, texte blanc sur les couleurs fixes des services
+ * (BrandDanger / 00796B / 1565C0 / E65100). Sur une couleur du thème, l'appelant donne aussi
+ * [contentColor] : `primary` est claire en thème sombre et sous les couleurs dynamiques.
  */
 @Composable
 private fun EmergencyCallTile(
@@ -567,12 +569,13 @@ private fun EmergencyCallTile(
     containerColor: Color,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    contentColor: Color = Color.White,
 ) {
     androidx.compose.material3.Button(
         onClick = onClick,
         colors = androidx.compose.material3.ButtonDefaults.buttonColors(
             containerColor = containerColor,
-            contentColor = Color.White,
+            contentColor = contentColor,
         ),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(
             horizontal = 16.dp, vertical = 18.dp,
