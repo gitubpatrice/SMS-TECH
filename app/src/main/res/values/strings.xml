@@ -782,10 +782,8 @@
     <string name="settings_notif_style">Notification style</string>
     <string name="settings_notif_style_heads_up">Heads-up (default)</string>
     <string name="settings_notif_style_heads_up_hint">Banner pops over the current screen with sound, then docks in the shade.</string>
-    <string name="settings_notif_style_banner">Banner only</string>
-    <string name="settings_notif_style_banner_hint">No pop-up, no sound. Just an icon in the shade.</string>
     <string name="settings_notif_style_silent">Silent</string>
-    <string name="settings_notif_style_silent_hint">Routed to a low-importance channel. The system masks sound and the heads-up pop-up.</string>
+    <string name="settings_notif_style_silent_hint">No pop-up, no sound. Just an icon in the shade.</string>
     <string name="settings_notif_open_system">Open system notification settings</string>
     <string name="settings_notif_open_system_desc">Check or fix permissions, channels, and sound at the OS level.</string>
     <string name="notifications_off_title">Notifications are off</string>

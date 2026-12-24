@@ -33,13 +33,12 @@ fun canauxVisibles(contexte: Context, vararg canaux: String): Boolean = canauxVi
  * la bannière ne lisait que `CHANNEL_INCOMING`, alors que le style « Silencieux » poste sur
  * `CHANNEL_INCOMING_SILENT` — couper ce canal-là ne déclenchait aucun avertissement.
  *
- * 2026-12-24 — « Bannière seule » part elle aussi sur le canal silencieux. Elle partait sur le canal qui sonne, son coupé
- * sur la notification seulement ; or, depuis Android 8, le son est celui du canal. Mesuré : elle sonnait et vibrait, alors
- * que le réglage promet « Pas de pop-up, pas de son ».
+ * Depuis Android 8, le son est celui du CANAL : le couper sur la notification seulement ne suffit pas (mesuré le
+ * 2026-12-24, l'ancien style « Bannière seule » sonnait et vibrait).
  */
 fun canalDesMessages(style: NotificationStyle): String = when (style) {
     NotificationStyle.HEADS_UP -> NotificationChannelInitializer.CHANNEL_INCOMING
-    NotificationStyle.BANNER, NotificationStyle.SILENT -> NotificationChannelInitializer.CHANNEL_INCOMING_SILENT
+    NotificationStyle.SILENT -> NotificationChannelInitializer.CHANNEL_INCOMING_SILENT
 }
 
 /**

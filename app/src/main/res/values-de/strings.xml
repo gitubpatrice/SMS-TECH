@@ -777,10 +777,8 @@
     <string name="settings_notif_style">Stil der Benachrichtigungen</string>
     <string name="settings_notif_style_heads_up">Einblendung (Standard)</string>
     <string name="settings_notif_style_heads_up_hint">Ein Banner erscheint mit Ton über dem aktuellen Bildschirm und wandert danach in die Leiste.</string>
-    <string name="settings_notif_style_banner">Nur Banner</string>
-    <string name="settings_notif_style_banner_hint">Keine Einblendung, kein Ton. Nur ein Symbol in der Leiste.</string>
     <string name="settings_notif_style_silent">Lautlos</string>
-    <string name="settings_notif_style_silent_hint">Wird über einen Kanal geringer Wichtigkeit zugestellt. Das System unterdrückt Ton und Einblendung.</string>
+    <string name="settings_notif_style_silent_hint">Keine Einblendung, kein Ton. Nur ein Symbol in der Leiste.</string>
     <string name="settings_notif_open_system">Systemeinstellungen für Benachrichtigungen öffnen</string>
     <string name="settings_notif_open_system_desc">Berechtigungen, Kanäle und Ton auf Systemebene prüfen oder ändern.</string>
     <string name="notifications_off_title">Benachrichtigungen sind deaktiviert</string>

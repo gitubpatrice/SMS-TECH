@@ -782,10 +782,8 @@
     <string name="settings_notif_style">Style de notification</string>
     <string name="settings_notif_style_heads_up">Pop-up (défaut)</string>
     <string name="settings_notif_style_heads_up_hint">Une bannière s\'affiche par-dessus l\'écran avec le son, puis se range dans le shade.</string>
-    <string name="settings_notif_style_banner">Bannière seule</string>
-    <string name="settings_notif_style_banner_hint">Pas de pop-up, pas de son. Juste une icône dans le shade.</string>
     <string name="settings_notif_style_silent">Silencieux</string>
-    <string name="settings_notif_style_silent_hint">Routé vers un canal d\'importance faible. Le système masque le son et la pop-up.</string>
+    <string name="settings_notif_style_silent_hint">Pas de pop-up, pas de son. Juste une icône dans le volet des notifications.</string>
     <string name="settings_notif_open_system">Ouvrir les réglages système</string>
     <string name="settings_notif_open_system_desc">Vérifier ou corriger les permissions, canaux et son au niveau du système.</string>
     <string name="notifications_off_title">Notifications désactivées</string>

@@ -798,10 +798,8 @@
     <string name="settings_notif_style">Estilo de notificação</string>
     <string name="settings_notif_style_heads_up">Pop-up (padrão)</string>
     <string name="settings_notif_style_heads_up_hint">Um banner aparece sobre a tela atual com som e depois fica no painel de notificações.</string>
-    <string name="settings_notif_style_banner">Somente banner</string>
-    <string name="settings_notif_style_banner_hint">Sem pop-up, sem som. Só um ícone no painel de notificações.</string>
     <string name="settings_notif_style_silent">Silencioso</string>
-    <string name="settings_notif_style_silent_hint">Encaminhadas para um canal de baixa importância. O sistema corta o som e o pop-up.</string>
+    <string name="settings_notif_style_silent_hint">Sem pop-up, sem som. Só um ícone no painel de notificações.</string>
     <string name="settings_notif_open_system">Abrir configurações de notificação do sistema</string>
     <string name="settings_notif_open_system_desc">Verifique ou corrija permissões, canais e som no nível do sistema.</string>
     <string name="notifications_off_title">Notificações desativadas</string>

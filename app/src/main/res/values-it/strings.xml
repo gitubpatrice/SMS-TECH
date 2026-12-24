@@ -792,10 +792,8 @@
     <string name="settings_notif_style">Stile delle notifiche</string>
     <string name="settings_notif_style_heads_up">In primo piano (predefinito)</string>
     <string name="settings_notif_style_heads_up_hint">Il banner compare sopra la schermata attuale con un suono, poi resta nel pannello delle notifiche.</string>
-    <string name="settings_notif_style_banner">Solo banner</string>
-    <string name="settings_notif_style_banner_hint">Nessuna comparsa, nessun suono. Solo un\'icona nel pannello.</string>
     <string name="settings_notif_style_silent">Silenziose</string>
-    <string name="settings_notif_style_silent_hint">Instradate su un canale a bassa importanza. Il sistema toglie il suono e la comparsa in primo piano.</string>
+    <string name="settings_notif_style_silent_hint">Nessuna comparsa, nessun suono. Solo un\'icona nel pannello.</string>
     <string name="settings_notif_open_system">Apri le impostazioni di notifica del sistema</string>
     <string name="settings_notif_open_system_desc">Verifichi o corregga autorizzazioni, canali e suono a livello di sistema.</string>
     <string name="notifications_off_title">Notifiche disattivate</string>
