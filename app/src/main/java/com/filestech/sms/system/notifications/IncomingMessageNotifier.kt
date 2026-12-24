@@ -155,23 +155,8 @@ class IncomingMessageNotifier @Inject constructor(
             ) return@withContext
         }
 
-        // v1.8.0 (bug 3 fix) — route vers le canal silent quand l'utilisateur a
-        // explicitement choisi `NotificationStyle.SILENT` dans Paramètres →
-        // Notifications. Le canal silent est IMPORTANCE_LOW → pas de heads-up,
-        // son masqué par le système. L'utilisateur garde l'icône de notif dans
-        // le shade (utile pour ne pas rater un message) mais sans dérangement
-        // sonore ni visuel intrusif.
-        //
-        // Pour `BANNER` (Heads-up désactivé mais son conservé), on reste sur le
-        // canal HIGH mais on coupe le son côté NotificationCompat — Android
-        // tente d'afficher un heads-up pour les notifs HIGH "qui font du bruit",
-        // donc en désamorçant le son on neutralise effectivement le pop-up tout
-        // en conservant le badge + icône shade. Compromis volontairement
-        // documenté dans le toggle UI ([R.string.settings_notif_style_banner_hint]).
-        // v1.28.12 — ce renvoi nommait `settings_notif_style_desc`, une chaîne qui n'était
-        // rendue nulle part : le compromis était donc « documenté » dans un texte que
-        // personne ne voyait. C'est `settings_notif_style_banner_hint` qui le décrit à
-        // l'écran, et la chaîne orpheline a été retirée des cinq langues.
+        // Le style choisi décide du canal ([canalDesMessages]) : c'est lui, et non la notification, qui porte le son et le
+        // pop-up. Hors « Pop-up », le canal est d'importance faible : l'icône reste dans le volet, sans déranger.
         // v1.28.13 — table partagée avec la bannière des Réglages, qui vérifie CE canal.
         // 2026-12-24 — la sonnerie choisie pour cette conversation l'emporte sur le style général, « Silencieux »
         // compris ; la sourdine, elle, est déjà passée plus haut.
@@ -305,16 +290,6 @@ class IncomingMessageNotifier @Inject constructor(
                 b.addExtras(identite.versExtras())
                 if (isActiveConversation) {
                     b.setTimeoutAfter(ACTIVE_CONV_TIMEOUT_MS)
-                }
-                // v1.8.0 (bug 3 fix) — mode BANNER : neutralise le son côté notif
-                // pour empêcher Android d'inférer un heads-up. Le canal reste HIGH
-                // (conservé pour ne pas perturber les users en HEADS_UP existants),
-                // mais sans son la notif retombe à un simple badge dans le shade.
-                // En SILENT, le canal LOW se charge déjà de masquer son + heads-up,
-                // donc pas besoin de setSound ici.
-                if (notifSettings.style == NotificationStyle.BANNER) {
-                    b.setSound(null)
-                    b.setDefaults(0)
                 }
             }
             .build()
