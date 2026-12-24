@@ -405,6 +405,34 @@ class BackupRoundTripTest {
     }
 
     /**
+     * 2026-12-19 — une sauvegarde faite avant la 1.35.0 rapporte l'aperçu « 🖼️ out-… » d'une photo envoyée sans
+     * texte. La réparation du démarrage ne repasse pas : c'est la restauration qui le ramène à l'icône seule, sans
+     * toucher au texte que quelqu'un a écrit.
+     */
+    @Test
+    fun uneSauvegardeAncienne_perdLesNomsDeFichierDeSesApercus() {
+        runBlocking {
+            dbSource.conversationDao().insert(
+                conversation(1L, ADDR_A, inVault = false).copy(lastMessagePreview = "🖼️ out-1797647140292-1941ab2c.jpg"),
+            )
+            dbSource.conversationDao().insert(
+                conversation(2L, ADDR_B, inVault = false).copy(lastMessagePreview = "📎 files-tech.com"),
+            )
+            dbSource.messageDao().insert(message(1L, 1L, "content://sms/1", BODY_1))
+            dbSource.messageDao().insert(message(2L, 2L, "content://sms/2", BODY_2))
+            val written = serviceFor(dbSource, vaultSource).writeSmsbk(uriOf(backupFile), PASSWORD)
+            assertThat(written).isInstanceOf(Outcome.Success::class.java)
+
+            val restored = serviceFor(dbTarget, VaultSessionState()).readSmsbk(uriOf(backupFile), PASSWORD)
+
+            assertThat(restored).isInstanceOf(Outcome.Success::class.java)
+            assertThat(dbTarget.conversationDao().findByAddressesCsv(ADDR_A)?.lastMessagePreview).isEqualTo("🖼️")
+            assertThat(dbTarget.conversationDao().findByAddressesCsv(ADDR_B)?.lastMessagePreview)
+                .isEqualTo("📎 files-tech.com")
+        }
+    }
+
+    /**
      * v1.28.4 — **la branche `BIOMETRIC` de la politique, jamais couverte.** Un coffre gardé par
      * la seule biométrie n'a pas de PIN de coffre ; la politique doit quand même rendre un
      * second facteur, et l'export doit le respecter comme le PIN. Le réglage est posé ET défait

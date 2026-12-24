@@ -7,6 +7,70 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ### Added
 
+- **A sound of its own for a conversation.** "Notification sound…" in a conversation's ⋮ menu opens Android's own page
+  to choose one, without any new permission; the same entry goes back to the default sound. The chosen sound is played
+  even when the notification style is "Silent", while a muted conversation stays silent. Android's settings list it
+  under a neutral name, never the contact's. A conversation loses its sound when it enters the vault, which notifies
+  nothing, and backups do not carry it.
+- **A starred message now shows its star.** A small gold star appears under the message, next to its time when the time
+  is shown. Until now the star could only be seen by opening the message's ⋮ menu.
+- **New messages on the vault icon (optional).** The vault posts no notification at all, so nothing outside it said
+  that a message had arrived there. A new setting, Settings › Security & privacy, puts a dot (no number) on the
+  padlock of the conversation list while a vault conversation has unread messages. It is off by default, because
+  anyone who sees the screen sees the dot too; in the decoy session it never shows, like the padlock itself.
+- **A failed picture or voice message is resent in one tap.** Until now only a text message could be resent from the
+  conversation; a failed picture message said "send it again from the composer", which meant attaching the picture
+  again. Its red "Failed — tap to retry" line, and "Retry" in its ⋮ menu, now resend it with the same attachments, the
+  same caption and the same SIM; tapping the picture itself still opens it. A message whose answer never came asks
+  first, as for a text, since it may have been sent. This covers messages to one person: a group message, which
+  went out as one message to several people, still has to be sent again from the composer, and so does a message
+  whose attachment is no longer on the phone.
+
+### Fixed
+
+- **An ordinary message is no longer taken for a reaction.** A received text was removed from the conversation, and shown
+  as a badge on one of your messages, when it merely looked like a reaction: "Marie a réagi par téléphone à votre
+  message", "Reacted really badly to «…»", or a single short word in a non-Latin script or with an accent ("É", "да",
+  "好的") received within five minutes of one of your messages. Only real emojis count now. A reaction received just after
+  one you sent is no longer attached to the invisible trace of yours, where nobody could see it.
+- **The microphone button no longer turns into a blank disc.** Its icon was always white, while the button follows the
+  theme colour, which Android's dynamic colours can make very light, or plain white. The icon now follows the theme
+  too, and so do the "call a relative" tile of the emergency screen and the "Reply" swipe of the conversation list. The
+  sender name above a voice message you sent, white on a light background, is readable again.
+- **Resending an old failed message is no longer marked "not confirmed" at once.** The background check that closes
+  messages left without an answer judged them by the time they were first written, so a message resent a day after
+  it failed could be closed by that check while it was still being sent. It now counts from the resend.
+
+- **Deleting the last message of a conversation no longer leaves an empty row dated 1970.** "Delete" on the
+  notification of a new sender or of a one-time code (a conversation holding that message only) removed the message
+  but kept the conversation in the list, without a preview and dated January 1st, 1970 ("Dec 31, 1969" in the
+  Americas). The conversation now goes with its last message, as when the message is deleted from another app, and
+  its notifications with it. A draft, a scheduled message or one of its settings (pinned, muted, name, colour,
+  photo) keeps it, so a muted sender does not start ringing again; a conversation in the vault stays. Hidden
+  reactions to the deleted messages go with the last one, their copy in the phone's message store included (it
+  quotes the start of the message). Deleting the only message from inside the conversation closes it. The empty rows
+  already created are removed once at startup, except those that carry a setting. A conversation kept without any
+  message shows no date instead of 1970. The conversation screen, left open on a conversation that disappears, now
+  closes instead of staying empty with a Send button that did nothing; it only closes while it is the screen on top,
+  so a second close during the transition, or a forward made at that moment, cannot remove the conversation list
+  underneath.
+- **The vault follows the "Avatars" and preview-line settings.** Turning avatars off hid them in the conversation list
+  but not in the vault, which also always showed a single line of preview.
+- **A picture message no longer stays on "Sending…" when Android never answers.** After a failure on the carrier's
+  side, Android's MMS service can stop returning any result, and a phone restart loses the ones it was holding: the
+  messages stayed on "Sending…" until the app was opened again at least a quarter of an hour later, or until the
+  twelve-hour background check. Each picture or voice message now has its own check, half an hour after it is
+  handed to Android (later while the phone sleeps, when Android holds background work back), that runs with the app
+  closed and across a restart. Half an hour is how long Android itself may keep a picture message while it waits
+  for the mobile network, on Wi-Fi for example; the check made when the app opens now waits as long for a picture
+  message, instead of a quarter of an hour, so it no longer calls "not confirmed" a message Android is still
+  holding. If no answer has come by then, the message is marked as not confirmed, with a notification that says it
+  may have been sent; the real answer, if it comes later, replaces it and removes the notification.
+
+## [1.35.0] — 2026-12-21
+
+### Added
+
 - **Polish.** An eighth language, written by the maintainer with machine assistance and not yet reviewed by a
   native speaker (the store listing and TRANSLATING.md say so): corrections are welcome. The interface uses the
   informal imperative of Polish software ("Dotknij", "Wpisz") and never assumes the reader's gender; emergency
@@ -42,6 +106,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
   the archive, never both. Once everything is ticked, the same button reads "Deselect all" and unticks everything.
 - **Archive from inside a conversation.** The ⋮ menu of a conversation has "Archive", or "Unarchive" when the
   conversation is archived; a short message confirms it, or says it failed.
+- **Copy the number from the ⋮ menu** of a conversation with one person. It was only in "Details", next to the
+  number, where it was not found.
 - **Choose what a swipe does.** Settings › Conversations › "Swipe right" and "Swipe left": Reply (opens the
   conversation), Delete (asks for confirmation first), Archive, or No action, which keeps the row still in that
   direction. Swiping an archived conversation with Archive unarchives it. By default nothing changes: right asks to
@@ -60,6 +126,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ### Fixed
 
+- **A photo sent without text no longer shows a file name in the conversation list** (reported with a screenshot
+  and a video). The list showed the name the app gives the file when it stores it ("🖼️ out-1797647140292-1941…"),
+  however the photo was sent. It now shows the icon alone, as for a received photo; a contact card shows 👤, a
+  video 🎞️, an audio file 🎤, any other file 📎. Conversations that already show such a name are corrected once,
+  when the app starts, and again after restoring an older backup; a text someone wrote is never changed.
+- **With dynamic colours, the screen has one background again.** On Samsung phones, the screen behind the rows was
+  light grey while the rows and the top bar were white, which left a grey strip around the search field. The
+  screen now takes the colour of its rows, as with the app's own colours, in light and dark mode.
 - **A message arriving in an archived conversation brings it back to the list.** The conversation used to stay in
   the archive, so the new message did not show in the list. A conversation that is both archived and muted stays
   archived: that is how to put a noisy sender away without blocking it. A synchronisation or a restore does not
@@ -107,8 +181,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ### Changed
 
-- **New icon**, in the Files Tech set: a white speech bubble with a padlock, on green. The themed icon of Android
-  13 and later follows it, and so does the top of the conversation list, in place of the blue and red squares.
+- **New icon**, in the Files Tech set: a white speech bubble with a padlock, on the blue and red checkerboard of
+  the Files Tech logo. The themed icon of Android 13 and later follows it, and so does the top of the conversation
+  list.
+- **Searching a name forgives the way it is typed** (suggested by e-mail). In the conversation list and in "New
+  message", the words of a name can come in any order, each one only needing to begin a word of the name ("Karlsson
+  Anna" and "kar ann" find "Anna Karlsson"). Close names come after the exact ones: a word with one typo from five
+  letters ("Jovana" finds "Jovanna", "Karlson" finds "Karlsson"), two from eight, two swapped neighbouring letters in
+  a four-letter word ("Jhon" finds "John"), the start of a long name typed with a typo, and a first name saved without the surname
+  when the surname is typed too. Digits must match exactly. Letters such as ł, ø, đ and ß can now be typed without
+  their mark, as accented letters already could: "lukasz" finds "Łukasz", "soren" finds "Søren", "strasse" finds
+  "Straße".
 - **Archiving from the long-press menu says so.** Like the bulk actions, it now shows "1 conversation archived", or
   that it failed; it used to give no sign while the conversation left the list.
 - **A round checkbox on every row when selecting conversations**, in the list, the archive and the vault: empty,

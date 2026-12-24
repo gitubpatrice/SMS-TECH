@@ -790,9 +790,12 @@ class MigrationTest {
         }
     }
 
-    /** 2026-12-02 — la réaction de l'auteur arrive nulle ; `reaction_emoji` reste tel quel. */
+    /**
+     * 2026-12-23 (courriel de Santiago) — l'heure de la tentative arrive nulle : un message jamais relancé, que le chien
+     * de garde général juge, comme avant, à sa `date`.
+     */
     @Test
-    fun migrate15To16_ajouteLaReactionDeLAuteur_nulleSurLExistant() {
+    fun migrate15To16_ajouteLHeureDeLaTentative_nulleSurLExistant() {
         helper.createDatabase(TEST_DB, 15).use { db ->
             db.execSQL(
                 """
@@ -806,18 +809,58 @@ class MigrationTest {
                 """
                 INSERT INTO messages
                     (id, conversation_id, telephony_uri, address, body, type, direction, date,
-                     date_sent, read, starred, status, attachments_count, reaction_emoji)
-                VALUES (1, 1, NULL, '+33600000001', 'salut', 0, 0, 1700000000000, NULL, 1, 0, 4, 0, '❤️')
+                     date_sent, read, starred, status, attachments_count, send_attempt)
+                VALUES (1, 1, NULL, '+33600000001', 'photo', 1, 1, 1700000000000, NULL, 1, 0, 0, 1, 2)
                 """.trimIndent(),
             )
         }
 
         val db = helper.runMigrationsAndValidate(TEST_DB, 16, true, Migrations.MIGRATION_15_16)
 
-        db.query("SELECT reaction_emoji, author_reaction_emoji FROM messages WHERE id = 1").use { c ->
+        db.query("SELECT body, send_attempt, status, send_attempt_at FROM messages WHERE id = 1").use { c ->
+            assertThat(c.moveToFirst()).isTrue()
+            assertThat(c.getString(0)).isEqualTo("photo")
+            assertThat(c.getInt(1)).isEqualTo(2)
+            assertThat(c.getInt(2)).isEqualTo(0)
+            assertThat(c.isNull(3)).isTrue()
+        }
+        // Contrôle positif : la colonne s'écrit et se relit.
+        db.execSQL("UPDATE messages SET send_attempt_at = 1700000060000 WHERE id = 1")
+        db.query("SELECT send_attempt_at FROM messages WHERE id = 1").use { c ->
+            assertThat(c.moveToFirst()).isTrue()
+            assertThat(c.getLong(0)).isEqualTo(1_700_000_060_000L)
+        }
+    }
+
+    /** 2026-12-24 (PR #164) — la réaction de l'auteur arrive nulle ; les colonnes voisines restent telles quelles. */
+    @Test
+    fun migrate16To17_ajouteLaReactionDeLAuteur_nulleSurLExistant() {
+        helper.createDatabase(TEST_DB, 16).use { db ->
+            db.execSQL(
+                """
+                INSERT INTO conversations
+                    (id, thread_id, addresses_csv, display_name, last_message_at,
+                     last_message_preview, unread_count, pinned, archived, muted, in_vault)
+                VALUES (1, 7, '+33600000001', 'Alice', 1700000000000, 'a', 0, 0, 0, 0, 0)
+                """.trimIndent(),
+            )
+            db.execSQL(
+                """
+                INSERT INTO messages
+                    (id, conversation_id, telephony_uri, address, body, type, direction, date,
+                     date_sent, read, starred, status, attachments_count, reaction_emoji, send_attempt_at)
+                VALUES (1, 1, NULL, '+33600000001', 'salut', 0, 0, 1700000000000, NULL, 1, 0, 4, 0, '❤️', 1700000060000)
+                """.trimIndent(),
+            )
+        }
+
+        val db = helper.runMigrationsAndValidate(TEST_DB, 17, true, Migrations.MIGRATION_16_17)
+
+        db.query("SELECT reaction_emoji, send_attempt_at, author_reaction_emoji FROM messages WHERE id = 1").use { c ->
             assertThat(c.moveToFirst()).isTrue()
             assertThat(c.getString(0)).isEqualTo("❤️")
-            assertThat(c.isNull(1)).isTrue()
+            assertThat(c.getLong(1)).isEqualTo(1_700_000_060_000L)
+            assertThat(c.isNull(2)).isTrue()
         }
         // Contrôle positif : la colonne s'écrit et se relit.
         db.execSQL("UPDATE messages SET author_reaction_emoji = '👍' WHERE id = 1")

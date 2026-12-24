@@ -121,6 +121,33 @@ class ComposePlusieursNumerosTest {
             .containsExactly("06 11 11 11 11", "01 22 22 22 22", "+44 7700 900123").inOrder()
     }
 
+    /**
+     * 2026-12-19 (courriel de Jovanna) — un nom tapé autrement qu'enregistré : le contact trouvé exactement d'abord,
+     * puis les proches dans l'ordre de la liste, et rien de ce qui ne ressemble pas.
+     */
+    @Test
+    fun `un nom tape autrement donne les exacts puis les proches`() = runTest(dispatcher) {
+        val contacts = listOf("Anna", "Bruno", "Anna Karlsson", "Annika").mapIndexed { i, nom ->
+            Contact(id = 10L + i, displayName = nom, phones = listOf(ContactPhone(PhoneAddress.of("061000000$i"))))
+        }
+
+        val lignes = lignesPour(composeur(contacts = contacts), "karlsson anna")
+
+        assertThat(lignes.map { it.contact.displayName }).containsExactly("Anna Karlsson", "Anna").inOrder()
+    }
+
+    /** « Łukasz » est trouvé EXACTEMENT, devant « Lukas », proche : sans le dépliage de « ł », les deux seraient proches. */
+    @Test
+    fun `une lettre polonaise se tape sans son signe`() = runTest(dispatcher) {
+        val contacts = listOf("Lukas", "Łukasz").mapIndexed { i, nom ->
+            Contact(id = 20L + i, displayName = nom, phones = listOf(ContactPhone(PhoneAddress.of("063333333$i"))))
+        }
+
+        val lignes = lignesPour(composeur(contacts = listOf(alice) + contacts), "lukasz")
+
+        assertThat(lignes.map { it.contact.displayName }).containsExactly("Łukasz", "Lukas").inOrder()
+    }
+
     /** Le défaut caché derrière #109 : taper le second numéro montrait la ligne du premier. */
     @Test
     fun `des chiffres cherches ne donnent que le numero qui les contient`() = runTest(dispatcher) {

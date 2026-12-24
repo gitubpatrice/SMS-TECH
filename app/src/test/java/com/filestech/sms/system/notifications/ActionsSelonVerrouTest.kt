@@ -92,6 +92,7 @@ class ActionsSelonVerrouTest {
         activeConversationTracker = ActiveConversationTracker(),
         conversationDao = conversations,
         intentToken = mockk(relaxed = true),
+        sonneries = SonneriesDeConversation(contexte, conversations, Dispatchers.Unconfined),
         io = Dispatchers.Unconfined,
     )
 

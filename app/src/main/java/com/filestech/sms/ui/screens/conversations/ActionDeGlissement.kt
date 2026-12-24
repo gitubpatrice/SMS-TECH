@@ -54,7 +54,7 @@ internal fun rappelDuGlissement(
 internal fun FondDeGlissement(action: SwipeAction, archivee: Boolean, alignement: Alignment) {
     val cs = MaterialTheme.colorScheme
     val (fond, icone, teinte) = when (action) {
-        SwipeAction.REPLY -> Triple(cs.primary, Icons.AutoMirrored.Outlined.Reply, Color.White)
+        SwipeAction.REPLY -> Triple(cs.primary, Icons.AutoMirrored.Outlined.Reply, cs.onPrimary)
         SwipeAction.DELETE -> Triple(BrandDanger, Icons.Outlined.Delete, Color.White)
         SwipeAction.ARCHIVE ->
             Triple(cs.tertiary, if (archivee) Icons.Outlined.Unarchive else Icons.Outlined.Inventory2, cs.onTertiary)

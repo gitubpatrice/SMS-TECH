@@ -1,10 +1,12 @@
 package com.filestech.sms.system.startup
 
 import android.content.Context
+import com.filestech.sms.core.result.runCatchingCancellable
 import com.filestech.sms.data.local.datastore.SettingsRepository
 import com.filestech.sms.data.local.db.dao.AttachmentDao
 import com.filestech.sms.data.local.db.dao.ConversationDao
 import com.filestech.sms.data.local.db.dao.MessageDao
+import com.filestech.sms.data.repository.ApercuDeMedia
 import com.filestech.sms.data.repository.ConversationMirror
 import com.filestech.sms.di.IoDispatcher
 import com.filestech.sms.domain.settings.AdvancedSettings
@@ -85,8 +87,13 @@ class StartupMigrations @Inject constructor(
         // les bases que ces correctifs visent.
         runCatching { repairIdentityDedupV1272(advanced) }
             .onFailure { Timber.w(it, "v1.27.2 identity dedup repair failed") }
-        runCatching { purgeEmptyConversationsV1272(advanced) }
-            .onFailure { Timber.w(it, "v1.27.2 empty conversations purge failed") }
+        runCatchingCancellable { purgeEmptyConversations(advanced) }
+            .onFailure { Timber.w(it, "empty conversations purge failed") }
+
+        // 2026-12-19 (v1.35.0, Santiago) — les aperçus « 🖼️ out-…jpg » déjà écrits. AVANT le court-circuit, pour la
+        // raison écrite au-dessus : le parc visé l'a déjà à `true`.
+        runCatchingCancellable { retirerLesNomsDeFichierDesApercusV1350(advanced) }
+            .onFailure { Timber.w(it, "v1.35.0 media preview file names repair failed") }
 
         // v1.28.12 (S7) — le format de réaction du parc existant, ramené une fois au défaut de
         // la v1.14.4. Ici encore AVANT le court-circuit, et pour la raison déjà écrite au-dessus :
@@ -185,12 +192,33 @@ class StartupMigrations @Inject constructor(
      *
      * ⚠️ Mêmes gardes que [ConversationDao.deleteIfEmpty] : brouillon, envoi programmé, Coffre.
      * « Aucun message » ne veut pas dire « rien à perdre ».
+     *
+     * 2026-12-23 (Santiago, v1.35.0) — rejouée UNE fois de plus, sous [AdvancedSettings.emptyConversationsPurgedV2] :
+     * supprimer le dernier message d'une conversation (« Supprimer » sur sa notification, ou dans le fil) en
+     * laissait une autre, datée de 1970, jusqu'au correctif de `ConversationEraser.eraseMessage`. Le nouveau drapeau
+     * suffit à la décider ; l'ancien est posé avec lui, la passe étant la même. Elle garde désormais aussi les
+     * coquilles qui portent un réglage (épinglée, en sourdine, nom, couleur, photo), cf.
+     * [ConversationDao.deleteAllEmptyConversations].
      */
-    private suspend fun purgeEmptyConversationsV1272(advanced: AdvancedSettings) {
-        if (advanced.emptyConversationsPurgedV1272) return
+    private suspend fun purgeEmptyConversations(advanced: AdvancedSettings) {
+        if (advanced.emptyConversationsPurgedV2) return
         val removed = conversationDao.get().deleteAllEmptyConversations()
-        settings.update { s -> s.copy(advanced = s.advanced.copy(emptyConversationsPurgedV1272 = true)) }
-        if (removed > 0) Timber.i("v1.27.2: %d conversation(s) coquille(s) retiree(s)", removed)
+        settings.update { s ->
+            s.copy(advanced = s.advanced.copy(emptyConversationsPurgedV1272 = true, emptyConversationsPurgedV2 = true))
+        }
+        if (removed > 0) Timber.i("%d conversation(s) coquille(s) retiree(s)", removed)
+    }
+
+    /**
+     * 2026-12-19 (v1.35.0, Santiago, Galaxy S25) — un MMS envoyé sans texte s'annonçait dans la liste par le nom que
+     * l'appli donne au fichier (« 🖼️ out-1797647140292-1941ab2c.jpg »). Les envois n'écrivent plus que le libellé ;
+     * cette passe y ramène les aperçus déjà écrits, que seul un nouveau message de la conversation aurait remplacés.
+     */
+    private suspend fun retirerLesNomsDeFichierDesApercusV1350(advanced: AdvancedSettings) {
+        if (advanced.mediaPreviewFileNamesRemovedV1350) return
+        val corriges = ApercuDeMedia.retirerLesNomsDeFichier(conversationDao.get())
+        settings.update { s -> s.copy(advanced = s.advanced.copy(mediaPreviewFileNamesRemovedV1350 = true)) }
+        if (corriges > 0) Timber.i("v1.35.0: %d media preview(s) without file name", corriges)
     }
 
     /**

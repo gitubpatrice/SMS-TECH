@@ -34,13 +34,42 @@ private val COMBINING_MARKS_REGEX = Regex("\\p{Mn}+")
  * mutuellement. À utiliser des DEUX côtés d'un `contains` (requête et cible) pour que le
  * repli soit symétrique.
  *
- * Limite connue : les ligatures sans décomposition canonique (`œ`, `æ`, `ß`) ne sont pas
- * dépliées (`œ` reste `œ`, pas `oe`) — cas rares en pratique, laissés tels quels.
+ * 2026-12-19 — les lettres SANS décomposition canonique sont dépliées à leur tour ([LETTRES_SANS_DECOMPOSITION]).
+ * Elles restaient telles quelles : « Łukasz » ne se trouvait pas en tapant « lukasz » — ce que fait presque tout
+ * Polonais sur un clavier sans les lettres polonaises, le jour où le polonais arrive —, ni « Søren » par « soren »,
+ * ni « Đorđe » par « dorde ». Les ligatures aussi : « Œuf » se replie en « oeuf », « Straße » en « strasse ».
  */
 fun String.foldForSearch(): String =
     Normalizer.normalize(this, Normalizer.Form.NFD)
         .replace(COMBINING_MARKS_REGEX, "")
         .lowercase()
+        .deplierLesLettresSansDecomposition()
+
+/**
+ * Les lettres latines (en minuscules) que NFD ne décompose pas, et leur forme sans signe : polonais `ł`, croate et
+ * serbe `đ`, danois et norvégien `ø` et `æ`, islandais `ð` et `þ`, maltais `ħ`, turc `ı`, catalan `ŀ`, français `œ`,
+ * allemand `ß`.
+ */
+private val LETTRES_SANS_DECOMPOSITION: Map<Char, String> = mapOf(
+    'ł' to "l",
+    'đ' to "d",
+    'ð' to "d",
+    'ø' to "o",
+    'ħ' to "h",
+    'ı' to "i",
+    'ŀ' to "l",
+    'æ' to "ae",
+    'œ' to "oe",
+    'ß' to "ss",
+    'þ' to "th",
+)
+
+private fun String.deplierLesLettresSansDecomposition(): String {
+    if (none { it in LETTRES_SANS_DECOMPOSITION }) return this
+    val sortie = StringBuilder(length + 2)
+    for (c in this) sortie.append(LETTRES_SANS_DECOMPOSITION[c] ?: c)
+    return sortie.toString()
+}
 
 // v1.28.12 (audit B2) — `phonesMatchLoose()` et `String.phoneSuffix8()` ont été SUPPRIMÉS.
 //

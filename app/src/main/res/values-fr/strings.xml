@@ -336,6 +336,16 @@
     <string name="vault_biometric_pending">En attente de l\'empreinte…</string>
     <!-- v1.11.0 — Sujet 5 apparence par contact -->
     <string name="thread_overflow_appearance">Apparence…</string>
+    <string name="thread_sound_action">Sonnerie…</string>
+    <string name="thread_sound_title">Sonnerie</string>
+    <string name="thread_sound_body_default">Android ouvre sa propre page de réglages : touchez « Son » pour en choisir un.\n\nCette conversation sonne ensuite avec ce son, même si le style de notification de SMS Tech est « Silencieux ». Si vous la mettez en sourdine, elle reste muette.\n\nLes sauvegardes ne gardent pas ce choix.</string>
+    <string name="thread_sound_body_own">Cette conversation a sa propre sonnerie.</string>
+    <string name="thread_sound_choose">Choisir un son</string>
+    <string name="thread_sound_reset">Revenir au son par défaut</string>
+    <string name="thread_sound_reset_done">Cette conversation reprend le son par défaut.</string>
+    <string name="thread_sound_failed">Le son n’a pas pu être changé. Réessayez.</string>
+    <string name="channel_conversation_label">Conversation avec sa propre sonnerie</string>
+    <string name="channel_conversation_desc">Créé depuis le menu d’une conversation. Pour votre vie privée, le contact n’est pas nommé ici.</string>
     <string name="appearance_dialog_title">Apparence de la conversation</string>
     <string name="appearance_section_bubble_color">Couleur de bulle sortante</string>
     <string name="appearance_section_avatar">Avatar du contact</string>
@@ -727,6 +737,7 @@
     <string name="settings_signature_placeholder">ex. Pat</string>
     <string name="action_star">Mettre en favori</string>
     <string name="action_unstar">Retirer des favoris</string>
+    <string name="message_starred_cd">Message favori</string>
     <string name="action_show_time">Afficher l\'heure et l\'état</string>
     <string name="action_hide_time">Masquer l\'heure et l\'état</string>
     <string name="reaction_picker_other">Autre emoji</string>
@@ -788,6 +799,9 @@
     <string name="settings_flag_secure_desc">Cache le contenu des conversations dans le sélecteur de tâches Android et bloque les captures / enregistrements d\'écran tant que l\'application est ouverte.</string>
     <string name="settings_lock_vault_on_leave">Verrouiller le coffre à la sortie</string>
     <string name="settings_lock_vault_on_leave_desc">Verrouille automatiquement le coffre chiffré dès que l\'application passe en arrière-plan. Une nouvelle authentification sera nécessaire au retour.</string>
+    <string name="settings_vault_unread_dot">Nouveaux messages sur l\'icône du coffre</string>
+    <string name="settings_vault_unread_dot_desc">Affiche un point sur le cadenas quand une conversation du coffre a des messages non lus. Toute personne qui voit votre écran le verra aussi.</string>
+    <string name="vault_unread_icon">Coffre-fort, messages non lus</string>
     <string name="settings_panic_code">PIN leurre (mode panique)</string>
 
     <string name="settings_section_blocking">Blocage</string>

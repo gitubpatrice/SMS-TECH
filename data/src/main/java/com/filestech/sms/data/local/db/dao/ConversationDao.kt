@@ -122,6 +122,15 @@ interface ConversationDao {
     suspend fun countInVault(): Int
 
     /**
+     * 2026-12-23 (Santiago) — une conversation du Coffre a-t-elle un message non lu ? Le point sur le cadenas de la
+     * liste, quand l'utilisateur l'a demandé. Sourdine comprise (relecture Claude) : le Coffre ne notifie rien, la
+     * sourdine n'y change donc rien d'autre, et il n'offre aucun moyen de la lever — une conversation mise en sourdine
+     * avant d'y entrer n'aurait jamais allumé le point.
+     */
+    @Query("SELECT EXISTS(SELECT 1 FROM conversations WHERE in_vault = 1 AND unread_count > 0)")
+    fun observeVaultHasUnread(): Flow<Boolean>
+
+    /**
      * v1.27.10 — identifiants des conversations du coffre, pour la porte de sortie destructive
      * « PIN du coffre oublie ». On rend des IDENTIFIANTS et non un `DELETE` de masse : la
      * suppression doit passer par `ConversationRepository.delete`, qui propage d'abord au
@@ -214,8 +223,35 @@ interface ConversationDao {
     @Query("UPDATE conversations SET muted = :muted WHERE id = :id")
     suspend fun setMuted(id: Long, muted: Boolean)
 
-    @Query("UPDATE conversations SET in_vault = :inVault WHERE id = :id")
+    /** 2026-12-24 — entrer au Coffre fait perdre sa sonnerie : le Coffre ne notifie rien, son canal doit disparaître. */
+    @Query(
+        """
+        UPDATE conversations SET in_vault = :inVault,
+            notification_channel_id = CASE WHEN :inVault THEN NULL ELSE notification_channel_id END
+        WHERE id = :id
+        """,
+    )
     suspend fun setInVault(id: Long, inVault: Boolean)
+
+    /** 2026-12-24 — le canal de la sonnerie propre à une conversation (`null` : aucune) ; jamais au Coffre. */
+    @Query("UPDATE conversations SET notification_channel_id = :canal WHERE id = :id AND in_vault = 0")
+    suspend fun setSonnerie(id: Long, canal: String?): Int
+
+    @Query(
+        """
+        SELECT notification_channel_id FROM conversations
+        WHERE notification_channel_id IS NOT NULL AND in_vault = 0
+        """,
+    )
+    suspend fun sonneries(): List<String>
+
+    @Query(
+        """
+        SELECT notification_channel_id FROM conversations
+        WHERE notification_channel_id IS NOT NULL AND in_vault = 0
+        """,
+    )
+    fun observeSonneries(): Flow<List<String>>
 
     @Query("UPDATE conversations SET draft = :draft WHERE id = :id")
     suspend fun setDraft(id: Long, draft: String?)
@@ -357,6 +393,42 @@ interface ConversationDao {
     suspend fun deleteIfEmpty(conversationId: Long): Int
 
     /**
+     * 2026-12-23 (Santiago, v1.35.0) — la conversation que l'utilisateur vient de vider en supprimant son DERNIER message,
+     * depuis SMS Tech (le fil, ou « Supprimer » sur la notification). Elle partait pas : une ligne sans aperçu, datée du
+     * 1er janvier 1970, restait dans la liste.
+     *
+     * Les gardes de [deleteIfEmpty] (brouillon, envoi programmé, Coffre), plus une : **ses réglages**. Supprimer un message
+     * n'est pas supprimer la conversation, et ce que l'utilisateur y a choisi (épinglée, en sourdine, nom, couleur, photo,
+     * sonnerie) reviendrait sinon à son défaut au prochain message — un expéditeur mis en sourdine se remettrait à sonner.
+     * [deleteIfEmpty] ne garde pas les réglages, et c'est voulu : la conversation y a été supprimée dans une autre
+     * application.
+     *
+     * « Archivée » n'en est pas un : le prochain message la sortirait des Archives ([ressortirDesArchives]), sauf si elle
+     * est aussi en sourdine — et la sourdine est gardée. Relevé par les deux relectures : si la suppression est défaite
+     * (copie système restée, puis « Resynchroniser »), la conversation revient hors des Archives. Accepté : c'est la
+     * suppression elle-même qui a échoué, et une ligne vide gardée dans les Archives serait le défaut corrigé ici.
+     *
+     * Ne compte que les lignes restantes, sentinelles de réaction comprises : l'effaceur retire d'abord celles qui ne
+     * répondent plus à rien (cf. `ConversationEraser.eraseMessage`).
+     */
+    @Query(
+        """
+        DELETE FROM conversations
+        WHERE id = :conversationId
+          AND in_vault = 0
+          AND (draft IS NULL OR TRIM(draft) = '')
+          AND pinned = 0 AND muted = 0
+          AND (custom_name IS NULL OR TRIM(custom_name) = '')
+          AND bubble_color_argb IS NULL AND avatar_uri IS NULL AND notification_channel_id IS NULL
+          AND NOT EXISTS (SELECT 1 FROM messages WHERE conversation_id = :conversationId)
+          AND NOT EXISTS (
+              SELECT 1 FROM scheduled_messages WHERE conversation_id = :conversationId
+          )
+        """,
+    )
+    suspend fun deleteIfEmptiedByUser(conversationId: Long): Int
+
+    /**
      * 🔴 v1.27.2 (audit Codex du 2026-08-05, LP-07) — REPRISE HISTORIQUE des coquilles **deja
      * creees**.
      *
@@ -372,12 +444,20 @@ interface ConversationDao {
      *
      * Rend le nombre de coquilles retirees, pour que l appelant ne memorise la completion que sur
      * une base reellement propre.
+     *
+     * 2026-12-23 (Santiago, v1.35.0) — rejouée une fois (`emptyConversationsPurgedV2`) pour les coquilles que « Supprimer »
+     * sur la notification a laissées, et avec la garde de plus de [deleteIfEmptiedByUser] : **les réglages**. On ne sait
+     * plus, au démarrage, qui a vidé la conversation ; une coquille épinglée, en sourdine ou renommée reste — visible, et
+     * supprimable à la main —, plutôt que de rendre son expéditeur à la sonnerie par défaut sans que personne le voie.
      */
     @Query(
         """
         DELETE FROM conversations
         WHERE in_vault = 0
           AND (draft IS NULL OR TRIM(draft) = '')
+          AND pinned = 0 AND muted = 0
+          AND (custom_name IS NULL OR TRIM(custom_name) = '')
+          AND bubble_color_argb IS NULL AND avatar_uri IS NULL AND notification_channel_id IS NULL
           AND NOT EXISTS (SELECT 1 FROM messages m WHERE m.conversation_id = conversations.id)
           AND NOT EXISTS (
               SELECT 1 FROM scheduled_messages sm WHERE sm.conversation_id = conversations.id
@@ -388,4 +468,19 @@ interface ConversationDao {
 
     @Query("SELECT COUNT(*) FROM conversations WHERE unread_count > 0 AND in_vault = 0")
     fun observeUnreadConversationCount(): Flow<Int>
+
+    /**
+     * 2026-12-19 (Santiago) — les aperçus qui peuvent finir par un nom de fichier fabriqué par l'appli
+     * (« 🖼️ out-1797647140292-1941ab2c.jpg »), Coffre compris. Le filtre écarte seulement ceux qui n'ont pas
+     * d'espace suivi d'un tiret puis d'un point ; `ApercuDeMedia.sansNomDeFichier` tranche.
+     */
+    @Query("SELECT id, last_message_preview AS apercu FROM conversations WHERE last_message_preview LIKE '% %-%.%'")
+    suspend fun findApercusANettoyer(): List<ApercuDeConversation>
+
+    /**
+     * 2026-12-19 — remplace l'aperçu de [id] par [nouveau] s'il vaut encore [ancien] : celui d'un message arrivé
+     * depuis la lecture l'emporte. Rend le nombre de lignes réécrites (0 ou 1).
+     */
+    @Query("UPDATE conversations SET last_message_preview = :nouveau WHERE id = :id AND last_message_preview = :ancien")
+    suspend fun remplacerApercu(id: Long, ancien: String, nouveau: String): Int
 }

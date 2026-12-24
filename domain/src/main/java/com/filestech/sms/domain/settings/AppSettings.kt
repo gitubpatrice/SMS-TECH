@@ -246,6 +246,11 @@ data class SecuritySettings(
     val autoLockDelay: AutoLockDelay = AutoLockDelay.ONE_MINUTE,
     val flagSecure: Boolean = true,
     val lockVaultOnLeave: Boolean = true,
+    /**
+     * 2026-12-23 (Santiago, décision de Patrice) — un point sur le cadenas de la liste quand une conversation du Coffre
+     * a un message non lu. DÉSACTIVÉ par défaut : le Coffre ne notifie rien, et quiconque voit l'écran verrait le point.
+     */
+    val vaultUnreadDot: Boolean = false,
     val panicCodeEnabled: Boolean = false,
     /**
      * v1.9.0 — config du Safety call (opt-in, désactivé par défaut).
@@ -563,6 +568,18 @@ data class AdvancedSettings(
      * elle restait affichee indefiniment, datee du 1er janvier 1970.
      */
     val emptyConversationsPurgedV1272: Boolean = false,
+    /**
+     * 2026-12-23 (Santiago, v1.35.0) — la même purge, une seconde fois : supprimer le DERNIER message d'une conversation
+     * (depuis sa notification, ou depuis le fil) la laissait vide, datée du 1er janvier 1970, jusqu'au correctif de
+     * `ConversationEraser.eraseMessage`. Indépendant de [startupDbMigrationsDone] : le parc visé l'a déjà à `true`.
+     */
+    val emptyConversationsPurgedV2: Boolean = false,
+    /**
+     * 2026-12-19 (v1.35.0, Santiago) — les aperçus « 🖼️ out-1797647140292-1941ab2c.jpg » que les envois écrivaient
+     * jusqu'à la 1.34.0 ont été ramenés au seul libellé (`com.filestech.sms.data.repository.ApercuDeMedia`).
+     * Indépendant de [startupDbMigrationsDone] : le parc visé l'a déjà à `true`.
+     */
+    val mediaPreviewFileNamesRemovedV1350: Boolean = false,
     /**
      * 2026-11-06 (v1.30.0) — les fils de GROUPE du fournisseur que l'import d'avant la 1.30.0 avait versés dans
      * la 1-à-1 d'un de leurs membres ont été rangés dans leur conversation de groupe

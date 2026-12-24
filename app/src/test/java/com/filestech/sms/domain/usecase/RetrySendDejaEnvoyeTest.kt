@@ -38,6 +38,10 @@ class RetrySendDejaEnvoyeTest {
         mirror = mirror,
         blockedRepo = blocked,
         simDEnvoi = SimDEnvoi(mockk(relaxed = true), kotlinx.coroutines.Dispatchers.Unconfined),
+        // 2026-12-23 — la voie MMS, que ces SMS n'empruntent pas : doublures strictes, tout appel échouerait.
+        lecteurMms = mockk(),
+        mmsDispatcher = mockk(),
+        settings = mockk(),
     )
 
     private val ligneDuChienDeGarde = Message(

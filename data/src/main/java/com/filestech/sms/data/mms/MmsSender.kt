@@ -11,9 +11,11 @@ import androidx.core.content.FileProvider
 import com.filestech.sms.core.result.AppError
 import com.filestech.sms.core.result.Outcome
 import com.filestech.sms.data.local.db.dao.MessageDao
+import com.filestech.sms.data.local.db.entity.MessageEntity
 import com.filestech.sms.di.IoDispatcher
 import com.filestech.sms.domain.mms.MmsAttachment
 import com.filestech.sms.domain.mms.MmsDispatcher
+import com.filestech.sms.domain.mms.SurveillanceDesEnvoisMms
 import com.filestech.sms.pdu.NotifyRespInd
 import com.filestech.sms.pdu.PduComposer
 import com.filestech.sms.pdu.PduHeaders
@@ -53,6 +55,8 @@ class MmsSender @Inject constructor(
     private val messageDao: MessageDao,
     private val wireFormatter: com.filestech.sms.data.sms.PhoneNumberWireFormatter,
     @IoDispatcher private val io: CoroutineDispatcher,
+    // 2026-12-23 (courriel de Santiago) — le chien de garde propre à chaque envoi, cf. [dispatchMms].
+    private val surveillance: SurveillanceDesEnvoisMms,
 ) : MmsDispatcher {
 
     /**
@@ -90,6 +94,7 @@ class MmsSender @Inject constructor(
             // pur (ex: ".") ou via un toggle settings opt-in.
             textBody = null,
             subId = subId,
+            attempt = 0,
             encodePdu = {
                 builder.buildVoiceSendReq(
                     audioFile = audioFile,
@@ -114,6 +119,7 @@ class MmsSender @Inject constructor(
         textBody: String?,
         subId: Int?,
         requestDeliveryReport: Boolean,
+        attempt: Int,
     ): Outcome<Unit> = withContext(io) {
         if (recipients.isEmpty()) return@withContext Outcome.Failure(AppError.Validation("no recipients"))
         if (attachments.isEmpty() && textBody.isNullOrBlank()) {
@@ -133,6 +139,7 @@ class MmsSender @Inject constructor(
             attachments = attachments,
             textBody = textBody,
             subId = subId,
+            attempt = attempt,
             encodePdu = {
                 builder.buildMultipartSendReq(
                     attachments = attachments,
@@ -177,8 +184,16 @@ class MmsSender @Inject constructor(
         attachments: List<MmsAttachment>,
         textBody: String?,
         subId: Int?,
+        attempt: Int,
         encodePdu: () -> ByteArray?,
     ): Outcome<Unit> = lockFor(localMessageId).withLock {
+        // 2026-12-23 — la ligne que le chien de garde de cet envoi surveillera (cf. plus bas) : sa tentative et sa date de
+        // création, qui font son identité. Lue ICI, avant toute écriture dans `content://mms` (relecture Claude) : plus
+        // bas, une annulation à cette suspension laissait la ligne système insérée sans retour arrière.
+        val surveillee = com.filestech.sms.core.result.runCatchingCancellable {
+            messageDao.findById(localMessageId)
+        }.getOrNull()
+
         // v1.2.6 audit F2 idempotence retry + v1.2.7 audit Q2 atomicité — délimité par le mutex
         // au-dessus : un retry concurrent attend la fin de la séquence (find → delete → insert
         // → setMmsSystemId) avant de lire à son tour.
@@ -229,7 +244,8 @@ class MmsSender @Inject constructor(
             return@withLock Outcome.Failure(AppError.Storage(t))
         }
 
-        val pi = buildSentIntent(localMessageId, pduFile, mmsSystemId)
+        val pi = buildSentIntent(localMessageId, pduFile, mmsSystemId, attempt)
+        armerLeChienDeGarde(localMessageId, surveillee)
 
         try {
             val sm = subscriptionAwareManager(subId)
@@ -240,6 +256,28 @@ class MmsSender @Inject constructor(
             rollback(localMessageId, mmsSystemId, pduFile)
             Outcome.Failure(AppError.Telephony("sendMultimediaMessage failed", t))
         }
+    }
+
+    /**
+     * 2026-12-23 (courriel de Santiago du 19-12) — **le chien de garde de CET envoi.** Si le verdict d'Android ne revient
+     * jamais (service MMS du système bloqué, téléphone redémarré avant la réponse), la ligne restait « Envoi… » jusqu'au
+     * passage suivant de `TelephonySyncWorker`, à l'ouverture de l'appli ou dans 12 h. Celui-ci la passe en « non
+     * confirmé » quelques minutes plus tard, appli fermée.
+     *
+     * Armé JUSTE AVANT la remise à Android (relecture GPT) : un processus tué entre la remise et l'armement laissait un
+     * envoi sans minuterie. Si la remise échoue aussitôt, la ligne passe en échec et la minuterie, qui ne touche qu'une
+     * ligne encore en attente, n'y fait rien. Non suspendu, sous filet : un échec à l'armer n'empêche pas l'envoi.
+     *
+     * Pas de minuterie sans identité (relectures GPT et Claude) : une ligne illisible ici l'armerait pour « n'importe
+     * quelle tentative, n'importe quelle date », ce qu'elle existe pour exclure. Le chien de garde général reste le filet.
+     */
+    private fun armerLeChienDeGarde(localMessageId: Long, surveillee: MessageEntity?) {
+        if (surveillee == null) {
+            Timber.w("MMS watchdog not armed for local=%d: row unreadable", localMessageId)
+            return
+        }
+        runCatching { surveillance.surveiller(localMessageId, surveillee.sendAttempt, surveillee.date) }
+            .onFailure { Timber.w(it, "MMS watchdog not armed for local=%d", localMessageId) }
     }
 
     /**
@@ -344,19 +382,25 @@ class MmsSender @Inject constructor(
      * routing (vs. an `<intent-filter>` + `setPackage`) keeps the receiver `exported=false`
      * on Android 12+ while still being reachable, and works around Samsung One UI's
      * static-receiver routing quirks.
+     *
+     * 2026-12-23 — **la tentative [attempt] voyage avec le résultat** (relecture GPT du chien de garde), comme côté SMS
+     * depuis F23. Le `requestCode` ne dépendait que de l'identifiant : le renvoi d'un message réutilisait le même
+     * `PendingIntent`, et `FLAG_UPDATE_CURRENT` réécrivait les extras de celui que le service MMS tenait encore pour la
+     * tentative précédente. Le résultat tardif de celle-ci arrivait donc avec les extras de la nouvelle, et la réglait.
+     * Le numéro de tentative entre désormais dans le code ([mmsSentRequestCode]) et dans les extras.
      */
-    private fun buildSentIntent(localMessageId: Long, pduFile: File, mmsSystemId: Long): PendingIntent {
+    private fun buildSentIntent(localMessageId: Long, pduFile: File, mmsSystemId: Long, attempt: Int): PendingIntent {
         val intent = Intent(ACTION_MMS_SENT)
             .setClassName(context, "com.filestech.sms.system.receiver.MmsSentReceiver")
             .apply {
                 putExtra(EXTRA_LOCAL_ID, localMessageId)
                 putExtra(EXTRA_PDU_FILE, pduFile.absolutePath)
                 putExtra(EXTRA_MMS_SYSTEM_ID, mmsSystemId)
+                putExtra(EXTRA_ATTEMPT, attempt)
             }
-        val requestCode = (localMessageId xor (localMessageId ushr 32)).toInt() and 0x7FFFFFFF
         return PendingIntent.getBroadcast(
             context,
-            requestCode,
+            mmsSentRequestCode(localMessageId, attempt),
             intent,
             drapeauxDeLAccuseDEnvoi(Build.VERSION.SDK_INT),
         )
@@ -379,9 +423,23 @@ class MmsSender @Inject constructor(
         const val EXTRA_PDU_FILE: String = "com.filestech.sms.extra.PDU_FILE"
         const val EXTRA_MMS_SYSTEM_ID: String = "com.filestech.sms.extra.MMS_SYSTEM_ID"
 
+        /**
+         * 2026-12-23 — la tentative d'envoi que porte le résultat. Absente d'un `PendingIntent` créé par une version
+         * antérieure : le receveur l'applique alors sans filtre, comme avant.
+         */
+        const val EXTRA_ATTEMPT: String = "com.filestech.sms.extra.MMS_ATTEMPT"
+
         private const val MMS_OUT_DIR: String = "mms_outgoing"
     }
 }
+
+/**
+ * 2026-12-23 — `requestCode` de l'accusé d'envoi d'un MMS : distinct d'une tentative à l'autre du même message, et d'un
+ * message à l'autre. La règle est celle des accusés SMS ([smsTrackingRequestCode], F23), sur une seule partie ; l'action
+ * différente sépare les deux familles.
+ */
+internal fun mmsSentRequestCode(localMessageId: Long, attempt: Int): Int =
+    com.filestech.sms.data.sms.smsTrackingRequestCode(MmsSender.ACTION_MMS_SENT, localMessageId, 0, attempt)
 
 /**
  * 2026-11-06 — où envoyer la réponse au MMSC. `null` : au MMSC de l'APN, choisi par Android, le cas

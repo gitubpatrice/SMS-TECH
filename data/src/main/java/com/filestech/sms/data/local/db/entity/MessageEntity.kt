@@ -98,7 +98,7 @@ data class MessageEntity(
      * Schema v4 — réaction de l'AUTRE partie que l'auteur : la mienne sur un message reçu,
      * celle du correspondant sur un message envoyé. `null` = pas de réaction. Peut contenir
      * plusieurs emojis. La réaction de l'auteur sur son propre message est dans
-     * [authorReactionEmoji] (schema v16).
+     * [authorReactionEmoji] (schema v17).
      */
     @ColumnInfo(name = "reaction_emoji") val reactionEmoji: String? = null,
     /**
@@ -165,10 +165,29 @@ data class MessageEntity(
     @kotlinx.serialization.Transient
     @ColumnInfo(name = "mms_recipients") val mmsRecipients: String? = null,
     /**
-     * Schema v16 — réaction posée par l'AUTEUR du message sur son propre message : le
-     * correspondant sur un message reçu. `null` = aucune ; toujours `null` sur un message envoyé
-     * (F1 : l'utilisateur ne réagit pas à son propre message).
-     * [reactionEmoji] garde la réaction de l'autre partie ; les deux s'affichent ensemble.
+     * Schema v16 (2026-12-23, courriel de Santiago) — **l'heure d'ouverture de la tentative en cours**, posée par chaque
+     * relance ([com.filestech.sms.domain.repository.OutgoingMessageMirror.resetOutgoingForRetry]). `null` tant que le
+     * message n'a pas été relancé : sa seule tentative date alors de [date].
+     *
+     * Le chien de garde général (`MessageDao.timeoutStalePending`) jugeait l'âge d'un envoi en attente à [date], qui est
+     * celle de la CRÉATION du message et qu'une relance garde. Relancer un message de la veille le rendait donc aussitôt
+     * « trop vieux » : le passage suivant (ouverture de l'appli, démarrage) le disait « non confirmé » pendant qu'il
+     * partait encore — un MMS peut attendre son réseau plusieurs minutes —, et invitait à le renvoyer une deuxième fois.
+     * Il lit désormais l'heure de la tentative.
+     *
+     * `@Transient` pour la sauvegarde, comme [mmsRecipients] : le parseur strict d'une version antérieure refuserait la
+     * clé. Une restauration n'y perd rien : un message restauré n'est jamais en attente.
      */
+    @kotlinx.serialization.Transient
+    @ColumnInfo(name = "send_attempt_at") val sendAttemptAt: Long? = null,
+    /**
+     * Schema v17 — réaction posée par l'AUTEUR du message sur son propre message : le correspondant sur un message reçu.
+     * `null` = aucune ; toujours `null` sur un message envoyé (l'utilisateur ne réagit pas à son propre message).
+     * [reactionEmoji] garde la réaction de l'autre partie ; les deux s'affichent ensemble.
+     *
+     * `@Transient` pour la sauvegarde, comme [sendAttemptAt] : le parseur strict d'une version antérieure refuserait la
+     * clé, donc la sauvegarde ENTIÈRE. Une restauration y perd ces réactions-là, pas les messages.
+     */
+    @kotlinx.serialization.Transient
     @ColumnInfo(name = "author_reaction_emoji") val authorReactionEmoji: String? = null,
 )

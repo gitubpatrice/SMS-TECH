@@ -154,7 +154,7 @@ object IncomingReactionDecoder {
             val rawPreview = m.citation(3, brut)
             val wasTruncated = rawPreview.trimEnd().endsWith(TRUNCATION_MARKER)
             val preview = rawPreview.removeSuffix(TRUNCATION_MARKER).trim()
-            if (emoji.isEmpty() || preview.isEmpty()) return null
+            if (!estUnEmoji(emoji) || preview.isEmpty()) return null
             return DecodedReaction(
                 emoji = emoji,
                 previewPrefix = preview,
@@ -167,7 +167,7 @@ object IncomingReactionDecoder {
         // `<Nom> a réagi par <emoji> à votre message`.
         READABLE_FR_NAMED_NO_PREVIEW_REGEX.matchEntire(trimmed)?.let { m ->
             val emoji = m.groupValues[2]
-            if (emoji.isEmpty() || emoji.all { it.code < 128 }) return null
+            if (!estUnEmoji(emoji)) return null
             return DecodedReaction(
                 emoji = emoji,
                 previewPrefix = null,
@@ -182,7 +182,7 @@ object IncomingReactionDecoder {
             val rawPreview = m.citation(2, brut)
             val wasTruncated = rawPreview.trimEnd().endsWith(TRUNCATION_MARKER)
             val preview = rawPreview.removeSuffix(TRUNCATION_MARKER).trim()
-            if (emoji.isEmpty() || preview.isEmpty()) return null
+            if (!estUnEmoji(emoji) || preview.isEmpty()) return null
             return DecodedReaction(
                 emoji = emoji,
                 previewPrefix = preview,
@@ -195,7 +195,7 @@ object IncomingReactionDecoder {
         // `Réagi par <emoji> à votre message`.
         READABLE_FR_NO_PREVIEW_REGEX.matchEntire(trimmed)?.let { m ->
             val emoji = m.groupValues[1]
-            if (emoji.isEmpty() || emoji.all { it.code < 128 }) return null
+            if (!estUnEmoji(emoji)) return null
             return DecodedReaction(
                 emoji = emoji,
                 previewPrefix = null,
@@ -205,7 +205,7 @@ object IncomingReactionDecoder {
 
         // v1.9.0 — Emoji + quote compact format : `<emoji> «<preview>»`.
         // Strict : emoji = 1ʳᵉ token sans whitespace + au moins 1 codepoint
-        // emoji vrai (cf. [isLikelyEmojiChar]). v1.9.0 audit fix SEC-7 :
+        // emoji vrai (cf. [estUnEmoji]). v1.9.0 audit fix SEC-7 :
         // l'ancien guard `emoji.all { it.code < 128 }` acceptait à tort un
         // mot accentué français (`été «aperçu»` → réaction faussement
         // décodée). Le nouveau guard exige au moins un char dans les blocs
@@ -217,7 +217,7 @@ object IncomingReactionDecoder {
             EMOJI_WITH_QUOTE_REGEX.matchEntire(trimmed)?.let { m ->
                 val emoji = m.groupValues[1]
                 val rawPreview = m.citation(2, brut)
-                if (emoji.isEmpty() || emoji.none { isLikelyEmojiChar(it) }) return@let
+                if (!estUnEmoji(emoji)) return@let
                 val wasTruncated = rawPreview.trimEnd().endsWith(TRUNCATION_MARKER)
                 val preview = rawPreview.removeSuffix(TRUNCATION_MARKER).trim()
                 if (preview.isEmpty()) return@let
@@ -238,7 +238,7 @@ object IncomingReactionDecoder {
             val rawPreview = m.citation(2, brut)
             val wasTruncated = rawPreview.trimEnd().endsWith(TRUNCATION_MARKER)
             val preview = rawPreview.removeSuffix(TRUNCATION_MARKER).trim()
-            if (emoji.isEmpty() || preview.isEmpty()) return null
+            if (!estUnEmoji(emoji) || preview.isEmpty()) return null
             return DecodedReaction(
                 emoji = emoji,
                 previewPrefix = preview,
@@ -248,7 +248,7 @@ object IncomingReactionDecoder {
         }
         READABLE_FR_LEGACY_NO_PREVIEW_REGEX.matchEntire(trimmed)?.let { m ->
             val emoji = m.groupValues[1]
-            if (emoji.isEmpty() || emoji.all { it.code < 128 }) return null
+            if (!estUnEmoji(emoji)) return null
             return DecodedReaction(
                 emoji = emoji,
                 previewPrefix = null,
@@ -263,7 +263,7 @@ object IncomingReactionDecoder {
         // by hand in a conversation without attachments stays a message).
         APPLE_ATTACHMENT_REGEX.matchEntire(trimmed)?.let { m ->
             val emoji = m.groupValues[1].ifEmpty { APPLE_VERB_EMOJI.getValue(m.groupValues[2]) }
-            if (emoji.all { it.code < 128 }) return null
+            if (!estUnEmoji(emoji)) return null
             return DecodedReaction(
                 emoji = emoji,
                 previewPrefix = null,
@@ -297,7 +297,7 @@ object IncomingReactionDecoder {
             // utilise ce flag pour choisir entre match exact et match préfixe.
             val wasTruncated = rawPreview.trimEnd().endsWith(TRUNCATION_MARKER)
             val preview = rawPreview.removeSuffix(TRUNCATION_MARKER).trim()
-            if (emoji.isEmpty() || preview.isEmpty()) return null
+            if (!estUnEmoji(emoji) || preview.isEmpty()) return null
             return DecodedReaction(
                 emoji = emoji,
                 previewPrefix = preview,
@@ -316,11 +316,10 @@ object IncomingReactionDecoder {
         // The captured token MUST :
         //   - contain no whitespace (a real emoji never does ; "Reacted to your post"
         //     would otherwise be misread as emoji="to your post"),
-        //   - contain at least one non-ASCII codepoint (a real emoji always does ;
-        //     "Reacted hello" would otherwise be misread as emoji="hello").
+        //   - be an emoji ([estUnEmoji]) : neither "Reacted hello" nor "Reacted énervé" is one.
         TAPBACK_NO_PREVIEW_REGEX.matchEntire(trimmed)?.let { m ->
             val emoji = m.groupValues[1]
-            if (emoji.isEmpty() || emoji.all { it.code < 128 }) return null
+            if (!estUnEmoji(emoji)) return null
             return DecodedReaction(
                 emoji = emoji,
                 previewPrefix = null,
@@ -364,7 +363,7 @@ object IncomingReactionDecoder {
         val emoji = m.groupValues[1]
         val rawPreview = m.citation(2, brut)
         val preview = rawPreview.removeSuffix(TRUNCATION_MARKER).trim()
-        if (emoji.none { isLikelyEmojiChar(it) } || preview.isEmpty()) return null
+        if (!estUnEmoji(emoji) || preview.isEmpty()) return null
         return DecodedReaction(
             emoji = emoji,
             previewPrefix = preview,
@@ -405,15 +404,14 @@ object IncomingReactionDecoder {
 
     /**
      * The emoji a [LONG_QUOTE_HEAD_REGEX] match stands for, or `null` when its token is no emoji :
-     * an Apple verb's emoji, a `Reacted` token with at least one non-ASCII char, or Google
-     * Messages' token with at least one emoji char (cf. [isLikelyEmojiChar]).
+     * an Apple verb's emoji, or the token of `Reacted` or of Google Messages, held to the same [estUnEmoji]
+     * as every other form.
      */
     private fun longQuoteEmoji(head: MatchResult): String? {
         val (verb, reacted, google) = head.destructured
         return when {
             verb.isNotEmpty() -> APPLE_VERB_EMOJI.getValue(verb)
-            reacted.isNotEmpty() -> reacted.takeUnless { e -> e.all { it.code < 128 } }
-            else -> google.takeIf { e -> e.any { isLikelyEmojiChar(it) } }
+            else -> reacted.ifEmpty { google }.takeIf(::estUnEmoji)
         }
     }
 
@@ -427,22 +425,15 @@ object IncomingReactionDecoder {
     )
 
     /**
-     * Pure-emoji heuristic — no third-party emoji regex dep. Accepted iff :
-     *   - non-empty, no whitespace anywhere (a sentence with an emoji is rejected),
-     *   - length ≤ [EMOJI_ONLY_MAX_UNITS] UTF-16 units (≈ 2 ZWJ clusters max),
-     *   - every UTF-16 unit is non-ASCII (real emojis live above U+007F ; the only
-     *     ASCII chars that ever appear in emoji clusters are the digit/asterisk/hash
-     *     keycap bases like `1️⃣` which are still preceded by the variation selector
-     *     U+FE0F — those are not single-tap reactions in practice and skipping them
-     *     is a fair trade for safety).
+     * The body is nothing but one or two emojis : short enough ([EMOJI_ONLY_MAX_UNITS]), and [estUnEmoji] end to end.
+     *
+     * 2026-12-24 — it used to accept ANY non-ASCII text without a space. `É` ("yes" in Brazilian Portuguese), `да`,
+     * `好的` or `…` sent within five minutes of one of our messages vanished from the thread and became its badge.
+     *
+     * Keycaps (`1️⃣`) stay out, as before : alone they are rather an answer ("1") than a reaction.
      */
-    private fun looksLikeEmojiOnly(text: String): Boolean {
-        if (text.isEmpty() || text.length > EMOJI_ONLY_MAX_UNITS) return false
-        for (c in text) {
-            if (c.isWhitespace() || c.code < 128) return false
-        }
-        return true
-    }
+    private fun looksLikeEmojiOnly(text: String): Boolean =
+        text.length <= EMOJI_ONLY_MAX_UNITS && text.none { it.code < 128 } && estUnEmoji(text)
 
     /** Lone Unicode horizontal ellipsis SMS Tech appends when the preview was truncated. */
     private const val TRUNCATION_MARKER: String = "…"
@@ -591,31 +582,67 @@ object IncomingReactionDecoder {
     )
 
     /**
-     * v1.9.0 audit fix SEC-7 — heuristique "est-ce un vrai char emoji ?".
+     * 2026-12-24 — [texte] n'est fait QUE d'emojis, un au moins. Seule question posée par toutes les formes de réaction :
+     * un SMS pris à tort pour une réaction disparaît du fil, alors qu'une réaction manquée reste lisible comme texte.
      *
-     * Accepte :
-     *  - High surrogate (`U+D800..U+DBFF`) : plane supplémentaire 1F000+,
-     *    couvre 99% des emojis modernes (😀 👍 ❤️‍🔥 etc.)
-     *  - Plage BMP `U+2300..U+27BF` : Miscellaneous Technical, Symbols,
-     *    Dingbats — couvre ❤ ☀ ⚠ ✂ ✅ ❌ et autres emojis BMP avant
-     *    plane supplémentaire
-     *  - ZWJ (`U+200D`) et Variation Selector-16 (`U+FE0F`) : combinés
-     *    avec autres codepoints emoji (composition de séquences emoji)
+     * Trois règles cohabitaient (« non vide », « un caractère non ASCII », « un caractère d'emoji quelque part ») et
+     * laissaient passer des mots : « Marie a réagi par téléphone à votre message », `Reacted really badly to «…»`.
      *
-     * Rejette explicitement :
-     *  - Lettres accentuées latin-1 (`é`=0xE9, `à`=0xE0, `ç`=0xE7…) qui
-     *    avaient l'ancien guard `code >= 128` ✓ et accepté un mot français
-     *    comme "été" en tant qu'emoji.
-     *  - ASCII pur.
-     *
-     * Note : strict mais robuste. Un emoji isolé du Latin Extended-A (rare)
-     * pourrait être rejeté, mais ce sont des cas que SMS Tech n'émet pas
-     * (encoder utilise le picker système qui produit du plane supplémentaire
-     * pour la quasi-totalité des emojis usuels).
+     * Compté en points de code, et non en `Char` : un idéogramme rare (`𠮷`) est lui aussi une paire de substitution.
      */
-    private fun isLikelyEmojiChar(c: Char): Boolean {
-        if (c.isHighSurrogate()) return true
-        val code = c.code
-        return code in 0x2300..0x27BF || code == 0x200D || code == 0xFE0F
+    private fun estUnEmoji(texte: String): Boolean {
+        val touche = texte.contains(CADRE_DE_TOUCHE)
+        val drapeau = texte.contains(DRAPEAU_NOIR)
+        var unEmoji = false
+        var i = 0
+        while (i < texte.length) {
+            val point = texte.codePointAt(i)
+            when {
+                estUneBase(point) || (touche && point in TOUCHES) -> unEmoji = true
+                !estUnLiant(point, drapeau) -> return false
+            }
+            i += Character.charCount(point)
+        }
+        return unEmoji
+    }
+
+    private fun estUneBase(point: Int): Boolean = EMOJIS.any { point in it }
+
+    /**
+     * Ce qui compose un emoji sans en être un : liant, sélecteurs de forme, cadre de touche, et les lettres invisibles d'un
+     * drapeau régional, admises seulement avec le drapeau noir qui les porte.
+     */
+    private fun estUnLiant(point: Int, drapeau: Boolean): Boolean =
+        point == 0x200D || point in 0xFE0E..0xFE0F || point == CADRE_DE_TOUCHE.code ||
+            (drapeau && point in 0xE0020..0xE007F)
+
+    private const val CADRE_DE_TOUCHE: Char = '\u20E3'
+
+    private val TOUCHES: Set<Int> = "0123456789#*".map { it.code }.toSet()
+
+    private const val DRAPEAU_NOIR: String = "\uD83C\uDFF4"
+
+    /**
+     * Les emojis d'Unicode (propriété `Emoji`), en hexadécimal ; la liste vient de `Character.isEmoji` (JDK 21, Unicode 15),
+     * qu'Android n'offre pas à toutes ses versions. Au-delà du plan de base, les blocs réservés aux emojis sont pris
+     * entiers, pour ceux des Unicode à venir.
+     *
+     * Pas de blocs entiers en deçà : `○` (« oui » en japonais), `✓`, `★`, `♪` ou `①` y voisinent avec les emojis, et sont
+     * du texte (relectures GPT et Claude du 2026-12-24).
+     */
+    private const val PLAGES_EMOJIS: String =
+        "A9 AE 203C 2049 2122 2139 2194-2199 21A9-21AA 231A-231B 2328 23CF 23E9-23F3 23F8-23FA 24C2 " +
+            "25AA-25AB 25B6 25C0 25FB-25FE 2600-2604 260E 2611 2614-2615 2618 261D 2620 2622-2623 2626 262A " +
+            "262E-262F 2638-263A 2640 2642 2648-2653 265F-2660 2663 2665-2666 2668 267B 267E-267F 2692-2697 " +
+            "2699 269B-269C 26A0-26A1 26A7 26AA-26AB 26B0-26B1 26BD-26BE 26C4-26C5 26C8 26CE-26CF 26D1 " +
+            "26D3-26D4 26E9-26EA 26F0-26F5 26F7-26FA 26FD 2702 2705 2708-270D 270F 2712 2714 2716 271D 2721 " +
+            "2728 2733-2734 2744 2747 274C 274E 2753-2755 2757 2763-2764 2795-2797 27A1 27B0 27BF 2934-2935 " +
+            "2B05-2B07 2B1B-2B1C 2B50 2B55 3030 303D 3297 3299 " +
+            "1F004 1F0CF 1F170-1F171 1F17E-1F17F 1F18E 1F191-1F19A 1F1E6-1F1FF 1F201-1F202 1F21A 1F22F " +
+            "1F232-1F23A 1F250-1F251 1F300-1F64F 1F680-1F6FF 1F7E0-1F7F0 1F90C-1F9FF 1FA70-1FAFF"
+
+    private val EMOJIS: List<IntRange> = PLAGES_EMOJIS.split(' ').map { plage ->
+        val bornes = plage.split('-').map { it.toInt(radix = 16) }
+        bornes.first()..bornes.last()
     }
 }

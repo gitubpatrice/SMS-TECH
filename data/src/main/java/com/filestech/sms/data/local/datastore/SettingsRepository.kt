@@ -331,6 +331,7 @@ class SettingsRepository(
                 autoLockDelay = enumOr(p, K.autoLockDelay, AutoLockDelay.ONE_MINUTE, AutoLockDelay::valueOf),
                 flagSecure = p[K.flagSecure] ?: true,
                 lockVaultOnLeave = p[K.lockVault] ?: true,
+                vaultUnreadDot = p[K.vaultUnreadDot] ?: false,
                 panicCodeEnabled = p[K.panicCode] ?: false,
                 autoDeleteOlderThanDays = p[K.autoDeleteDays],
                 lastAutoPurgeAt = p[K.lastAutoPurgeAt],
@@ -415,6 +416,8 @@ class SettingsRepository(
                 reactionFormatMigreV12812 = p[K.reactionFormatMigreV12812] ?: false,
                 identityDedupRepairedV1272 = p[K.identityDedupRepairedV1272] ?: false,
                 emptyConversationsPurgedV1272 = p[K.emptyConversationsPurgedV1272] ?: false,
+                emptyConversationsPurgedV2 = p[K.emptyConversationsPurgedV2] ?: false,
+                mediaPreviewFileNamesRemovedV1350 = p[K.mediaPreviewFileNamesRemovedV1350] ?: false,
                 groupThreadsRegroupedV1300 = p[K.groupThreadsRegroupedV1300] ?: false,
                 lastSyncedMmsId = p[K.lastSyncedMmsId] ?: -1L,
                 copieMmsRecusDepuis = p[K.copieMmsRecusDepuis] ?: 0L,
@@ -481,6 +484,7 @@ class SettingsRepository(
         this[K.autoLockDelay] = s.security.autoLockDelay.name
         this[K.flagSecure] = s.security.flagSecure
         this[K.lockVault] = s.security.lockVaultOnLeave
+        this[K.vaultUnreadDot] = s.security.vaultUnreadDot
         this[K.panicCode] = s.security.panicCodeEnabled
         s.security.autoDeleteOlderThanDays?.let { this[K.autoDeleteDays] = it } ?: remove(K.autoDeleteDays)
         s.security.lastAutoPurgeAt?.let { this[K.lastAutoPurgeAt] = it } ?: remove(K.lastAutoPurgeAt)
@@ -550,6 +554,8 @@ class SettingsRepository(
         this[K.reactionFormatMigreV12812] = s.advanced.reactionFormatMigreV12812
         this[K.identityDedupRepairedV1272] = s.advanced.identityDedupRepairedV1272
         this[K.emptyConversationsPurgedV1272] = s.advanced.emptyConversationsPurgedV1272
+        this[K.emptyConversationsPurgedV2] = s.advanced.emptyConversationsPurgedV2
+        this[K.mediaPreviewFileNamesRemovedV1350] = s.advanced.mediaPreviewFileNamesRemovedV1350
         this[K.groupThreadsRegroupedV1300] = s.advanced.groupThreadsRegroupedV1300
         this[K.lastSyncedMmsId] = s.advanced.lastSyncedMmsId
         this[K.copieMmsRecusDepuis] = s.advanced.copieMmsRecusDepuis
@@ -690,6 +696,9 @@ class SettingsRepository(
         val autoLockDelay = stringPreferencesKey("security.autoLock")
         val flagSecure = booleanPreferencesKey("security.flagSecure")
         val lockVault = booleanPreferencesKey("security.lockVault")
+
+        /** 2026-12-23 — le point sur le cadenas, cf. `SecuritySettings.vaultUnreadDot`. */
+        val vaultUnreadDot = booleanPreferencesKey("security.vaultUnreadDot")
         val panicCode = booleanPreferencesKey("security.panic")
         val autoDeleteDays = intPreferencesKey("security.autoDeleteDays")
         val lastAutoPurgeAt = longPreferencesKey("security.lastAutoPurgeAt")
@@ -740,6 +749,14 @@ class SettingsRepository(
         /** v1.27.2 (audit Codex, LP-07) — purge des coquilles deja creees. */
         val emptyConversationsPurgedV1272 =
             booleanPreferencesKey("advanced.emptyConversationsPurgedV1272")
+
+        /** 2026-12-23 — la même purge, rejouée une fois : le dernier message supprimé laissait sa conversation vide. */
+        val emptyConversationsPurgedV2 =
+            booleanPreferencesKey("advanced.emptyConversationsPurgedV2")
+
+        /** 2026-12-19 (v1.35.0) — aperçus de média sans nom de fichier, cf. `ApercuDeMedia`. */
+        val mediaPreviewFileNamesRemovedV1350 =
+            booleanPreferencesKey("advanced.mediaPreviewFileNamesRemovedV1350")
 
         /** 2026-11-06 (v1.30.0) — fils de groupe rangés dans leur conversation, cf. `FilsDeGroupe`. */
         val groupThreadsRegroupedV1300 =

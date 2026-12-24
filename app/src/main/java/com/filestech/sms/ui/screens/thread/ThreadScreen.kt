@@ -41,6 +41,7 @@ import androidx.compose.material.icons.automirrored.outlined.Send
 import androidx.compose.material.icons.outlined.AttachFile
 import androidx.compose.material.icons.outlined.Block
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Group
@@ -50,6 +51,7 @@ import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.LockOpen
 import androidx.compose.material.icons.outlined.Mic
 import androidx.compose.material.icons.outlined.MoreVert
+import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Pause
 import androidx.compose.material.icons.outlined.PersonAdd
@@ -64,6 +66,7 @@ import androidx.compose.material.icons.outlined.Unarchive
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -144,6 +147,7 @@ import com.filestech.sms.ui.components.ReplyQuotePreview
 import com.filestech.sms.ui.components.SmsTechSnackbarHost
 import com.filestech.sms.ui.components.SmsTechSnackbarVisuals
 import com.filestech.sms.ui.components.VisionneuseDesPiecesJointes
+import com.filestech.sms.ui.components.actionDUneBulleAPiece
 import com.filestech.sms.ui.components.rememberOuvertureDesPiecesJointes
 import com.filestech.sms.ui.components.rememberSortieDesPiecesJointes
 import com.filestech.sms.ui.components.showError
@@ -214,10 +218,16 @@ fun ThreadScreen(
     // pendant `onStop`, donc l'effet se déclenche alors que l'écran n'est PAS au premier plan :
     // dépiler à ce moment-là viserait l'écran voisin, exactement le dépilement parasite corrigé
     // en v1.25.4. `withResumed` diffère la sortie au retour de l'utilisateur.
+    //
+    // 2026-12-23 — même sortie quand la conversation a DISPARU (son dernier message supprimé, ici ou depuis sa
+    // notification ; réconciliation ; fusion) : le fil restait vide, « Envoyer » muet. Une seule clé pour les deux
+    // causes : deux effets pourraient dépiler deux fois, et le second retirerait la liste (écran blanc).
     val vaultHidden by viewModel.vaultHidden.collectAsStateWithLifecycle()
+    val conversationDisparue = state.conversationVue && state.conversation == null
+    val sortir = vaultHidden || conversationDisparue
     val threadNavOwner = LocalLifecycleOwner.current
-    LaunchedEffect(vaultHidden) {
-        if (vaultHidden) {
+    LaunchedEffect(sortir) {
+        if (sortir) {
             threadNavOwner.lifecycle.withResumed { onBack() }
         }
     }
@@ -260,6 +270,12 @@ fun ThreadScreen(
             val label = resources.getString(R.string.toast_copied)
             scope.launch { snackbarHost.showSnackbar(label) }
         }
+    }
+    // 2026-12-18 — la copie d'un numéro, une seule fois : la fenêtre Détails, les destinataires d'un message, et
+    // « Copier le numéro » du menu ⋮. Même canal, marqué sensible (N4).
+    val copierUnNumero: (String) -> Unit = { numero ->
+        context.copyToClipboardSensitive(label = "phone", text = numero)
+        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
     }
 
     // v1.7.1 — Translation feature delegated to the system. After ML Kit was
@@ -366,6 +382,7 @@ fun ThreadScreen(
     var appearanceOpen by remember { mutableStateOf(false) }
     // v1.28.3 — nommer le groupe (menu du fil).
     var renameOpen by remember { mutableStateOf(false) }
+    var sonnerieOpen by remember { mutableStateOf(false) }
     var pendingDelete by remember { mutableStateOf<Message?>(null) }
     // v1.28.6 — message dont un extrait est en cours de sélection (appui long ou menu ⋮).
     var textSelectionTarget by remember { mutableStateOf<Message?>(null) }
@@ -511,8 +528,10 @@ fun ThreadScreen(
                     resources.getString(
                         when (e.error) {
                             is AppError.RecipientBlocked -> R.string.error_send_recipient_blocked
-                            // v1.28.3 (audit global B-1) — la bulle rouge d'un MMS ne se relance
-                            // pas d'ici ; le dire vaut mieux qu'un « Échec » qui fait recommencer.
+                            // v1.28.3 (audit global B-1) — la bulle rouge d'un MMS ne se relançait
+                            // pas d'ici ; le dire valait mieux qu'un « Échec » qui fait recommencer.
+                            // 2026-12-23 — un MMS à un seul destinataire se relance désormais ; ce
+                            // refus ne reste que si une pièce jointe a disparu du stockage.
                             is AppError.MmsRetryUnsupported -> R.string.error_retry_mms_unsupported
                             is AppError.GroupEchoRetryUnsupported -> R.string.error_retry_group_echo
                             else -> R.string.error_send_failed
@@ -673,11 +692,12 @@ fun ThreadScreen(
                             contentDescription = stringResource(R.string.action_more),
                         )
                     }
+                    val programmable = state.envoiDans == null && !state.isSending &&
+                        (state.draft.isNotBlank() || state.pendingAttachments.isNotEmpty())
                     ThreadActionsMenu(
                         expanded = menuOpen,
                         hasContact = state.hasContact,
-                        isExporting = state.isExporting,
-                        canExport = state.messages.isNotEmpty(),
+                        exportPossible = state.messages.isNotEmpty() && !state.isExporting,
                         // v1.12.0 — vault overflow item, masqué en PanicDecoy.
                         inVault = state.conversation?.inVault == true,
                         onMoveVault = if (state.isPanicDecoy) null else {
@@ -692,9 +712,24 @@ fun ThreadScreen(
                         onCreateContact = { menuOpen = false; viewModel.requestCreateContact() },
                         onAddContact = { menuOpen = false; viewModel.requestAddContact() },
                         onDetails = { menuOpen = false; detailsOpen = true },
+                        // 2026-12-18 (Santiago) — le numéro d'une conversation à deux, sans passer par Détails.
+                        onCopyNumber = state.conversation?.addresses?.singleOrNull()?.raw?.let { numero ->
+                            {
+                                menuOpen = false
+                                copierUnNumero(numero)
+                                val label = resources.getString(R.string.toast_copied)
+                                scope.launch { snackbarHost.showSnackbar(label) }
+                            }
+                        },
                         onMedia = { menuOpen = false; onOpenMedia() },
                         onExportPdf = { menuOpen = false; viewModel.exportToPdf() },
                         onAppearance = { menuOpen = false; appearanceOpen = true },
+                        // 2026-12-24 — absent en session leurre, et au Coffre, qui ne notifie rien.
+                        onSonnerie = if (state.isPanicDecoy || state.conversation?.inVault != false) {
+                            null
+                        } else {
+                            { menuOpen = false; sonnerieOpen = true }
+                        },
                         onRename = if (state.conversation?.isGroup == true) {
                             { menuOpen = false; renameOpen = true }
                         } else {
@@ -721,11 +756,13 @@ fun ThreadScreen(
                         // texte seul.
                         // 2026-12-06 — grisé aussi pendant le décompte « Annuler l'envoi » et pendant un envoi :
                         // le brouillon affiché est alors celui qui part (cf. `ThreadViewModel.scheduleSend`).
-                        canSchedule = state.envoiDans == null && !state.isSending &&
-                            (state.draft.isNotBlank() || state.pendingAttachments.isNotEmpty()),
-                        onScheduleSend = {
-                            menuOpen = false
-                            scheduleStep = "date"
+                        onScheduleSend = if (programmable) {
+                            {
+                                menuOpen = false
+                                scheduleStep = "date"
+                            }
+                        } else {
+                            null
                         },
                     )
                 },
@@ -1289,10 +1326,7 @@ fun ThreadScreen(
             // adresse). `singleOrNull` renvoie null pour un groupe → pas de ligne numéro.
             phoneNumber = state.conversation?.addresses?.singleOrNull()?.raw,
             // 2026-11-06 — même canal que la copie d'un message : marqué sensible (N4).
-            onCopyNumber = { numero ->
-                context.copyToClipboardSensitive(label = "phone", text = numero)
-                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-            },
+            onCopyNumber = copierUnNumero,
             participants = state.conversation?.addresses?.size ?: 0,
             messages = state.messageCount,
             firstAt = state.firstMessageAt,
@@ -1310,10 +1344,7 @@ fun ThreadScreen(
         DestinatairesMmsDialog(
             ui = ui,
             noms = state.memberNames,
-            onCopy = { numero ->
-                context.copyToClipboardSensitive(label = "phone", text = numero)
-                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-            },
+            onCopy = copierUnNumero,
             onOpenSettings = {
                 viewModel.fermerDestinataires()
                 onOpenSettings()
@@ -1343,6 +1374,17 @@ fun ThreadScreen(
             onConfirm = { nom ->
                 viewModel.renameGroup(nom)
                 renameOpen = false
+            },
+        )
+    }
+    if (sonnerieOpen) {
+        SonnerieDeLaConversation(
+            onDismiss = { sonnerieOpen = false },
+            onMessage = { texte, echec ->
+                scope.launch {
+                    val message = resources.getString(texte)
+                    if (echec) snackbarHost.showError(message) else snackbarHost.showSnackbar(message)
+                }
             },
         )
     }
@@ -1525,14 +1567,14 @@ fun ThreadScreen(
 }
 
 /** 2026-12-18 — l'entrée « Archiver » du menu ⋮ : [archivee] choisit le libellé (« Désarchiver » si `true`). */
-private class EntreeArchive(val archivee: Boolean, val onClick: () -> Unit)
+internal class EntreeArchive(val archivee: Boolean, val onClick: () -> Unit)
 
 @Composable
-private fun ThreadActionsMenu(
+internal fun ThreadActionsMenu(
     expanded: Boolean,
     hasContact: Boolean,
-    isExporting: Boolean,
-    canExport: Boolean,
+    /** 2026-12-18 — des messages à exporter, et pas d'export en cours (deux paramètres jusque-là). */
+    exportPossible: Boolean,
     // v1.12.0 — vault move-in/out via overflow ; `null` = item absent (PanicDecoy).
     inVault: Boolean,
     onMoveVault: (() -> Unit)?,
@@ -1540,18 +1582,21 @@ private fun ThreadActionsMenu(
     onCreateContact: () -> Unit,
     onAddContact: () -> Unit,
     onDetails: () -> Unit,
+    /** 2026-12-18 — « Copier le numéro », pour une conversation à deux seulement (`null` ailleurs). */
+    onCopyNumber: (() -> Unit)?,
     onMedia: () -> Unit,
     onExportPdf: () -> Unit,
     onAppearance: () -> Unit,
+    /** 2026-12-24 — « Sonnerie… » ; `null` = entrée absente (session leurre, Coffre). */
+    onSonnerie: (() -> Unit)?,
     /** v1.28.3 — « Renommer le groupe… », présent sur un groupe seulement (`null` ailleurs). */
     onRename: (() -> Unit)?,
     /** 2026-12-18 — « Archiver » ou « Désarchiver » ; `null` = entrée absente (session leurre, Coffre). */
     archivage: EntreeArchive?,
     onBlock: () -> Unit,
     onDelete: () -> Unit,
-    // v1.15.1 — Programme l'envoi du draft pour plus tard. Grisé si pas de draft.
-    canSchedule: Boolean,
-    onScheduleSend: () -> Unit,
+    /** v1.15.1 — programme l'envoi du brouillon ; `null` = entrée GRISÉE (rien à programmer), et non absente. */
+    onScheduleSend: (() -> Unit)?,
 ) {
     DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
         if (!hasContact) {
@@ -1575,14 +1620,22 @@ private fun ThreadActionsMenu(
         DropdownMenuItem(
             leadingIcon = { Icon(Icons.Outlined.Schedule, contentDescription = null) },
             text = { Text(stringResource(R.string.thread_schedule_action)) },
-            enabled = canSchedule,
-            onClick = onScheduleSend,
+            enabled = onScheduleSend != null,
+            onClick = { onScheduleSend?.invoke() },
         )
         DropdownMenuItem(
             leadingIcon = { Icon(Icons.Outlined.Info, contentDescription = null) },
             text = { Text(stringResource(R.string.action_details)) },
             onClick = onDetails,
         )
+        // 2026-12-18 (Santiago) — il était dans Détails, à côté du numéro, et n'y avait pas été trouvé.
+        if (onCopyNumber != null) {
+            DropdownMenuItem(
+                leadingIcon = { Icon(Icons.Outlined.ContentCopy, contentDescription = null) },
+                text = { Text(stringResource(R.string.thread_details_copy_number)) },
+                onClick = onCopyNumber,
+            )
+        }
         DropdownMenuItem(
             leadingIcon = { Icon(Icons.Outlined.PhotoLibrary, contentDescription = null) },
             text = { Text(stringResource(R.string.media_gallery_title)) },
@@ -1591,7 +1644,7 @@ private fun ThreadActionsMenu(
         DropdownMenuItem(
             leadingIcon = { Icon(Icons.Outlined.PictureAsPdf, contentDescription = null) },
             text = { Text(stringResource(R.string.action_export_pdf)) },
-            enabled = canExport && !isExporting,
+            enabled = exportPossible,
             onClick = onExportPdf,
         )
         // v1.11.0 — Sujet 5 apparence par contact.
@@ -1600,6 +1653,13 @@ private fun ThreadActionsMenu(
             text = { Text(stringResource(R.string.thread_overflow_appearance)) },
             onClick = onAppearance,
         )
+        if (onSonnerie != null) {
+            DropdownMenuItem(
+                leadingIcon = { Icon(Icons.Outlined.NotificationsActive, contentDescription = null) },
+                text = { Text(stringResource(R.string.thread_sound_action)) },
+                onClick = onSonnerie,
+            )
+        }
         if (onRename != null) {
             DropdownMenuItem(
                 leadingIcon = { Icon(Icons.Outlined.Edit, contentDescription = null) },
@@ -2149,7 +2209,7 @@ private fun MicButton(
         isRecording -> danger
         else -> cs.primary
     }
-    val contentColor = Color.White
+    val contentColor = couleurDuMicro(cs, enregistre = isRecording || cancelHinted)
 
     val pushToTalk = Modifier.pointerInput(permissionGranted) {
         awaitEachGesture {
@@ -2200,6 +2260,14 @@ private fun MicButton(
         )
     }
 }
+
+/**
+ * 2026-12-24 — the microphone's colour goes with the button's. White was hard-coded, but the button takes the theme's
+ * `primary`, which Android's dynamic colours make light in dark theme, and plain white with the monochrome palette: a
+ * user saw a blank white disc. While recording, the button is red whatever the theme, and the microphone stays white.
+ */
+internal fun couleurDuMicro(cs: ColorScheme, enregistre: Boolean): Color =
+    if (enregistre) Color.White else cs.onPrimary
 
 private val CANCEL_THRESHOLD_DP = 96.dp
 
@@ -2550,6 +2618,11 @@ private fun ThreadMessageItem(
         val actionHeure = remember(msg.id, heureDOffice, heureRevelee, heuresRevelees) {
             actionHeure(heureDOffice, heureRevelee) { heuresRevelees.basculer(msg.id) }
         }
+        // 2026-12-23 (courriel de Santiago) — une photo ou un vocal en échec se relance par sa ligne d'état et son menu :
+        // le toucher de la bulle ouvre la pièce ou lance la lecture. Cf. [actionDUneBulleAPiece].
+        val actionPiece = remember(msg, actionHeure, actions) {
+            actionDUneBulleAPiece(msg, actionHeure) { actions.onTapFailed(msg) }
+        }
         val burstPosition = computeBurstPosition(prev, msg, next)
         val audio = msg.audioAttachment
         // v1.3.3 bug #2 — pour les pièces jointes NON-audio (image/video/file), on délègue à
@@ -2605,7 +2678,7 @@ private fun ThreadMessageItem(
                     repliedToPreview = repliedToPreview,
                     showTimestamp = showTimestamp,
                     senderLabel = senderLabel,
-                    actionHeure = actionHeure,
+                    actionHeure = actionPiece,
                     actionsPieceJointe = actionsPieceJointe,
                 )
             }
@@ -2635,7 +2708,7 @@ private fun ThreadMessageItem(
                     onRemoveReaction = { actions.onRemoveReaction(msg) },
                     repliedToPreview = repliedToPreview,
                     senderLabel = senderLabel,
-                    actionHeure = actionHeure,
+                    actionHeure = actionPiece,
                     actionsPieceJointe = actionsPieceJointe,
                 )
             }

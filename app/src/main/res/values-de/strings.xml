@@ -338,6 +338,16 @@
     <string name="vault_biometric_pending">Warten auf Fingerabdruck…</string>
     <!-- v1.11.0 — Sujet 5 apparence par contact -->
     <string name="thread_overflow_appearance">Darstellung…</string>
+    <string name="thread_sound_action">Benachrichtigungston…</string>
+    <string name="thread_sound_title">Benachrichtigungston</string>
+    <string name="thread_sound_body_default">Android öffnet eine eigene Einstellungsseite: Tippen Sie dort auf „Ton“, um einen auszuwählen.\n\nDiese Unterhaltung verwendet dann diesen Ton, auch wenn der Benachrichtigungsstil von SMS Tech „Lautlos“ ist. Wenn Sie die Unterhaltung stummschalten, bleibt sie stumm.\n\nSicherungen enthalten diese Auswahl nicht.</string>
+    <string name="thread_sound_body_own">Diese Unterhaltung hat einen eigenen Ton.</string>
+    <string name="thread_sound_choose">Ton auswählen</string>
+    <string name="thread_sound_reset">Standardton verwenden</string>
+    <string name="thread_sound_reset_done">Diese Unterhaltung verwendet wieder den Standardton.</string>
+    <string name="thread_sound_failed">Der Ton konnte nicht geändert werden. Versuchen Sie es erneut.</string>
+    <string name="channel_conversation_label">Unterhaltung mit eigenem Ton</string>
+    <string name="channel_conversation_desc">Über das Menü einer Unterhaltung erstellt. Zum Schutz Ihrer Privatsphäre wird der Kontakt hier nicht genannt.</string>
     <string name="appearance_dialog_title">Darstellung der Unterhaltung</string>
     <string name="appearance_section_bubble_color">Farbe der gesendeten Sprechblase</string>
     <string name="appearance_section_avatar">Kontaktbild</string>
@@ -722,6 +732,7 @@
     <string name="settings_signature_placeholder">z. B. Pat</string>
     <string name="action_star">Markieren</string>
     <string name="action_unstar">Markierung entfernen</string>
+    <string name="message_starred_cd">Markierte Nachricht</string>
     <string name="action_show_time">Uhrzeit und Status anzeigen</string>
     <string name="action_hide_time">Uhrzeit und Status ausblenden</string>
     <string name="reaction_picker_other">Anderes Emoji</string>
@@ -783,6 +794,9 @@
     <string name="settings_flag_secure_desc">Verbirgt das Vorschaubild der Unterhaltung in der Systemübersicht und verhindert Bildschirmfotos und Bildschirmaufnahmen, solange die App geöffnet ist.</string>
     <string name="settings_lock_vault_on_leave">Tresor beim Verlassen sperren</string>
     <string name="settings_lock_vault_on_leave_desc">Sperrt den verschlüsselten Tresor automatisch, sobald die App in den Hintergrund geht. Bei der Rückkehr müssen Sie erneut entsperren.</string>
+    <string name="settings_vault_unread_dot">Neue Nachrichten am Tresor-Symbol</string>
+    <string name="settings_vault_unread_dot_desc">Zeigt einen Punkt auf dem Schloss, wenn eine Unterhaltung im Tresor ungelesene Nachrichten hat. Wer Ihren Bildschirm sieht, sieht ihn auch.</string>
+    <string name="vault_unread_icon">Tresor, ungelesene Nachrichten</string>
     <string name="settings_panic_code">Tarn-PIN (Panikmodus)</string>
 
     <string name="settings_section_blocking">Blockieren</string>

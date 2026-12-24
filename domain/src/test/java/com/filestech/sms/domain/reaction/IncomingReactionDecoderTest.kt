@@ -1,6 +1,7 @@
 package com.filestech.sms.domain.reaction
 
 import com.google.common.truth.Truth.assertThat
+import com.google.common.truth.Truth.assertWithMessage
 import org.junit.jupiter.api.Test
 
 /**
@@ -385,5 +386,59 @@ class IncomingReactionDecoderTest {
         assertThat(IncomingReactionDecoder.decode("Talk to “Bob”")).isNull()
         assertThat(IncomingReactionDecoder.decode("été to “x”")).isNull()
         assertThat(IncomingReactionDecoder.decode("👍 to “”")).isNull()
+    }
+
+    /** 2026-12-24 — un SMS ordinaire pris pour une réaction disparaît du fil : chacun de ceux-ci doit rester un texte. */
+    @Test fun `an ordinary message is never taken for a reaction`() {
+        val ordinaires = listOf(
+            "Marie a réagi par téléphone à votre message",
+            "Marie a réagi par téléphone à votre message : «Bonjour»",
+            "Réagi par écrit à votre message",
+            "J'ai réagi par réflexe",
+            "J'ai réagi par téléphone à : «Bonjour»",
+            "Reacted really badly to «I quit»",
+            "Reacted badly to \"I quit\"",
+            "Reacted énervé",
+            "Reacted ❤️ and left to «Hello»",
+            "été «Bonjour»",
+            "Super👍 «Bonjour»",
+            "É", "été", "да", "好的", "…", "¿?", "𠮷", "👍é",
+            // Voisins d'emojis dans leurs blocs, mais du texte ; `○` veut dire « oui » en japonais.
+            "○", "●", "✓", "★", "♪", "①", "■", "⌘", "↨", "🂡", "🄰", "Reacted ⌀ to «Hello»",
+            // Du texte caché en lettres invisibles, hors d'un drapeau.
+            "👍\uDB40\uDC61\uDB40\uDC62",
+        )
+        for (texte in ordinaires) {
+            assertWithMessage(texte).that(IncomingReactionDecoder.decode(texte)).isNull()
+        }
+    }
+
+    @Test fun `every kind of emoji is still read, in every form`() {
+        val emojis = listOf(
+            "❤️", "❤", "👍🏽", "👨‍👩‍👧", "🏳️‍🌈", "🇫🇷",
+            "🏴󠁧󠁢󠁳󠁣󠁴󠁿", "‼️", "⁉️", "❓", "☹️", "✌🏻",
+            "⭐", "⬆️", "↩️", "Ⓜ️", "⬛", "〰️",
+            "🤷🏽‍♀️", "🀄", "🅰️", "🈶", "🫨", "ℹ️",
+            "©️", "㊗️", "🫶", "❤️👍😂",
+        )
+        for (emoji in emojis) {
+            val formes = listOf(
+                "Reacted $emoji to «Hello»",
+                "Reacted $emoji",
+                "Marie a réagi par $emoji à votre message : «Hello»",
+                "Marie a réagi par $emoji à votre message",
+                "Réagi par $emoji à votre message : «Hello»",
+                "Réagi par $emoji à votre message",
+                "J'ai réagi par $emoji à : «Hello»",
+                "J'ai réagi par $emoji",
+                "$emoji «Hello»",
+                emoji,
+            )
+            for (forme in formes) {
+                assertWithMessage(forme).that(IncomingReactionDecoder.decode(forme)?.emoji).isEqualTo(emoji)
+            }
+        }
+        assertThat(IncomingReactionDecoder.decode("Reacted 1️⃣ to «Hello»")?.emoji).isEqualTo("1️⃣")
+        assertThat(IncomingReactionDecoder.decode("1️⃣")).isNull()
     }
 }

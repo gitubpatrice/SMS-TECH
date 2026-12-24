@@ -7,8 +7,6 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.filestech.sms.core.ext.foldForSearch
-import com.filestech.sms.core.ext.normalizePhone
 import com.filestech.sms.core.result.Outcome
 import com.filestech.sms.core.result.runCatchingCancellable
 import com.filestech.sms.data.local.datastore.SettingsRepository
@@ -19,6 +17,7 @@ import com.filestech.sms.di.IoDispatcher
 import com.filestech.sms.domain.model.Conversation
 import com.filestech.sms.domain.model.MessageSearchHit
 import com.filestech.sms.domain.repository.ConversationRepository
+import com.filestech.sms.domain.repository.NonLusDuCoffreRepository
 import com.filestech.sms.domain.settings.AppSettings
 import com.filestech.sms.domain.settings.SortMode
 import com.filestech.sms.domain.usecase.BlockNumberUseCase
@@ -91,6 +90,8 @@ class ConversationsViewModel @Inject constructor(
     @IoDispatcher private val io: CoroutineDispatcher,
     /** 2026-12-11 — le partage qui attend sa conversation, cf. [partageAChoisir]. */
     private val incomingShare: IncomingShareHolder,
+    /** 2026-12-23 — cf. [pointSurLeCoffre]. */
+    private val nonLusDuCoffre: NonLusDuCoffreRepository,
 ) : ViewModel() {
 
     private val archivedFlag: Boolean = savedStateHandle.get<Boolean>("archived") ?: false
@@ -237,7 +238,7 @@ class ConversationsViewModel @Inject constructor(
     /**
      * v1.6.1 (audit PERF-06) — `debounce(200ms)` sur la query de recherche pour éviter
      * une recomposition LazyColumn complète à chaque frappe. Une saisie rapide "bonjour"
-     * (7 frappes en < 200 ms) déclenchait 7 filterConversations + 7 émissions stateIn.
+     * (7 frappes en < 200 ms) déclenchait 7 recherches ([chercherConversations]) + 7 émissions stateIn.
      * Désormais : un seul filter + une seule émission après stabilisation. La valeur
      * vide est émise immédiatement (cas "effacer la recherche") via `distinctUntilChanged`
      * appliqué sur l'OUTPUT du debounce — pas de perte de réactivité perceptible.
@@ -281,8 +282,7 @@ class ConversationsViewModel @Inject constructor(
         syncManager.state,
     ) { rep, s, q, lockAndSelection, syncState ->
         val (lockState, sel) = lockAndSelection
-        val matched = filterConversations(rep.conversations, q)
-        val sorted = trierConversations(matched, s.conversations.sortMode)
+        val sorted = chercherConversations(rep.conversations, q, s.conversations.sortMode)
         val nomsPartages = sorted
             .mapNotNull { it.displayName?.takeIf { n -> n.isNotBlank() } }
             .groupingBy { it }
@@ -425,22 +425,6 @@ class ConversationsViewModel @Inject constructor(
     fun setQuery(q: String) { searchInput = q }
     fun clearQuery() { searchInput = "" }
 
-    private fun filterConversations(rows: List<Conversation>, q: String): List<Conversation> {
-        if (q.isBlank()) return rows
-        // Repli insensible casse + accents (« maite » trouve « Maïté ») calculé une fois pour la
-        // requête ; le repli par ligne se fait à la volée. `trim()` conservé (parité avec l'ancien
-        // `q.trim().lowercase()`) pour qu'un espace en tête/fin ne casse pas le match.
-        val needle = q.trim().foldForSearch()
-        val needleDigits = q.normalizePhone()
-        return rows.filter { c ->
-            // `||` court-circuite : le repli (coûteux) du preview n'est effectué que si le nom
-            // ne matche pas, et le match numéro que si l'utilisateur a tapé des chiffres.
-            c.displayName?.foldForSearch()?.contains(needle) == true ||
-                c.lastMessagePreview?.foldForSearch()?.contains(needle) == true ||
-                (needleDigits.isNotBlank() && c.addresses.any { it.normalized.contains(needleDigits) })
-        }
-    }
-
     /** Persists the picked sort mode — observed by the conversations Flow which re-sorts. */
     fun setSortMode(mode: SortMode) = viewModelScope.launch {
         settings.update { it.copy(conversations = it.conversations.copy(sortMode = mode)) }
@@ -463,6 +447,22 @@ class ConversationsViewModel @Inject constructor(
     val isPanicDecoy: StateFlow<Boolean> = appLock.state
         .map { it is AppLockManager.LockState.PanicDecoy }
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+    /**
+     * 2026-12-23 (Santiago, décision de Patrice) — le point sur le cadenas : une conversation du Coffre a un message non
+     * lu, et l'utilisateur l'a demandé (`SecuritySettings.vaultUnreadDot`, désactivé par défaut). Le réglage coupé, la
+     * base n'est pas lue ; la session leurre rend `false` dès le dépôt ([NonLusDuCoffreRepository]).
+     *
+     * `replayExpirationMillis = 0` (relecture Claude) : la liste revenue au premier plan après plus de 5 s — le Coffre
+     * lu entre-temps, ou le réglage coupé — repart de `false` au lieu de redessiner le dernier point le temps d'une
+     * lecture de la base.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val pointSurLeCoffre: StateFlow<Boolean> = settings.flow
+        .map { it.security.vaultUnreadDot }
+        .distinctUntilChanged()
+        .flatMapLatest { demande -> if (demande) nonLusDuCoffre.observe() else flowOf(false) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L, replayExpirationMillis = 0L), false)
 
     /**
      * 2026-12-11 — un partage venu d'une autre application attend qu'on choisisse sa conversation : la liste le dit

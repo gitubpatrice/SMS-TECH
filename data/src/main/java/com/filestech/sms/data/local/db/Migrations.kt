@@ -451,11 +451,22 @@ object Migrations {
     }
 
     /**
-     * 2026-12-02 — `messages.author_reaction_emoji TEXT`, nulle sur l'existant. Additive : la
-     * réaction de l'auteur d'un message sur son propre message (un correspondant iPhone ou Google
-     * Messages qui réagit à son message). `reaction_emoji` garde son sens.
+     * 2026-12-23 (courriel de Santiago) — `messages.send_attempt_at INTEGER`, nulle sur l'existant. Additive. Nulle veut
+     * dire « jamais relancé » : le chien de garde général retombe alors sur `date`, comme avant (cf.
+     * `MessageEntity.sendAttemptAt`).
      */
     val MIGRATION_15_16: Migration = object : Migration(15, 16) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE `messages` ADD COLUMN `send_attempt_at` INTEGER")
+        }
+    }
+
+    /**
+     * 2026-12-24 (PR #164) — `messages.author_reaction_emoji TEXT`, nulle sur l'existant. Additive : la réaction de
+     * l'auteur d'un message sur son propre message (un correspondant iPhone ou Google Messages qui réagit à son message).
+     * `reaction_emoji` garde son sens.
+     */
+    val MIGRATION_16_17: Migration = object : Migration(16, 17) {
         override fun migrate(db: SupportSQLiteDatabase) {
             db.execSQL("ALTER TABLE `messages` ADD COLUMN `author_reaction_emoji` TEXT")
         }
@@ -478,5 +489,6 @@ object Migrations {
         MIGRATION_13_14,
         MIGRATION_14_15,
         MIGRATION_15_16,
+        MIGRATION_16_17,
     )
 }

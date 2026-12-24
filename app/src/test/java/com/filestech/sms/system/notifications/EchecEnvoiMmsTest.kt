@@ -26,9 +26,10 @@ import org.robolectric.annotation.Config
  * l'indiquait : appli fermée, l'utilisateur ne l'apprenait qu'en rouvrant le fil. Ces tests lisent la notification
  * réellement postée.
  *
- * Ce qui la distingue de celle d'un SMS : **aucun bouton « Réessayer »**. Le renvoi d'un MMS n'existe pas
- * (`RetrySendUseCase` le refuse, `MmsRetryUnsupported`) ; un bouton promettrait ce que l'appli refuse. Le texte dit où
- * refaire l'envoi, et le bouton ne doit pas revenir quand le verrou de l'app change (`reappliquerActions`).
+ * Ce qui la distingue de celle d'un SMS : **aucun bouton « Réessayer »**. Le renvoi d'un MMS n'existait pas alors ;
+ * depuis le 2026-12-23 il se fait depuis la conversation, où le texte envoie l'utilisateur, et pas depuis la notification
+ * (cf. `OutgoingFailureNotifier.notifierEchec`). Le bouton ne doit pas revenir quand le verrou de l'app change
+ * (`reappliquerActions`).
  */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [34])

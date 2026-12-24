@@ -348,6 +348,16 @@
     <string name="vault_biometric_pending">Aguardando a impressão digital…</string>
     <!-- v1.11.0 — Sujet 5 apparence par contact -->
     <string name="thread_overflow_appearance">Aparência…</string>
+    <string name="thread_sound_action">Som da notificação…</string>
+    <string name="thread_sound_title">Som da notificação</string>
+    <string name="thread_sound_body_default">O Android abre a própria página de configurações: toque em “Som” para escolher um.\n\nEsta conversa passa a tocar esse som, mesmo que o estilo de notificação do SMS Tech seja “Silencioso”. Se você silenciar a conversa, ela continua sem som.\n\nOs backups não guardam essa escolha.</string>
+    <string name="thread_sound_body_own">Esta conversa tem um som próprio.</string>
+    <string name="thread_sound_choose">Escolher um som</string>
+    <string name="thread_sound_reset">Usar o som padrão</string>
+    <string name="thread_sound_reset_done">Esta conversa voltou a usar o som padrão.</string>
+    <string name="thread_sound_failed">Não foi possível alterar o som. Tente novamente.</string>
+    <string name="channel_conversation_label">Conversa com som próprio</string>
+    <string name="channel_conversation_desc">Criado pelo menu de uma conversa. Para sua privacidade, o contato não é identificado aqui.</string>
     <string name="appearance_dialog_title">Aparência da conversa</string>
     <string name="appearance_section_bubble_color">Cor do balão enviado</string>
     <string name="appearance_section_avatar">Avatar do contato</string>
@@ -743,6 +753,7 @@
     <string name="settings_signature_placeholder">ex.: Pat</string>
     <string name="action_star">Adicionar estrela</string>
     <string name="action_unstar">Remover estrela</string>
+    <string name="message_starred_cd">Mensagem com estrela</string>
     <string name="action_show_time">Mostrar hora e status</string>
     <string name="action_hide_time">Ocultar hora e status</string>
     <string name="reaction_picker_other">Outro emoji</string>
@@ -804,6 +815,9 @@
     <string name="settings_flag_secure_desc">Oculta a miniatura da conversa no seletor de apps do sistema e bloqueia capturas e gravações de tela enquanto o app está aberto.</string>
     <string name="settings_lock_vault_on_leave">Bloquear o Cofre ao sair</string>
     <string name="settings_lock_vault_on_leave_desc">Bloqueia automaticamente o Cofre criptografado assim que o app vai para segundo plano. Você precisará desbloqueá-lo de novo ao voltar.</string>
+    <string name="settings_vault_unread_dot">Novas mensagens no ícone do Cofre</string>
+    <string name="settings_vault_unread_dot_desc">Mostra um ponto no cadeado quando uma conversa do Cofre tem mensagens não lidas. Quem vir sua tela também vai vê-lo.</string>
+    <string name="vault_unread_icon">Cofre, mensagens não lidas</string>
     <string name="settings_panic_code">PIN de disfarce (modo pânico)</string>
 
     <string name="settings_section_blocking">Bloqueio de números</string>

@@ -10,12 +10,14 @@ import com.filestech.sms.core.crypto.PasswordKdf
 import com.filestech.sms.core.crypto.wipe
 import com.filestech.sms.core.result.AppError
 import com.filestech.sms.core.result.Outcome
+import com.filestech.sms.core.result.runCatchingCancellable
 import com.filestech.sms.core.result.runCatchingOutcome
 import com.filestech.sms.data.local.db.AppDatabase
 import com.filestech.sms.data.local.db.dao.ConversationDao
 import com.filestech.sms.data.local.db.dao.MessageDao
 import com.filestech.sms.data.local.db.entity.ConversationEntity
 import com.filestech.sms.data.local.db.entity.MessageEntity
+import com.filestech.sms.data.repository.ApercuDeMedia
 import com.filestech.sms.di.IoDispatcher
 import com.filestech.sms.domain.backup.BackupRestorer
 import com.filestech.sms.domain.backup.RestoreResult
@@ -560,7 +562,7 @@ class BackupService @Inject constructor(
      * a perdre a la restauration precisement ce que l'utilisateur avait sauvegarde.
      *
      *  - **favori** : fusionne par OU ;
-     *  - **reaction** (les deux colonnes) : posee seulement si la ligne existante n'en a pas.
+     *  - **reaction** : posee seulement si la ligne existante n'en a pas.
      *
      * ⚠️ **Ce KDoc affirmait « la reaction courante de l'utilisateur, s'il en a mis une depuis,
      * est plus recente que celle du fichier ». C'etait une garantie que le code ne tient pas**,
@@ -591,10 +593,6 @@ class BackupService @Inject constructor(
         }
         if (existant.reactionEmoji == null && sauvegarde.reactionEmoji != null) {
             runCatching { messageDao.setReaction(existant.id, sauvegarde.reactionEmoji) }
-        }
-        // Schema v16 — même règle pour la réaction de l'auteur sur son propre message.
-        if (existant.authorReactionEmoji == null && sauvegarde.authorReactionEmoji != null) {
-            runCatching { messageDao.setAuthorReaction(existant.id, sauvegarde.authorReactionEmoji) }
         }
     }
 
@@ -639,7 +637,8 @@ class BackupService @Inject constructor(
                     reused++
                 } else {
                     val newId = conversationDao.insert(
-                        backupConv.copy(id = 0L, threadId = null),
+                        // 2026-12-24 — le canal d'une sonnerie vit dans Android, pas dans la sauvegarde.
+                        backupConv.copy(id = 0L, threadId = null, notificationChannelId = null),
                     )
                     convIdMap[backupConv.id] = newId
                     created++
@@ -776,6 +775,11 @@ class BackupService @Inject constructor(
                 messagesWithoutAttachments = sansPiecesJointes,
             )
         }
+        // 2026-12-19 — une sauvegarde faite avant la 1.35.0 rapporte les aperçus « 🖼️ out-… » que la réparation du
+        // démarrage a retirés une fois pour toutes ([ApercuDeMedia]) : on les retire aussi ici. Au mieux, après la
+        // transaction : un échec ne défait pas une restauration déjà validée.
+        runCatchingCancellable { ApercuDeMedia.retirerLesNomsDeFichier(conversationDao) }
+            .onFailure { Timber.w(it, "restore: media preview file names not removed") }
         // v1.28.5 (lecture ciblee, Q1) — lu APRES la transaction, et hors du verrou SQLite : c'est
         // l'etat du second facteur au moment ou le contenu devient lisible qui compte, pas celui
         // d'avant l'attente du verrou. Cf. [RestoreResult.vaultRestoredWithoutSecondFactor].

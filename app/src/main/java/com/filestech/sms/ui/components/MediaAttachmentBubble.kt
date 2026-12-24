@@ -110,7 +110,10 @@ fun MediaAttachmentBubble(
     repliedToPreview: com.filestech.sms.ui.components.ReplyQuotePreview? = null,
     /** v1.3.3 #7 — étiquette d'expéditeur ; voir [MessageBubble] pour la sémantique. */
     senderLabel: String? = null,
-    /** 2026-11-12 (issue #87) — l'heure et l'état à la demande, par le menu ⋮ seul : le toucher ouvre la pièce. */
+    /**
+     * 2026-11-12 (issue #87) — l'heure et l'état à la demande, par le menu ⋮ seul : le toucher ouvre la pièce.
+     * 2026-12-23 — sur une photo en échec, la relance, par le menu et par la ligne d'état (cf. `actionDUneBulleAPiece`).
+     */
     actionHeure: ActionHeure? = null,
     /** 2026-11-30 — ouvrir dans une autre application, partager, enregistrer ([attachment] et [autres]). */
     actionsPieceJointe: ActionsPieceJointe? = null,
@@ -232,6 +235,8 @@ fun MediaAttachmentBubble(
         isOut = isOut,
         showTimestamp = showTimestamp,
         modifier = Modifier.padding(horizontal = 24.dp, vertical = 2.dp),
+        // 2026-12-23 — sur un échec, l'écran y met la relance (cf. `actionDUneBulleAPiece`).
+        relance = actionHeure,
     )
 }
 

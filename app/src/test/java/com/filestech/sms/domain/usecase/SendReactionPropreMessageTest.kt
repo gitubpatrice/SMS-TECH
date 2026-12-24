@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test
 /**
  * v1.3.1 (F1) — **aucune réaction à notre propre message ne part**, quel que soit le format, même
  * Tapback qui citerait le message. La réception, elle, pose la réaction d'un correspondant sur son
- * propre message (schema 16) : les deux sens ne sont pas symétriques, et c'est voulu.
+ * propre message (schema 17) : les deux sens ne sont pas symétriques, et c'est voulu.
  */
 class SendReactionPropreMessageTest {
 

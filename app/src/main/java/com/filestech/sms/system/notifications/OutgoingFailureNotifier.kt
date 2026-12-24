@@ -103,8 +103,10 @@ class OutgoingFailureNotifier @Inject constructor(
      * @param conversationId conversation à laquelle la ligne est rattachée, quand on la connaît :
      *   elle fait foi avant l'adresse (audit global A-01).
      * @param mms 2026-12-04 — un MMS, appelé par `MmsSentReceiver` : son texte, et **jamais** « Renvoyer ». Le
-     *   renvoi d'un MMS n'existe pas (`RetrySendUseCase` le refuse, `MmsRetryUnsupported`) : le bouton promettrait un
-     *   geste que l'appli refuse. Le texte dit où refaire l'envoi.
+     *   renvoi d'un MMS n'existait pas alors (`RetrySendUseCase` le refusait) ; depuis le 2026-12-23, il se fait depuis
+     *   la conversation, d'un toucher sur la ligne « Échec — appuyer pour réessayer », et c'est là que le texte envoie.
+     *   La notification ne le propose pas : un MMS de groupe ne se renvoie toujours pas, et ce bouton-là reste à
+     *   décider.
      * @param incertain 2026-12-06 — l'échec est une SUPPOSITION du chien de garde (`WATCHDOG_TIMEOUT` : aucun accusé
      *   en un quart d'heure, le message est peut-être parti). Son texte le dit, et **jamais** « Renvoyer » : l'écran
      *   demande une confirmation avant ce renvoi-là (risque de doublon), un bouton à une tape la contournerait.

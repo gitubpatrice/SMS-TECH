@@ -3689,6 +3689,13 @@ private fun SecuritySection(
                 value = security.lockVaultOnLeave,
                 onChange = { v -> onUpdate { it.copy(security = it.security.copy(lockVaultOnLeave = v)) } },
             )
+            // 2026-12-23 (Santiago) — le point sur le cadenas ; nomme le Coffre, donc masqué en leurre comme sa voisine.
+            ToggleRow(
+                title = stringResource(R.string.settings_vault_unread_dot),
+                description = stringResource(R.string.settings_vault_unread_dot_desc),
+                value = security.vaultUnreadDot,
+                onChange = { v -> onUpdate { it.copy(security = it.security.copy(vaultUnreadDot = v)) } },
+            )
         }
         // v1.11.0 — Sujet 3 anti-smishing.
         ToggleRow(

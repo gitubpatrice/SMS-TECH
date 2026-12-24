@@ -95,7 +95,7 @@ class SendAttemptStatusTest {
         assertThat(statusOf(id)).isEqualTo(MessageStatus.FAILED)
 
         // L'utilisateur relance : nouvelle tentative, ligne ramenée en attente.
-        dao.openNextSendAttempt(id)
+        dao.openNextSendAttempt(id, RELANCE)
         assertThat(dao.sendAttemptOf(id)).isEqualTo(1)
         assertThat(statusOf(id)).isEqualTo(MessageStatus.PENDING)
         assertThat(dao.findById(id)?.errorCode).isNull()
@@ -136,7 +136,7 @@ class SendAttemptStatusTest {
         // Deux relances, chacune d'une ligne en échec : depuis la v1.30.1, seule une ligne en échec se rouvre.
         repeat(2) {
             dao.promoteStatusMonotonic(id, MessageStatus.FAILED, 3, errorCode = 2, attempt = null)
-            assertThat(dao.openNextSendAttempt(id)).isEqualTo(1)
+            assertThat(dao.openNextSendAttempt(id, RELANCE)).isEqualTo(1)
         }
         assertThat(dao.sendAttemptOf(id)).isEqualTo(2)
 
@@ -180,7 +180,7 @@ class SendAttemptStatusTest {
     // arrivé ensuite ne pouvait plus rien écrire. Ces tests passent par la VRAIE requête du chien de
     // garde, `timeoutStalePending`, et non par une imitation.
 
-    private suspend fun chienDeGarde(): Int = db.messageDao().timeoutStalePending(APRES_LE_MESSAGE)
+    private suspend fun chienDeGarde(): Int = db.messageDao().timeoutStalePending(APRES_LE_MESSAGE, APRES_LE_MESSAGE)
 
     @Test
     fun unEnvoiTardifRemplaceLEchecDuChienDeGarde(): Unit = runBlocking {
@@ -276,7 +276,7 @@ class SendAttemptStatusTest {
         chienDeGarde()
         dao.promoteStatusMonotonic(id, MessageStatus.SENT, 1, null, null)
 
-        assertThat(dao.openNextSendAttempt(id)).isEqualTo(0)
+        assertThat(dao.openNextSendAttempt(id, RELANCE)).isEqualTo(0)
         assertThat(statusOf(id)).isEqualTo(MessageStatus.SENT)
         assertThat(dao.sendAttemptOf(id)).isEqualTo(0)
     }
@@ -288,13 +288,52 @@ class SendAttemptStatusTest {
         val id = seedOutgoing()
         chienDeGarde()
 
-        assertThat(dao.openNextSendAttempt(id)).isEqualTo(1)
+        assertThat(dao.openNextSendAttempt(id, RELANCE)).isEqualTo(1)
         assertThat(statusOf(id)).isEqualTo(MessageStatus.PENDING)
         assertThat(dao.sendAttemptOf(id)).isEqualTo(1)
+    }
+
+    // ── 2026-12-23 (courriel de Santiago) — l'âge d'un envoi est celui de sa TENTATIVE ──────────────────
+    //
+    // Une relance garde la `date` de création. Le chien de garde général ne lisait qu'elle : relancer un message de
+    // la veille le rendait aussitôt « trop vieux », et son passage suivant (ouverture de l'appli, démarrage) le disait
+    // « non confirmé » pendant qu'il partait encore — un MMS peut attendre son réseau plusieurs minutes.
+
+    /** La relance d'un vieux message échappe au chien de garde général tant que SA tentative est récente. */
+    @Test
+    fun laRelanceDUnVieuxMessageNEstPasAussitotNonConfirmee(): Unit = runBlocking {
+        val dao = db.messageDao()
+        val id = seedOutgoing()
+        chienDeGarde()
+        assertThat(dao.openNextSendAttempt(id, RELANCE)).isEqualTo(1)
+        assertThat(dao.findById(id)?.sendAttemptAt).isEqualTo(RELANCE)
+
+        // Le seuil du chien de garde (« il y a un quart d'heure ») tombe après la création, avant la relance.
+        assertThat(dao.findStalePending(APRES_LE_MESSAGE, APRES_LE_MESSAGE, limit = 10)).isEmpty()
+        assertThat(chienDeGarde()).isEqualTo(0)
+        assertThat(statusOf(id)).isEqualTo(MessageStatus.PENDING)
+    }
+
+    /** Contrôle positif du précédent : une relance restée sans réponse vieillit, et le chien de garde la rattrape. */
+    @Test
+    fun uneRelanceResteeSansReponseFinitNonConfirmee(): Unit = runBlocking {
+        val dao = db.messageDao()
+        val id = seedOutgoing()
+        chienDeGarde()
+        dao.openNextSendAttempt(id, RELANCE)
+
+        val apresLaRelance = RELANCE + 1
+        assertThat(dao.findStalePending(apresLaRelance, apresLaRelance, limit = 10).map { it.id }).containsExactly(id)
+        assertThat(dao.timeoutStalePending(apresLaRelance, apresLaRelance)).isEqualTo(1)
+        assertThat(statusOf(id)).isEqualTo(MessageStatus.FAILED)
+        assertThat(dao.findById(id)?.errorCode).isEqualTo(SendErrorCode.WATCHDOG_TIMEOUT)
     }
 
     private companion object {
         /** Un instant postérieur à la date de [seedOutgoing] : le chien de garde la voit « ancienne ». */
         const val APRES_LE_MESSAGE = 1_800_000_000_000L
+
+        /** L'heure d'une relance : une minute après le seuil du chien de garde [APRES_LE_MESSAGE]. */
+        const val RELANCE = APRES_LE_MESSAGE + 60_000L
     }
 }

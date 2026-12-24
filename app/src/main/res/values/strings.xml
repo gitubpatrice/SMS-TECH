@@ -342,6 +342,17 @@
     <string name="vault_biometric_pending">Waiting for fingerprint…</string>
     <!-- v1.11.0 — Sujet 5 apparence par contact -->
     <string name="thread_overflow_appearance">Appearance…</string>
+    <!-- 2026-12-24 — a conversation's own sound (Android notification channel). -->
+    <string name="thread_sound_action">Notification sound…</string>
+    <string name="thread_sound_title">Notification sound</string>
+    <string name="thread_sound_body_default">Android opens its own settings page: tap “Sound” there to choose one.\n\nThis conversation then rings with that sound, even if the notification style of SMS Tech is “Silent”. If you mute the conversation, it stays silent.\n\nBackups do not keep this choice.</string>
+    <string name="thread_sound_body_own">This conversation has its own sound.</string>
+    <string name="thread_sound_choose">Choose a sound</string>
+    <string name="thread_sound_reset">Use the default sound</string>
+    <string name="thread_sound_reset_done">This conversation uses the default sound again.</string>
+    <string name="thread_sound_failed">The sound could not be changed. Try again.</string>
+    <string name="channel_conversation_label">Conversation with its own sound</string>
+    <string name="channel_conversation_desc">Created from the menu of a conversation. For your privacy, the contact is not named here.</string>
     <string name="appearance_dialog_title">Conversation appearance</string>
     <string name="appearance_section_bubble_color">Outgoing bubble color</string>
     <string name="appearance_section_avatar">Contact avatar</string>
@@ -726,6 +737,7 @@
     <string name="settings_signature_placeholder">e.g. Pat</string>
     <string name="action_star">Star</string>
     <string name="action_unstar">Remove from starred</string>
+    <string name="message_starred_cd">Starred message</string>
     <string name="action_show_time">Show time and status</string>
     <string name="action_hide_time">Hide time and status</string>
     <string name="reaction_picker_other">Other emoji</string>
@@ -787,6 +799,9 @@
     <string name="settings_flag_secure_desc">Hides the conversation thumbnail in the system task switcher and blocks screenshots / screen recording while the app is open.</string>
     <string name="settings_lock_vault_on_leave">Lock vault on leave</string>
     <string name="settings_lock_vault_on_leave_desc">Automatically locks the encrypted vault as soon as the app goes to the background. You will need to unlock again on return.</string>
+    <string name="settings_vault_unread_dot">New messages on the vault icon</string>
+    <string name="settings_vault_unread_dot_desc">Shows a dot on the padlock when a vault conversation has unread messages. Anyone who sees your screen will see it too.</string>
+    <string name="vault_unread_icon">Vault, unread messages</string>
     <string name="settings_panic_code">Decoy PIN (panic mode)</string>
 
     <string name="settings_section_blocking">Blocking</string>

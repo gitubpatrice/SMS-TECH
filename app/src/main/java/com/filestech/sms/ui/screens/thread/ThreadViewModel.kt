@@ -209,6 +209,12 @@ class ThreadViewModel @Inject constructor(
         /** 2026-11-06 (issue #76) — la fenêtre des destinataires ouverte, cf. [ouvrirDestinataires]. */
         val destinataires: DestinatairesUi? = null,
         val draftSeeded: Boolean = false,
+        /**
+         * 2026-12-23 — la conversation a été lue au moins une fois, hors Coffre. `conversation == null` APRÈS ça : elle a
+         * disparu (son dernier message supprimé ici ou depuis la notification, réconciliation, fusion), et l'écran se
+         * referme. [draftSeeded] ne convient pas : une saisie le pose avant la première lecture.
+         */
+        val conversationVue: Boolean = false,
         val hasContact: Boolean = false,
         val messageCount: Int = 0,
         /** Older messages exist beyond the loaded window. */
@@ -898,6 +904,9 @@ class ThreadViewModel @Inject constructor(
                     draft = draft,
                     segments = if (seededDraft) segCounter.count(draft) else st.segments,
                     draftSeeded = st.draftSeeded || conv != null,
+                    // Hors Coffre seulement : une conversation du Coffre devient `null` quand il se referme (chemin de
+                    // `vaultHidden`) ou en session leurre, où rien ne doit naviguer (cf. `observeVaultHidden`).
+                    conversationVue = st.conversationVue || (conv != null && !conv.inVault),
                 )
             }
             // 2026-11-06 (issue #76) — la fenêtre des détails d'un groupe nomme ses membres.
@@ -1373,7 +1382,7 @@ class ThreadViewModel @Inject constructor(
         // quatre le savaient déjà.
         //
         // L'écran active « Programmer » dès qu'il y a du texte OU une pièce jointe
-        // (`ThreadScreen.canSchedule`), `ScheduledMessageRepositoryImpl` applique exactement la
+        // (`onScheduleSend` dans `ThreadScreen`), `ScheduledMessageRepositoryImpl` applique exactement la
         // même règle, et `ScheduleMessageUseCase` ne contrôle pas le corps du tout. Seul ce
         // garde-ci exigeait encore du texte — vestige d'un planificateur qui ne savait envoyer
         // que du texte, comme le dit le commentaire du repository. L'utilisateur qui joignait une

@@ -3,6 +3,7 @@ package com.filestech.sms.di
 import com.filestech.sms.data.backup.BackupService
 import com.filestech.sms.data.local.datastore.SettingsRepository
 import com.filestech.sms.data.location.LocationResolver
+import com.filestech.sms.data.mms.LecteurDeMmsARenvoyerRoom
 import com.filestech.sms.data.mms.MmsSender
 import com.filestech.sms.data.mms.OutgoingAttachmentStoreImpl
 import com.filestech.sms.data.repository.BlockedNumberRepositoryImpl
@@ -22,8 +23,10 @@ import com.filestech.sms.domain.backup.BackupRestorer
 import com.filestech.sms.domain.clipboard.ClipboardCleaner
 import com.filestech.sms.domain.emergency.IAmOkMessageProvider
 import com.filestech.sms.domain.location.LocationProvider
+import com.filestech.sms.domain.mms.LecteurDeMmsARenvoyer
 import com.filestech.sms.domain.mms.MmsDispatcher
 import com.filestech.sms.domain.mms.OutgoingAttachmentStore
+import com.filestech.sms.domain.mms.SurveillanceDesEnvoisMms
 import com.filestech.sms.domain.notification.AllNotificationsCanceller
 import com.filestech.sms.domain.notification.ConversationNotificationCanceller
 import com.filestech.sms.domain.pdf.PdfExporter
@@ -52,6 +55,7 @@ import com.filestech.sms.system.notifications.IncomingMessageNotifier
 import com.filestech.sms.system.pdf.ConversationPdfExporter
 import com.filestech.sms.system.safety.AndroidSafetyMessageTexts
 import com.filestech.sms.system.scheduler.ScheduledMessageSchedulerImpl
+import com.filestech.sms.system.scheduler.SurveillanceDesEnvoisMmsWorkManager
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -87,6 +91,12 @@ abstract class RepositoryModule {
         impl: com.filestech.sms.data.repository.MessagesRecusRepositoryImpl,
     ): com.filestech.sms.domain.repository.MessagesRecusRepository
 
+    /** 2026-12-23 — le point sur le cadenas de la liste (cf. `ConversationsViewModel.pointSurLeCoffre`). */
+    @Binds @Singleton
+    abstract fun bindNonLusDuCoffreRepository(
+        impl: com.filestech.sms.data.repository.NonLusDuCoffreRepositoryImpl,
+    ): com.filestech.sms.domain.repository.NonLusDuCoffreRepository
+
     @Binds @Singleton
     abstract fun bindScheduledMessageRepository(impl: ScheduledMessageRepositoryImpl): ScheduledMessageRepository
 
@@ -106,6 +116,14 @@ abstract class RepositoryModule {
 
     @Binds @Singleton
     abstract fun bindScheduledMessageScheduler(impl: ScheduledMessageSchedulerImpl): ScheduledMessageScheduler
+
+    // 2026-12-23 (courriel de Santiago) — le chien de garde propre à chaque envoi MMS.
+    @Binds @Singleton
+    abstract fun bindSurveillanceDesEnvoisMms(impl: SurveillanceDesEnvoisMmsWorkManager): SurveillanceDesEnvoisMms
+
+    // 2026-12-23 (courriel de Santiago) — ce qu'il faut pour renvoyer un MMS en échec.
+    @Binds @Singleton
+    abstract fun bindLecteurDeMmsARenvoyer(impl: LecteurDeMmsARenvoyerRoom): LecteurDeMmsARenvoyer
 
     @Binds @Singleton
     abstract fun bindVaultMover(impl: VaultManager): VaultMover

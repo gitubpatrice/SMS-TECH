@@ -83,6 +83,42 @@ the BIOMETRIC_WEAK class for fingerprint **OR** face).
 
 ## Audit history
 
+### v1.35.0 — "Only after unlock" keeps the message off the lock screen and shows it once unlocked
+
+**What changes.** "Only after unlock", one of the three lock-screen preview settings, posted the same placeholder as
+"Never on lock screen" ("New message", audit F15), so the message never showed, even with the phone unlocked
+(reported and first fixed by Andrew Alexander, #168). In this mode the message notification now carries the text
+with `VISIBILITY_SECRET` (`visibiliteDuMessage`, `IncomingMessageNotifier.kt`): a secure lock screen shows nothing
+(the sound still plays), and the notification shade shows the message once the phone is unlocked. A public version
+("New message", without the text, the sender or any action) is attached as a fallback for a lock screen that would
+not honour `SECRET`. "Always show name and content" (`PUBLIC`) and "Never on lock screen" (`SECRET`, placeholder
+text) are unchanged; "Copy code" and "Delete" stay reserved for "Always".
+
+Two other designs were rejected. `VISIBILITY_PRIVATE` with a public version (the first form of #168): Android shows
+the public version only when the phone is set to hide sensitive content, which is not its default
+(`lock_screen_allow_private_notifications` = 1, read on an API 34 emulator and on a Galaxy S9), so the message would
+have shown on the lock screen. Reposting the text on `ACTION_USER_PRESENT`: on Android 14 a receiver registered at
+run time gets no broadcast while its process is cached and frozen, and this broadcast cannot be declared in the
+manifest.
+
+**A stricter setting reaches the notifications already shown.** They kept the visibility they were posted with: a
+message posted under "Always" stayed readable on the lock screen after switching to a stricter setting. Changing the
+setting now reposts the notifications on screen with the new visibility (`reappliquerActions`); their text stays in
+the shade until they are dismissed.
+
+**Known limit.** In "Only after unlock", the text is in the notification itself (`MessagingStyle`), kept off the lock
+screen by `SECRET` alone. Audit SEC-01 (v1.6.1) saw launchers ignore `SECRET` for `MessagingStyle` (Xiaomi
+MIUI/HyperOS, Samsung One UI below 5). One UI 2 (Android 10, Galaxy S9) honoured it in our test; MIUI and HyperOS
+were not tried. On such phones, "Never on lock screen", which keeps the placeholder in the notification, remains the
+safe choice.
+
+**Tests.** `ApercuApresDeverrouillageTest` (Robolectric, API 34, 13 tests) reads the notifications actually posted:
+text, visibility, public version and actions for each setting, and each change of setting on a notification already
+shown. Six deliberate breakages (`PRIVATE` instead of `SECRET`, no public version, text in the public version, Copy
+and Delete outside "Always", "Never" in `PUBLIC`, text masked as before) each made a test fail. On an API 34 emulator
+and on a Galaxy S9, both with a PIN: nothing from SMS Tech on the lock screen, the message in the shade once
+unlocked.
+
 ### v1.34.0 — The secret fields move to Compose's secure text field, still masked for accessibility
 
 **What changes.** Compose 1.13 deprecates the password field the app used (`PasswordVisualTransformation`). The
@@ -2506,6 +2542,11 @@ no state, no network access, no persistence).
   `AppError.MmsRetryUnsupported` **before** `resetOutgoingForRetry`, and the thread shows a
   message. A real MMS re-dispatch (via `MmsDispatcher`, with an attempt-bearing `requestCode`
   as F23 did for SMS) is still deferred — it needs two phones to verify.
+  → **2026-12-23 (version after 1.35.0)** : done for one-to-one MMS. `RetrySendUseCase` rebuilds
+  the message from its stored attachments (refused, before any write, if one is missing) and
+  re-dispatches it through `MmsDispatcher`; the sent-result `PendingIntent` carries the attempt
+  in its extras and its `requestCode`, and `MmsSentReceiver` ignores the result of a replaced
+  attempt. Group MMS rows are still refused.
 - Consider tightening the AOSP PDU keep rule from `** { *; }` to per-method `-keep
   class … { method-name; }` once we have an exhaustive list of reflected methods —
   saves ~20-50 KB in the APK but requires audit-trail discipline.

@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 16,
-    "identityHash": "1b9417e6d5490dd22119d21a389caebc",
+    "identityHash": "e9e54525fe585626b7209832557b63d3",
     "entities": [
       {
         "tableName": "conversations",
@@ -145,7 +145,7 @@
       },
       {
         "tableName": "messages",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `conversation_id` INTEGER NOT NULL, `telephony_uri` TEXT, `address` TEXT NOT NULL, `body` TEXT NOT NULL, `type` INTEGER NOT NULL, `direction` INTEGER NOT NULL, `date` INTEGER NOT NULL, `date_sent` INTEGER, `read` INTEGER NOT NULL, `starred` INTEGER NOT NULL, `status` INTEGER NOT NULL, `error_code` INTEGER, `sub_id` INTEGER, `scheduled_at` INTEGER, `attachments_count` INTEGER NOT NULL, `reply_to_message_id` INTEGER, `mms_system_id` INTEGER, `reaction_emoji` TEXT, `send_attempt` INTEGER NOT NULL DEFAULT 0, `hidden` INTEGER NOT NULL DEFAULT 0, `mms_transaction_key` TEXT, `mms_recipients` TEXT, `author_reaction_emoji` TEXT, FOREIGN KEY(`conversation_id`) REFERENCES `conversations`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `conversation_id` INTEGER NOT NULL, `telephony_uri` TEXT, `address` TEXT NOT NULL, `body` TEXT NOT NULL, `type` INTEGER NOT NULL, `direction` INTEGER NOT NULL, `date` INTEGER NOT NULL, `date_sent` INTEGER, `read` INTEGER NOT NULL, `starred` INTEGER NOT NULL, `status` INTEGER NOT NULL, `error_code` INTEGER, `sub_id` INTEGER, `scheduled_at` INTEGER, `attachments_count` INTEGER NOT NULL, `reply_to_message_id` INTEGER, `mms_system_id` INTEGER, `reaction_emoji` TEXT, `send_attempt` INTEGER NOT NULL DEFAULT 0, `hidden` INTEGER NOT NULL DEFAULT 0, `mms_transaction_key` TEXT, `mms_recipients` TEXT, `send_attempt_at` INTEGER, FOREIGN KEY(`conversation_id`) REFERENCES `conversations`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
         "fields": [
           {
             "fieldPath": "id",
@@ -278,9 +278,9 @@
             "affinity": "TEXT"
           },
           {
-            "fieldPath": "authorReactionEmoji",
-            "columnName": "author_reaction_emoji",
-            "affinity": "TEXT"
+            "fieldPath": "sendAttemptAt",
+            "columnName": "send_attempt_at",
+            "affinity": "INTEGER"
           }
         ],
         "primaryKey": {
@@ -688,7 +688,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '1b9417e6d5490dd22119d21a389caebc')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'e9e54525fe585626b7209832557b63d3')"
     ]
   }
 }

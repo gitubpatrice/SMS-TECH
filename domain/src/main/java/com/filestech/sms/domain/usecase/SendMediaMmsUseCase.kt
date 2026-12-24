@@ -85,16 +85,7 @@ class SendMediaMmsUseCase @Inject constructor(
             )
         }
         val pduAttachments = durableAttachments.map {
-            MmsAttachment(
-                file = it.file,
-                mimeType = it.mimeType,
-                kind = when {
-                    it.mimeType.startsWith("image/", ignoreCase = true) -> MmsAttachment.Kind.IMAGE
-                    it.mimeType.startsWith("video/", ignoreCase = true) -> MmsAttachment.Kind.VIDEO
-                    it.mimeType.startsWith("audio/", ignoreCase = true) -> MmsAttachment.Kind.AUDIO
-                    else -> MmsAttachment.Kind.OTHER
-                },
-            )
+            MmsAttachment(file = it.file, mimeType = it.mimeType, kind = MmsAttachment.Kind.duType(it.mimeType))
         }
 
         if (groupMms && recipients.size > 1) {

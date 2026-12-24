@@ -356,6 +356,16 @@
     <string name="vault_biometric_pending">Oczekiwanie na odcisk palca…</string>
     <!-- v1.11.0 — Sujet 5 apparence par contact -->
     <string name="thread_overflow_appearance">Wygląd…</string>
+    <string name="thread_sound_action">Dźwięk powiadomienia…</string>
+    <string name="thread_sound_title">Dźwięk powiadomienia</string>
+    <string name="thread_sound_body_default">Android otworzy własną stronę ustawień: dotknij tam „Dźwięk”, aby go wybrać.\n\nTa rozmowa będzie używać tego dźwięku, nawet jeśli w SMS Tech wybrano styl powiadomień „Ciche”. Jeśli wyciszysz rozmowę, pozostanie bez dźwięku.\n\nKopie zapasowe nie zachowują tego wyboru.</string>
+    <string name="thread_sound_body_own">Ta rozmowa ma własny dźwięk.</string>
+    <string name="thread_sound_choose">Wybierz dźwięk</string>
+    <string name="thread_sound_reset">Użyj dźwięku domyślnego</string>
+    <string name="thread_sound_reset_done">Ta rozmowa znów używa dźwięku domyślnego.</string>
+    <string name="thread_sound_failed">Nie udało się zmienić dźwięku. Spróbuj ponownie.</string>
+    <string name="channel_conversation_label">Rozmowa z własnym dźwiękiem</string>
+    <string name="channel_conversation_desc">Utworzono z menu rozmowy. Ze względu na prywatność kontakt nie jest tu wymieniony.</string>
     <string name="appearance_dialog_title">Wygląd rozmowy</string>
     <string name="appearance_section_bubble_color">Kolor wysyłanych dymków</string>
     <string name="appearance_section_avatar">Awatar kontaktu</string>
@@ -762,6 +772,7 @@
     <string name="settings_signature_placeholder">np. Pat</string>
     <string name="action_star">Oznacz gwiazdką</string>
     <string name="action_unstar">Usuń gwiazdkę</string>
+    <string name="message_starred_cd">Wiadomość z gwiazdką</string>
     <string name="action_show_time">Pokaż godzinę i stan</string>
     <string name="action_hide_time">Ukryj godzinę i stan</string>
     <string name="reaction_picker_other">Inne emoji</string>
@@ -823,6 +834,9 @@
     <string name="settings_flag_secure_desc">Ukrywa miniaturę rozmowy w systemowym przełączniku aplikacji i blokuje zrzuty ekranu / nagrywanie ekranu, gdy aplikacja jest otwarta.</string>
     <string name="settings_lock_vault_on_leave">Blokuj sejf po wyjściu</string>
     <string name="settings_lock_vault_on_leave_desc">Automatycznie blokuje zaszyfrowany sejf, gdy tylko aplikacja przejdzie w tło. Po powrocie trzeba go będzie ponownie odblokować.</string>
+    <string name="settings_vault_unread_dot">Nowe wiadomości na ikonie sejfu</string>
+    <string name="settings_vault_unread_dot_desc">Pokazuje kropkę na kłódce, gdy rozmowa w sejfie ma nieprzeczytane wiadomości. Widzi ją każdy, kto patrzy na ekran.</string>
+    <string name="vault_unread_icon">Sejf, nieprzeczytane wiadomości</string>
     <string name="settings_panic_code">PIN przynęty (tryb paniki)</string>
 
     <string name="settings_section_blocking">Blokowanie</string>

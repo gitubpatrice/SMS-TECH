@@ -329,13 +329,16 @@ interface MessageDao {
      * [promoteStatusMonotonic]), la ligne peut passer `SENT` pendant que l'avertissement de doublon est
      * ouvert : confirmer renvoyait alors un message confirmé envoyé (relecture Claude du 2026-11-15).
      *
+     * 2026-12-23 (courriel de Santiago) — et l'heure de cette tentative, [now], dans la même écriture : le chien de garde
+     * général juge l'âge d'un envoi à elle ([timeoutStalePending]), plus à la création du message.
+     *
      * @return le nombre de lignes rouvertes : 0 si la ligne n'existe plus ou n'est plus en échec.
      */
     @Query(
-        "UPDATE messages SET status = 0, error_code = NULL, send_attempt = send_attempt + 1 " +
-            "WHERE id = :id AND status = 3",
+        "UPDATE messages SET status = 0, error_code = NULL, send_attempt = send_attempt + 1, " +
+            "send_attempt_at = :now WHERE id = :id AND status = 3",
     )
-    suspend fun openNextSendAttempt(id: Long): Int
+    suspend fun openNextSendAttempt(id: Long, now: Long): Int
 
     /** v1.28.3 (F23) — numéro de la tentative en cours, ou `null` si la ligne n'existe plus. */
     @Query("SELECT send_attempt FROM messages WHERE id = :id")
@@ -422,7 +425,7 @@ interface MessageDao {
     suspend fun setReaction(id: Long, emoji: String?)
 
     /**
-     * Schema v16 — set / clear la réaction de l'AUTEUR du message sur son propre message
+     * Schema v17 — set / clear la réaction de l'AUTEUR du message sur son propre message
      * (`author_reaction_emoji`) : un correspondant qui réagit à son message. `null` = retire.
      */
     @Query("UPDATE messages SET author_reaction_emoji = :emoji WHERE id = :id")
@@ -443,6 +446,7 @@ interface MessageDao {
         SELECT * FROM messages
         WHERE conversation_id = :conversationId
           AND direction = 1
+          AND hidden = 0
           AND body LIKE :bodyPrefix || '%' ESCAPE '\'
         ORDER BY date DESC
         LIMIT 1
@@ -554,6 +558,15 @@ interface MessageDao {
      * later (an MMS on Wi-Fi can wait up to 30 min for the mobile network), [promoteStatusMonotonic]
      * lets it replace the `-2` row. Before, `FAILED` was the top of the ladder and the late `SENT`
      * was dropped, leaving "Not sent" under the recipient's reply.
+     *
+     * 2026-12-23 (courriel de Santiago) — l'âge est celui de la TENTATIVE en cours : `send_attempt_at`, posée par une
+     * relance ([openNextSendAttempt]), sinon `date`. Lire `date` seule, heure de création que la relance garde, faisait
+     * passer en « non confirmé » le renvoi d'un vieux message pendant qu'il partait encore.
+     *
+     * 2026-12-23 (Patrice : « ok pour 30 minutes ») — un MMS (`type = 1`) a son propre seuil, [mmsOlderThanMs] : le
+     * service MMS d'Android peut attendre le réseau mobile une demi-heure avant de rendre son verdict, et le chien de
+     * garde d'un MMS (`ChienDeGardeMmsWorker`) attend autant. Au seuil d'un SMS ([olderThanMs]), ouvrir l'appli un quart
+     * d'heure après l'envoi d'une photo la disait « non confirmée » pendant qu'Android la gardait encore.
      */
     @Query(
         """
@@ -561,30 +574,59 @@ interface MessageDao {
            SET status = 3, error_code = -2
          WHERE status = 0
            AND direction = 1
-           AND date < :olderThanMs
+           AND COALESCE(send_attempt_at, date) < CASE WHEN type = 1 THEN :mmsOlderThanMs ELSE :olderThanMs END
         """,
     )
-    suspend fun timeoutStalePending(olderThanMs: Long): Int
+    suspend fun timeoutStalePending(olderThanMs: Long, mmsOlderThanMs: Long): Int
+
+    /**
+     * 2026-12-23 (courriel de Santiago) — le jumeau de [timeoutStalePending] pour UN envoi : celui que le chien de garde
+     * d'un MMS (`ChienDeGardeMmsWorker`) surveille. Même échec supposé (`error_code = -2`, qu'un vrai accusé remplace
+     * ensuite, cf. [promoteStatusMonotonic]), mais sur la seule ligne [id], encore en attente, et pour la tentative
+     * [attempt] seulement — la minuterie d'une tentative périmée ne touche pas la suivante. L'âge n'est pas lu : `date`
+     * est celle de la création du message, pas de l'envoi, et un renvoi la garde.
+     *
+     * [createdAt] — cette `date` justement, que rien ne réécrit — fait de [id] l'identité de CE message (relecture
+     * data-room du 2026-12-23) : l'effacement d'urgence détruit la base, et sa numérotation repart de 1 ; une minuterie
+     * d'avant pourrait sinon frapper le message neuf qui a reçu le même identifiant. Ni l'une ni l'autre ne sont
+     * facultatives : une minuterie sans identité n'est pas armée (`MmsSender`).
+     *
+     * @return 1 si la ligne vient de passer en échec, 0 sinon (accusé arrivé, ligne supprimée ou remplacée, autre
+     *   tentative).
+     */
+    @Query(
+        """
+        UPDATE messages
+           SET status = 3, error_code = -2
+         WHERE id = :id
+           AND status = 0
+           AND direction = 1
+           AND send_attempt = :attempt
+           AND date = :createdAt
+        """,
+    )
+    suspend fun timeoutPendingSend(id: Long, attempt: Int, createdAt: Long): Int
 
     /**
      * 2026-12-06 (courriel de Nicole) — les envois que [timeoutStalePending] s'apprête à passer en échec, pour les
      * NOTIFIER : même sélection, lue avant, et chaque ligne relue après (seul un échec `-2` relu est annoncé — un accusé
      * arrivé entre-temps l'emporte). Les lignes de service (`hidden`, trace d'une réaction) n'en sont pas : la
      * conversation ne les montre pas, l'avis renverrait vers un message introuvable. Les plus récentes
-     * d'abord, [limit] au plus : un retard de plusieurs jours ne doit pas inonder le volet.
+     * d'abord, [limit] au plus : un retard de plusieurs jours ne doit pas inonder le volet. Même âge que
+     * [timeoutStalePending] : celui de la tentative en cours, et les mêmes seuils (celui d'un MMS à part).
      */
     @Query(
         """
         SELECT * FROM messages
          WHERE status = 0
            AND direction = 1
-           AND date < :olderThanMs
+           AND COALESCE(send_attempt_at, date) < CASE WHEN type = 1 THEN :mmsOlderThanMs ELSE :olderThanMs END
            AND hidden = 0
          ORDER BY date DESC
          LIMIT :limit
         """,
     )
-    suspend fun findStalePending(olderThanMs: Long, limit: Int): List<MessageEntity>
+    suspend fun findStalePending(olderThanMs: Long, mmsOlderThanMs: Long, limit: Int): List<MessageEntity>
 
     /**
      * Snapshot read for backup pipeline.
@@ -638,6 +680,26 @@ interface MessageDao {
 
     @Query("DELETE FROM messages WHERE id = :id")
     suspend fun delete(id: Long)
+
+    /**
+     * 2026-12-23 (relecture de la PR de Santiago) — les sentinelles de réaction (`hidden = 1`) d'une conversation qui
+     * n'aura plus aucun message visible une fois [saufMessageId] supprimé. Liste vide tant qu'un message visible reste.
+     *
+     * Une réaction ne porte aucun lien vers le message auquel elle répond, mais elle ne répond qu'à un message de SA
+     * conversation : quand plus aucun ne reste, toutes répondent à des messages supprimés. Leur copie système cite en
+     * outre le début du message (« Reacted ❤️ to «…» »).
+     */
+    @Query(
+        """
+        SELECT * FROM messages
+        WHERE conversation_id = :conversationId AND hidden = 1 AND id != :saufMessageId
+          AND NOT EXISTS (
+              SELECT 1 FROM messages
+              WHERE conversation_id = :conversationId AND hidden = 0 AND id != :saufMessageId
+          )
+        """,
+    )
+    suspend fun reactionsOrphelinesSansLui(conversationId: Long, saufMessageId: Long): List<MessageEntity>
 
     @Query("DELETE FROM messages WHERE conversation_id = :conversationId")
     suspend fun deleteAllForConversation(conversationId: Long)
