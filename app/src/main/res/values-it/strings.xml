@@ -523,14 +523,14 @@
     <string name="settings_resync_desc">Reimporta tutti gli SMS dal sistema Android. Utile quando dei messaggi presenti sul telefono mancano nell\'app. Non riporta indietro ciò che ha eliminato: eliminare rimuove anche la copia del telefono. Nessun duplicato.</string>
     <string name="settings_resync_started">Risincronizzazione avviata in secondo piano.</string>
     <string name="settings_send_reactions_title">Invia le mie reazioni al destinatario</string>
-    <string name="settings_send_reactions_desc">Quando pubblica una reazione emoji (cuore, pollice in su…), al destinatario viene inviato un SMS che contiene solo l\'emoji. Conta come un SMS normale, alla tariffa del suo piano. Togliere o cambiare una reazione non rinvia nulla.</string>
+    <string name="settings_send_reactions_desc">Quando pubblica una reazione emoji (cuore, pollice in su…), viene inviato un SMS a chi ha scritto il messaggio, nel formato scelto qui sotto e alla tariffa del suo piano. Cambiare una reazione ne invia un altro; toglierla non invia nulla. Se serve più di un SMS, le viene chiesto prima.</string>
     <!-- v1.8.0 — bug 5 fix : 3 options at a glance.
          Title kept (was already pointing to "reaction format"). Desc legacy kept for downgrade. -->
     <string name="settings_reaction_format_title">Formato delle reazioni</string>
     <string name="settings_reaction_format_fr">Francese leggibile</string>
     <string name="settings_reaction_format_fr_hint">\"Réagi par ❤️ à votre message : «preview»\". Naturale e comprensibile per qualsiasi destinatario Android di lingua francese. SMS Tech lo decodifica come una reazione nativa.</string>
     <string name="settings_reaction_format_en">Tapback (compatibile iMessage)</string>
-    <string name="settings_reaction_format_en_hint">\"Reacted ❤️ to «preview»\". Riconosciuto automaticamente da iMessage (iPhone) e dalle versioni recenti di Google Messaggi come una bolla di reazione nativa. Meno naturale per i destinatari di lingua francese.</string>
+    <string name="settings_reaction_format_en_hint">\"Reacted ❤️ to «messaggio»\". Il messaggio viene citato per intero, quindi una reazione a un messaggio lungo può occupare più SMS. Riconosciuto automaticamente da iMessage (iPhone) e dalle versioni recenti di Google Messaggi come una bolla di reazione nativa. Meno naturale per i destinatari di lingua francese.</string>
     <string name="settings_reaction_format_emoji">Solo emoji</string>
     <string name="settings_reaction_format_emoji_hint">\"❤️\" da sola. Più pulita sulle app SMS più vecchie, ma il destinatario perde ogni contesto — non può sapere a quale messaggio ha reagito.</string>
     <!-- v1.9.0 — compact emoji + quote -->
@@ -711,7 +711,11 @@
     <string name="action_edit">Modifica</string>
     <string name="snack_generic_error">Qualcosa è andato storto.</string>
     <string name="reaction_send_confirm_title">Inviare la reazione?</string>
-    <string name="reaction_send_confirm_body">Al destinatario verrà inviato un SMS che contiene solo questa emoji. Conta come un SMS normale (tariffa del suo piano). Può disattivarlo in Impostazioni → Invio.</string>
+    <plurals name="reaction_send_confirm_body">
+        <item quantity="one">Verrà inviato %1$d SMS al destinatario, alla tariffa del suo piano. Può disattivarlo in Impostazioni → Invio.</item>
+        <item quantity="many">Questa reazione cita il messaggio, quindi occupa %1$d SMS, ciascuno alla tariffa del suo piano. Può scegliere un formato più breve o disattivare l\'invio in Impostazioni → Invio.</item>
+        <item quantity="other">Questa reazione cita il messaggio, quindi occupa %1$d SMS, ciascuno alla tariffa del suo piano. Può scegliere un formato più breve o disattivare l\'invio in Impostazioni → Invio.</item>
+    </plurals>
     <string name="reaction_send_confirm_never_ask">Non chiedere più, invia direttamente</string>
     <string name="reaction_send_confirm_fallback_recipient">questo contatto</string>
     <string name="attachment_image_label">Immagine</string>
@@ -759,7 +763,7 @@
     <string name="reaction_picker_validate_count">Invia la reazione %1$s</string>
     <!-- v1.6.0 — a11y reaction badge (TalkBack) -->
     <string name="reaction_badge_content_description">Reazione %1$s</string>
-    <string name="reaction_badge_remove_action">Rimuovi la reazione</string>
+    <string name="reaction_badge_remove_action">Rimuovi la sua reazione</string>
     <!-- v1.6.1 — body of the system notification fired when someone reacts to our message -->
     <string name="reaction_notif_body_with_preview">Ha reagito %1$s a: %2$s</string>
     <string name="reaction_notif_body_no_preview">Ha reagito %1$s al suo messaggio</string>

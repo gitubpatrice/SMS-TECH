@@ -461,6 +461,17 @@ object Migrations {
         }
     }
 
+    /**
+     * 2026-12-24 (PR #164) — `messages.author_reaction_emoji TEXT`, nulle sur l'existant. Additive : la réaction de
+     * l'auteur d'un message sur son propre message (un correspondant iPhone ou Google Messages qui réagit à son message).
+     * `reaction_emoji` garde son sens.
+     */
+    val MIGRATION_16_17: Migration = object : Migration(16, 17) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE `messages` ADD COLUMN `author_reaction_emoji` TEXT")
+        }
+    }
+
     /** All migrations registered in [DatabaseFactory]. Append new ones here in version order. */
     val ALL: Array<Migration> = arrayOf(
         MIGRATION_1_2,
@@ -478,5 +489,6 @@ object Migrations {
         MIGRATION_13_14,
         MIGRATION_14_15,
         MIGRATION_15_16,
+        MIGRATION_16_17,
     )
 }

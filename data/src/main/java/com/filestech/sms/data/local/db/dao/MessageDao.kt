@@ -425,6 +425,13 @@ interface MessageDao {
     suspend fun setReaction(id: Long, emoji: String?)
 
     /**
+     * Schema v17 — set / clear la réaction de l'AUTEUR du message sur son propre message
+     * (`author_reaction_emoji`) : un correspondant qui réagit à son message. `null` = retire.
+     */
+    @Query("UPDATE messages SET author_reaction_emoji = :emoji WHERE id = :id")
+    suspend fun setAuthorReaction(id: Long, emoji: String?)
+
+    /**
      * v1.4.1 — finds the most recent OUTGOING message in [conversationId] whose body
      * starts with [bodyPrefix] (used by the incoming Tapback parser to match a remote
      * "Reacted ❤️ to «hello…»" SMS back to the original outgoing message it was reacting
@@ -490,6 +497,24 @@ interface MessageDao {
         conversationId: Long,
         limit: Int,
     ): List<MessageEntity>
+
+    /**
+     * Les [limit] messages REÇUS les plus récents de [conversationId], hors lignes masquées
+     * (sentinelles de réaction). Second temps du matcher de réaction citée
+     * ([com.filestech.sms.data.repository.ConversationMirror.applyIncomingReaction]), après nos
+     * envois : un correspondant iPhone ou Google Messages peut réagir à son propre message.
+     */
+    @Query(
+        """
+        SELECT * FROM messages
+        WHERE conversation_id = :conversationId
+          AND direction = 0
+          AND hidden = 0
+        ORDER BY date DESC
+        LIMIT :limit
+        """
+    )
+    suspend fun findRecentIncomingForConversation(conversationId: Long, limit: Int): List<MessageEntity>
 
     /**
      * v1.4.1 — finds the most recent OUTGOING message in [conversationId] whose `date`

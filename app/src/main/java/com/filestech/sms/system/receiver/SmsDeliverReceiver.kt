@@ -171,6 +171,7 @@ class SmsDeliverReceiver : BroadcastReceiver() {
                             // v1.6.2 — propage le flag de troncature pour que le matcher
                             // choisisse entre exact match (court) et préfixe (long tronqué).
                             wasTruncated = decoded.wasTruncated,
+                            pieceJointe = decoded.pieceJointe,
                         )
                     } catch (ce: kotlinx.coroutines.CancellationException) {
                         throw ce
@@ -195,6 +196,10 @@ class SmsDeliverReceiver : BroadcastReceiver() {
                             date = ts,
                             dateSent = horodatage.dateSent,
                         )
+                        // 2026-12-24 (PR #164) — sa réaction à SON message se voit dans le fil, sans notification :
+                        // celle-ci prendrait l'identifiant de ce message, donc la place de la sienne, encore non lue,
+                        // et ses boutons agiraient sur lui.
+                        if (applied.aSonPropreMessage) return@launch
                         // v1.6.1 — fix : poste une notification système pour que
                         // l'expéditeur du message d'origine sache qu'on a réagi à son
                         // message (parité iMessage / Google Messages). Avant v1.6.1 le

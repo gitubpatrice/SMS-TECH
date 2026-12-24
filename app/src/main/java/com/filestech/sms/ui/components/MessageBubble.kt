@@ -200,9 +200,9 @@ fun MessageBubble(
             // v1.3.0 — wrap dans BubbleReactionOverlay : no-op si pas de réaction (early
             // return interne), sinon affiche le cercle emoji en chevauchement.
             BubbleReactionOverlay(
-                reactionEmoji = message.reactionEmoji,
+                reactionEmoji = message.combinedReactions,
                 isOutgoing = isOut,
-                onRemoveReaction = onRemoveReaction,
+                onRemoveReaction = onRemoveReaction.takeIf { message.myReaction != null },
             ) {
                 Box(
                     modifier = Modifier

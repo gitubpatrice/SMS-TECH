@@ -522,14 +522,14 @@
     <string name="settings_resync_desc">Re-imports all SMS from the Android system. Useful when messages present on the phone are missing from the app. It does not bring back what you deleted: deleting also removes the phone\'s copy. No duplicates.</string>
     <string name="settings_resync_started">Resync started in background.</string>
     <string name="settings_send_reactions_title">Send my reactions to recipient</string>
-    <string name="settings_send_reactions_desc">When you post an emoji reaction (heart, thumbs-up…), a SMS containing only the emoji is sent to the recipient. Counts as a normal SMS at your plan\'s rate. Removing or changing a reaction does not resend anything.</string>
+    <string name="settings_send_reactions_desc">When you post an emoji reaction (heart, thumbs-up…), an SMS is sent to the person who wrote the message, in the format chosen below, at your plan\'s rate. Changing a reaction sends another one; removing it sends nothing. If it takes more than one SMS, you are asked first.</string>
     <!-- v1.8.0 — bug 5 fix : 3 options at a glance.
          Title kept (was already pointing to "reaction format"). Desc legacy kept for downgrade. -->
     <string name="settings_reaction_format_title">Reaction format</string>
     <string name="settings_reaction_format_fr">Readable French</string>
     <string name="settings_reaction_format_fr_hint">“Réagi par ❤️ à votre message : «preview»”. Natural and understandable for any French-speaking Android recipient. Decoded by SMS Tech as a native reaction badge.</string>
     <string name="settings_reaction_format_en">Tapback (iMessage compat)</string>
-    <string name="settings_reaction_format_en_hint">“Reacted ❤️ to «preview»”. Detected automatically by iMessage (iPhone) and recent Google Messages as a native reaction bubble. Less natural for French recipients.</string>
+    <string name="settings_reaction_format_en_hint">Reacted ❤️ to “message”. The whole message is quoted, so a reaction to a long message can take several SMS. Detected automatically by iMessage (iPhone) and recent Google Messages as a native reaction bubble. Less natural for French recipients.</string>
     <string name="settings_reaction_format_emoji">Emoji only</string>
     <string name="settings_reaction_format_emoji_hint">“❤️” alone. Cleaner on older SMS apps, but the recipient loses all context — they can\'t tell which message you reacted to.</string>
     <!-- v1.9.0 — compact emoji + quote -->
@@ -701,7 +701,10 @@
     <string name="action_edit">Edit</string>
     <string name="snack_generic_error">Something went wrong.</string>
     <string name="reaction_send_confirm_title">Send reaction?</string>
-    <string name="reaction_send_confirm_body">An SMS containing only this emoji will be sent to your recipient. Counts as a regular SMS (plan rate). You can disable this in Settings → Sending.</string>
+    <plurals name="reaction_send_confirm_body">
+        <item quantity="one">%1$d SMS will be sent to your recipient, at your plan\'s rate. You can disable this in Settings → Sending.</item>
+        <item quantity="other">This reaction quotes the message, so it takes %1$d SMS, each at your plan\'s rate. You can choose a shorter format or disable this in Settings → Sending.</item>
+    </plurals>
     <string name="reaction_send_confirm_never_ask">Don\'t ask again, send directly</string>
     <string name="reaction_send_confirm_fallback_recipient">this contact</string>
     <string name="attachment_image_label">Image</string>
@@ -749,7 +752,7 @@
     <string name="reaction_picker_validate_count">Send reaction %1$s</string>
     <!-- v1.6.0 — a11y reaction badge (TalkBack) -->
     <string name="reaction_badge_content_description">Reaction %1$s</string>
-    <string name="reaction_badge_remove_action">Remove reaction</string>
+    <string name="reaction_badge_remove_action">Remove your reaction</string>
     <!-- v1.6.1 — body of the system notification fired when someone reacts to our message -->
     <string name="reaction_notif_body_with_preview">Reacted %1$s to: %2$s</string>
     <string name="reaction_notif_body_no_preview">Reacted %1$s to your message</string>

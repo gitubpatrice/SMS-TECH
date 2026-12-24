@@ -175,9 +175,9 @@ fun AudioMessageBubble(
             }
             // v1.3.0 — wrap dans BubbleReactionOverlay (no-op sans réaction).
             BubbleReactionOverlay(
-                reactionEmoji = message.reactionEmoji,
+                reactionEmoji = message.combinedReactions,
                 isOutgoing = isOut,
-                onRemoveReaction = onRemoveReaction,
+                onRemoveReaction = onRemoveReaction.takeIf { message.myReaction != null },
             ) {
                 Box(
                     modifier = Modifier

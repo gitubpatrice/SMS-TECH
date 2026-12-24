@@ -67,6 +67,9 @@ internal fun threadViewModelDeTest(
     voiceRecorder: com.filestech.sms.data.voice.VoiceRecorder = mockk(relaxed = true),
     /** 2026-12-09 — le contexte, pour les tests des pièces jointes (cache, fournisseur de contenu, textes). */
     context: android.content.Context = mockk(relaxed = true),
+    /** 2026-12-24 — l'envoi d'une réaction et le compte des SMS, pour `ReactionPlusieursSmsTest` (relâchés sinon). */
+    sendReaction: com.filestech.sms.domain.usecase.SendReactionUseCase = mockk(relaxed = true),
+    segCounter: com.filestech.sms.data.sms.SmsSegmentCounter = mockk(relaxed = true),
     repo: ConversationRepository.() -> Unit = {},
 ): ThreadViewModel {
     val conversation = Conversation(
@@ -92,6 +95,7 @@ internal fun threadViewModelDeTest(
     }
     val settings: SettingsRepository = mockk(relaxed = true) {
         every { state } returns reglages
+        every { flow } returns reglages
     }
     val appLock: AppLockManager = mockk(relaxed = true) {
         every { state } returns etatDuVerrou
@@ -111,7 +115,7 @@ internal fun threadViewModelDeTest(
         sendVoiceMms = sendVoiceMms,
         retrySend = mockk(relaxed = true),
         markRead = markRead,
-        segCounter = mockk(relaxed = true),
+        segCounter = segCounter,
         exportPdf = mockk(relaxed = true),
         voiceRecorder = voiceRecorder,
         playbackController = mockk(relaxed = true),
@@ -119,7 +123,7 @@ internal fun threadViewModelDeTest(
         blockNumber = mockk(relaxed = true),
         toggleConvState = mockk(relaxed = true),
         contactRepo = contacts,
-        sendReaction = mockk(relaxed = true),
+        sendReaction = sendReaction,
         scheduleMessage = scheduleMessage,
         incomingShare = mockk(relaxed = true),
         activeConversationTracker = mockk(relaxed = true),

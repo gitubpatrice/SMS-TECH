@@ -12,6 +12,7 @@ import com.filestech.sms.data.repository.ConversationMirror
 import com.filestech.sms.data.repository.ConversationRepositoryImpl
 import com.filestech.sms.data.repository.QuickReplyRepositoryImpl
 import com.filestech.sms.data.repository.ScheduledMessageRepositoryImpl
+import com.filestech.sms.data.repository.TypesDesPiecesJointesRoom
 import com.filestech.sms.data.sender.SenderNameProviderImpl
 import com.filestech.sms.data.sms.DefaultSmsAppManager
 import com.filestech.sms.data.sms.SimsActivesAndroid
@@ -36,6 +37,7 @@ import com.filestech.sms.domain.repository.ConversationRepository
 import com.filestech.sms.domain.repository.OutgoingMessageMirror
 import com.filestech.sms.domain.repository.QuickReplyRepository
 import com.filestech.sms.domain.repository.ScheduledMessageRepository
+import com.filestech.sms.domain.repository.TypesDesPiecesJointes
 import com.filestech.sms.domain.safety.SafetyMessageTexts
 import com.filestech.sms.domain.scheduler.ScheduledMessageScheduler
 import com.filestech.sms.domain.security.PanicStateProvider
@@ -124,6 +126,10 @@ abstract class RepositoryModule {
     // 2026-12-23 (courriel de Santiago) — ce qu'il faut pour renvoyer un MMS en échec.
     @Binds @Singleton
     abstract fun bindLecteurDeMmsARenvoyer(impl: LecteurDeMmsARenvoyerRoom): LecteurDeMmsARenvoyer
+
+    // 2026-12-24 (PR #164) — « an image », « a movie »… d'une réaction à un message sans texte.
+    @Binds @Singleton
+    abstract fun bindTypesDesPiecesJointes(impl: TypesDesPiecesJointesRoom): TypesDesPiecesJointes
 
     @Binds @Singleton
     abstract fun bindVaultMover(impl: VaultManager): VaultMover

@@ -392,11 +392,11 @@ fun ThreadScreen(
     //   `customReactionFor` non-null = dialog TextField "Plus" affiché pour ce message.
     var pickingReactionFor by remember { mutableStateOf<Long?>(null) }
     var customReactionFor by remember { mutableStateOf<Long?>(null) }
-    // v1.3.1 — premier envoi de réaction par SMS : on stocke (messageId, emoji) tant que
+    // v1.3.1 — premier envoi de réaction par SMS : on garde la demande tant que
     // l'utilisateur n'a pas validé le dialog de confirmation. `null` = pas de dialog ouvert.
     // Le messageId est porté pour permettre au ViewModel de re-vérifier l'état au moment du
     // confirm (anti-race F4 : l'user a pu changer/retirer la réaction entre temps).
-    var reactionConfirmRequest by remember { mutableStateOf<Pair<Long, String>?>(null) }
+    var reactionConfirmRequest by remember { mutableStateOf<ThreadViewModel.Event.RequestReactionConfirm?>(null) }
     var askDelete by remember { mutableStateOf(false) }
     var attachmentSheetOpen by remember { mutableStateOf(false) }
     // Audit R3 (v1.14.8) — Retry d'un message FAILED avec errorCode WATCHDOG_TIMEOUT
@@ -582,7 +582,7 @@ fun ThreadScreen(
                     // reste cohérent ; seule la dispatch SMS est ignorée pour cette pose,
                     // ce qui est cohérent avec la sémantique "1 confirm = 1 envoi".
                     if (reactionConfirmRequest == null) {
-                        reactionConfirmRequest = e.messageId to e.emoji
+                        reactionConfirmRequest = e
                     }
                 }
             }
@@ -1271,12 +1271,13 @@ fun ThreadScreen(
     // Le label destinataire pioche dans la conversation chargée ; en garde-fou (audit P5),
     // si la conversation n'est pas (encore) résolue, on rend "ce contact" plutôt que vide
     // pour ne jamais afficher un dialog sans destinataire visible.
-    reactionConfirmRequest?.let { (messageId, emoji) ->
+    reactionConfirmRequest?.let { (messageId, emoji, nombreDeSms) ->
         val recipientLabel = state.conversation?.title?.takeIf { it.isNotBlank() }
             ?: stringResource(R.string.reaction_send_confirm_fallback_recipient)
         com.filestech.sms.ui.components.ReactionSendConfirmDialog(
             emoji = emoji,
             recipientLabel = recipientLabel,
+            nombreDeSms = nombreDeSms,
             onConfirm = { neverAskAgain ->
                 viewModel.confirmReactionSend(messageId, emoji, neverAskAgain)
                 reactionConfirmRequest = null

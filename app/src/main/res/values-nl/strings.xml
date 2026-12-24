@@ -521,14 +521,14 @@
     <string name="settings_resync_desc">Importeert alle sms\'jes opnieuw vanuit het Android-systeem. Handig als berichten die op de telefoon staan in de app ontbreken. Wat u hebt verwijderd, komt niet terug: verwijderen wist ook de kopie op de telefoon. Geen duplicaten.</string>
     <string name="settings_resync_started">Synchronisatie gestart op de achtergrond.</string>
     <string name="settings_send_reactions_title">Mijn reacties naar de ontvanger sturen</string>
-    <string name="settings_send_reactions_desc">Wanneer u een emoji-reactie plaatst (hartje, duim omhoog…), wordt een sms met alleen de emoji naar de ontvanger gestuurd. Dit telt als een gewone sms tegen het tarief van uw abonnement. Een reactie verwijderen of wijzigen stuurt niets opnieuw.</string>
+    <string name="settings_send_reactions_desc">Wanneer u een emoji-reactie plaatst (hartje, duim omhoog…), wordt een sms gestuurd naar wie het bericht schreef, in het hieronder gekozen formaat en tegen het tarief van uw abonnement. Een reactie wijzigen stuurt er nog een; verwijderen stuurt niets. Is er meer dan één sms nodig, dan wordt het u eerst gevraagd.</string>
     <!-- v1.8.0 — bug 5 fix : 3 options at a glance.
          Title kept (was already pointing to "reaction format"). Desc legacy kept for downgrade. -->
     <string name="settings_reaction_format_title">Reactieformaat</string>
     <string name="settings_reaction_format_fr">Leesbaar Frans</string>
     <string name="settings_reaction_format_fr_hint">“Réagi par ❤️ à votre message : «fragment»”. Natuurlijk en begrijpelijk voor elke Franstalige ontvanger op Android. SMS Tech toont het als een echte reactiebadge.</string>
     <string name="settings_reaction_format_en">Tapback (iMessage-compatibel)</string>
-    <string name="settings_reaction_format_en_hint">“Reacted ❤️ to «fragment»”. Automatisch herkend door iMessage (iPhone) en recente versies van Google Messages als een echte reactieballon. Minder natuurlijk voor Franstalige ontvangers.</string>
+    <string name="settings_reaction_format_en_hint">Reacted ❤️ to “bericht”. Het hele bericht wordt geciteerd, dus een reactie op een lang bericht kan meerdere sms-berichten kosten. Automatisch herkend door iMessage (iPhone) en recente versies van Google Messages als een echte reactieballon. Minder natuurlijk voor Franstalige ontvangers.</string>
     <string name="settings_reaction_format_emoji">Alleen emoji</string>
     <string name="settings_reaction_format_emoji_hint">Alleen “❤️”. Netter in oudere sms-apps, maar de ontvanger verliest alle context — die kan niet zien op welk bericht u hebt gereageerd.</string>
     <!-- v1.9.0 — compact emoji + quote -->
@@ -701,7 +701,10 @@
     <string name="action_edit">Bewerken</string>
     <string name="snack_generic_error">Er is iets misgegaan.</string>
     <string name="reaction_send_confirm_title">Reactie verzenden?</string>
-    <string name="reaction_send_confirm_body">Er wordt een sms met alleen deze emoji naar uw ontvanger verzonden. Dit telt als een gewone sms (volgens uw abonnement). U kunt dit uitschakelen in Instellingen → Verzenden.</string>
+    <plurals name="reaction_send_confirm_body">
+        <item quantity="one">Er wordt %1$d sms naar uw ontvanger verzonden, tegen het tarief van uw abonnement. U kunt dit uitschakelen in Instellingen → Verzenden.</item>
+        <item quantity="other">Deze reactie citeert het bericht en kost daarom %1$d sms-berichten, elk tegen het tarief van uw abonnement. In Instellingen → Verzenden kunt u een korter formaat kiezen of dit uitschakelen.</item>
+    </plurals>
     <string name="reaction_send_confirm_never_ask">Niet meer vragen, direct verzenden</string>
     <string name="reaction_send_confirm_fallback_recipient">dit contact</string>
     <string name="attachment_image_label">Afbeelding</string>
@@ -749,7 +752,7 @@
     <string name="reaction_picker_validate_count">Reactie %1$s verzenden</string>
     <!-- v1.6.0 — a11y reaction badge (TalkBack) -->
     <string name="reaction_badge_content_description">Reactie %1$s</string>
-    <string name="reaction_badge_remove_action">Reactie verwijderen</string>
+    <string name="reaction_badge_remove_action">Uw reactie verwijderen</string>
     <!-- v1.6.1 — body of the system notification fired when someone reacts to our message -->
     <string name="reaction_notif_body_with_preview">Reageerde met %1$s op: %2$s</string>
     <string name="reaction_notif_body_no_preview">Reageerde met %1$s op uw bericht</string>
