@@ -439,6 +439,7 @@ interface MessageDao {
         SELECT * FROM messages
         WHERE conversation_id = :conversationId
           AND direction = 1
+          AND hidden = 0
           AND body LIKE :bodyPrefix || '%' ESCAPE '\'
         ORDER BY date DESC
         LIMIT 1
@@ -459,6 +460,7 @@ interface MessageDao {
         SELECT * FROM messages
         WHERE conversation_id = :conversationId
           AND direction = 1
+          AND hidden = 0
         ORDER BY date DESC
         LIMIT 1
         """
@@ -479,6 +481,7 @@ interface MessageDao {
         SELECT * FROM messages
         WHERE conversation_id = :conversationId
           AND direction = 1
+          AND hidden = 0
         ORDER BY date DESC
         LIMIT :limit
         """
@@ -500,6 +503,7 @@ interface MessageDao {
         SELECT * FROM messages
         WHERE conversation_id = :conversationId
           AND direction = 1
+          AND hidden = 0
           AND date > :sinceMs
         ORDER BY date DESC
         LIMIT 1
