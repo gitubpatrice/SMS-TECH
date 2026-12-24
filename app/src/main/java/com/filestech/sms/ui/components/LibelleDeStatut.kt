@@ -40,12 +40,18 @@ internal fun libelleDeStatut(message: Message): LibelleDeStatut? = when (message
  * 2026-12-23 (courriel de Santiago) — **un MMS envoyé en échec que la relance sait refaire** : adressé à une seule
  * personne. Un MMS de groupe porte la liste des membres pour adresse (« a;b ») et `RetrySendUseCase` le refuse, comme
  * l'écho d'un groupe.
+ *
+ * 2026-12-24 (audit de la 1.36.0) — et dont les pièces sont à nous : la relance refuse un MMS restauré d'une sauvegarde
+ * (elle ne porte pas les pièces) et un MMS importé d'Android (pièces en `content://`, pas des fichiers d'ici). L'inviter
+ * à « appuyer pour réessayer » ne menait qu'à ce refus.
  */
 internal fun mmsRelancable(message: Message): Boolean =
     message.type == Message.Type.MMS &&
         message.isOutgoing &&
         message.status == Message.Status.FAILED &&
-        ';' !in message.address
+        ';' !in message.address &&
+        message.attachments.isNotEmpty() &&
+        message.attachments.none { it.localUri.startsWith("content://") }
 
 /**
  * 2026-12-23 — l'action d'une bulle à pièce jointe (photo, vocal), dont le toucher ouvre la pièce ou lance la lecture :

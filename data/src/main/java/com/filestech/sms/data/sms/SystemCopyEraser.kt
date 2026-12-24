@@ -204,7 +204,7 @@ class TelephonySystemCopyEraser @Inject constructor(
                         // s'allonge. Tous doivent tenir — l'identite se prouve, elle ne se vote
                         // pas a la majorite.
                         val criteres = listOf(
-                            sameDate(cursor.getLong(0), isMms, message.date),
+                            memeDateQueLeMessage(cursor.getLong(0), isMms, message),
                             message.direction == if (isMms) {
                                 mmsBoxToDirection(cursor.getInt(1))
                             } else {
@@ -318,6 +318,18 @@ class TelephonySystemCopyEraser @Inject constructor(
         val localKey = localAddress.takeIf { it.isNotBlank() }?.blockKey() ?: return true
         return systemKey == localKey
     }
+
+    /**
+     * 2026-12-24 (audit de la 1.36.0) — la date du message, ou celle de sa tentative en cours pour un MMS RENVOYÉ.
+     *
+     * Renvoyer un MMS en échec écrit une NOUVELLE ligne chez Android (`MmsSystemWriteback.insertOutbox`), datée du
+     * renvoi ; la nôtre garde la date de sa création. Passé une minute entre les deux, l'effaceur n'y reconnaissait plus
+     * notre message : la photo supprimée ici restait chez Android, et retenait une conversation du Coffre. Un SMS
+     * renvoyé garde, lui, sa ligne d'origine.
+     */
+    private fun memeDateQueLeMessage(dateSysteme: Long, isMms: Boolean, message: MessageEntity): Boolean =
+        sameDate(dateSysteme, isMms, message.date) ||
+            (isMms && message.sendAttemptAt?.let { sameDate(dateSysteme, isMms = true, localDate = it) } == true)
 
     /**
      * v1.28.1 (relecture externe GPT, point 6) — `abs(Long.MIN_VALUE)` reste NEGATIF, et

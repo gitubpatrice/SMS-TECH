@@ -152,6 +152,41 @@ class MmsRowIdentityTest {
     }
 
     /**
+     * 2026-12-24 (audit de la 1.36.0) — un MMS renvoye une heure apres sa creation : la ligne systeme est datee du
+     * RENVOI, la notre de la creation. L'effaceur refusait, et la photo supprimee restait chez Android.
+     */
+    @Test
+    fun unMmsRenvoyeUneHeureApres_estBienSupprime() {
+        val dateSec = System.currentTimeMillis() / 1000L
+        val uri = insertProbeMmsOrSkip(dateSec, EXPEDITEUR, envoye = true)
+
+        assertThat(eraser.erase(renvoye(uri, creeSec = dateSec - UNE_HEURE_S, renvoyeSec = dateSec))).isTrue()
+        assertThat(ligneSystemePresente(uri)).isFalse()
+    }
+
+    /** Controles : sans l'heure du renvoi, ou avec une heure qui n'est pas celle de la ligne, on ne touche a rien. */
+    @Test
+    fun unMmsDontAucuneDateNeCorrespond_nEstPasSupprime() {
+        val dateSec = System.currentTimeMillis() / 1000L
+        val uri = insertProbeMmsOrSkip(dateSec, EXPEDITEUR, envoye = true)
+        val autre = renvoye(uri, creeSec = dateSec - 2 * UNE_HEURE_S, renvoyeSec = dateSec - UNE_HEURE_S)
+
+        assertThat(eraser.erase(autre)).isFalse()
+        assertThat(eraser.erase(autre.copy(sendAttemptAt = null))).isFalse()
+        assertThat(ligneSystemePresente(uri)).isTrue()
+    }
+
+    /** Ce que Room detient d'un MMS sortant renvoye : pas d'URI, la date de creation et l'heure du renvoi. */
+    private fun renvoye(uri: Uri, creeSec: Long, renvoyeSec: Long): MessageEntity = message(uri, creeSec).copy(
+        telephonyUri = null,
+        mmsSystemId = uri.lastPathSegment!!.toLong(),
+        direction = MessageDirection.OUTGOING,
+        status = MessageStatus.SENT,
+        sendAttempt = 1,
+        sendAttemptAt = renvoyeSec * 1000L,
+    )
+
+    /**
      * Controle : une ligne sans AUCUN lien n'a rien a faire disparaitre, et doit toujours rendre
      * `true`. C'est le seul cas ou ce `true` est honnete, et il ne doit pas se perdre.
      */
@@ -163,12 +198,12 @@ class MmsRowIdentityTest {
         assertThat(eraser.erase(sansLien)).isTrue()
     }
 
-    private fun insertProbeMmsOrSkip(dateSec: Long, expediteur: String): Uri {
+    private fun insertProbeMmsOrSkip(dateSec: Long, expediteur: String, envoye: Boolean = false): Uri {
         val cv = ContentValues().apply {
             put(Telephony.Mms.DATE, dateSec)
             put(Telephony.Mms.DATE_SENT, dateSec)
-            put(Telephony.Mms.MESSAGE_BOX, MMS_BOITE_RECEPTION)
-            put(Telephony.Mms.MESSAGE_TYPE, MMS_TYPE_RETRIEVE_CONF)
+            put(Telephony.Mms.MESSAGE_BOX, if (envoye) MMS_BOITE_ENVOYES else MMS_BOITE_RECEPTION)
+            put(Telephony.Mms.MESSAGE_TYPE, if (envoye) MMS_TYPE_SEND_REQ else MMS_TYPE_RETRIEVE_CONF)
             put(Telephony.Mms.MMS_VERSION, MMS_VERSION_1_0)
             put(Telephony.Mms.READ, 1)
             put(Telephony.Mms.SEEN, 1)
@@ -187,7 +222,7 @@ class MmsRowIdentityTest {
         // L'expediteur vit dans une table fille, et c'est precisement le point du test.
         val addr = ContentValues().apply {
             put("address", expediteur)
-            put("type", PDU_HEADER_FROM)
+            put("type", if (envoye) PDU_HEADER_TO else PDU_HEADER_FROM)
             put("charset", CHARSET_UTF_8)
         }
         val addrEcrit = runCatching {
@@ -225,9 +260,13 @@ class MmsRowIdentityTest {
 
         /** `MMS_MSG_BOX_INBOX` est `internal` au module `:data` — hors de portee ici. */
         const val MMS_BOITE_RECEPTION = 1
+        const val MMS_BOITE_ENVOYES = 2
+        const val MMS_TYPE_SEND_REQ = 128
         const val MMS_TYPE_RETRIEVE_CONF = 132
         const val MMS_VERSION_1_0 = 0x10
         const val PDU_HEADER_FROM = 137
+        const val PDU_HEADER_TO = 151
+        const val UNE_HEURE_S = 3_600L
         const val CHARSET_UTF_8 = 106
     }
 }

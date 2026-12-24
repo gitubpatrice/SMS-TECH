@@ -175,6 +175,8 @@ data class MessageEntity(
      * partait encore — un MMS peut attendre son réseau plusieurs minutes —, et invitait à le renvoyer une deuxième fois.
      * Il lit désormais l'heure de la tentative.
      *
+     * Elle date aussi la copie système d'un MMS renvoyé, que `TelephonySystemCopyEraser` reconnaît par elle.
+     *
      * `@Transient` pour la sauvegarde, comme [mmsRecipients] : le parseur strict d'une version antérieure refuserait la
      * clé. Une restauration n'y perd rien : un message restauré n'est jamais en attente.
      */
