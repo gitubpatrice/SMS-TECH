@@ -140,6 +140,7 @@ class TapEchecOuvreConversationTest {
             activeConversationTracker = ActiveConversationTracker(),
             conversationDao = mockk(relaxed = true),
             intentToken = jeton,
+            sonneries = mockk(relaxed = true),
             io = kotlinx.coroutines.Dispatchers.Unconfined,
         )
 

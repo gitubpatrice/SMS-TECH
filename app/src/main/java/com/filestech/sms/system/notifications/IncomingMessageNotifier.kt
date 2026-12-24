@@ -48,6 +48,7 @@ class IncomingMessageNotifier @Inject constructor(
     // [NotificationIntentToken]. `MainActivity` est expose : sans ce secret, une app tierce
     // pouvait forger `ACTION_OPEN_CONVERSATION` et forcer l'affichage d'un fil arbitraire.
     private val intentToken: NotificationIntentToken,
+    private val sonneries: SonneriesDeConversation,
     @IoDispatcher private val io: CoroutineDispatcher,
 ) : ConversationNotificationCanceller {
 
@@ -172,7 +173,9 @@ class IncomingMessageNotifier @Inject constructor(
         // personne ne voyait. C'est `settings_notif_style_banner_hint` qui le décrit à
         // l'écran, et la chaîne orpheline a été retirée des cinq langues.
         // v1.28.13 — table partagée avec la bannière des Réglages, qui vérifie CE canal.
-        val channelId = canalDesMessages(notifSettings.style)
+        // 2026-12-24 — la sonnerie choisie pour cette conversation l'emporte sur le style général, « Silencieux »
+        // compris ; la sourdine, elle, est déjà passée plus haut.
+        val channelId = sonneries.canalExistant(conv?.notificationChannelId) ?: canalDesMessages(notifSettings.style)
 
         // Audit F15: the legacy "WHEN_UNLOCKED" branch leaked the body in setContentText on some
         // OEMs that disregarded VISIBILITY_PRIVATE.

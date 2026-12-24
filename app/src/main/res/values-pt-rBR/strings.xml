@@ -348,6 +348,16 @@
     <string name="vault_biometric_pending">Aguardando a impressão digital…</string>
     <!-- v1.11.0 — Sujet 5 apparence par contact -->
     <string name="thread_overflow_appearance">Aparência…</string>
+    <string name="thread_sound_action">Som da notificação…</string>
+    <string name="thread_sound_title">Som da notificação</string>
+    <string name="thread_sound_body_default">O Android abre a própria página de configurações: toque em “Som” para escolher um.\n\nEsta conversa passa a tocar esse som, mesmo que o estilo de notificação do SMS Tech seja “Silencioso”. Se você silenciar a conversa, ela continua sem som.\n\nOs backups não guardam essa escolha.</string>
+    <string name="thread_sound_body_own">Esta conversa tem um som próprio.</string>
+    <string name="thread_sound_choose">Escolher um som</string>
+    <string name="thread_sound_reset">Usar o som padrão</string>
+    <string name="thread_sound_reset_done">Esta conversa voltou a usar o som padrão.</string>
+    <string name="thread_sound_failed">Não foi possível alterar o som. Tente novamente.</string>
+    <string name="channel_conversation_label">Conversa com som próprio</string>
+    <string name="channel_conversation_desc">Criado pelo menu de uma conversa. Para sua privacidade, o contato não é identificado aqui.</string>
     <string name="appearance_dialog_title">Aparência da conversa</string>
     <string name="appearance_section_bubble_color">Cor do balão enviado</string>
     <string name="appearance_section_avatar">Avatar do contato</string>

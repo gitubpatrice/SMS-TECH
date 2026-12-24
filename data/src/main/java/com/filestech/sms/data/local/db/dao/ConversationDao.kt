@@ -223,8 +223,35 @@ interface ConversationDao {
     @Query("UPDATE conversations SET muted = :muted WHERE id = :id")
     suspend fun setMuted(id: Long, muted: Boolean)
 
-    @Query("UPDATE conversations SET in_vault = :inVault WHERE id = :id")
+    /** 2026-12-24 — entrer au Coffre fait perdre sa sonnerie : le Coffre ne notifie rien, son canal doit disparaître. */
+    @Query(
+        """
+        UPDATE conversations SET in_vault = :inVault,
+            notification_channel_id = CASE WHEN :inVault THEN NULL ELSE notification_channel_id END
+        WHERE id = :id
+        """,
+    )
     suspend fun setInVault(id: Long, inVault: Boolean)
+
+    /** 2026-12-24 — le canal de la sonnerie propre à une conversation (`null` : aucune) ; jamais au Coffre. */
+    @Query("UPDATE conversations SET notification_channel_id = :canal WHERE id = :id AND in_vault = 0")
+    suspend fun setSonnerie(id: Long, canal: String?): Int
+
+    @Query(
+        """
+        SELECT notification_channel_id FROM conversations
+        WHERE notification_channel_id IS NOT NULL AND in_vault = 0
+        """,
+    )
+    suspend fun sonneries(): List<String>
+
+    @Query(
+        """
+        SELECT notification_channel_id FROM conversations
+        WHERE notification_channel_id IS NOT NULL AND in_vault = 0
+        """,
+    )
+    fun observeSonneries(): Flow<List<String>>
 
     @Query("UPDATE conversations SET draft = :draft WHERE id = :id")
     suspend fun setDraft(id: Long, draft: String?)

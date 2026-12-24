@@ -342,6 +342,16 @@
     <string name="vault_biometric_pending">Wachten op vingerafdruk…</string>
     <!-- v1.11.0 — Sujet 5 apparence par contact -->
     <string name="thread_overflow_appearance">Uiterlijk…</string>
+    <string name="thread_sound_action">Meldingsgeluid…</string>
+    <string name="thread_sound_title">Meldingsgeluid</string>
+    <string name="thread_sound_body_default">Android opent een eigen instellingenpagina: tik daar op “Geluid” om er een te kiezen.\n\nDit gesprek gebruikt daarna dat geluid, ook als de meldingsstijl van SMS Tech “Stil” is. Als je het gesprek dempt, blijft het stil.\n\nBack-ups bewaren deze keuze niet.</string>
+    <string name="thread_sound_body_own">Dit gesprek heeft een eigen geluid.</string>
+    <string name="thread_sound_choose">Geluid kiezen</string>
+    <string name="thread_sound_reset">Standaardgeluid gebruiken</string>
+    <string name="thread_sound_reset_done">Dit gesprek gebruikt weer het standaardgeluid.</string>
+    <string name="thread_sound_failed">Het geluid kon niet worden gewijzigd. Probeer het opnieuw.</string>
+    <string name="channel_conversation_label">Gesprek met een eigen geluid</string>
+    <string name="channel_conversation_desc">Gemaakt vanuit het menu van een gesprek. Voor je privacy wordt het contact hier niet genoemd.</string>
     <string name="appearance_dialog_title">Uiterlijk van het gesprek</string>
     <string name="appearance_section_bubble_color">Kleur van uitgaande ballonnen</string>
     <string name="appearance_section_avatar">Avatar van het contact</string>

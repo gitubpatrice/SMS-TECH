@@ -51,6 +51,7 @@ import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.LockOpen
 import androidx.compose.material.icons.outlined.Mic
 import androidx.compose.material.icons.outlined.MoreVert
+import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Pause
 import androidx.compose.material.icons.outlined.PersonAdd
@@ -381,6 +382,7 @@ fun ThreadScreen(
     var appearanceOpen by remember { mutableStateOf(false) }
     // v1.28.3 — nommer le groupe (menu du fil).
     var renameOpen by remember { mutableStateOf(false) }
+    var sonnerieOpen by remember { mutableStateOf(false) }
     var pendingDelete by remember { mutableStateOf<Message?>(null) }
     // v1.28.6 — message dont un extrait est en cours de sélection (appui long ou menu ⋮).
     var textSelectionTarget by remember { mutableStateOf<Message?>(null) }
@@ -690,6 +692,8 @@ fun ThreadScreen(
                             contentDescription = stringResource(R.string.action_more),
                         )
                     }
+                    val programmable = state.envoiDans == null && !state.isSending &&
+                        (state.draft.isNotBlank() || state.pendingAttachments.isNotEmpty())
                     ThreadActionsMenu(
                         expanded = menuOpen,
                         hasContact = state.hasContact,
@@ -720,6 +724,12 @@ fun ThreadScreen(
                         onMedia = { menuOpen = false; onOpenMedia() },
                         onExportPdf = { menuOpen = false; viewModel.exportToPdf() },
                         onAppearance = { menuOpen = false; appearanceOpen = true },
+                        // 2026-12-24 — absent en session leurre, et au Coffre, qui ne notifie rien.
+                        onSonnerie = if (state.isPanicDecoy || state.conversation?.inVault != false) {
+                            null
+                        } else {
+                            { menuOpen = false; sonnerieOpen = true }
+                        },
                         onRename = if (state.conversation?.isGroup == true) {
                             { menuOpen = false; renameOpen = true }
                         } else {
@@ -746,11 +756,13 @@ fun ThreadScreen(
                         // texte seul.
                         // 2026-12-06 — grisé aussi pendant le décompte « Annuler l'envoi » et pendant un envoi :
                         // le brouillon affiché est alors celui qui part (cf. `ThreadViewModel.scheduleSend`).
-                        canSchedule = state.envoiDans == null && !state.isSending &&
-                            (state.draft.isNotBlank() || state.pendingAttachments.isNotEmpty()),
-                        onScheduleSend = {
-                            menuOpen = false
-                            scheduleStep = "date"
+                        onScheduleSend = if (programmable) {
+                            {
+                                menuOpen = false
+                                scheduleStep = "date"
+                            }
+                        } else {
+                            null
                         },
                     )
                 },
@@ -1365,6 +1377,17 @@ fun ThreadScreen(
             },
         )
     }
+    if (sonnerieOpen) {
+        SonnerieDeLaConversation(
+            onDismiss = { sonnerieOpen = false },
+            onMessage = { texte, echec ->
+                scope.launch {
+                    val message = resources.getString(texte)
+                    if (echec) snackbarHost.showError(message) else snackbarHost.showSnackbar(message)
+                }
+            },
+        )
+    }
     if (askBlock) {
         // v1.25.3 (audit M18) — le corps du dialogue reprenait le titre de la conversation (un
         // nom ou un numéro) en guise d'explication : l'utilisateur confirmait un geste
@@ -1564,15 +1587,16 @@ internal fun ThreadActionsMenu(
     onMedia: () -> Unit,
     onExportPdf: () -> Unit,
     onAppearance: () -> Unit,
+    /** 2026-12-24 — « Sonnerie… » ; `null` = entrée absente (session leurre, Coffre). */
+    onSonnerie: (() -> Unit)?,
     /** v1.28.3 — « Renommer le groupe… », présent sur un groupe seulement (`null` ailleurs). */
     onRename: (() -> Unit)?,
     /** 2026-12-18 — « Archiver » ou « Désarchiver » ; `null` = entrée absente (session leurre, Coffre). */
     archivage: EntreeArchive?,
     onBlock: () -> Unit,
     onDelete: () -> Unit,
-    // v1.15.1 — Programme l'envoi du draft pour plus tard. Grisé si pas de draft.
-    canSchedule: Boolean,
-    onScheduleSend: () -> Unit,
+    /** v1.15.1 — programme l'envoi du brouillon ; `null` = entrée GRISÉE (rien à programmer), et non absente. */
+    onScheduleSend: (() -> Unit)?,
 ) {
     DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
         if (!hasContact) {
@@ -1596,8 +1620,8 @@ internal fun ThreadActionsMenu(
         DropdownMenuItem(
             leadingIcon = { Icon(Icons.Outlined.Schedule, contentDescription = null) },
             text = { Text(stringResource(R.string.thread_schedule_action)) },
-            enabled = canSchedule,
-            onClick = onScheduleSend,
+            enabled = onScheduleSend != null,
+            onClick = { onScheduleSend?.invoke() },
         )
         DropdownMenuItem(
             leadingIcon = { Icon(Icons.Outlined.Info, contentDescription = null) },
@@ -1629,6 +1653,13 @@ internal fun ThreadActionsMenu(
             text = { Text(stringResource(R.string.thread_overflow_appearance)) },
             onClick = onAppearance,
         )
+        if (onSonnerie != null) {
+            DropdownMenuItem(
+                leadingIcon = { Icon(Icons.Outlined.NotificationsActive, contentDescription = null) },
+                text = { Text(stringResource(R.string.thread_sound_action)) },
+                onClick = onSonnerie,
+            )
+        }
         if (onRename != null) {
             DropdownMenuItem(
                 leadingIcon = { Icon(Icons.Outlined.Edit, contentDescription = null) },
