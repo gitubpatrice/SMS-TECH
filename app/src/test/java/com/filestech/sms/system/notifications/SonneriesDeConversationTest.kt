@@ -113,6 +113,17 @@ class SonneriesDeConversationTest {
         assertThat(canalDeLaNotification(BRUNO)).isEqualTo(NotificationChannelInitializer.CHANNEL_INCOMING_SILENT)
     }
 
+    /** Mesuré le 2026-12-24 sur Android 14 : « Bannière seule » sonnait, malgré « Pas de pop-up, pas de son ». */
+    @Test
+    fun `le style banniere seule part sur un canal qui ne sonne pas, sauf sonnerie propre`(): Unit = runBlocking {
+        style = NotificationStyle.BANNER
+        val canal = sonneries.preparer(ALICE)
+
+        val general = nm.getNotificationChannel(canalDeLaNotification(BRUNO))
+        assertThat(general.importance).isLessThan(NotificationManager.IMPORTANCE_DEFAULT)
+        assertThat(canalDeLaNotification(ALICE)).isEqualTo(canal)
+    }
+
     @Test
     fun `en sourdine, aucune notification malgre la sonnerie`(): Unit = runBlocking {
         sonneries.preparer(ALICE)

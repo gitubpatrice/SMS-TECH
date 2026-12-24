@@ -1628,8 +1628,7 @@ internal fun PreviewModeOption(
  * .NotificationStyle] (anciennement dead field). Wire l'enum à l'effet réel côté
  * [com.filestech.sms.system.notifications.IncomingMessageNotifier] :
  *  - HEADS_UP → canal IMPORTANCE_HIGH (default Android, heads-up + son)
- *  - BANNER → canal IMPORTANCE_HIGH mais son désactivé côté builder (badge seul)
- *  - SILENT → canal IMPORTANCE_LOW dédié (heads-up et son masqués par l'OS)
+ *  - BANNER et SILENT → canal IMPORTANCE_LOW dédié (heads-up et son masqués par l'OS)
  */
 /**
  * v1.8.0 (bug 5 fix) — picker pour [com.filestech.sms.domain.model.ReactionFormat].
