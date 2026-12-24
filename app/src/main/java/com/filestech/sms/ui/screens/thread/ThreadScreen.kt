@@ -65,6 +65,7 @@ import androidx.compose.material.icons.outlined.Unarchive
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -2177,7 +2178,7 @@ private fun MicButton(
         isRecording -> danger
         else -> cs.primary
     }
-    val contentColor = Color.White
+    val contentColor = couleurDuMicro(cs, enregistre = isRecording || cancelHinted)
 
     val pushToTalk = Modifier.pointerInput(permissionGranted) {
         awaitEachGesture {
@@ -2228,6 +2229,14 @@ private fun MicButton(
         )
     }
 }
+
+/**
+ * 2026-12-24 — the microphone's colour goes with the button's. White was hard-coded, but the button takes the theme's
+ * `primary`, which Android's dynamic colours make light in dark theme, and plain white with the monochrome palette: a
+ * user saw a blank white disc. While recording, the button is red whatever the theme, and the microphone stays white.
+ */
+internal fun couleurDuMicro(cs: ColorScheme, enregistre: Boolean): Color =
+    if (enregistre) Color.White else cs.onPrimary
 
 private val CANCEL_THRESHOLD_DP = 96.dp
 

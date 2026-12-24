@@ -21,6 +21,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ### Fixed
 
+- **The microphone button no longer turns into a blank disc.** Its icon was always white, while the button follows the
+  theme colour, which Android's dynamic colours can make very light, or plain white. The icon now follows the theme
+  too, and so do the "call a relative" tile of the emergency screen and the "Reply" swipe of the conversation list. The
+  sender name above a voice message you sent, white on a light background, is readable again.
 - **Resending an old failed message is no longer marked "not confirmed" at once.** The background check that closes
   messages left without an answer judged them by the time they were first written, so a message resent a day after
   it failed could be closed by that check while it was still being sent. It now counts from the resend.

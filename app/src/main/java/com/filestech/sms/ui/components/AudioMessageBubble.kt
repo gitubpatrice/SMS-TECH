@@ -209,11 +209,10 @@ fun AudioMessageBubble(
                 ) {
                   androidx.compose.foundation.layout.Column {
                     if (!senderLabel.isNullOrBlank()) {
-                        // Z5 audit fix — utiliser une couleur à haut contraste avec le
-                        // fond de la bulle (cf. MessageBubble.textColor). `labelColor`
-                        // (cs.onSurfaceVariant) tombait sous WCAG AA sur fond `primary`
-                        // pour les bulles outgoing.
-                        val senderColor = if (isOut) cs.onPrimary else cs.onSurface
+                        // 2026-12-24 — `onSurface` dans les deux sens : une bulle vocale envoyée n'a plus de fond
+                        // depuis la v1.2.6 (un contour seul), son étiquette est donc posée sur la surface. Elle
+                        // gardait `onPrimary`, blanc sur blanc en thème clair.
+                        val senderColor = cs.onSurface
                         Text(
                             text = senderLabel,
                             style = MaterialTheme.typography.labelMedium,
