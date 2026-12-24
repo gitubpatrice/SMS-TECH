@@ -727,6 +727,7 @@
     <string name="settings_signature_placeholder">bijv. Pat</string>
     <string name="action_star">Met ster markeren</string>
     <string name="action_unstar">Ster verwijderen</string>
+    <string name="message_starred_cd">Bericht met ster</string>
     <string name="action_show_time">Tijd en status tonen</string>
     <string name="action_hide_time">Tijd en status verbergen</string>
     <string name="reaction_picker_other">Andere emoji</string>
