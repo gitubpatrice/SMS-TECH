@@ -1555,6 +1555,9 @@ class ConversationMirror @Inject constructor(
                         displayName = survivor.displayName ?: victims.firstNotNullOfOrNull { it.displayName },
                         avatarUri = survivor.avatarUri ?: victims.firstNotNullOfOrNull { it.avatarUri },
                         bubbleColorArgb = survivor.bubbleColorArgb ?: victims.firstNotNullOfOrNull { it.bubbleColorArgb },
+                        // 2026-12-24 — et la sonnerie : la même personne garde la sienne après la fusion.
+                        notificationChannelId = survivor.notificationChannelId
+                            ?: victims.firstNotNullOfOrNull { it.notificationChannelId },
                         // D2 (audit) — concatène les brouillons non-vides (survivant + victimes) au
                         // lieu d'écraser : un texte non envoyé tapé dans un doublon ne doit pas être
                         // perdu silencieusement à la fusion.

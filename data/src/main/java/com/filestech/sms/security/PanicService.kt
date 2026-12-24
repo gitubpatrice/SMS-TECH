@@ -99,6 +99,10 @@ class PanicService @Inject constructor(
         // une conversation du coffre ne notifie jamais.
         runCatching { notifications.cancelAll() }
             .onFailure { Timber.w(it, "wipe: annulation des notifications") }
+        // 2026-12-24 — les sonneries propres à une conversation, dans les deux sessions elles aussi : le Coffre n'en a
+        // aucune, celles qui existent appartiennent donc à des conversations que le leurre efface.
+        runCatching { notifications.retirerLesSonneries() }
+            .onFailure { Timber.w(it, "wipe: canaux des sonneries") }
         // v1.28.6 — ET LE PRESSE-PAPIERS, pour la meme raison et au meme endroit. Cette version
         // ajoute la copie d'un EXTRAIT de message : on selectionne, on copie, on purge — et le
         // texte restait dans le presse-papiers du telephone, lisible par toute application. Le

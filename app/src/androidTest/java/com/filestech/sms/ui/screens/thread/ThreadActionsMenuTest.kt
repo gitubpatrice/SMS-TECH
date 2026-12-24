@@ -40,12 +40,12 @@ class ThreadActionsMenuTest {
                 onMedia = {},
                 onExportPdf = {},
                 onAppearance = {},
+                onSonnerie = {},
                 onRename = null,
                 archivage = null,
                 onBlock = {},
                 onDelete = {},
-                canSchedule = false,
-                onScheduleSend = {},
+                onScheduleSend = null,
             )
         }
     }

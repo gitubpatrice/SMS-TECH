@@ -7,6 +7,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ### Added
 
+- **A sound of its own for a conversation.** "Notification sound…" in a conversation's ⋮ menu opens Android's own page
+  to choose one, without any new permission; the same entry goes back to the default sound. The chosen sound is played
+  even when the notification style is "Silent", while a muted conversation stays silent. Android's settings list it
+  under a neutral name, never the contact's. A conversation loses its sound when it enters the vault, which notifies
+  nothing, and backups do not carry it.
 - **A starred message now shows its star.** A small gold star appears under the message, next to its time when the time
   is shown. Until now the star could only be seen by opening the message's ⋮ menu.
 - **New messages on the vault icon (optional).** The vault posts no notification at all, so nothing outside it said
