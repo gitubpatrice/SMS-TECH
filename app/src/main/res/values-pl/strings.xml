@@ -762,6 +762,7 @@
     <string name="settings_signature_placeholder">np. Pat</string>
     <string name="action_star">Oznacz gwiazdką</string>
     <string name="action_unstar">Usuń gwiazdkę</string>
+    <string name="message_starred_cd">Wiadomość z gwiazdką</string>
     <string name="action_show_time">Pokaż godzinę i stan</string>
     <string name="action_hide_time">Ukryj godzinę i stan</string>
     <string name="reaction_picker_other">Inne emoji</string>

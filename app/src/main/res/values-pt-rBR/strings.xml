@@ -743,6 +743,7 @@
     <string name="settings_signature_placeholder">ex.: Pat</string>
     <string name="action_star">Adicionar estrela</string>
     <string name="action_unstar">Remover estrela</string>
+    <string name="message_starred_cd">Mensagem com estrela</string>
     <string name="action_show_time">Mostrar hora e status</string>
     <string name="action_hide_time">Ocultar hora e status</string>
     <string name="reaction_picker_other">Outro emoji</string>

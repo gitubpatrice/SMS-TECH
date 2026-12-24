@@ -4,6 +4,10 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Star
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
@@ -13,7 +17,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
+import com.filestech.sms.R
 import com.filestech.sms.domain.model.Message
+import com.filestech.sms.ui.theme.starColor
 import com.filestech.sms.ui.util.rememberChatFormatters
 import java.util.Date
 
@@ -31,6 +38,9 @@ import java.util.Date
  * 2026-12-23 (courriel de Santiago) — [relance] : sous une photo ou un vocal en échec, la ligne fait ce qu'elle dit
  * (« appuyer pour réessayer ») — le toucher de la bulle ouvre la pièce ou lance la lecture. Touchée seulement sur un
  * échec, à la taille minimale d'une cible tactile, et annoncée comme un bouton par TalkBack. Cf. [actionDUneBulleAPiece].
+ *
+ * 2026-12-24 (courriel d'une utilisatrice) — un message étoilé porte ici une petite étoile dorée, toujours : l'état ne se
+ * voyait que dans le menu ⋮ du message. Sans heure à montrer, la ligne ne porte que l'étoile.
  */
 @Composable
 internal fun MessageStatusLine(
@@ -40,7 +50,8 @@ internal fun MessageStatusLine(
     modifier: Modifier = Modifier,
     relance: ActionHeure? = null,
 ) {
-    if (!showTimestamp && message.status != Message.Status.FAILED) return
+    val heureVisible = showTimestamp || message.status == Message.Status.FAILED
+    if (!heureVisible && !message.starred) return
     val toucher = relance?.takeIf { message.status == Message.Status.FAILED }?.let { action ->
         val libelleAction = stringResource(action.libelle)
         Modifier
@@ -56,14 +67,24 @@ internal fun MessageStatusLine(
     val time = remember(message.date) { formatters.time.format(Date(message.date)) }
     Row(
         modifier = Modifier.fillMaxWidth().then(modifier),
-        horizontalArrangement = if (isOut) Arrangement.End else Arrangement.Start,
+        horizontalArrangement = Arrangement.spacedBy(4.dp, if (isOut) Alignment.End else Alignment.Start),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            text = if (label != null) "$time • $label" else time,
-            color = if (message.status == Message.Status.FAILED) cs.error else cs.onSurfaceVariant,
-            style = MaterialTheme.typography.labelSmall,
-            modifier = toucher,
-        )
+        if (message.starred) {
+            Icon(
+                imageVector = Icons.Outlined.Star,
+                contentDescription = stringResource(R.string.message_starred_cd),
+                tint = starColor(cs),
+                modifier = Modifier.size(14.dp),
+            )
+        }
+        if (heureVisible) {
+            Text(
+                text = if (label != null) "$time • $label" else time,
+                color = if (message.status == Message.Status.FAILED) cs.error else cs.onSurfaceVariant,
+                style = MaterialTheme.typography.labelSmall,
+                modifier = toucher,
+            )
+        }
     }
 }

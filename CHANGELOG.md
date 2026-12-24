@@ -7,6 +7,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ### Added
 
+- **A starred message now shows its star.** A small gold star appears under the message, next to its time when the time
+  is shown. Until now the star could only be seen by opening the message's ⋮ menu.
 - **New messages on the vault icon (optional).** The vault posts no notification at all, so nothing outside it said
   that a message had arrived there. A new setting, Settings › Security & privacy, puts a dot (no number) on the
   padlock of the conversation list while a vault conversation has unread messages. It is off by default, because
