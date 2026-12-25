@@ -109,30 +109,10 @@ class ConversationRepositoryImpl @Inject constructor(
      * réception dans `SmsDeliverReceiver` écarte déjà les messages du seul participant bloqué.
      */
     override fun observeAll(includeArchived: Boolean): Flow<List<Conversation>> =
-        avecBlocage(conversationDao.observe(includeArchived))
+        avecBlocage(conversationDao.observe(includeArchived), blockedRepo, phoneIdentity).flowOn(io)
 
     override fun observeAllNonVault(): Flow<List<Conversation>> =
-        avecBlocage(conversationDao.observeAllNonVault())
-
-    /** Le marquage [Conversation.blocked] décrit sur [observeAll], commun aux deux lectures. */
-    private fun avecBlocage(lignes: Flow<List<ConversationEntity>>): Flow<List<Conversation>> =
-        combine(
-            lignes,
-            blockedRepo.observe(),
-        ) { rows, blocked ->
-            // v1.27.2 (audit Codex du 2026-08-05, C-08) — MEME comparaison que le filtre de
-            // reception, region comprise. La v1.25.3 avait deja diverge ici, avec des
-            // conversations annoncees bloquees qui continuaient de recevoir ; retomber sur la cle
-            // de neuf chiffres aurait recree l'ecart, dans l'autre sens cette fois.
-            val isBlockedAddress = phoneIdentity.snapshot()
-                .blockedMatcher(blocked.map { it.rawNumber })
-            rows.map { row ->
-                val conv = row.toDomain()
-                val allBlocked = conv.addresses.isNotEmpty() &&
-                    conv.addresses.all { addr -> isBlockedAddress(addr.raw) }
-                if (allBlocked) conv.copy(blocked = true) else conv
-            }
-        }.flowOn(io)
+        avecBlocage(conversationDao.observeAllNonVault(), blockedRepo, phoneIdentity).flowOn(io)
 
     /**
      * Vault listing — **gated against [AppLockManager.LockState.PanicDecoy]**.
@@ -619,6 +599,22 @@ class ConversationRepositoryImpl @Inject constructor(
         if (retirerNotifications) notifier.cancelAllForConversation(id)
     }
 
+    override suspend fun markUnread(id: Long): Boolean = withContext(io) {
+        // Message et compteur ensemble, comme [markRead] ; la copie système après, au mieux : elle ne doit pas défaire
+        // ce que l'utilisateur voit.
+        val message = database.withTransaction {
+            messageDao.dernierRecu(id)?.also {
+                messageDao.setRead(it.id, false)
+                conversationDao.recomputeUnreadCount(id)
+            }
+        } ?: return@withContext false
+        message.telephonyUri?.let { uri ->
+            runCatching { telephonyReader.markMessageUnreadInSystem(uri) }
+                .onFailure { Timber.w(it, "markUnread: system propagation failed") }
+        }
+        true
+    }
+
     // v1.14.8 H4 — Implémentation centralisée de "tout marquer comme lu". Encapsule la séquence
     // Room (markAllIncomingAsRead + recomputeAllUnreadCounts) + propagation content://sms+mms
     // pour que le badge ne ré-apparaisse pas après désinstall/reinstall. Avant : la VM
@@ -834,6 +830,34 @@ class ConversationRepositoryImpl @Inject constructor(
     // v1.6.1 (audit QUAL-01) — SAFETY_NET_DAYS centralisé dans
     // [com.filestech.sms.domain.purge.PurgePolicy]. Plus de companion local nécessaire.
 }
+
+/**
+ * Le marquage [Conversation.blocked] décrit sur [ConversationRepositoryImpl.observeAll], commun aux deux lectures.
+ *
+ * 2026-12-25 — sortie de la classe, comme [canonicalCsv] et pour la même raison (plafond de fonctions de detekt).
+ */
+private fun avecBlocage(
+    lignes: Flow<List<ConversationEntity>>,
+    blockedRepo: BlockedNumberRepository,
+    phoneIdentity: com.filestech.sms.data.sms.PhoneIdentity,
+): Flow<List<Conversation>> =
+    combine(
+        lignes,
+        blockedRepo.observe(),
+    ) { rows, blocked ->
+        // v1.27.2 (audit Codex du 2026-08-05, C-08) — MEME comparaison que le filtre de
+        // reception, region comprise. La v1.25.3 avait deja diverge ici, avec des
+        // conversations annoncees bloquees qui continuaient de recevoir ; retomber sur la cle
+        // de neuf chiffres aurait recree l'ecart, dans l'autre sens cette fois.
+        val isBlockedAddress = phoneIdentity.snapshot()
+            .blockedMatcher(blocked.map { it.rawNumber })
+        rows.map { row ->
+            val conv = row.toDomain()
+            val allBlocked = conv.addresses.isNotEmpty() &&
+                conv.addresses.all { addr -> isBlockedAddress(addr.raw) }
+            if (allBlocked) conv.copy(blocked = true) else conv
+        }
+    }
 
 /**
  * Canonical CSV: addresses sorted by normalized value so reordering does not duplicate threads.

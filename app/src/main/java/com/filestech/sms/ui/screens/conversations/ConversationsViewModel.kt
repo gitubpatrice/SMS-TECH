@@ -698,6 +698,22 @@ class ConversationsViewModel @Inject constructor(
         archiverEtDireLeBilan(listOf(conversation.id), archiver = !conversation.archived)
     }
 
+    /**
+     * 2026-12-25 — marque lue une conversation qui a des non-lus, ou rend non lu son dernier message reçu : le
+     * glissement réglé ainsi. La pastille de la ligne montre le résultat, sans autre message ; une conversation sans
+     * aucun message reçu, elle, le dit. Rien en session leurre, comme [archiverUne].
+     */
+    fun basculerLu(conversation: Conversation) = viewModelScope.launch {
+        if (appLock.state.value is AppLockManager.LockState.PanicDecoy) return@launch
+        runCatchingCancellable {
+            if (conversation.unreadCount > 0) {
+                repo.markRead(conversation.id)
+            } else if (!repo.markUnread(conversation.id)) {
+                _events.trySend(Event.AucunRecuAMarquer)
+            }
+        }.onFailure { Timber.w(it, "marquage lu ou non lu en echec") }
+    }
+
     /** Une transaction pour [ids] (toutes ou aucune), puis le bilan ; cf. [bulkArchiveSelected]. */
     private suspend fun archiverEtDireLeBilan(ids: List<Long>, archiver: Boolean) {
         val modifiees = runCatchingCancellable { toggle.setArchivedAll(ids, archived = archiver) }
@@ -794,6 +810,9 @@ class ConversationsViewModel @Inject constructor(
          * élément local n'a pas pu être supprimé ou l'état de la conversation n'a pas pu être lu.
          */
         data class DeleteKept(val copieSysteme: Boolean) : Erreur
+
+        /** 2026-12-25 — « marquer comme non lu » sur une conversation qui n'a aucun message reçu. */
+        data object AucunRecuAMarquer : Erreur
 
         /**
          * 2026-11-16 (v1.31.0) — le bilan d'une action groupée. Une seule branche dans l'écran, au seuil de

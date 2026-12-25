@@ -212,6 +212,7 @@ fun ConversationsScreen(
         blocageEchoue = stringResource(R.string.snack_block_failed),
         suppressionCopieSysteme = stringResource(R.string.conversations_delete_vault_kept_system),
         suppressionLocale = stringResource(R.string.conversations_delete_kept_local),
+        aucunRecu = stringResource(R.string.conversations_mark_unread_none),
     )
 
     // Le message partiel porte des arguments connus seulement à l'exécution : on hisse le
@@ -564,6 +565,7 @@ fun ConversationsScreen(
                                     onToggleArchive = { viewModel.archiverUne(conv) },
                                     onToggleMute = { viewModel.toggleMuted(conv) },
                                     onRename = { nom -> viewModel.rename(conv, nom) },
+                                    onToggleRead = { viewModel.basculerLu(conv) },
                                 )
                             },
                             // v1.13.1 — restaure ActionsSheet legacy en long-press
@@ -927,24 +929,32 @@ private fun SwipeableConversationRow(
     // Chaque sens fait ce que les Réglages disent (2026-12-18, courriel du 2026-12-17) ; par défaut, à droite la
     // demande de suppression (confirmée par la boîte de dialogue), à gauche l'ouverture du fil (= répondre). Une
     // seule fois par geste, la ligne revenue en place avant : voir [LigneGlissable], qui porte aussi le verrou contre
-    // le bug de la v1.23.2. « Archiver » passe par l'appui long ([rowActions]) : absent en session leurre, il y laisse
-    // la ligne immobile dans ce sens ([actionEffective]).
-    val versLaFin = actionEffective(swipeTowardEnd, archivable = rowActions != null)
-    val versLeDebut = actionEffective(swipeTowardStart, archivable = rowActions != null)
+    // le bug de la v1.23.2. « Archiver » et « Marquer comme lu ou non lu » passent par [rowActions] : absents en
+    // session leurre, ils y laissent la ligne immobile dans ce sens ([actionEffective]).
+    val versLaFin = actionEffective(swipeTowardEnd, modifiable = rowActions != null)
+    val versLeDebut = actionEffective(swipeTowardStart, modifiable = rowActions != null)
     val demanderLaSuppression = { pendingDelete = true }
     val archiver = rowActions?.onToggleArchive
+    val basculerLu = rowActions?.onToggleRead
     val archivee = conversation.archived
+    val nonLue = conversation.unreadCount > 0
+    val geste = { action: SwipeAction ->
+        rappelDuGlissement(action, onOpenThread, demanderLaSuppression, archiver, basculerLu)
+    }
     LigneGlissable(
         // v1.13.0 — swipe désactivé en mode sélection (cohérent avec absence
         // d'ActionsSheet sur long-press et avec le pattern Gmail / Messages).
         actif = !selectionMode,
-        onGlisseVersLaFin = rappelDuGlissement(versLaFin, onOpenThread, demanderLaSuppression, archiver),
-        onGlisseVersLeDebut = rappelDuGlissement(versLeDebut, onOpenThread, demanderLaSuppression, archiver),
+        onGlisseVersLaFin = geste(versLaFin),
+        onGlisseVersLeDebut = geste(versLeDebut),
         fond = { dir ->
             when (dir) {
-                SwipeToDismissBoxValue.StartToEnd -> FondDeGlissement(versLaFin, archivee, Alignment.CenterStart)
-                SwipeToDismissBoxValue.EndToStart -> FondDeGlissement(versLeDebut, archivee, Alignment.CenterEnd)
-                SwipeToDismissBoxValue.Settled -> FondDeGlissement(SwipeAction.NONE, archivee, Alignment.Center)
+                SwipeToDismissBoxValue.StartToEnd ->
+                    FondDeGlissement(versLaFin, archivee, nonLue, Alignment.CenterStart)
+                SwipeToDismissBoxValue.EndToStart ->
+                    FondDeGlissement(versLeDebut, archivee, nonLue, Alignment.CenterEnd)
+                SwipeToDismissBoxValue.Settled ->
+                    FondDeGlissement(SwipeAction.NONE, archivee, nonLue, Alignment.Center)
             }
         },
     ) {
@@ -1129,6 +1139,8 @@ class ConversationRowActions(
     val onToggleMute: () -> Unit,
     /** v1.28.3 — nom choisi (brut) d'un groupe ; normalisé plus bas. */
     val onRename: (String?) -> Unit,
+    /** 2026-12-25 — marque lue ou non lue ; par le glissement seulement, s'il est réglé ainsi. */
+    val onToggleRead: () -> Unit,
 )
 
 /**

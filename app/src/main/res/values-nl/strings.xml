@@ -470,6 +470,9 @@
     <string name="settings_swipe_reply_hint">Opent het gesprek.</string>
     <string name="settings_swipe_delete_hint">Vraagt eerst om bevestiging.</string>
     <string name="settings_swipe_archive_hint">Bij een gearchiveerd gesprek haalt hetzelfde gebaar het uit het archief.</string>
+    <string name="swipe_action_read">Markeren als gelezen of ongelezen</string>
+    <string name="settings_swipe_read_hint">Bij een gelezen gesprek wordt het laatst ontvangen bericht weer ongelezen.</string>
+    <string name="conversations_mark_unread_none">Dit gesprek heeft geen ontvangen bericht om als ongelezen te markeren.</string>
     <string name="settings_signature">Automatische handtekening</string>
 
     <string name="settings_section_sending">Verzenden</string>

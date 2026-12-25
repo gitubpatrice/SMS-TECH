@@ -92,6 +92,7 @@ private fun libelle(action: SwipeAction): String = stringResource(
         SwipeAction.REPLY -> R.string.action_reply
         SwipeAction.DELETE -> R.string.action_delete
         SwipeAction.ARCHIVE -> R.string.action_archive
+        SwipeAction.READ -> R.string.swipe_action_read
         SwipeAction.NONE -> R.string.swipe_action_none
     },
 )
@@ -102,5 +103,6 @@ private fun indication(action: SwipeAction): String? = when (action) {
     SwipeAction.REPLY -> stringResource(R.string.settings_swipe_reply_hint)
     SwipeAction.DELETE -> stringResource(R.string.settings_swipe_delete_hint)
     SwipeAction.ARCHIVE -> stringResource(R.string.settings_swipe_archive_hint)
+    SwipeAction.READ -> stringResource(R.string.settings_swipe_read_hint)
     SwipeAction.NONE -> null
 }

@@ -484,6 +484,9 @@
     <string name="settings_swipe_reply_hint">Otwiera rozmowę.</string>
     <string name="settings_swipe_delete_hint">Najpierw prosi o potwierdzenie.</string>
     <string name="settings_swipe_archive_hint">Zarchiwizowaną rozmowę ten sam gest przywraca z archiwum.</string>
+    <string name="swipe_action_read">Oznacz jako przeczytane lub nieprzeczytane</string>
+    <string name="settings_swipe_read_hint">W przeczytanej rozmowie ostatnia odebrana wiadomość znów staje się nieprzeczytana.</string>
+    <string name="conversations_mark_unread_none">W tej rozmowie nie ma odebranej wiadomości, którą można oznaczyć jako nieprzeczytaną.</string>
     <string name="settings_signature">Podpis automatyczny</string>
 
     <string name="settings_section_sending">Wysyłanie</string>

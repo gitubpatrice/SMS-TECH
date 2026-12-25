@@ -473,6 +473,9 @@
     <string name="settings_swipe_reply_hint">Abre la conversación.</string>
     <string name="settings_swipe_delete_hint">Pide confirmación antes.</string>
     <string name="settings_swipe_archive_hint">En una conversación archivada, el mismo gesto la desarchiva.</string>
+    <string name="swipe_action_read">Marcar como leído o no leído</string>
+    <string name="settings_swipe_read_hint">En una conversación ya leída, el último mensaje recibido vuelve a quedar como no leído.</string>
+    <string name="conversations_mark_unread_none">Esta conversación no tiene ningún mensaje recibido que marcar como no leído.</string>
     <string name="settings_signature">Firma automática</string>
 
     <string name="settings_section_sending">Envío</string>
