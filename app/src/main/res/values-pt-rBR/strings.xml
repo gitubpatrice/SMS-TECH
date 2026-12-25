@@ -476,6 +476,9 @@
     <string name="settings_swipe_reply_hint">Abre a conversa.</string>
     <string name="settings_swipe_delete_hint">Pede confirmação antes.</string>
     <string name="settings_swipe_archive_hint">Em uma conversa arquivada, o mesmo gesto a desarquiva.</string>
+    <string name="swipe_action_read">Marcar como lida ou não lida</string>
+    <string name="settings_swipe_read_hint">Em uma conversa já lida, a última mensagem recebida volta a ficar não lida.</string>
+    <string name="conversations_mark_unread_none">Esta conversa não tem nenhuma mensagem recebida para marcar como não lida.</string>
     <string name="settings_signature">Assinatura automática</string>
 
     <string name="settings_section_sending">Envio</string>

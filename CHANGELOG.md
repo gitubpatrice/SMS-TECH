@@ -14,6 +14,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
   nothing, and backups do not carry it.
 - **A starred message now shows its star.** A small gold star appears under the message, next to its time when the time
   is shown. Until now the star could only be seen by opening the message's ⋮ menu.
+- **Mark a conversation as read or unread with a swipe.** A new choice in Settings › Conversations › "Swipe right" and
+  "Swipe left". On a conversation with unread messages, the swipe marks it as read and removes its notifications; on a
+  read one, the last message received becomes unread again, without a new notification. Until now the only ways to mark
+  messages as read were opening the conversation, the button in its notification, or "Mark all as read". The default
+  swipes do not change.
 - **New messages on the vault icon (optional).** The vault posts no notification at all, so nothing outside it said
   that a message had arrived there. A new setting, Settings › Security & privacy, puts a dot (no number) on the
   padlock of the conversation list while a vault conversation has unread messages. It is off by default, because

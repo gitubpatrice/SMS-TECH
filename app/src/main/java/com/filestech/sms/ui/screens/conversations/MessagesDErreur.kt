@@ -12,10 +12,12 @@ internal class MessagesDErreur(
     private val blocageEchoue: String,
     private val suppressionCopieSysteme: String,
     private val suppressionLocale: String,
+    private val aucunRecu: String,
 ) {
     fun pour(erreur: ConversationsViewModel.Event.Erreur): String = when (erreur) {
         ConversationsViewModel.Event.BlockFailed -> blocageEchoue
         is ConversationsViewModel.Event.DeleteKept ->
             if (erreur.copieSysteme) suppressionCopieSysteme else suppressionLocale
+        ConversationsViewModel.Event.AucunRecuAMarquer -> aucunRecu
     }
 }

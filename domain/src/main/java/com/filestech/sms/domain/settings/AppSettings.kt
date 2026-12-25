@@ -66,12 +66,13 @@ data class ConversationSettings(
 /**
  * 2026-12-18 (courriel du 2026-12-17) — ce que fait le glissement d'une ligne de la liste, un réglage par sens.
  * [REPLY] ouvre la conversation, [DELETE] demande confirmation avant de supprimer, [ARCHIVE] archive (ou désarchive
- * une conversation archivée), [NONE] laisse la ligne immobile dans ce sens.
+ * une conversation archivée), [NONE] laisse la ligne immobile dans ce sens. 2026-12-25 — [READ] marque lue une
+ * conversation qui a des non-lus, et rend non lu le dernier message reçu d'une conversation déjà lue.
  *
  * ⚠️ Persisté PAR SON NOM, comme [TextScale] : on ajoute une valeur, on n'en renomme ni n'en retire aucune. Un nom
  * inconnu retombe sur le défaut du sens (`SettingsRepository.enumOr`).
  */
-enum class SwipeAction { REPLY, DELETE, ARCHIVE, NONE }
+enum class SwipeAction { REPLY, DELETE, ARCHIVE, READ, NONE }
 
 /**
  * v1.28.8 (issue #17) — `PINNED_FIRST` est retiré : les conversations épinglées sont désormais en

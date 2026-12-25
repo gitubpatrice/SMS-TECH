@@ -471,6 +471,9 @@
     <string name="settings_swipe_reply_hint">Opens the conversation.</string>
     <string name="settings_swipe_delete_hint">Asks for confirmation first.</string>
     <string name="settings_swipe_archive_hint">On an archived conversation, the same swipe unarchives it.</string>
+    <string name="swipe_action_read">Mark as read or unread</string>
+    <string name="settings_swipe_read_hint">On a read conversation, the last message received becomes unread again.</string>
+    <string name="conversations_mark_unread_none">This conversation has no received message to mark as unread.</string>
     <string name="settings_signature">Automatic signature</string>
 
     <string name="settings_section_sending">Sending</string>

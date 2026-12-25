@@ -467,6 +467,9 @@
     <string name="settings_swipe_reply_hint">Öffnet die Unterhaltung.</string>
     <string name="settings_swipe_delete_hint">Fragt zuerst nach einer Bestätigung.</string>
     <string name="settings_swipe_archive_hint">Bei einer archivierten Unterhaltung holt dieselbe Geste sie aus dem Archiv.</string>
+    <string name="swipe_action_read">Als gelesen oder ungelesen markieren</string>
+    <string name="settings_swipe_read_hint">Bei einer gelesenen Unterhaltung wird die zuletzt empfangene Nachricht wieder ungelesen.</string>
+    <string name="conversations_mark_unread_none">Diese Unterhaltung enthält keine empfangene Nachricht, die als ungelesen markiert werden kann.</string>
     <string name="settings_signature">Automatische Signatur</string>
 
     <string name="settings_section_sending">Senden</string>

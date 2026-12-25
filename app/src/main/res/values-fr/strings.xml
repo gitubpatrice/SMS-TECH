@@ -462,6 +462,9 @@
     <string name="settings_swipe_reply_hint">Ouvre la conversation.</string>
     <string name="settings_swipe_delete_hint">Demande d\'abord une confirmation.</string>
     <string name="settings_swipe_archive_hint">Sur une conversation archivée, le même geste la désarchive.</string>
+    <string name="swipe_action_read">Marquer comme lu ou non lu</string>
+    <string name="settings_swipe_read_hint">Sur une conversation déjà lue, le dernier message reçu redevient non lu.</string>
+    <string name="conversations_mark_unread_none">Cette conversation n’a aucun message reçu à marquer comme non lu.</string>
     <string name="settings_signature">Signature automatique</string>
 
     <string name="settings_section_sending">Envoi</string>

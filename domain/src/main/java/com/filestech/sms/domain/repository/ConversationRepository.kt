@@ -101,6 +101,12 @@ interface ConversationRepository {
     suspend fun markRead(id: Long, retirerNotifications: Boolean = true)
 
     /**
+     * 2026-12-25 — rend **non lu** le dernier message reçu de la conversation [id], chez nous puis chez Android : sa
+     * pastille revient, sans notification. `false` : elle n'a aucun message reçu, rien n'a changé.
+     */
+    suspend fun markUnread(id: Long): Boolean
+
+    /**
      * v1.14.8 audit H4 — "Tout marquer comme lu" centralisé. Avant : la
      * [com.filestech.sms.ui.screens.conversations.ConversationsViewModel] injectait
      * `MessageDao` + `ConversationDao` + `TelephonyReader` et orchestrait elle-même

@@ -172,6 +172,21 @@ interface MessageDao {
     )
     suspend fun markAllIncomingAsRead(): Int
 
+    /**
+     * 2026-12-25 — le dernier message REÇU de la conversation, celui que « marquer comme non lu » vise ; `null` si elle
+     * n'en a aucun. Jamais une sentinelle de réaction (`hidden = 1`) : invisible, elle ne compte pas dans les non-lus
+     * ([ConversationDao.recomputeUnreadCount]). `direction = 0` = reçu (`MessageEnumConverters`).
+     */
+    @Query(
+        """
+        SELECT * FROM messages
+         WHERE conversation_id = :conversationId AND direction = 0 AND hidden = 0
+         ORDER BY date DESC, id DESC
+         LIMIT 1
+        """,
+    )
+    suspend fun dernierRecu(conversationId: Long): MessageEntity?
+
     @Query("UPDATE messages SET read = :read WHERE id = :id")
     suspend fun setRead(id: Long, read: Boolean)
 

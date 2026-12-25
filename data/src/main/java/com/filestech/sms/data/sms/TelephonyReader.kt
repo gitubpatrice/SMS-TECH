@@ -347,6 +347,23 @@ class TelephonyReader @Inject constructor(
         return smsUpdated + mmsUpdated
     }
 
+    /**
+     * 2026-12-25 — remet `READ=0` sur la copie système d'UN message reçu, pour qu'Android dise comme nous (sinon une
+     * réinstallation le rendrait lu). `SEEN` n'est pas touché : le message a bien été vu, et rien ne doit le notifier
+     * de nouveau. Seulement une ligne de la boîte de réception : un identifiant redonné à un message envoyé ne change
+     * rien. Rend le nombre de lignes modifiées.
+     */
+    fun markMessageUnreadInSystem(telephonyUri: String): Int {
+        val uri = canonicalTelephonyUri(telephonyUri).toUri()
+        val recu = if (uri.authority == "mms") {
+            "msg_box = $MMS_MSG_BOX_INBOX"
+        } else {
+            "${Telephony.Sms.TYPE} = ${Telephony.Sms.MESSAGE_TYPE_INBOX}"
+        }
+        // SMS et MMS nomment tous deux cette colonne « read ».
+        return resolver.update(uri, ContentValues().apply { put(Telephony.Sms.READ, 0) }, recu, null)
+    }
+
     fun markAllIncomingReadInSystem(): Int {
         val cv = ContentValues().apply {
             put(Telephony.Sms.READ, 1)
