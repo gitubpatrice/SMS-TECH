@@ -3,7 +3,7 @@
 All notable changes to SMS Tech will be documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow [SemVer](https://semver.org).
 
-## [Unreleased]
+## [1.36.0] — 2026-12-29
 
 ### Added
 
