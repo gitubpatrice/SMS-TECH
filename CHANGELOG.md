@@ -3,7 +3,7 @@
 All notable changes to SMS Tech will be documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow [SemVer](https://semver.org).
 
-## [Unreleased]
+## [1.36.0] — 2026-12-29
 
 ### Added
 
@@ -107,6 +107,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
   message, instead of a quarter of an hour, so it no longer calls "not confirmed" a message Android is still
   holding. If no answer has come by then, the message is marked as not confirmed, with a notification that says it
   may have been sent; the real answer, if it comes later, replaces it and removes the notification.
+
+### Changed
+
+- Build: SQLCipher 4.22.0 (SQLite 3.55.0), Hilt 2.61, core-ktx 1.20.0, Gradle 9.9.4.
 
 ## [1.35.0] — 2026-12-21
 
