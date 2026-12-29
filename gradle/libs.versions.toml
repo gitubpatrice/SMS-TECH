@@ -7,7 +7,7 @@ agp = "9.5.3"
 # (« Kotlin version 2.4.20 is too recent », mesure sur Agenda Tech) ; la 2.27.6 accepte « 1.8.0 to 2.4.2x »
 # (docs/codeql/reusables/supported-versions-compilers.rst, relu le 2026-12-02). Pas de 2.4.30 avant elle.
 kotlin = "2.4.21"
-ksp = "2.3.14"
+ksp = "2.3.16"
 java = "17"
 
 # AndroidX / Compose
