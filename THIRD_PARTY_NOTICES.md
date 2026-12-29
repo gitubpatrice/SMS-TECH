@@ -12,21 +12,21 @@ the library publishes — not from memory.
 | Library | Version | Publisher | Licence |
 |---|---|---|---|
 | AndroidX: Core, Activity, Lifecycle, Navigation, SavedState, AppCompat, Emoji2, Fragment, Window, Startup, Tracing, Profile Installer, DocumentFile, Biometric and their support modules | various | Google / AOSP | Apache 2.0 |
-| Jetpack Compose: UI, Foundation, Animation, Runtime, Material 3, Material Icons | BOM 2026.09.00 (UI 1.12.1, Material 3 1.4.0) | Google / AOSP | Apache 2.0 |
+| Jetpack Compose: UI, Foundation, Animation, Runtime, Material 3, Material Icons | BOM 2026.12.00 (UI 1.13.1, Material 3 1.5.0) | Google / AOSP | Apache 2.0 |
 | Room (`androidx.room`) and `androidx.sqlite` | 2.8.5 / 2.7.0 | Google / AOSP | Apache 2.0 |
-| DataStore Preferences | 1.2.1 | Google / AOSP | Apache 2.0 — its embedded copy of Protocol Buffers is BSD-3-Clause, see below |
-| WorkManager | 2.11.2 | Google / AOSP | Apache 2.0 |
-| Hilt and Dagger (`com.google.dagger`, `androidx.hilt`) | 2.60.1 / 1.4.0 | Google | Apache 2.0 |
+| DataStore Preferences | 1.3.0 | Google / AOSP | Apache 2.0 — its embedded copy of Protocol Buffers is BSD-3-Clause, see below |
+| WorkManager | 2.12.0 | Google / AOSP | Apache 2.0 |
+| Hilt and Dagger (`com.google.dagger`, `androidx.hilt`) | 2.61 / 1.4.0 | Google | Apache 2.0 |
 | Accompanist Permissions | 0.37.3 | Google | Apache 2.0 |
 | Guava `listenablefuture`, JSR-305 annotations | 1.0 / 3.0.2 | Google | Apache 2.0 |
-| Kotlin standard library | 2.4.10 | JetBrains | Apache 2.0 |
-| kotlinx.coroutines, kotlinx.serialization | 1.11.0 / 1.11.0 | JetBrains | Apache 2.0 |
+| Kotlin standard library | 2.4.21 | JetBrains | Apache 2.0 |
+| kotlinx.coroutines, kotlinx.serialization | 1.11.0 / 1.13.0 | JetBrains | Apache 2.0 |
 | JetBrains annotations, JSpecify | 23.0.0 / 1.0.0 | JetBrains / JSpecify | Apache 2.0 |
 | `javax.inject`, `jakarta.inject-api` | 1 / 2.0.1 | JSR-330 / Eclipse Foundation | Apache 2.0 |
 | Coil (image loading; `coil-gif` for animated images in the photo viewer, since 1.30.0) | 2.7.0 | Coil contributors | Apache 2.0 |
-| OkHttp, Okio (pulled in by Coil) | 4.12.0 / 3.9.1 | Square | Apache 2.0 |
+| OkHttp, Okio (pulled in by Coil) | 4.12.0 / 3.17.0 | Square | Apache 2.0 |
 | Timber | 5.0.1 | Jake Wharton | Apache 2.0 |
-| **SQLCipher for Android** | 4.19.0 | Zetetic LLC | **BSD-3-Clause** — full text below |
+| **SQLCipher for Android** | 4.22.0 | Zetetic LLC | **BSD-3-Clause** — full text below |
 
 OkHttp is present because Coil depends on it. SMS Tech uses Coil to display contact photos and
 attachments stored on the phone; its one network use is MMS transport through your carrier (see
