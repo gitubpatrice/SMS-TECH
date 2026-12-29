@@ -108,6 +108,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
   holding. If no answer has come by then, the message is marked as not confirmed, with a notification that says it
   may have been sent; the real answer, if it comes later, replaces it and removes the notification.
 
+### Changed
+
+- Build: SQLCipher 4.22.0 (SQLite 3.55.0), Hilt 2.61, core-ktx 1.20.0, Gradle 9.9.4.
+
 ## [1.35.0] — 2026-12-21
 
 ### Added
