@@ -32,7 +32,7 @@ documentfile = "1.1.0"
 # Hilt — 2.59+ exige AGP 9.0.0+, et c'etait LE mur de la migration : aucune version de Hilt ne
 # lisait les metadonnees Kotlin 2.4 en acceptant AGP 8 (mesure le 2026-09-08, quatre combinaisons).
 # AGP 9 leve exactement ce mur.
-hilt = "2.60.1"
+hilt = "2.61"
 hilt-work = "1.4.0"
 hilt-navigation-compose = "1.4.0"
 
