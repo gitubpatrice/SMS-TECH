@@ -35,8 +35,10 @@ import org.robolectric.annotation.Config
  *
  * Le mode remplaçait le texte par « Nouveau message », exactement comme « Jamais » : déverrouillé, la notification ne
  * montrait jamais le message. Il porte désormais le vrai texte en VISIBILITY_SECRET, qu'Android ne montre sur aucun
- * écran verrouillé sécurisé, avec une version publique sans le texte pour un écran qui ignorerait SECRET. « Copier le
- * code » et « Supprimer » restent réservés à « Toujours ». Ces tests lisent les notifications RÉELLEMENT postées.
+ * écran verrouillé sécurisé, avec une version publique sans le texte pour un écran qui ignorerait SECRET. Ces tests
+ * lisent les notifications RÉELLEMENT postées.
+ *
+ * 2026-12-21 — "Copy code" and "Delete" are now offered in this mode too: see [texteMontreSelon].
  */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [34])
@@ -116,6 +118,7 @@ class ApercuApresDeverrouillageTest {
     private val masque get() = contexte.getString(R.string.notif_preview_hidden_content)
     private val repondre get() = contexte.getString(R.string.notif_reply_label)
     private val marquerLu get() = contexte.getString(R.string.notif_mark_read_label)
+    private val copier get() = contexte.getString(R.string.notif_copy_code_label, "482913")
     private val supprimer get() = contexte.getString(R.string.action_delete)
 
     @Test
@@ -147,13 +150,37 @@ class ApercuApresDeverrouillageTest {
         assertThat(publique.extras.toString()).doesNotContain(ADRESSE)
     }
 
-    /** Ni « Copier », ni le code dans les extras, ni « Supprimer » (réglage pourtant activé) : réservés à « Toujours ». */
+    /**
+     * 2026-12-21 — "Copy" (the code is in the text the unlocked notification shows) and "Delete" (its setting is on),
+     * both requiring unlocking the phone; "Mark as read" gives up its place (three actions at most). The lock-screen
+     * version has neither button nor the code: the buttons do not appear there.
+     */
     @Test
-    fun `uniquement apres deverrouillage, ni copier ni supprimer`() {
+    fun `uniquement apres deverrouillage, copier et supprimer`() {
         poster(CODE)
 
         val n = message()
         assertThat(n.texte()).isEqualTo(CODE)
+        assertThat(n.libelles()).containsExactly(copier, repondre, supprimer).inOrder()
+        assertThat(n.actions[0].isAuthenticationRequired).isTrue()
+        assertThat(n.actions[2].isAuthenticationRequired).isTrue()
+        assertThat(IdentiteNotif.depuis(n.extras)?.code).isEqualTo("482913")
+        val publique = n.publicVersion!!
+        assertThat(publique.actions.orEmpty()).isEmpty()
+        assertThat(publique.extras.toString()).doesNotContain("482913")
+    }
+
+    /**
+     * 2026-12-21 — switched to "Never" after posting: "Copy", "Delete" and the code stored in the extras are removed.
+     */
+    @Test
+    fun `passer de uniquement apres deverrouillage a jamais retire copier, supprimer et le code`() {
+        poster(CODE)
+
+        apercu = PreviewMode.NEVER
+        reappliquer(PreviewMode.NEVER)
+
+        val n = message()
         assertThat(n.libelles()).containsExactly(repondre, marquerLu).inOrder()
         assertThat(IdentiteNotif.depuis(n.extras)?.code).isNull()
     }

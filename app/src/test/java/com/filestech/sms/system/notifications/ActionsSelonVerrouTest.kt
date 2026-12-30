@@ -168,12 +168,23 @@ class ActionsSelonVerrouTest {
         nm.cancelAll()
 
         verrou = LockMode.OFF
-        for (mode in listOf(PreviewMode.WHEN_UNLOCKED, PreviewMode.NEVER)) {
-            apercu = mode
-            posterMessage()
-            assertThat(message()!!.libelles()).containsExactly(repondre, marquerLu).inOrder()
-            nm.cancelAll()
-        }
+        apercu = PreviewMode.NEVER
+        posterMessage()
+        assertThat(message()!!.libelles()).containsExactly(repondre, marquerLu).inOrder()
+    }
+
+    /**
+     * 2026-12-21 — "Only after unlock" shows the message once the phone is unlocked (PR #168, #177): "Delete" is now
+     * offered there too, and requires unlocking the phone as it does with "Always".
+     */
+    @Test
+    fun `uniquement apres deverrouillage, supprimer est propose`() {
+        suppression = true
+        apercu = PreviewMode.WHEN_UNLOCKED
+        posterMessage()
+
+        assertThat(message()!!.libelles()).containsExactly(repondre, supprimer, marquerLu).inOrder()
+        assertThat(message()!!.actions[1].isAuthenticationRequired).isTrue()
     }
 
     /** Le réglage suit les notifications déjà affichées, dans les deux sens. */
@@ -272,13 +283,33 @@ class ActionsSelonVerrouTest {
     /** Aperçu masqué : la notification n'affiche pas le code, le bouton ne le donne pas non plus. */
     @Test
     fun `apercu masque, pas de copier`() {
-        for (mode in listOf(PreviewMode.WHEN_UNLOCKED, PreviewMode.NEVER)) {
-            apercu = mode
-            posterUnCode()
+        apercu = PreviewMode.NEVER
+        posterUnCode()
 
-            assertThat(message()!!.libelles()).containsExactly(repondre, marquerLu).inOrder()
-            nm.cancelAll()
-        }
+        assertThat(message()!!.libelles()).containsExactly(repondre, marquerLu).inOrder()
+        assertThat(IdentiteNotif.depuis(message()!!.extras)?.code).isNull()
+    }
+
+    /**
+     * 2026-12-21 — "Only after unlock" shows the message once the phone is unlocked (PR #168, #177): "Copy" is now
+     * offered there, first, and requires unlocking as it does with "Always".
+     */
+    @Test
+    fun `uniquement apres deverrouillage, copier est propose`() {
+        apercu = PreviewMode.WHEN_UNLOCKED
+        posterUnCode()
+
+        assertThat(message()!!.libelles()).containsExactly(copier, repondre, marquerLu).inOrder()
+        assertThat(message()!!.actions.first().isAuthenticationRequired).isTrue()
+        assertThat(IdentiteNotif.depuis(message()!!.extras)?.code).isEqualTo("482913")
+    }
+
+    /** 2026-12-21 — the notification carries the text, and so "Copy" and "Delete", in every mode except "Never". */
+    @Test
+    fun `table du texte montre selon l'apercu`() {
+        assertThat(texteMontreSelon(PreviewMode.ALWAYS)).isTrue()
+        assertThat(texteMontreSelon(PreviewMode.WHEN_UNLOCKED)).isTrue()
+        assertThat(texteMontreSelon(PreviewMode.NEVER)).isFalse()
     }
 
     @Test
@@ -434,10 +465,10 @@ class ActionsSelonVerrouTest {
     /** 2026-12-18 — qui peut voir « Supprimer », et l'ordre des actions sous le plafond de trois. */
     @Test
     fun `regles pures de supprimer`() {
-        assertThat(suppressionProposee(suppressionActivee = true, verrouApp = false, apercuMontre = true)).isTrue()
-        assertThat(suppressionProposee(suppressionActivee = false, verrouApp = false, apercuMontre = true)).isFalse()
-        assertThat(suppressionProposee(suppressionActivee = true, verrouApp = true, apercuMontre = true)).isFalse()
-        assertThat(suppressionProposee(suppressionActivee = true, verrouApp = false, apercuMontre = false)).isFalse()
+        assertThat(suppressionProposee(suppressionActivee = true, verrouApp = false, texteMontre = true)).isTrue()
+        assertThat(suppressionProposee(suppressionActivee = false, verrouApp = false, texteMontre = true)).isFalse()
+        assertThat(suppressionProposee(suppressionActivee = true, verrouApp = true, texteMontre = true)).isFalse()
+        assertThat(suppressionProposee(suppressionActivee = true, verrouApp = false, texteMontre = false)).isFalse()
 
         assertThat(actionsDeMessage(copier = false, repondre = false, supprimer = false))
             .containsExactly(ActionDeMessage.MARQUER_LU)
