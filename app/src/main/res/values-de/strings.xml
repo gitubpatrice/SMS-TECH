@@ -209,8 +209,8 @@
     <string name="voice_permission_denied">Mikrofonberechtigung verweigert. Öffnen Sie die Einstellungen, um sie zu erteilen.</string>
 
     <!-- Compose -->
-    <string name="compose_to_label">An:</string>
-    <string name="compose_search_contact">Kontakt oder Rufnummer suchen</string>
+    <string name="compose_search_contact">Name oder Nummer</string>
+    <string name="compose_favorite_contact">Favorit</string>
     <string name="compose_use_this_number">Diese Nummer verwenden</string>
     <string name="compose_add_to_group">Zur Gruppe hinzufügen</string>
     <string name="compose_contacts_refused_title">Kein Zugriff auf Kontakte</string>
@@ -771,7 +771,7 @@
     <string name="settings_notifications_enabled">Benachrichtigungen aktivieren</string>
     <string name="settings_inline_reply">Aus der Benachrichtigung antworten</string>
     <string name="settings_notif_delete_action">Aus der Benachrichtigung löschen</string>
-    <string name="settings_notif_delete_action_hint">Löscht die Nachricht sofort, ohne Rückfrage. Nur verfügbar, wenn die Vorschau den Inhalt zeigt und SMS Tech nicht gesperrt ist.</string>
+    <string name="settings_notif_delete_action_hint">Löscht nur die angezeigte Nachricht, nicht die Unterhaltung, sofort und ohne Rückfrage. Nur verfügbar, wenn die Vorschau den Inhalt zeigt und SMS Tech nicht gesperrt ist.</string>
 
     <!-- v1.8.0 — bug 3 fix: exposes PreviewMode + NotificationStyle in the UI. -->
     <string name="settings_notif_preview">Vorschau auf dem Sperrbildschirm</string>

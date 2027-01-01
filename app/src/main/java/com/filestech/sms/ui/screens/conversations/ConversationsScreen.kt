@@ -12,17 +12,14 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.foundation.text.input.clearText
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Block
@@ -40,7 +37,6 @@ import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.NotificationsOff
 import androidx.compose.material.icons.outlined.PersonAdd
 import androidx.compose.material.icons.outlined.PushPin
-import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.SearchOff
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.WarningAmber
@@ -55,7 +51,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
@@ -81,14 +76,16 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.filestech.sms.R
 import com.filestech.sms.domain.settings.SwipeAction
 import com.filestech.sms.system.settings.modeAvionActif
+import com.filestech.sms.ui.components.ChampDeRecherche
 import com.filestech.sms.ui.components.ContactIntents
 import com.filestech.sms.ui.components.ConversationRow
 import com.filestech.sms.ui.components.SmsTechSnackbarHost
@@ -672,10 +669,7 @@ private fun BoutonNouveauMessage(dossierBloquees: Boolean, selection: Boolean, o
 }
 
 /**
- * 2026-12-18 (courriel du 2026-12-17) — **un champ de recherche compact** : 48 dp de haut au lieu de 56, moins de
- * marge autour, des bords arrondis, et « Rechercher… » au lieu de la longue liste de ce qu'on peut chercher. Les 48 dp
- * sont la taille minimale des icônes tactiles : le champ ne descend pas en dessous, même avec un grand texte.
- * Seule la version à état de l'`OutlinedTextField` règle ses marges intérieures ; `heightIn` lève son minimum de 56 dp.
+ * La recherche de la liste ([ChampDeRecherche]).
  *
  * Le champ tient son texte et le pousse au ViewModel, jamais l'inverse : le relire depuis le ViewModel rendrait une
  * frappe périmée, le défaut corrigé en v1.27.9 (cf. [ConversationsViewModel.searchInput]). Seul ce champ écrit la
@@ -691,30 +685,7 @@ private fun SearchField(
     val etat = remember { TextFieldState(query) }
     val pousser by rememberUpdatedState(onQueryChange)
     LaunchedEffect(etat) { snapshotFlow { etat.text.toString() }.collect { pousser(it) } }
-    OutlinedTextField(
-        state = etat,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).heightIn(min = 48.dp),
-        placeholder = { Text(stringResource(R.string.conversations_search_hint)) },
-        leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
-        trailingIcon = {
-            BoutonEffacerLaRecherche(visible = etat.text.isNotEmpty()) {
-                etat.clearText()
-                onClear()
-            }
-        },
-        lineLimits = TextFieldLineLimits.SingleLine,
-        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = ImeAction.Search),
-        shape = RoundedCornerShape(24.dp),
-        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-    )
-}
-
-@Composable
-private fun BoutonEffacerLaRecherche(visible: Boolean, onClear: () -> Unit) {
-    if (!visible) return
-    IconButton(onClick = onClear) {
-        Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.action_close))
-    }
+    ChampDeRecherche(etat = etat, indice = stringResource(R.string.conversations_search_hint), onEffacer = onClear)
 }
 
 /**
@@ -1356,14 +1327,31 @@ private fun TitreDeLaListe(archived: Boolean, blocked: Boolean) {
                     .size(24.dp),
             )
         }
-        Text(
-            text = when {
+        TexteDuTitre(
+            when {
                 blocked -> stringResource(R.string.conversations_blocked_title)
                 archived -> stringResource(R.string.tab_archived)
                 else -> stringResource(R.string.app_name)
             },
         )
     }
+}
+
+/**
+ * 2027-01-01 (Santiago) — one line: with the blocked folder's icon in the bar, "SMS Tech" wrapped onto two. The text
+ * shrinks to fit instead.
+ */
+@Composable
+internal fun TexteDuTitre(titre: String) {
+    Text(
+        text = titre,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        autoSize = TextAutoSize.StepBased(
+            minFontSize = 14.sp,
+            maxFontSize = MaterialTheme.typography.titleLarge.fontSize,
+        ),
+    )
 }
 
 /** Les icônes de la barre, sur la liste principale seulement. */

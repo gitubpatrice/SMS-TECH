@@ -5,8 +5,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ## [Unreleased]
 
+### Added
+
+- **Favorite contacts first in "New message".** The contacts starred in the phone's address book come first, with a
+  small star, then everyone else.
+
 ### Changed
 
+- **A smaller search field in "New message".** The same compact field as the conversation list replaces the "To:" line
+  and its large field, which leaves more room for the contacts.
+- **"Delete from notification" says what it deletes.** Its description in Settings now states that only the message
+  shown is deleted, not the conversation. The button itself has not changed.
 - **"Copy a verification code" and "Delete" with "Only after unlock" too.** Until now both buttons were kept for
   "Always", a choice made before "Only after unlock" showed the message (1.35.0): with that setting, the message and
   its code are on screen once the phone is unlocked, but could be neither copied nor deleted from the notification.
@@ -14,6 +23,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
   unlock", never with "Never"; "Delete" still needs its setting turned on. Nothing changes on the lock screen: the
   notification is hidden there, both buttons still require unlocking the phone, and switching to "Never" removes
   them from notifications already shown.
+
+### Fixed
+
+- **Contacts in true alphabetical order in "New message".** Names starting with a lowercase or an accented letter were
+  listed after Z: "alice" and "Élodie" came after "Zoe".
+- **A contact created from "New message" now appears there on return.** The list was not read again until the screen was
+  closed and reopened.
+- **"SMS Tech" stays on one line** at the top of the conversation list. With the blocked conversations icon next to it,
+  the title wrapped onto two lines on some phones; it now shrinks to fit.
 
 ## [1.36.0] — 2026-12-29
 

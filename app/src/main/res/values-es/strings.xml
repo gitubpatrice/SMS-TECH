@@ -214,8 +214,8 @@
     <string name="voice_permission_denied">Permiso de micrófono denegado. Abra los Ajustes para concederlo.</string>
 
     <!-- Compose -->
-    <string name="compose_to_label">Para:</string>
-    <string name="compose_search_contact">Busque un contacto o un número de teléfono</string>
+    <string name="compose_search_contact">Nombre o número</string>
+    <string name="compose_favorite_contact">Favorito</string>
     <string name="compose_use_this_number">Usar este número</string>
     <string name="compose_add_to_group">Añadir al grupo</string>
     <string name="compose_contacts_refused_title">Sin acceso a los contactos</string>
@@ -787,7 +787,7 @@
     <string name="settings_notifications_enabled">Activar las notificaciones</string>
     <string name="settings_inline_reply">Responder desde la notificación</string>
     <string name="settings_notif_delete_action">Eliminar desde la notificación</string>
-    <string name="settings_notif_delete_action_hint">Elimina el mensaje al instante, sin confirmación. Solo aparece si la vista previa muestra el contenido y SMS Tech no está bloqueada.</string>
+    <string name="settings_notif_delete_action_hint">Elimina solo el mensaje mostrado, no la conversación, al instante y sin confirmación. Solo aparece si la vista previa muestra el contenido y SMS Tech no está bloqueada.</string>
 
     <!-- v1.8.0 — bug 3 fix: exposes PreviewMode + NotificationStyle in the UI. -->
     <string name="settings_notif_preview">Vista previa en la pantalla de bloqueo</string>

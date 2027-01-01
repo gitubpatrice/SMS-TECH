@@ -207,8 +207,8 @@
     <string name="voice_action_pause">Pause</string>
     <string name="voice_permission_denied">Autorisation du micro refusée. Ouvrez les Paramètres pour l\'activer.</string>
 
-    <string name="compose_to_label">À :</string>
-    <string name="compose_search_contact">Chercher un contact ou un numéro</string>
+    <string name="compose_search_contact">Nom ou numéro</string>
+    <string name="compose_favorite_contact">Favori</string>
     <string name="compose_use_this_number">Utiliser ce numéro</string>
     <string name="compose_add_to_group">Ajouter au groupe</string>
     <string name="compose_contacts_refused_title">Pas d\'accès aux contacts</string>
@@ -777,7 +777,7 @@
     <string name="settings_notifications_enabled">Activer les notifications</string>
     <string name="settings_inline_reply">Répondre depuis la notification</string>
     <string name="settings_notif_delete_action">Supprimer depuis la notification</string>
-    <string name="settings_notif_delete_action_hint">Supprime le message tout de suite, sans confirmation. Proposé seulement si l\'aperçu montre le contenu et que SMS Tech n\'est pas verrouillée.</string>
+    <string name="settings_notif_delete_action_hint">Supprime seulement le message affiché, pas la conversation, tout de suite et sans confirmation. Proposé seulement si l\'aperçu montre le contenu et que SMS Tech n\'est pas verrouillée.</string>
 
     <!-- v1.8.0 — bug 3 fix : expose PreviewMode + NotificationStyle dans l\'UI. -->
     <string name="settings_notif_preview">Aperçu sur l\'écran de verrouillage</string>

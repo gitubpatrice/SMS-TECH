@@ -21,7 +21,8 @@ class RegroupementDesNumerosTest {
         type: Int = ContactPhone.TYPE_LIBRE,
         libelle: String? = null,
         parDefaut: Boolean = false,
-    ) = LigneDeNumero(contact, nom, numero, photo = null, e164, type, libelle, parDefaut)
+        favori: Boolean = false,
+    ) = LigneDeNumero(contact, nom, numero, photo = null, e164, type, libelle, parDefaut, favori)
 
     @Test
     fun `un contact a trois numeros les garde tous, dans l'ordre du carnet`() {
@@ -140,6 +141,24 @@ class RegroupementDesNumerosTest {
         )
 
         assertThat(contacts.single().phones.map { it.label }).containsExactly("Chalet", null).inOrder()
+    }
+
+    /** 2027-01-01 (Santiago) — les favoris d'abord, puis les autres, chaque groupe dans l'ordre du carnet. */
+    @Test
+    fun `les favoris viennent d'abord, chaque groupe garde l'ordre du carnet`() {
+        val contacts = regrouperParContact(
+            listOf(
+                ligne(1, "0611111111", nom = "alice"),
+                ligne(2, "0622222222", nom = "Bruno", favori = true),
+                ligne(3, "0633333333", nom = "Élodie"),
+                ligne(4, "0644444444", nom = "zack", favori = true),
+                ligne(4, "0655555555", nom = "zack", favori = true),
+            ),
+        )
+
+        assertThat(contacts.map { it.displayName }).containsExactly("Bruno", "zack", "alice", "Élodie").inOrder()
+        assertThat(contacts.map { it.favori }).containsExactly(true, true, false, false).inOrder()
+        assertThat(contacts[1].phones).hasSize(2)
     }
 
     private companion object {

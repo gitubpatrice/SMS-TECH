@@ -209,8 +209,8 @@
     <string name="voice_permission_denied">Toestemming voor de microfoon geweigerd. Open Instellingen om deze te verlenen.</string>
 
     <!-- Compose -->
-    <string name="compose_to_label">Aan:</string>
-    <string name="compose_search_contact">Zoek een contact of telefoonnummer</string>
+    <string name="compose_search_contact">Naam of nummer</string>
+    <string name="compose_favorite_contact">Favoriet</string>
     <string name="compose_use_this_number">Dit nummer gebruiken</string>
     <string name="compose_add_to_group">Toevoegen aan de groep</string>
     <string name="compose_contacts_refused_title">Geen toegang tot contacten</string>
@@ -776,7 +776,7 @@
     <string name="settings_notifications_enabled">Meldingen inschakelen</string>
     <string name="settings_inline_reply">Beantwoorden vanuit melding</string>
     <string name="settings_notif_delete_action">Verwijderen vanuit melding</string>
-    <string name="settings_notif_delete_action_hint">Verwijdert het bericht meteen, zonder bevestiging. Alleen beschikbaar als het voorbeeld de inhoud toont en SMS Tech niet vergrendeld is.</string>
+    <string name="settings_notif_delete_action_hint">Verwijdert alleen het getoonde bericht, niet het gesprek, meteen en zonder bevestiging. Alleen beschikbaar als het voorbeeld de inhoud toont en SMS Tech niet vergrendeld is.</string>
 
     <!-- v1.8.0 — bug 3 fix: exposes PreviewMode + NotificationStyle in the UI. -->
     <string name="settings_notif_preview">Voorbeeld op vergrendelscherm</string>

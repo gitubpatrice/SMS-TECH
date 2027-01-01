@@ -30,6 +30,7 @@ import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.PersonAdd
 import androidx.compose.material.icons.outlined.PersonOff
+import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -37,7 +38,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -49,8 +49,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
@@ -67,10 +67,12 @@ import com.filestech.sms.domain.model.ContactPhone
 import com.filestech.sms.domain.model.PhoneAddress
 import com.filestech.sms.system.settings.ouvrirLaFicheDeLApplication
 import com.filestech.sms.ui.components.Avatar
+import com.filestech.sms.ui.components.ChampDeRecherche
 import com.filestech.sms.ui.components.ContactIntents
 import com.filestech.sms.ui.components.SmsTechSnackbarHost
 import com.filestech.sms.ui.components.showError
 import com.filestech.sms.ui.screens.conversations.BandeauPartage
+import com.filestech.sms.ui.theme.starColor
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -112,12 +114,12 @@ fun ComposeScreen(
         }
     }
     // v1.28.13 — relit les contacts au retour au premier plan tant que l'accès manque : on revient
-    // le plus souvent de la fiche Android où l'on vient de l'accorder.
+    // le plus souvent de la fiche Android où l'on vient de l'accorder. 2027-01-01 — et quand le carnet a
+    // changé : on revient de « Créer un contact ».
     val cycleDeVie = LocalLifecycleOwner.current.lifecycle
-    val accesRefuse by rememberUpdatedState(state.contactsRefused)
     DisposableEffect(cycleDeVie) {
         val observateur = LifecycleEventObserver { _, evenement ->
-            if (evenement == Lifecycle.Event.ON_RESUME && accesRefuse) viewModel.chargerContacts()
+            if (evenement == Lifecycle.Event.ON_RESUME) viewModel.relireSiLeCarnetAChange()
         }
         cycleDeVie.addObserver(observateur)
         onDispose { cycleDeVie.removeObserver(observateur) }
@@ -166,30 +168,16 @@ fun ComposeScreen(
                 onAnnuler = viewModel::annulerPartage,
                 texte = R.string.share_goes_to_new_message,
             )
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Text(stringResource(R.string.compose_to_label), style = MaterialTheme.typography.titleSmall)
-            }
             if (state.recipients.isNotEmpty()) {
                 PucesDestinataires(
                     destinataires = state.recipients,
                     onRetirer = viewModel::removeRecipient,
                     bloques = state.bloques,
                 )
-                Spacer(Modifier.size(8.dp))
             }
-            OutlinedTextField(
-                // v1.27.9 — lecture directe de l'état Compose du ViewModel : la valeur saisie
-                // doit revenir au champ dans la MÊME recomposition (cf. [ComposeViewModel.searchInput]).
-                value = viewModel.searchInput,
-                onValueChange = viewModel::setQuery,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                placeholder = { Text(stringResource(R.string.compose_search_contact)) },
-                singleLine = true,
-            )
-            Spacer(Modifier.size(8.dp))
+            // 2027-01-01 (Santiago) — le champ compact de la liste, à la place d'une ligne « À : » et d'un champ de 56 dp.
+            ChampDeRecherche(etat = viewModel.recherche, indice = stringResource(R.string.compose_search_contact))
+            Spacer(Modifier.size(4.dp))
             HorizontalDivider()
             LazyColumn(modifier = Modifier.fillMaxSize()) {
                 // Entrée persistante en tête de liste : ouvre l'éditeur de contacts du
@@ -304,7 +292,7 @@ fun ComposeScreen(
                     val number = ligne.numero.address.raw
                     val type = libelleDuType(resources, ligne.numero)
                     ListItem(
-                        content = { Text(contact.displayName ?: number) },
+                        content = { NomDuContact(contact.displayName ?: number, favori = contact.favori) },
                         supportingContent = {
                             val bidi = BidiFormatter.getInstance()
                             val avecType = type?.let { "${bidi.unicodeWrap(it)} · ${bidi.unicodeWrap(number, LTR)}" }
@@ -335,6 +323,28 @@ fun ComposeScreen(
                     )
                 }
             }
+        }
+    }
+}
+
+/**
+ * 2027-01-01 (Santiago) — le nom d'un contact, suivi d'une étoile s'il est favori : sans elle, une liste qui commence par
+ * les favoris puis reprend à A semblerait mal triée.
+ */
+@Composable
+internal fun NomDuContact(nom: String, favori: Boolean) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(nom, modifier = Modifier.weight(1f, fill = false))
+        if (favori) {
+            Icon(
+                Icons.Outlined.Star,
+                contentDescription = stringResource(R.string.compose_favorite_contact),
+                tint = starColor(MaterialTheme.colorScheme),
+                modifier = Modifier.size(16.dp),
+            )
         }
     }
 }
