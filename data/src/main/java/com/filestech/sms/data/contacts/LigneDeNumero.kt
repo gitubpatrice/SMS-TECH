@@ -8,7 +8,8 @@ import com.filestech.sms.domain.model.PhoneAddress
  * 2026-11-27 (issue #109) — une ligne de `ContactsContract.CommonDataKinds.Phone` : UN numéro d'un contact.
  *
  * [e164] : `Phone.NORMALIZED_NUMBER`, la forme internationale que le carnet calcule lui-même, `null` quand il n'a
- * pas su ; [parDefaut] : `Phone.IS_SUPER_PRIMARY`, le numéro que l'utilisateur a choisi par défaut pour ce contact.
+ * pas su ; [parDefaut] : `Phone.IS_SUPER_PRIMARY`, le numéro que l'utilisateur a choisi par défaut pour ce contact ;
+ * [favori] : `Phone.STARRED`, l'étoile du contact, la même sur chacune de ses lignes.
  */
 internal data class LigneDeNumero(
     val contactId: Long,
@@ -19,13 +20,15 @@ internal data class LigneDeNumero(
     val type: Int,
     val libelle: String?,
     val parDefaut: Boolean,
+    val favori: Boolean = false,
 )
 
 /**
  * 2026-11-27 (issue #109) — **regroupe les numéros par contact, sans doublon.**
  *
- * Le fournisseur rend une ligne par numéro. Les contacts gardent l'ordre de leur première ligne (le tri par nom
- * de la requête) ; dans un contact, le numéro par défaut vient en tête, les autres dans l'ordre du fournisseur.
+ * Le fournisseur rend une ligne par numéro. Les contacts favoris viennent d'abord (2027-01-01, Santiago), puis les
+ * autres ; dans chaque groupe, ils gardent l'ordre de leur première ligne (le tri par nom de la requête). Dans un
+ * contact, le numéro par défaut vient en tête, les autres dans l'ordre du fournisseur.
  *
  * Un même numéro revient souvent plusieurs fois dans un contact : chaque compte lié (Google, une messagerie
  * qui synchronise le carnet…) apporte sa propre ligne, parfois écrite autrement (`06 12 34 56 78` et
@@ -49,8 +52,14 @@ internal fun regrouperParContact(lignes: List<LigneDeNumero>): List<Contact> {
     }
     return parContact.map { (id, siennes) ->
         val premiere = siennes.first()
-        Contact(id = id, displayName = premiere.nom, phones = numerosSansDoublon(siennes), photoUri = premiere.photo)
-    }
+        Contact(
+            id = id,
+            displayName = premiere.nom,
+            phones = numerosSansDoublon(siennes),
+            photoUri = premiere.photo,
+            favori = premiere.favori,
+        )
+    }.sortedByDescending { it.favori }
 }
 
 /** Un numéro composable a au moins deux chiffres : la règle de la saisie libre (X-06), numéros courts compris. */

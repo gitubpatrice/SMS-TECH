@@ -220,8 +220,8 @@
     <string name="voice_permission_denied">Odmówiono uprawnienia do mikrofonu. Otwórz ustawienia, aby je przyznać.</string>
 
     <!-- Compose -->
-    <string name="compose_to_label">Do:</string>
-    <string name="compose_search_contact">Szukaj kontaktu lub numeru telefonu</string>
+    <string name="compose_search_contact">Nazwa lub numer</string>
+    <string name="compose_favorite_contact">Ulubiony</string>
     <string name="compose_use_this_number">Użyj tego numeru</string>
     <string name="compose_add_to_group">Dodaj do grupy</string>
     <string name="compose_contacts_refused_title">Brak dostępu do kontaktów</string>
@@ -813,7 +813,7 @@
     <string name="settings_notifications_enabled">Włącz powiadomienia</string>
     <string name="settings_inline_reply">Odpowiedź z powiadomienia</string>
     <string name="settings_notif_delete_action">Usuwanie z powiadomienia</string>
-    <string name="settings_notif_delete_action_hint">Usuwa wiadomość od razu, bez potwierdzenia. Dostępne tylko, gdy podgląd pokazuje treść, a SMS Tech nie jest zablokowany.</string>
+    <string name="settings_notif_delete_action_hint">Usuwa tylko pokazaną wiadomość, nie całą rozmowę, od razu i bez potwierdzenia. Dostępne tylko, gdy podgląd pokazuje treść, a SMS Tech nie jest zablokowany.</string>
 
     <!-- v1.8.0 — bug 3 fix: exposes PreviewMode + NotificationStyle in the UI. -->
     <string name="settings_notif_preview">Podgląd na ekranie blokady</string>

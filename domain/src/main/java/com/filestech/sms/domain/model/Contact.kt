@@ -6,12 +6,15 @@ package com.filestech.sms.domain.model
  * 2026-11-27 (issue #109) — [phones] porte chacun des numéros du contact, avec son type. « Nouveau message » n'en
  * proposait qu'un, le premier que rendait le fournisseur (`firstPhone`, retiré) : un contact à plusieurs numéros
  * ne pouvait recevoir que sur celui-là. Défaut présent depuis la v1.2.0.
+ *
+ * 2027-01-01 (Santiago) — [favori] : l'étoile que l'utilisateur a mise à ce contact dans son carnet.
  */
 data class Contact(
     val id: Long?,
     val displayName: String?,
     val phones: List<ContactPhone>,
     val photoUri: String? = null,
+    val favori: Boolean = false,
 )
 
 /**

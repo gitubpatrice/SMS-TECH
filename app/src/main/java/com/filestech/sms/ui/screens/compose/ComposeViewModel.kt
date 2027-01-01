@@ -1,8 +1,7 @@
 package com.filestech.sms.ui.screens.compose
 
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -22,6 +21,7 @@ import com.filestech.sms.domain.repository.ContactRepository
 import com.filestech.sms.domain.repository.ConversationRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -112,10 +112,15 @@ class ComposeViewModel @Inject constructor(
      * plus le re-filtrage de la liste de contacts. Le champ recevait alors une valeur périmée
      * — **et la position de curseur qui l'accompagne** : lettres réinsérées dans le désordre
      * (« christine » → « hchi… ») et touche « effacer » qui ne faisait que reculer le curseur
-     * sans rien supprimer. Un `mutableStateOf` est lu par le champ dans la frame courante.
+     * sans rien supprimer. Un état Compose est lu par le champ dans la frame courante.
+     *
+     * 2027-01-01 — c'est désormais l'état du champ lui-même ([TextFieldState], que demande le champ compact partagé
+     * avec la liste) : la saisie n'a plus d'aller-retour du tout, et l'écran peut toujours la vider ([setQuery]).
      */
-    var searchInput by mutableStateOf("")
-        private set
+    val recherche = TextFieldState()
+
+    /** Le texte saisi dans [recherche]. */
+    val searchInput: String get() = recherche.text.toString()
 
     val events = oneShotEvents<Event>()
 
@@ -162,21 +167,50 @@ class ComposeViewModel @Inject constructor(
      * processus quand on RETIRE une permission, pas quand on l'accorde.
      */
     fun chargerContacts() {
-        viewModelScope.launch {
+        lectureEnCours?.cancel()
+        lectureEnCours = viewModelScope.launch {
+            // Lu AVANT la liste : un contact enregistré entre les deux sera relu au retour suivant, pas manqué.
+            val etat = etatDuCarnet()
             val lecture = runCatchingCancellable { contactRepo.listAll() }
             lecture.exceptionOrNull()?.let { Timber.w(it, "ComposeViewModel: contacts illisibles") }
+            val refus = lecture.exceptionOrNull() is SecurityException
+            // Une relecture en panne garde la liste affichée, et sera retentée au retour suivant.
+            if (lecture.isSuccess) etatLu = etat
             _state.update {
                 it.copy(
-                    results = lecture.getOrDefault(emptyList()),
+                    results = if (refus) emptyList() else lecture.getOrDefault(it.results),
                     initialLoaded = true,
-                    contactsRefused = lecture.exceptionOrNull() is SecurityException,
+                    contactsRefused = refus,
                 )
             }
         }
     }
 
+    /**
+     * 2027-01-01 — **un contact créé depuis cet écran y paraît au retour.** La liste n'était relue au retour au premier
+     * plan que si l'accès manquait : après « Créer un contact », le nouveau contact n'y était pas avant d'avoir fermé et
+     * rouvert l'écran. Elle est relue dès que le carnet a changé (un contact créé, renommé ou mis en favori), et
+     * seulement alors : sinon, une ligne lue.
+     */
+    fun relireSiLeCarnetAChange() {
+        val etat = _state.value
+        // La première lecture est en cours : elle suffit.
+        if (!etat.initialLoaded) return
+        if (etat.contactsRefused) return chargerContacts()
+        viewModelScope.launch { if (etatDuCarnet() != etatLu) chargerContacts() }
+    }
+
+    /** `null` si le carnet ne dit pas son état : la liste n'est alors pas relue au retour. */
+    private suspend fun etatDuCarnet(): Long? = runCatchingCancellable { contactRepo.etatDesContacts() }.getOrNull()
+
+    /** L'état du carnet à la dernière lecture de la liste, cf. [relireSiLeCarnetAChange]. */
+    private var etatLu: Long? = null
+
+    /** Une lecture à la fois : une ancienne, plus lente, n'écrase pas la nouvelle. */
+    private var lectureEnCours: Job? = null
+
     fun setQuery(q: String) {
-        searchInput = q
+        recherche.setTextAndPlaceCursorAtEnd(q)
     }
 
     /** @param nom 2026-11-14 — le nom du contact, pour le dire à l'ajout ; à défaut, le numéro. */

@@ -80,6 +80,9 @@ class ContactsReader @Inject constructor(
      *
      * 2026-11-27 (issue #109) — chaque numéro, avec son type, le numéro par défaut en tête et sans doublon : cf.
      * [regrouperParContact], où vit la règle (testable sans fournisseur).
+     *
+     * 2027-01-01 (Santiago) — les favoris d'abord, puis l'ordre alphabétique de la langue du téléphone. Trier par
+     * `DISPLAY_NAME` comparait des octets : « alice » et « Élodie » passaient après « Zoe » (mesuré, Android 14).
      */
     fun listAll(): List<Contact> {
         val proj = arrayOf(
@@ -91,9 +94,10 @@ class ContactsReader @Inject constructor(
             Phone.TYPE,
             Phone.LABEL,
             Phone.IS_SUPER_PRIMARY,
+            Phone.STARRED,
         )
         val lignes = ArrayList<LigneDeNumero>()
-        resolver.query(Phone.CONTENT_URI, proj, null, null, Phone.DISPLAY_NAME + " ASC")?.use { c ->
+        resolver.query(Phone.CONTENT_URI, proj, null, null, TRI_ALPHABETIQUE)?.use { c ->
             while (c.moveToNext()) {
                 val numero = c.getString(2) ?: continue
                 lignes += LigneDeNumero(
@@ -105,6 +109,7 @@ class ContactsReader @Inject constructor(
                     type = if (c.isNull(5)) ContactPhone.TYPE_LIBRE else c.getInt(5),
                     libelle = c.getString(6),
                     parDefaut = !c.isNull(7) && c.getInt(7) != 0,
+                    favori = !c.isNull(8) && c.getInt(8) != 0,
                 )
             }
         }
@@ -156,6 +161,9 @@ class ContactsReader @Inject constructor(
     }
 
     private companion object {
+        /** L'ordre alphabétique du carnet, sans égard aux majuscules ni aux accents, cf. [listAll]. */
+        const val TRI_ALPHABETIQUE = Phone.SORT_KEY_PRIMARY + " COLLATE LOCALIZED ASC"
+
         /** Max positive entries kept in RAM ; ~500 × 250 B = 125 KB ceiling. */
         const val CONTACT_CACHE_MAX = 500
 

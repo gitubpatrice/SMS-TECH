@@ -210,8 +210,8 @@
     <string name="voice_permission_denied">Microphone permission denied. Open Settings to enable it.</string>
 
     <!-- Compose -->
-    <string name="compose_to_label">To:</string>
-    <string name="compose_search_contact">Search a contact or phone number</string>
+    <string name="compose_search_contact">Name or number</string>
+    <string name="compose_favorite_contact">Favorite</string>
     <string name="compose_use_this_number">Use this number</string>
     <string name="compose_add_to_group">Add to the group</string>
     <string name="compose_contacts_refused_title">No access to contacts</string>
@@ -776,7 +776,7 @@
     <string name="settings_notifications_enabled">Enable notifications</string>
     <string name="settings_inline_reply">Reply from notification</string>
     <string name="settings_notif_delete_action">Delete from notification</string>
-    <string name="settings_notif_delete_action_hint">Deletes the message at once, without asking. Offered only when the preview shows the content and SMS Tech is not locked.</string>
+    <string name="settings_notif_delete_action_hint">Deletes only the message shown, not the conversation, at once and without asking. Offered only when the preview shows the content and SMS Tech is not locked.</string>
 
     <!-- v1.8.0 — bug 3 fix: exposes PreviewMode + NotificationStyle in the UI. -->
     <string name="settings_notif_preview">Lock-screen preview</string>
