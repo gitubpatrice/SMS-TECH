@@ -855,7 +855,7 @@
          names themselves stay untranslated: they are the Android identifiers, verbatim. -->
     <string name="about_perm_sms">Required for any SMS app.</string>
     <string name="about_perm_mms">Receive incoming MMS.</string>
-    <string name="about_perm_contacts">Show contact names instead of bare numbers, and tell an unknown number from a contact.</string>
+    <string name="about_perm_contacts">Show the names and photos of contacts instead of bare numbers, and tell an unknown number from a contact.</string>
     <string name="about_perm_phone_state">Multi-SIM support (sending from the correct SIM).</string>
     <string name="about_perm_notifications">Show new-message notifications.</string>
     <string name="about_perm_biometric">Optional biometric unlock.</string>

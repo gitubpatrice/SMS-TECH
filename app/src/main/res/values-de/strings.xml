@@ -850,7 +850,7 @@
          names themselves stay untranslated: they are the Android identifiers, verbatim. -->
     <string name="about_perm_sms">Für jede SMS-App erforderlich.</string>
     <string name="about_perm_mms">Eingehende MMS empfangen.</string>
-    <string name="about_perm_contacts">Kontaktnamen statt nackter Nummern anzeigen und unbekannte Nummern von Kontakten unterscheiden.</string>
+    <string name="about_perm_contacts">Namen und Fotos der Kontakte statt nackter Nummern anzeigen und unbekannte Nummern von Kontakten unterscheiden.</string>
     <string name="about_perm_phone_state">Unterstützung mehrerer SIM-Karten (Senden über die richtige SIM).</string>
     <string name="about_perm_notifications">Benachrichtigungen über neue Nachrichten anzeigen.</string>
     <string name="about_perm_biometric">Optionales Entsperren per Biometrie.</string>

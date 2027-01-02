@@ -156,7 +156,9 @@ fun ForwardMessageSheet(
                             // voyait des initiales-gradient au lieu de l'avatar
                             // qu'il a configuré — incohérence visuelle entre
                             // l'écran principal et le ForwardSheet.
-                            leadingContent = { Avatar(label = label, customUri = conv.avatarUri) },
+                            leadingContent = {
+                                Avatar(label = label, customUri = conv.avatarUri, numero = conv.numeroDuContact)
+                            },
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clickable { onPickConversation(conv.id) },

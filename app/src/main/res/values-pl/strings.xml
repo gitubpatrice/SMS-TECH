@@ -894,7 +894,7 @@
          names themselves stay untranslated: they are the Android identifiers, verbatim. -->
     <string name="about_perm_sms">Wymagane przez każdą aplikację do SMS-ów.</string>
     <string name="about_perm_mms">Odbieranie przychodzących MMS-ów.</string>
-    <string name="about_perm_contacts">Wyświetlanie nazw kontaktów zamiast samych numerów i odróżnianie nieznanego numeru od kontaktu.</string>
+    <string name="about_perm_contacts">Wyświetlanie nazw i zdjęć kontaktów zamiast samych numerów i odróżnianie nieznanego numeru od kontaktu.</string>
     <string name="about_perm_phone_state">Obsługa wielu kart SIM (wysyłanie z właściwej karty SIM).</string>
     <string name="about_perm_notifications">Wyświetlanie powiadomień o nowych wiadomościach.</string>
     <string name="about_perm_biometric">Opcjonalne odblokowywanie biometryczne.</string>

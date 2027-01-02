@@ -11,6 +11,10 @@ import com.filestech.sms.domain.model.Contact
 import com.filestech.sms.domain.model.ContactPhone
 import com.filestech.sms.domain.model.PhoneAddress
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -42,6 +46,14 @@ class ContactsReader @Inject constructor(
     private val cache = LruCache<String, Contact>(CONTACT_CACHE_MAX)
     private val negativeCache = LruCache<String, Boolean>(NEGATIVE_CACHE_MAX)
 
+    private val _revision = MutableStateFlow(0)
+
+    /** 2027-01-02 — avance après chaque oubli, cf. `ContactRepository.revision`. */
+    val revision: StateFlow<Int> = _revision.asStateFlow()
+
+    /** 2027-01-02 — la photo du contact de [rawPhone], si ce contact est en mémoire. */
+    fun photoConnue(rawPhone: String): String? = cache.get(rawPhone.normalizePhone())?.photoUri
+
     fun lookupByPhone(rawPhone: String): Contact? {
         val key = rawPhone.normalizePhone()
         cache.get(key)?.let { return it }
@@ -59,7 +71,9 @@ class ContactsReader @Inject constructor(
         val proj = arrayOf(
             ContactsContract.PhoneLookup._ID,
             ContactsContract.PhoneLookup.DISPLAY_NAME,
-            ContactsContract.PhoneLookup.PHOTO_THUMBNAIL_URI,
+            // 2027-01-02 — la photo, et non sa vignette (96 px, floue dans un avatar) ; Android rend la vignette
+            // quand elle est seule. L'adresse de la photo change avec la photo : aucune image périmée en mémoire.
+            ContactsContract.PhoneLookup.PHOTO_URI,
         )
         var contact: Contact? = null
         resolver.query(uri, proj, null, null, null)?.use { c ->
@@ -89,7 +103,7 @@ class ContactsReader @Inject constructor(
             Phone.CONTACT_ID,
             Phone.DISPLAY_NAME,
             Phone.NUMBER,
-            Phone.PHOTO_THUMBNAIL_URI,
+            Phone.PHOTO_URI,
             Phone.NORMALIZED_NUMBER,
             Phone.TYPE,
             Phone.LABEL,
@@ -119,6 +133,7 @@ class ContactsReader @Inject constructor(
     fun invalidate() {
         cache.evictAll()
         negativeCache.evictAll()
+        _revision.update { it + 1 }
     }
 
     /**
@@ -148,6 +163,7 @@ class ContactsReader @Inject constructor(
         val key = rawPhone.normalizePhone()
         cache.remove(key)
         negativeCache.remove(key)
+        _revision.update { it + 1 }
     }
 
     /**
@@ -158,6 +174,7 @@ class ContactsReader @Inject constructor(
      */
     fun oublierLesInconnus() {
         negativeCache.evictAll()
+        _revision.update { it + 1 }
     }
 
     private companion object {

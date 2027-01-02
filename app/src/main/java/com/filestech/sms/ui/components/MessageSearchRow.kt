@@ -61,7 +61,12 @@ fun MessageSearchRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (showAvatars) {
-            Avatar(label = conversation.title, customUri = conversation.avatarUri, isGroup = conversation.isGroup)
+            Avatar(
+                label = conversation.title,
+                customUri = conversation.avatarUri,
+                isGroup = conversation.isGroup,
+                numero = conversation.numeroDuContact,
+            )
             Spacer(Modifier.width(12.dp))
         }
         // Taille du texte des messages : la colonne de texte seulement, comme ConversationRow.

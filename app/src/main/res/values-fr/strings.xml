@@ -856,7 +856,7 @@
          permissions restent non traduits : ce sont les identifiants Android, verbatim. -->
     <string name="about_perm_sms">Indispensable à toute application SMS.</string>
     <string name="about_perm_mms">Recevoir les MMS entrants.</string>
-    <string name="about_perm_contacts">Afficher les noms de contacts plutôt que les numéros bruts, et distinguer un numéro inconnu d\'un contact.</string>
+    <string name="about_perm_contacts">Afficher les noms et les photos des contacts plutôt que les numéros bruts, et distinguer un numéro inconnu d\'un contact.</string>
     <string name="about_perm_phone_state">Prise en charge du double SIM (envoi depuis la bonne carte).</string>
     <string name="about_perm_notifications">Afficher les notifications de nouveaux messages.</string>
     <string name="about_perm_biometric">Déverrouillage biométrique facultatif.</string>

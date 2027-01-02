@@ -14,6 +14,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.core.content.ContextCompat
@@ -25,6 +26,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.filestech.sms.core.result.runCatchingCancellable
 import com.filestech.sms.data.local.datastore.SettingsRepository
+import com.filestech.sms.domain.repository.ContactRepository
 import com.filestech.sms.domain.settings.AppSettings
 import com.filestech.sms.security.AppLockManager
 import com.filestech.sms.system.notifications.IncomingMessageNotifier
@@ -36,6 +38,7 @@ import com.filestech.sms.system.receiver.ArriveesDuProfilPrincipal
 import com.filestech.sms.system.scheduler.ArriveesDuProfilPrincipalWorker
 import com.filestech.sms.system.share.IncomingShareHolder
 import com.filestech.sms.ui.AppRoot
+import com.filestech.sms.ui.components.LocalCarnet
 import com.filestech.sms.ui.security.keepSelectedTextInApp
 import com.filestech.sms.ui.theme.SmsTechTheme
 import dagger.hilt.android.AndroidEntryPoint
@@ -60,6 +63,9 @@ class MainActivity : FragmentActivity() {
 
     @Inject lateinit var settings: SettingsRepository
     @Inject lateinit var appLock: AppLockManager
+
+    /** 2027-01-02 — où les avatars cherchent la photo d'un contact, cf. [LocalCarnet]. Rien n'est lu à sa création. */
+    @Inject lateinit var carnet: ContactRepository
 
     /**
      * v1.28.12 — le rôle d'application SMS par défaut, lu au moment de republier l'état du
@@ -327,7 +333,7 @@ class MainActivity : FragmentActivity() {
             val current by settings.flow.collectAsStateWithLifecycle(initialValue = seed)
             SmsTechTheme(appearance = current.appearance) {
                 Surface(modifier = Modifier.fillMaxSize()) {
-                    AppRoot()
+                    CompositionLocalProvider(LocalCarnet provides carnet) { AppRoot() }
                     // v1.4.1 — the v1.3.10 [OemKeepAliveOnboarding] auto-popup was removed
                     // here because it surprised users on Xiaomi / Redmi who tapped "Activer"
                     // without realising it would create a permanent system notification

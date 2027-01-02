@@ -856,7 +856,7 @@
          names themselves stay untranslated: they are the Android identifiers, verbatim. -->
     <string name="about_perm_sms">Vereist voor elke sms-app.</string>
     <string name="about_perm_mms">Inkomende MMS-berichten ontvangen.</string>
-    <string name="about_perm_contacts">Contactnamen tonen in plaats van alleen nummers, en een onbekend nummer van een contact onderscheiden.</string>
+    <string name="about_perm_contacts">Namen en foto\'s van contacten tonen in plaats van alleen nummers, en een onbekend nummer van een contact onderscheiden.</string>
     <string name="about_perm_phone_state">Ondersteuning voor meerdere simkaarten (verzenden vanaf de juiste SIM).</string>
     <string name="about_perm_notifications">Meldingen voor nieuwe berichten tonen.</string>
     <string name="about_perm_biometric">Optionele ontgrendeling met biometrie.</string>

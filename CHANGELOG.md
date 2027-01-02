@@ -7,6 +7,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ### Added
 
+- **Photos of your contacts.** The conversation list, the search results, "Forward" and "New message" show the photo
+  a contact has in the phone's address book, instead of initials. A picture chosen for a conversation still comes
+  first, groups keep their icon, and "Show avatars" still hides them all. Photos are read on the phone from the
+  contacts, with the permission that already shows their names; no permission is added.
 - **Tap an address in a message to see it on a map.** A complete postal address ("123 Main St, Austin, TX 78701") is
   now underlined like a link, and opens in the maps app of your phone. It is recognized on the phone, by the app's own
   rules, for the countries of its eight languages. The rules are strict on purpose: a house number, a kind of street,

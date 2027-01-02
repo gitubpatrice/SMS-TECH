@@ -9,7 +9,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -42,8 +45,8 @@ fun Avatar(
      * v1.11.0 — Sujet 5 apparence : URI `content://` d'un avatar custom posé
      * par l'user via [com.filestech.sms.ui.components.AppearanceDialog]. Si
      * non-null, AsyncImage Coil rend l'image au lieu du gradient initiales.
-     * Si l'URI est inaccessible (révoquée, fichier supprimé), Coil échoue
-     * silencieusement et on garde le placeholder ; le rendu reste défensif.
+     * 2027-01-02 — si l'image est illisible (accès révoqué, fichier supprimé), on
+     * revient aux initiales ; il ne restait jusque-là qu'un disque vide.
      */
     customUri: String? = null,
     /**
@@ -51,7 +54,14 @@ fun Avatar(
      * sur le même disque coloré. Un avatar personnalisé garde la priorité.
      */
     isGroup: Boolean = false,
+    /**
+     * 2027-01-02 — le numéro du contact, dont la photo du carnet est montrée à défaut de [customUri]. `null` pour un
+     * groupe (cf. `Conversation.numeroDuContact`).
+     */
+    numero: String? = null,
 ) {
+    val photo = customUri ?: photoDuContact(numero)
+    var illisible by remember(photo) { mutableStateOf(false) }
     val initials = remember(label) { label.avatarInitials() }
     val brush = remember(label) {
         // Map the deterministic 0-360 hue onto our curated brand-compatible buckets. Modulo
@@ -73,15 +83,14 @@ fun Avatar(
             .drawBehind { drawRect(brush) },
         contentAlignment = Alignment.Center,
     ) {
-        if (customUri != null) {
-            // L'image custom couvre le gradient en CircleShape + crop. Le
-            // gradient reste en filet pendant le chargement Coil ET en cas
-            // d'échec (URI révoquée, hors-réseau) — l'utilisateur ne voit
-            // jamais une bulle vide.
+        if (photo != null && !illisible) {
+            // L'image couvre le gradient en CircleShape + crop ; le gradient reste
+            // en filet pendant le chargement Coil.
             coil.compose.AsyncImage(
-                model = customUri,
+                model = photo,
                 contentDescription = null,
                 contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                onError = { illisible = true },
                 modifier = Modifier
                     .size(sizeDp.dp)
                     .clip(CircleShape),

@@ -138,8 +138,13 @@ fun ConversationRow(
             }
             if (showAvatars) {
                 // v1.11.0 — Sujet 5 : avatar custom optionnel posé via
-                // AppearanceDialog. `null` = fallback initiales + gradient marque.
-                Avatar(label = title, customUri = conversation.avatarUri, isGroup = conversation.isGroup)
+                // AppearanceDialog ; sinon la photo du contact, sinon initiales + gradient marque.
+                Avatar(
+                    label = title,
+                    customUri = conversation.avatarUri,
+                    isGroup = conversation.isGroup,
+                    numero = conversation.numeroDuContact,
+                )
                 Spacer(Modifier.width(12.dp))
             }
             // Taille du texte des messages : la colonne de texte seulement — l'avatar écrit ses

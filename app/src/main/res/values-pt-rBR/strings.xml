@@ -873,7 +873,7 @@
          names themselves stay untranslated: they are the Android identifiers, verbatim. -->
     <string name="about_perm_sms">Necessária para qualquer app de SMS.</string>
     <string name="about_perm_mms">Receber MMS.</string>
-    <string name="about_perm_contacts">Mostrar o nome dos contatos em vez do número puro, e distinguir um número desconhecido de um contato.</string>
+    <string name="about_perm_contacts">Mostrar o nome e a foto dos contatos em vez do número puro, e distinguir um número desconhecido de um contato.</string>
     <string name="about_perm_phone_state">Suporte a vários SIMs (envio pelo SIM correto).</string>
     <string name="about_perm_notifications">Mostrar notificações de novas mensagens.</string>
     <string name="about_perm_biometric">Desbloqueio biométrico opcional.</string>
