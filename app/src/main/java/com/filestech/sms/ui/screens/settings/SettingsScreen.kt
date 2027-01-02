@@ -388,6 +388,13 @@ fun SettingsScreen(
                     ),
                     onClick = { textScalePickerOpen = true },
                 )
+                // 2027-01-02 (demande d'un utilisateur) — la date à côté de l'heure, sous les messages.
+                ToggleRow(
+                    title = stringResource(R.string.settings_message_date),
+                    description = stringResource(R.string.settings_message_date_desc),
+                    value = state.appearance.showMessageDate,
+                    onChange = { v -> viewModel.update { it.copy(appearance = it.appearance.copy(showMessageDate = v)) } },
+                )
             }
 
             // v1.28.12 — LA LANGUE DE L'APPLICATION, enfin atteignable.

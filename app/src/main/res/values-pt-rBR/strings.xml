@@ -457,6 +457,8 @@
     <string name="settings_amoled">Preto puro AMOLED</string>
     <string name="settings_text_scale">Tamanho do texto das mensagens</string>
     <string name="settings_text_scale_desc">%1$s · mensagens, campo de digitação e lista de conversas. Soma-se ao tamanho da fonte do Android.</string>
+    <string name="settings_message_date">Data ao lado da hora</string>
+    <string name="settings_message_date_desc">Abaixo de uma mensagem, a data e a hora em vez de só a hora.</string>
     <string name="settings_text_scale_hint">Aumenta ou diminui o texto das suas conversas: as mensagens, o campo onde você digita, a lista de conversas e os resultados da busca. Soma-se ao tamanho da fonte escolhido nas Configurações do Android.</string>
     <string name="text_scale_xs">Muito pequeno</string>
     <string name="text_scale_s">Pequeno</string>

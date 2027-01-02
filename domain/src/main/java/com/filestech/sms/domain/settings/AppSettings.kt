@@ -33,6 +33,8 @@ data class Appearance(
     val textScale: TextScale = TextScale.MEDIUM,
     val density: ListDensity = ListDensity.STANDARD,
     val amoledTrueBlack: Boolean = false,
+    /** 2027-01-02 — sous un message, la date avec l'heure (« 1 janv., 19:42 ») et non l'heure seule. */
+    val showMessageDate: Boolean = false,
 )
 
 enum class ThemeMode { SYSTEM, LIGHT, DARK, DARK_TECH }

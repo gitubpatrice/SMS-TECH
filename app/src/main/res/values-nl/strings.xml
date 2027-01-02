@@ -451,6 +451,8 @@
     <string name="settings_amoled">AMOLED puur zwart</string>
     <string name="settings_text_scale">Tekstgrootte van berichten</string>
     <string name="settings_text_scale_desc">%1$s · berichten, invoerveld en gesprekkenlijst. Komt bovenop de lettergrootte van Android.</string>
+    <string name="settings_message_date">Datum naast de tijd</string>
+    <string name="settings_message_date_desc">Onder een bericht de datum en de tijd in plaats van alleen de tijd.</string>
     <string name="settings_text_scale_hint">Maakt de tekst van uw gesprekken groter of kleiner: de berichten, het veld waarin u typt, de gesprekkenlijst en de zoekresultaten. Dit komt bovenop de lettergrootte die in de Android-instellingen is gekozen.</string>
     <string name="text_scale_xs">Extra klein</string>
     <string name="text_scale_s">Klein</string>

@@ -11,6 +11,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
   a contact has in the phone's address book, instead of initials. A picture chosen for a conversation still comes
   first, groups keep their icon, and "Show avatars" still hides them all. Photos are read on the phone from the
   contacts, with the permission that already shows their names; no permission is added.
+- **The date next to the time of a message.** A new setting in Settings → Appearance, off by default: under a message,
+  "Jan 1, 7:42 PM" instead of "7:42 PM", with the year for an earlier year, in the order of your language and the
+  12 or 24-hour format of the phone.
 - **Tap an address in a message to see it on a map.** A complete postal address ("123 Main St, Austin, TX 78701") is
   now underlined like a link, and opens in the maps app of your phone. It is recognized on the phone, by the app's own
   rules, for the countries of its eight languages. The rules are strict on purpose: a house number, a kind of street,

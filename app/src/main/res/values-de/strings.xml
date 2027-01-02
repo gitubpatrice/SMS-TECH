@@ -448,6 +448,8 @@
     <string name="settings_amoled">AMOLED-Tiefschwarz</string>
     <string name="settings_text_scale">Textgröße der Nachrichten</string>
     <string name="settings_text_scale_desc">%1$s · Nachrichten, Eingabefeld und Liste der Unterhaltungen. Kommt zur Schriftgröße von Android hinzu.</string>
+    <string name="settings_message_date">Datum neben der Uhrzeit</string>
+    <string name="settings_message_date_desc">Unter einer Nachricht Datum und Uhrzeit statt nur der Uhrzeit.</string>
     <string name="settings_text_scale_hint">Vergrößert oder verkleinert den Text Ihrer Unterhaltungen: die Nachrichten, das Eingabefeld, die Liste der Unterhaltungen und die Suchergebnisse. Diese Einstellung kommt zu der in den Android-Einstellungen gewählten Schriftgröße hinzu.</string>
     <string name="text_scale_xs">Sehr klein</string>
     <string name="text_scale_s">Klein</string>

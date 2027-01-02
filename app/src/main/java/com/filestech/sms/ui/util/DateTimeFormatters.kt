@@ -60,12 +60,18 @@ class ChatFormatters(
     private val langueIcu: ULocale = gregorienne(locale)
     private val fuseauIcu: android.icu.util.TimeZone = android.icu.util.TimeZone.getTimeZone(fuseau.id)
 
-    val time: DateFormat = formateur(if (heureSur24) SQUELETTE_HEURE_24 else SQUELETTE_HEURE_12)
+    private val squeletteHeure = if (heureSur24) SQUELETTE_HEURE_24 else SQUELETTE_HEURE_12
+
+    val time: DateFormat = formateur(squeletteHeure)
     val dayLabel: DateFormat = formateur(SQUELETTE_JOUR_ABREGE)
     val weekdayFull: DateFormat = formateur(SQUELETTE_JOUR)
     val dateMedium: DateFormat = formateur(SQUELETTE_JOUR_MOIS)
     val dateMediumWithYear: DateFormat = formateur(SQUELETTE_JOUR_MOIS_ANNEE)
     val fullDay: DateFormat = formateur(SQUELETTE_JOUR_COMPLET)
+
+    /** 2027-01-02 — la date ET l'heure, sans puis avec l'année ; `lazy` : un réglage désactivé par défaut. */
+    val dateEtHeure: DateFormat by lazy { formateur(SQUELETTE_JOUR_MOIS + squeletteHeure) }
+    val dateEtHeureAvecAnnee: DateFormat by lazy { formateur(SQUELETTE_JOUR_MOIS_ANNEE + squeletteHeure) }
 
     /** Un calendrier dans la langue ET le fuseau de ces formateurs : c'est lui que comparent les libellés relatifs. */
     fun calendrier(): Calendar = Calendar.getInstance(fuseau, locale)
@@ -178,6 +184,21 @@ fun ChatFormatters.relativeRowLabel(
         sameYear -> dateMedium.format(Date(timestampMillis))
         else -> dateMediumWithYear.format(Date(timestampMillis))
     }
+}
+
+/**
+ * 2027-01-02 — ce qu'écrit la ligne sous un message : l'heure, ou la date et l'heure ([avecDate]), avec l'année
+ * seulement hors de l'année en cours, comme [relativeRowLabel].
+ */
+fun ChatFormatters.heureDuMessage(
+    timestampMillis: Long,
+    avecDate: Boolean,
+    now: Calendar = calendrier(),
+): String {
+    val date = Date(timestampMillis)
+    if (!avecDate) return time.format(date)
+    val annee = calendrier().apply { timeInMillis = timestampMillis }.get(Calendar.YEAR)
+    return (if (annee == now.get(Calendar.YEAR)) dateEtHeure else dateEtHeureAvecAnnee).format(date)
 }
 
 /**

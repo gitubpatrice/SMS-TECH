@@ -452,6 +452,8 @@
     <string name="settings_amoled">AMOLED true black</string>
     <string name="settings_text_scale">Message text size</string>
     <string name="settings_text_scale_desc">%1$s · messages, typing field and conversation list. Comes on top of Android\'s font size.</string>
+    <string name="settings_message_date">Date next to the time</string>
+    <string name="settings_message_date_desc">Under a message, the date and the time instead of the time only.</string>
     <string name="settings_text_scale_hint">Makes the text of your conversations larger or smaller: the messages, the field where you type, the conversation list and the search results. It comes on top of the font size chosen in Android\'s settings.</string>
     <string name="text_scale_xs">Extra small</string>
     <string name="text_scale_s">Small</string>
