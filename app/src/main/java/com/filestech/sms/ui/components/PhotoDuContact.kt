@@ -18,6 +18,13 @@ import com.filestech.sms.domain.repository.ContactRepository
 internal val LocalCarnet = staticCompositionLocalOf<ContactRepository?> { null }
 
 /**
+ * 2027-01-02 — « Afficher les avatars » (Réglages → Conversations), posé par `MainActivity`. La liste, la recherche et
+ * le Coffre retirent l'avatar entier ; « Transférer » et « Nouveau message », qui gardent les initiales, ne montrent
+ * alors aucune photo : cf. [Avatar].
+ */
+internal val LocalPhotosDesAvatars = staticCompositionLocalOf { true }
+
+/**
  * L'adresse de la photo que le carnet du téléphone donne au contact de [numero] ; `null` sans photo, sans contact ou
  * sans accès aux contacts.
  *

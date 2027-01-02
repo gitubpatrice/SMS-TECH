@@ -39,6 +39,7 @@ import com.filestech.sms.system.scheduler.ArriveesDuProfilPrincipalWorker
 import com.filestech.sms.system.share.IncomingShareHolder
 import com.filestech.sms.ui.AppRoot
 import com.filestech.sms.ui.components.LocalCarnet
+import com.filestech.sms.ui.components.LocalPhotosDesAvatars
 import com.filestech.sms.ui.security.keepSelectedTextInApp
 import com.filestech.sms.ui.theme.SmsTechTheme
 import dagger.hilt.android.AndroidEntryPoint
@@ -333,7 +334,10 @@ class MainActivity : FragmentActivity() {
             val current by settings.flow.collectAsStateWithLifecycle(initialValue = seed)
             SmsTechTheme(appearance = current.appearance) {
                 Surface(modifier = Modifier.fillMaxSize()) {
-                    CompositionLocalProvider(LocalCarnet provides carnet) { AppRoot() }
+                    CompositionLocalProvider(
+                        LocalCarnet provides carnet,
+                        LocalPhotosDesAvatars provides current.conversations.showAvatars,
+                    ) { AppRoot() }
                     // v1.4.1 — the v1.3.10 [OemKeepAliveOnboarding] auto-popup was removed
                     // here because it surprised users on Xiaomi / Redmi who tapped "Activer"
                     // without realising it would create a permanent system notification

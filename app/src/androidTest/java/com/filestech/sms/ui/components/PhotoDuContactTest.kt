@@ -51,8 +51,13 @@ class PhotoDuContactTest {
     private class Carnet(@Volatile var photo: String?) : ContactRepository {
         override val revision = MutableStateFlow(0)
         override suspend fun listAll(): List<Contact> = emptyList()
-        override suspend fun lookupByPhone(rawPhone: String): Contact? =
-            if (rawPhone == NUMERO) Contact(1L, NOM, emptyList(), photoUri = photo) else null
+
+        /** Une image arrive après `waitForIdle` : « aucune photo » se juge sur l'absence de recherche. */
+        @Volatile var recherches = 0
+        override suspend fun lookupByPhone(rawPhone: String): Contact? {
+            recherches++
+            return Contact(1L, NOM, emptyList(), photoUri = photo)
+        }
     }
 
     private fun conversation(vararg numeros: String, avatar: String? = null) = Conversation(
@@ -122,10 +127,19 @@ class PhotoDuContactTest {
     }
 
     @Test
+    fun unePhotoChoisieIllisible_rendCelleDuContact() {
+        val absente = Uri.fromFile(File(dossier, "photo-qui-n-existe-pas.png")).toString()
+        afficher(Carnet(rouge), conversation(NUMERO, avatar = absente))
+        attendre(Color.Red)
+    }
+
+    @Test
     fun unGroupeGardeSonIcone() {
-        afficher(Carnet(rouge), conversation(NUMERO, "+33600000099"))
+        val carnet = Carnet(rouge)
+        afficher(carnet, conversation(NUMERO, "+33600000099"))
         compose.waitForIdle()
-        assertThat(montre(Color.Red)).isFalse()
+        assertThat(carnet.recherches).isEqualTo(0)
+        initiales(0)
     }
 
     @Test
@@ -140,9 +154,24 @@ class PhotoDuContactTest {
 
     @Test
     fun avatarsMasquesAucunePhoto() {
-        afficher(Carnet(rouge), conversation(NUMERO), avatars = false)
+        val carnet = Carnet(rouge)
+        afficher(carnet, conversation(NUMERO), avatars = false)
         compose.waitForIdle()
-        assertThat(montre(Color.Red)).isFalse()
+        assertThat(carnet.recherches).isEqualTo(0)
+    }
+
+    /** « Transférer » et « Nouveau message » gardent l'avatar : des initiales, ni photo choisie ni photo du contact. */
+    @Test
+    fun avatarsMasques_lAvatarRestantNeMontreQueDesInitiales() {
+        val carnet = Carnet(rouge)
+        compose.setContent {
+            CompositionLocalProvider(LocalCarnet provides carnet, LocalPhotosDesAvatars provides false) {
+                Avatar(label = NOM, customUri = vert, numero = NUMERO)
+            }
+        }
+        compose.waitForIdle()
+        initiales(1)
+        assertThat(carnet.recherches).isEqualTo(0)
     }
 
     private companion object {

@@ -46,7 +46,8 @@ fun Avatar(
      * par l'user via [com.filestech.sms.ui.components.AppearanceDialog]. Si
      * non-null, AsyncImage Coil rend l'image au lieu du gradient initiales.
      * 2027-01-02 — si l'image est illisible (accès révoqué, fichier supprimé), on
-     * revient aux initiales ; il ne restait jusque-là qu'un disque vide.
+     * montre la photo du contact, sinon les initiales ; il ne restait jusque-là
+     * qu'un disque vide.
      */
     customUri: String? = null,
     /**
@@ -60,8 +61,10 @@ fun Avatar(
      */
     numero: String? = null,
 ) {
-    val photo = customUri ?: photoDuContact(numero)
-    var illisible by remember(photo) { mutableStateOf(false) }
+    val photosMontrees = LocalPhotosDesAvatars.current
+    val photoDuCarnet = photoDuContact(numero.takeIf { photosMontrees })
+    var illisibles by remember(customUri, photoDuCarnet) { mutableStateOf(emptySet<String>()) }
+    val photo = listOfNotNull(customUri, photoDuCarnet).firstOrNull { photosMontrees && it !in illisibles }
     val initials = remember(label) { label.avatarInitials() }
     val brush = remember(label) {
         // Map the deterministic 0-360 hue onto our curated brand-compatible buckets. Modulo
@@ -83,14 +86,14 @@ fun Avatar(
             .drawBehind { drawRect(brush) },
         contentAlignment = Alignment.Center,
     ) {
-        if (photo != null && !illisible) {
+        if (photo != null) {
             // L'image couvre le gradient en CircleShape + crop ; le gradient reste
             // en filet pendant le chargement Coil.
             coil.compose.AsyncImage(
                 model = photo,
                 contentDescription = null,
                 contentScale = androidx.compose.ui.layout.ContentScale.Crop,
-                onError = { illisible = true },
+                onError = { illisibles = illisibles + photo },
                 modifier = Modifier
                     .size(sizeDp.dp)
                     .clip(CircleShape),

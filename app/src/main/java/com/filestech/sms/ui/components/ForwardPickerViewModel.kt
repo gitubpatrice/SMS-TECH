@@ -6,6 +6,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.filestech.sms.core.ext.foldForSearch
 import com.filestech.sms.di.IoDispatcher
 import com.filestech.sms.domain.model.Conversation
 import com.filestech.sms.domain.repository.ConversationRepository
@@ -103,21 +104,24 @@ class ForwardPickerViewModel @Inject constructor(
     val filtered: StateFlow<List<Conversation>> = combine(
         snapshotFlow { searchInput.trim() }.distinctUntilChanged(),
         _state,
-    ) { query, state -> computeFiltered(state, query) }
+    ) { query, state ->
+        conversationsPourTransferer(state.conversations.filter { it.id != state.excludedConversationId }, query)
+    }
         .flowOn(io)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), emptyList())
+}
 
-    /**
-     * Pure filter: case-insensitive substring on display name OR substring on any stored
-     * address raw (digit prefixes like "0612" work because `PhoneAddress.raw` keeps the
-     * user-typed format alongside the normalized form).
-     */
-    private fun computeFiltered(state: UiState, query: String): List<Conversation> {
-        val source = state.conversations.filter { it.id != state.excludedConversationId }
-        if (query.isEmpty()) return source
-        return source.filter { conv ->
-            (conv.displayName?.contains(query, ignoreCase = true) == true) ||
-                conv.addresses.any { it.raw.contains(query) }
-        }
+/**
+ * Les conversations de [source] que [query] trouve : par leur titre ou le nom de leurs membres, sans tenir compte de
+ * la casse ni des accents, ou par un morceau d'un numéro tel qu'il est enregistré. Une recherche vide les rend toutes.
+ *
+ * 2027-01-02 — le nom donné à un groupe n'était pas cherché.
+ */
+internal fun conversationsPourTransferer(source: List<Conversation>, query: String): List<Conversation> {
+    if (query.isEmpty()) return source
+    val cherche = query.foldForSearch()
+    return source.filter { conv ->
+        listOfNotNull(conv.title, conv.displayName).any { cherche in it.foldForSearch() } ||
+            conv.addresses.any { query in it.raw }
     }
 }

@@ -298,7 +298,9 @@ fun ComposeScreen(
                             val avecType = type?.let { "${bidi.unicodeWrap(it)} · ${bidi.unicodeWrap(number, LTR)}" }
                             Text(avecType ?: number)
                         },
-                        leadingContent = { Avatar(label = contact.displayName ?: number, customUri = contact.photoUri) },
+                        leadingContent = {
+                            Avatar(label = contact.displayName ?: number, customUri = contact.photoUri)
+                        },
                         // X-05 — meme bouton que sur la saisie libre : une puce, pas de navigation.
                         trailingContent = {
                             IconButton(

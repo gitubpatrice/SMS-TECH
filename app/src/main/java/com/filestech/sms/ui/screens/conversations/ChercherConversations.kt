@@ -24,7 +24,10 @@ internal fun chercherConversations(rows: List<Conversation>, q: String, mode: So
     val exactes = ArrayList<Conversation>()
     val proches = ArrayList<Conversation>()
     for (c in rows) {
-        val parLeNom = c.displayName?.foldForSearch()?.let(recherche::evaluer) ?: RechercheTolerante.Pertinence.AUCUNE
+        // 2027-01-02 — le nom donné au groupe ou celui de ses membres, le meilleur des deux (EXACTE vient en premier).
+        val parLeNom = listOfNotNull(c.customName, c.displayName)
+            .minOfOrNull { recherche.evaluer(it.foldForSearch()) }
+            ?: RechercheTolerante.Pertinence.AUCUNE
         // `when` s'arrête au premier cas vrai : le repli (coûteux) de l'aperçu n'est fait que si le nom ne répond pas
         // exactement, et la recherche du numéro que si des chiffres ont été tapés.
         val pertinence = when {
