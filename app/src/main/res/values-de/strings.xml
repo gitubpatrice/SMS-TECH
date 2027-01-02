@@ -43,6 +43,7 @@
     <string name="phone_action_add_contact">Zu Kontakten hinzufügen</string>
     <string name="phone_action_no_dialer">Auf diesem Gerät ist keine Telefon-App verfügbar.</string>
     <string name="phone_action_no_contacts">Auf diesem Gerät ist keine Kontakte-App verfügbar.</string>
+    <string name="address_no_map_app">Auf diesem Gerät ist keine Karten-App verfügbar.</string>
     <!-- v1.3.11 (F5) — forward sheet -->
     <string name="forward_sheet_title">Weiterleiten an…</string>
     <string name="forward_search_placeholder">Unterhaltung suchen</string>

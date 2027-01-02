@@ -41,6 +41,7 @@
     <string name="phone_action_add_contact">Ajouter aux contacts</string>
     <string name="phone_action_no_dialer">Aucune application téléphone disponible sur cet appareil.</string>
     <string name="phone_action_no_contacts">Aucune application Contacts disponible sur cet appareil.</string>
+    <string name="address_no_map_app">Aucune application de cartes disponible sur cet appareil.</string>
     <!-- v1.3.11 (F5) — sheet de transfert -->
     <string name="forward_sheet_title">Transférer vers…</string>
     <string name="forward_search_placeholder">Chercher une conversation</string>

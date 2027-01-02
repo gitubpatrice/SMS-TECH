@@ -66,6 +66,7 @@ import java.io.File
  * [BubbleMenuTrigger] (delete/reply/react) du pattern existant — l'utilisateur a
  * les mêmes actions que sur les bulles texte/audio.
  */
+@Suppress("LongParameterList")
 @Composable
 fun MediaAttachmentBubble(
     message: Message,
@@ -101,6 +102,8 @@ fun MediaAttachmentBubble(
      * surfaces a [PhoneActionsDialog] in response.
      */
     onPhoneClick: (String) -> Unit = {},
+    /** 2027-01-02 — le toucher d'une adresse postale, cf. `MessageTextWithLinks` ; `null` : elle reste du texte. */
+    onAddressClick: ((String) -> Unit)? = null,
     /**
      * 2026-12-01 — le toucher d'un lien de la légende, cf. `MessageTextWithLinks` ; `null` : il s'ouvre aussitôt. Sans
      * valeur par défaut : chaque appelant décide (garde-fou au toucher d'un lien).
@@ -203,6 +206,7 @@ fun MediaAttachmentBubble(
                     style = MaterialTheme.typography.bodyLarge,
                     color = if (isOut) cs.onPrimary else cs.onSurface,
                     onPhoneClick = onPhoneClick,
+                    onAddressClick = onAddressClick,
                     onUrlClick = onUrlClick,
                     modifier = Modifier
                         .widthIn(max = 240.dp)

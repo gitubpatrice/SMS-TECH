@@ -44,6 +44,7 @@
     <string name="phone_action_add_contact">Añadir a los contactos</string>
     <string name="phone_action_no_dialer">No hay ninguna app de teléfono en este dispositivo.</string>
     <string name="phone_action_no_contacts">No hay ninguna app de Contactos en este dispositivo.</string>
+    <string name="address_no_map_app">No hay ninguna app de mapas en este dispositivo.</string>
     <!-- v1.3.11 (F5) — forward sheet -->
     <string name="forward_sheet_title">Reenviar a…</string>
     <string name="forward_search_placeholder">Busque una conversación</string>
