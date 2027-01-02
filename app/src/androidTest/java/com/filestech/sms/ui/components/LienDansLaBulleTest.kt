@@ -1,5 +1,6 @@
 package com.filestech.sms.ui.components
 
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performFirstLinkClick
@@ -52,5 +53,20 @@ class LienDansLaBulleTest {
 
         // Le domaine nu a reçu « https:// » : c'est cette cible-là que `LienTouche` jugera, puis qu'on ouvrira.
         assertThat(touches).containsExactly("https://ameli.fr/suivi")
+    }
+
+    /** Audit de la 1.37.0 : un accent sans lettre après un nombre faisait planter l'ouverture de la conversation. */
+    @Test
+    fun unSigneSansLettreApresUnNombreSAffiche() {
+        compose.setContent {
+            MessageBubble(
+                onUrlClick = {},
+                onAddressClick = {},
+                message = message("Total 1 " + Char(0x301)),
+                showTimestamp = false,
+            )
+        }
+
+        compose.onNodeWithText("Total 1", substring = true).assertIsDisplayed()
     }
 }

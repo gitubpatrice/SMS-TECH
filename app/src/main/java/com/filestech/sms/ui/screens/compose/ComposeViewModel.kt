@@ -190,14 +190,19 @@ class ComposeViewModel @Inject constructor(
      * 2027-01-01 — **un contact créé depuis cet écran y paraît au retour.** La liste n'était relue au retour au premier
      * plan que si l'accès manquait : après « Créer un contact », le nouveau contact n'y était pas avant d'avoir fermé et
      * rouvert l'écran. Elle est relue dès que le carnet a changé (un contact créé, renommé ou mis en favori), et
-     * seulement alors : sinon, une ligne lue.
+     * seulement alors : sinon, une ligne lue. Le carnet gardé en mémoire est d'abord oublié : une petite photo garde son
+     * adresse en changeant, et l'ancienne image resterait affichée.
      */
     fun relireSiLeCarnetAChange() {
         val etat = _state.value
         // La première lecture est en cours : elle suffit.
         if (!etat.initialLoaded) return
         if (etat.contactsRefused) return chargerContacts()
-        viewModelScope.launch { if (etatDuCarnet() != etatLu) chargerContacts() }
+        viewModelScope.launch {
+            if (etatDuCarnet() == etatLu) return@launch
+            runCatchingCancellable { contactRepo.toutOublier() }
+            chargerContacts()
+        }
     }
 
     /** `null` si le carnet ne dit pas son état : la liste n'est alors pas relue au retour. */

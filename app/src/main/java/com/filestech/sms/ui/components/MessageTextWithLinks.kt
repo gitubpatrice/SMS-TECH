@@ -17,6 +17,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withLink
 import com.filestech.sms.domain.adresse.AdressesPostales
+import timber.log.Timber
 
 /**
  * v1.3.2 — affiche le corps d'un message en détectant les URLs (http/https + domaines
@@ -274,7 +275,7 @@ private fun collectLinkHits(text: String, avecAdresses: Boolean): List<LinkHit> 
         all += LinkHit(webMatcher.start(), webMatcher.end(), HitKind.Url)
     }
     val adresses = if (avecAdresses) {
-        AdressesPostales.trouver(text)
+        adressesDe(text)
             .filter { adresse -> all.none { it.start < adresse.fin && adresse.debut < it.end } }
             .map { LinkHit(it.debut, it.fin, HitKind.Address, it.recherche) }
     } else {
@@ -304,6 +305,16 @@ private fun collectLinkHits(text: String, avecAdresses: Boolean): List<LinkHit> 
     }
     return accepted
 }
+
+/**
+ * Les adresses postales de [text]. Un défaut de cette lecture ne doit JAMAIS empêcher d'ouvrir une conversation : elle a
+ * lieu pendant l'affichage, sur un texte que n'importe qui peut envoyer. Au pire, l'adresse reste du texte. Rien du
+ * message n'est journalisé.
+ */
+private fun adressesDe(text: String): List<AdressesPostales.Adresse> =
+    runCatching { AdressesPostales.trouver(text) }
+        .onFailure { Timber.w("collectLinkHits: lecture des adresses en échec (%s)", it.javaClass.simpleName) }
+        .getOrDefault(emptyList())
 
 /** Le même texte, à la même longueur, où chaque passage de [hits] n'est plus que des lettres. */
 private fun String.masquer(hits: List<LinkHit>): String {

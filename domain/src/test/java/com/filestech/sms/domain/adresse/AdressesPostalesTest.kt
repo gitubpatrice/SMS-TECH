@@ -5,6 +5,7 @@ import com.google.common.truth.Truth.assertWithMessage
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.ValueSource
+import kotlin.random.Random
 
 /**
  * 2027-01-02 — **les adresses postales d'un message** ([AdressesPostales]). Le premier devoir de la règle est de se
@@ -263,5 +264,58 @@ class AdressesPostalesTest {
             AdressesPostales.trouver(motif.repeat(2_000 / motif.length))
             assertWithMessage(motif).that((System.nanoTime() - debut) / 1_000_000).isLessThan(1_000)
         }
+    }
+
+    // ---- Un message reçu ne fait jamais tomber la lecture ----------------------------------------------------------
+
+    /** Audit de la 1.37.0 : un accent sans lettre, ou un sélecteur d'emoji isolé, après un nombre faisait planter. */
+    @ParameterizedTest
+    @ValueSource(
+        strings = [
+            "1 \u0301",
+            "Code 12 \uFE0F",
+            "Total 3, \uFE0F merci",
+            "12 \u0301 rue des Lilas",
+            "Via Roma 12 \u0301",
+            "\u0301",
+            "1 \u20E3",
+            "12\u00B0 \u0308",
+            "J'arrive à 18 \u2764\uFE0F",
+            "Top 10 \u2600\uFE0F \u2614\uFE0F",
+            "1\uFE0F\u20E3 2\uFE0F\u20E3 3\uFE0F\u20E3",
+            "On est 3 \uD83D\uDC69\u200D\u2764\uFE0F\u200D\uD83D\uDC68",
+        ],
+    )
+    fun `un signe sans lettre se lit sans erreur`(message: String) {
+        assertThat(lues(message)).isEmpty()
+    }
+
+    @Test
+    fun `un signe colle a un mot ne cache pas l'adresse`() {
+        val entoure = "\u2764\uFE0F 12 rue des Lilas, 75011 Paris \uFE0F"
+        assertThat(lues(entoure)).containsExactly("12 rue des Lilas, 75011 Paris")
+        assertThat(lues("12 rue de l'E\u0301glise, 75011 Paris")).hasSize(1)
+    }
+
+    /** Des morceaux d'adresse et des signes rares, dans tous les ordres ; toujours les mêmes, d'un passage à l'autre. */
+    @Test
+    fun `aucun melange de mots et de signes ne fait tomber la lecture`() {
+        val hasard = Random(1370)
+        repeat(60_000) {
+            val message = buildString { repeat(hasard.nextInt(1, 14)) { append(MORCEAUX.random(hasard)) } }
+            val erreur = runCatching { AdressesPostales.trouver(message) }.exceptionOrNull()
+            val codes = message.map { "%04X".format(it.code) }
+            assertWithMessage("%s", codes).that(erreur).isNull()
+        }
+    }
+
+    private companion object {
+        val MORCEAUX = listOf(
+            " ", " ", " ", " ", ", ", "\n", ".", "-", "/", "#", "'", "\u2019", "\u00A0", ":", "\u00B0",
+            "1", "12", "75011", "2027", "12-14", "1/2", "3rd", "A", "b", "bis", "No", "n\u00B0",
+            "rue", "Grande", "Rue", "via", "Via", "C/", "calle", "ul.", "St", "Main", "Avenue", "of", "the", "US", "FM", "el",
+            "Hauptstr.", "Kerkstraat", "Stra\u00DFe", "de", "des", "Lilas", "Roma", "Paris", "Austin", "TX", "Mai", "du", "au",
+            "\u0301", "\uFE0F", "\u20E3", "\u0345", "\u200D", "\u2764", "\uD83D", "\uDE00", "\u0E31", "\u093E", "\u0660", "\u00BD",
+        )
     }
 }

@@ -13,7 +13,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
   contacts, with the permission that already shows their names; no permission is added.
 - **A default bubble color.** Settings → Appearance now sets the color of the messages you send, for every conversation
   that does not have its own. In the appearance of a conversation, "Use default color" goes back to it, and the app's
-  blue can be chosen for one conversation even when the default is another color.
+  blue can be chosen for one conversation even when the default is another color. Until now, choosing that blue for a
+  conversation was the same as choosing nothing: those conversations follow the new default.
 - **The date next to the time of a message.** A new setting in Settings → Appearance, off by default: under a message,
   "Jan 1, 7:42 PM" instead of "7:42 PM", with the year for an earlier year, in the order of your language and the
   12 or 24-hour format of the phone.

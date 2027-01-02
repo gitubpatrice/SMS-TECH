@@ -7,7 +7,8 @@ import java.util.Locale
 internal enum class Ecart { ESPACE, VIRGULE, LIGNE, TIRET, BARRE, DIESE, COUPE }
 
 /**
- * Un mot du message, avec sa place et ce qui le suit.
+ * Un mot du message, avec sa place et ce qui le suit. Il commence par une lettre ou un chiffre ([decouper]) : ni [brut]
+ * ni [plie] ne sont vides.
  *
  * @property plie le mot sans accents, sans points et en minuscules : la forme que les listes comparent.
  */
@@ -51,7 +52,9 @@ internal fun decouper(texte: String): List<Jeton> {
     val bornes = ArrayList<IntRange>()
     var i = 0
     while (i < texte.length) {
-        if (!estDeMot(texte, i)) {
+        // Un signe combinant (accent, sélecteur d'emoji) prolonge un mot, il n'en commence pas : seul, il donnerait un
+        // mot que [plier] rend vide. Un message « 1 » suivi d'un accent isolé faisait planter la conversation.
+        if (!texte[i].isLetterOrDigit()) {
             i++
             continue
         }

@@ -292,7 +292,8 @@ internal class LecteurDeVoie(private val texte: String, private val jetons: List
 
     private fun estUneAnnee(jeton: Jeton): Boolean = jeton.brut.toIntOrNull()?.let { it in 1900..2099 } == true
 
-    private fun estUneLettreDeNumero(i: Int): Boolean = jetons[i].brut.length == 1 && jetons[i].plie.first() in 'a'..'g'
+    private fun estUneLettreDeNumero(i: Int): Boolean =
+        jetons[i].brut.length == 1 && jetons[i].plie.firstOrNull()?.let { it in 'a'..'g' } == true
 
     private fun suitDePres(i: Int): Boolean =
         i < jetons.lastIndex && (jetons[i].ecart == Ecart.ESPACE || jetons[i].ecart == Ecart.VIRGULE)
