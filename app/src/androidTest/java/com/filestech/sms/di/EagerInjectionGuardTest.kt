@@ -75,6 +75,11 @@ class EagerInjectionGuardTest {
             // `republishSafetyCallNotice`, pour que l'ecran cesse d'afficher « arme » quand le
             // role SMS manque et qu'aucun message ne partira.
             "com.filestech.sms.domain.sender.DefaultSmsAppChecker",
+            // 2027-01-02 — the photos of contacts: the only bound implementation,
+            // `ContactRepositoryImpl`, takes a `ContactsReader` (application `Context` only) and a
+            // dispatcher. It reads the Android address book, never our database, and its
+            // construction queries nothing.
+            "com.filestech.sms.domain.repository.ContactRepository",
             "kotlinx.coroutines.CoroutineDispatcher",
         ),
         "com.filestech.sms.system.receiver.SmsDeliverReceiver" to setOf(
