@@ -6,11 +6,14 @@ import android.net.Uri
 import android.provider.ContactsContract
 import android.provider.ContactsContract.CommonDataKinds.Phone
 import android.util.LruCache
-import com.filestech.sms.core.ext.normalizePhone
 import com.filestech.sms.domain.model.Contact
 import com.filestech.sms.domain.model.ContactPhone
 import com.filestech.sms.domain.model.PhoneAddress
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -42,8 +45,19 @@ class ContactsReader @Inject constructor(
     private val cache = LruCache<String, Contact>(CONTACT_CACHE_MAX)
     private val negativeCache = LruCache<String, Boolean>(NEGATIVE_CACHE_MAX)
 
+    private val _revision = MutableStateFlow(0)
+
+    /** 2027-01-02 — avance après chaque oubli, cf. `ContactRepository.revision`. */
+    val revision: StateFlow<Int> = _revision.asStateFlow()
+
+    /** 2027-01-02 — la photo du contact de [rawPhone], si ce contact est en mémoire. */
+    fun photoConnue(rawPhone: String): String? = cache.get(cleDuCarnet(rawPhone))?.photoUri
+
+    /** 2027-01-02 — le nombre de fois où le carnet a réellement changé, cf. [daterLaPhoto]. */
+    @Volatile private var changements = 0
+
     fun lookupByPhone(rawPhone: String): Contact? {
-        val key = rawPhone.normalizePhone()
+        val key = cleDuCarnet(rawPhone)
         cache.get(key)?.let { return it }
         if (negativeCache.get(key) != null) return null
         // 2026-12-11 — un numéro reçu sans « + » (`1808…`) que le fournisseur ne rapproche pas du contact, hors du pays
@@ -59,7 +73,9 @@ class ContactsReader @Inject constructor(
         val proj = arrayOf(
             ContactsContract.PhoneLookup._ID,
             ContactsContract.PhoneLookup.DISPLAY_NAME,
-            ContactsContract.PhoneLookup.PHOTO_THUMBNAIL_URI,
+            // 2027-01-02 — la photo, et non sa vignette (96 px, floue dans un avatar) ; Android rend la vignette
+            // quand elle est seule. Aucune image périmée en mémoire : cf. [daterLaPhoto].
+            ContactsContract.PhoneLookup.PHOTO_URI,
         )
         var contact: Contact? = null
         resolver.query(uri, proj, null, null, null)?.use { c ->
@@ -68,7 +84,7 @@ class ContactsReader @Inject constructor(
                     id = c.getLong(0),
                     displayName = c.getString(1),
                     phones = listOf(ContactPhone(PhoneAddress.of(rawPhone))),
-                    photoUri = c.getString(2),
+                    photoUri = c.getString(2)?.let { daterLaPhoto(it, changements) },
                 )
             }
         }
@@ -89,7 +105,7 @@ class ContactsReader @Inject constructor(
             Phone.CONTACT_ID,
             Phone.DISPLAY_NAME,
             Phone.NUMBER,
-            Phone.PHOTO_THUMBNAIL_URI,
+            Phone.PHOTO_URI,
             Phone.NORMALIZED_NUMBER,
             Phone.TYPE,
             Phone.LABEL,
@@ -104,7 +120,7 @@ class ContactsReader @Inject constructor(
                     contactId = c.getLong(0),
                     nom = c.getString(1),
                     numero = numero,
-                    photo = c.getString(3),
+                    photo = c.getString(3)?.let { daterLaPhoto(it, changements) },
                     e164 = c.getString(4),
                     type = if (c.isNull(5)) ContactPhone.TYPE_LIBRE else c.getInt(5),
                     libelle = c.getString(6),
@@ -117,26 +133,36 @@ class ContactsReader @Inject constructor(
     }
 
     fun invalidate() {
+        changements++
         cache.evictAll()
         negativeCache.evictAll()
+        _revision.update { it + 1 }
     }
 
     /**
      * 2026-12-12 (courriel de Jovanna) — la date de la dernière modification d'un contact
      * (`CONTACT_LAST_UPDATED_TIMESTAMP`, que le fournisseur avance à chaque changement d'un contact, son nom compris) ;
      * `0` s'il n'y a aucun contact ; `null` si les contacts sont illisibles (permission refusée). Une seule ligne lue.
+     *
+     * 2027-01-02 — ou celle de la dernière SUPPRESSION, si elle est plus récente : supprimer un contact ne change la
+     * date d'aucun de ceux qui restent, et sa photo serait restée dans la liste.
      */
     fun derniereModification(): Long? {
-        val colonne = ContactsContract.Contacts.CONTACT_LAST_UPDATED_TIMESTAMP
-        val uri = ContactsContract.Contacts.CONTENT_URI.buildUpon()
+        val modifies = ContactsContract.Contacts.CONTENT_URI.buildUpon()
             .appendQueryParameter(ContactsContract.LIMIT_PARAM_KEY, "1")
             .build()
-        return runCatching {
-            resolver.query(uri, arrayOf(colonne), null, null, "$colonne DESC")?.use { c ->
-                if (c.moveToFirst() && !c.isNull(0)) c.getLong(0) else 0L
-            }
-        }.getOrNull()
+        val modification = plusRecente(modifies, ContactsContract.Contacts.CONTACT_LAST_UPDATED_TIMESTAMP) ?: return null
+        val supprimes = ContactsContract.DeletedContacts.CONTENT_URI
+        val suppression = plusRecente(supprimes, ContactsContract.DeletedContacts.CONTACT_DELETED_TIMESTAMP) ?: 0L
+        return maxOf(modification, suppression)
     }
+
+    /** La plus grande date de [colonne] dans [uri] : `0` sans aucune ligne, `null` si elles sont illisibles. */
+    private fun plusRecente(uri: Uri, colonne: String): Long? = runCatching {
+        resolver.query(uri, arrayOf(colonne), null, null, "$colonne DESC")?.use { c ->
+            if (c.moveToFirst() && !c.isNull(0)) c.getLong(0) else 0L
+        }
+    }.getOrNull()
 
     /**
      * 2026-12-01 — oublie [rawPhone], trouvé ou introuvable : la recherche suivante relit le fournisseur. Le fil de
@@ -145,9 +171,10 @@ class ContactsReader @Inject constructor(
      * numéro » et du bandeau d'arnaque. Seuls ces numéros sont oubliés, pas les noms de toute la liste.
      */
     fun oublier(rawPhone: String) {
-        val key = rawPhone.normalizePhone()
+        val key = cleDuCarnet(rawPhone)
         cache.remove(key)
         negativeCache.remove(key)
+        _revision.update { it + 1 }
     }
 
     /**
@@ -158,6 +185,7 @@ class ContactsReader @Inject constructor(
      */
     fun oublierLesInconnus() {
         negativeCache.evictAll()
+        _revision.update { it + 1 }
     }
 
     private companion object {

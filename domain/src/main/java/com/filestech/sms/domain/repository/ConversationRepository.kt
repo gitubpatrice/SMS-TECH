@@ -81,12 +81,16 @@ interface ConversationRepository {
      */
     suspend fun bulkSetArchived(ids: List<Long>, archived: Boolean): Int
     suspend fun setDraft(id: Long, draft: String?)
+
     /**
      * v1.11.0 — apparence personnalisée par conversation (Sujet 5). `null` sur
      * un argument = reset à la valeur par défaut (bleu marque pour la bulle,
      * avatar contact natif). Voir [com.filestech.sms.data.local.db.dao.ConversationDao.setAppearance].
+     *
+     * 2027-01-02 — rend l'image remplacée quand plus aucune conversation ne la montre : son accès durable peut alors
+     * être rendu. `null` s'il n'y a rien à rendre.
      */
-    suspend fun setAppearance(id: Long, bubbleColorArgb: Int?, avatarUri: String?)
+    suspend fun setAppearance(id: Long, bubbleColorArgb: Int?, avatarUri: String?): String?
 
     /** v1.28.3 — nom choisi d'un groupe, déjà normalisé par [com.filestech.sms.domain.model.GroupName]. */
     suspend fun setCustomName(id: Long, name: String?)

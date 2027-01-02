@@ -27,7 +27,7 @@ import kotlin.math.abs
  */
 class RechercheTolerante(requete: String) {
 
-    /** Ce que vaut un nom pour la requête. */
+    /** Ce que vaut un nom pour la requête, du meilleur au moins bon. */
     enum class Pertinence { EXACTE, PROCHE, AUCUNE }
 
     private val aiguille: String = requete.trim().foldForSearch()

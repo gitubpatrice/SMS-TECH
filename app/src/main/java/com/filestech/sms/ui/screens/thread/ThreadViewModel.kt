@@ -2529,7 +2529,15 @@ class ThreadViewModel @Inject constructor(
 
     fun setAppearance(bubbleColorArgb: Int?, avatarUri: String?) {
         viewModelScope.launch {
-            toggleConvState.setAppearance(conversationId, bubbleColorArgb, avatarUri)
+            // 2027-01-02 — l'accès durable à l'image remplacée est rendu, sauf si une autre conversation la montre.
+            toggleConvState.setAppearance(conversationId, bubbleColorArgb, avatarUri)?.let { remplacee ->
+                runCatching {
+                    context.contentResolver.releasePersistableUriPermission(
+                        remplacee.toUri(),
+                        android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION,
+                    )
+                }
+            }
             _events.tryEmit(
                 Event.ShowSnackbar(context.getString(com.filestech.sms.R.string.appearance_saved)),
             )

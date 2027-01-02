@@ -21,9 +21,9 @@ data class Conversation(
     val muted: Boolean,
     val inVault: Boolean,
     val draft: String?,
-    /** v1.11.0 — couleur ARGB de la bulle sortante. `null` = bleu marque par défaut. */
+    /** v1.11.0 — couleur ARGB de la bulle sortante. `null` = celle des réglages (`Appearance.defaultBubbleColorArgb`). */
     val bubbleColorArgb: Int? = null,
-    /** v1.11.0 — URI `content://` d'un avatar custom choisi par l'user. `null` = fallback contact natif. */
+    /** v1.11.0 — URI `content://` d'un avatar custom choisi par l'user. `null` = la photo du contact, sinon ses initiales. */
     val avatarUri: String? = null,
     /**
      * v1.25.3 — vrai quand **toutes** les adresses du fil sont dans la liste noire.
@@ -46,4 +46,7 @@ data class Conversation(
             ?: displayName?.takeIf { it.isNotBlank() }
             ?: addresses.joinToString { it.raw }
     val firstAddress: PhoneAddress? get() = addresses.firstOrNull()
+
+    /** 2027-01-02 — le numéro du contact d'une conversation à deux, pour sa photo ; `null` pour un groupe. */
+    val numeroDuContact: String? get() = addresses.singleOrNull()?.raw
 }

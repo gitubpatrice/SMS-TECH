@@ -144,10 +144,9 @@ fun ForwardMessageSheet(
             } else {
                 LazyColumn(modifier = Modifier.heightIn(max = 420.dp)) {
                     items(filtered, key = { it.id }) { conv ->
-                        val firstAddress = conv.addresses.firstOrNull()?.raw.orEmpty()
-                        val label = conv.displayName?.takeIf { it.isNotBlank() } ?: firstAddress
                         ListItem(
-                            content = { Text(label) },
+                            // 2027-01-02 — le titre de la liste : le nom donné à un groupe était ignoré ici.
+                            content = { Text(conv.title) },
                             supportingContent = conv.lastMessagePreview
                                 ?.takeIf { it.isNotBlank() }
                                 ?.let { preview -> { Text(preview, maxLines = 1) } },
@@ -156,7 +155,14 @@ fun ForwardMessageSheet(
                             // voyait des initiales-gradient au lieu de l'avatar
                             // qu'il a configuré — incohérence visuelle entre
                             // l'écran principal et le ForwardSheet.
-                            leadingContent = { Avatar(label = label, customUri = conv.avatarUri) },
+                            leadingContent = {
+                                Avatar(
+                                    label = conv.title,
+                                    customUri = conv.avatarUri,
+                                    isGroup = conv.isGroup,
+                                    numero = conv.numeroDuContact,
+                                )
+                            },
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clickable { onPickConversation(conv.id) },

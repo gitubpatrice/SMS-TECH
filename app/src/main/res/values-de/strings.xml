@@ -351,6 +351,7 @@
     <string name="channel_conversation_desc">Über das Menü einer Unterhaltung erstellt. Zum Schutz Ihrer Privatsphäre wird der Kontakt hier nicht genannt.</string>
     <string name="appearance_dialog_title">Darstellung der Unterhaltung</string>
     <string name="appearance_section_bubble_color">Farbe der gesendeten Sprechblase</string>
+    <string name="appearance_reset_color">Standardfarbe verwenden</string>
     <string name="appearance_section_avatar">Kontaktbild</string>
     <string name="appearance_pick_avatar">Aus der Galerie wählen</string>
     <string name="appearance_reset_avatar">Standardbild verwenden</string>
@@ -368,7 +369,7 @@
     <string name="smishing_reason_typosquatting">Täuschend ähnliche Domain (z. B. „e1ster.de“ statt „elster.de“). Überwacht werden die offiziellen Seiten Frankreichs, Deutschlands, Italiens, Spaniens, der Niederlande, Brasiliens, Polens, des Vereinigten Königreichs und Irlands. Geben Sie offizielle Adressen immer von Hand ein.</string>
     <string name="smishing_dialog_dismiss">OK</string>
     <!-- v1.11.0 — Noms de couleurs de la palette d'apparence (a11y TalkBack) -->
-    <string name="appearance_color_brand_blue">Markenblau (Standard)</string>
+    <string name="appearance_color_brand_blue">Markenblau</string>
     <string name="appearance_color_navy">Marineblau</string>
     <string name="appearance_color_sky_blue">Himmelblau</string>
     <string name="appearance_color_deep_indigo">Tiefes Indigo</string>
@@ -448,6 +449,10 @@
     <string name="settings_amoled">AMOLED-Tiefschwarz</string>
     <string name="settings_text_scale">Textgröße der Nachrichten</string>
     <string name="settings_text_scale_desc">%1$s · Nachrichten, Eingabefeld und Liste der Unterhaltungen. Kommt zur Schriftgröße von Android hinzu.</string>
+    <string name="settings_bubble_color">Standardfarbe der Sprechblasen</string>
+    <string name="settings_bubble_color_hint">Für die Nachrichten, die Sie senden. Eine Unterhaltung mit eigener Farbe behält diese.</string>
+    <string name="settings_message_date">Datum neben der Uhrzeit</string>
+    <string name="settings_message_date_desc">Unter einer Nachricht Datum und Uhrzeit statt nur der Uhrzeit.</string>
     <string name="settings_text_scale_hint">Vergrößert oder verkleinert den Text Ihrer Unterhaltungen: die Nachrichten, das Eingabefeld, die Liste der Unterhaltungen und die Suchergebnisse. Diese Einstellung kommt zu der in den Android-Einstellungen gewählten Schriftgröße hinzu.</string>
     <string name="text_scale_xs">Sehr klein</string>
     <string name="text_scale_s">Klein</string>
@@ -850,7 +855,7 @@
          names themselves stay untranslated: they are the Android identifiers, verbatim. -->
     <string name="about_perm_sms">Für jede SMS-App erforderlich.</string>
     <string name="about_perm_mms">Eingehende MMS empfangen.</string>
-    <string name="about_perm_contacts">Kontaktnamen statt nackter Nummern anzeigen und unbekannte Nummern von Kontakten unterscheiden.</string>
+    <string name="about_perm_contacts">Namen und Fotos der Kontakte statt nackter Nummern anzeigen und unbekannte Nummern von Kontakten unterscheiden.</string>
     <string name="about_perm_phone_state">Unterstützung mehrerer SIM-Karten (Senden über die richtige SIM).</string>
     <string name="about_perm_notifications">Benachrichtigungen über neue Nachrichten anzeigen.</string>
     <string name="about_perm_biometric">Optionales Entsperren per Biometrie.</string>

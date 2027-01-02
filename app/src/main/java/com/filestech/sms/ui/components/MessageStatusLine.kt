@@ -20,9 +20,10 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.filestech.sms.R
 import com.filestech.sms.domain.model.Message
+import com.filestech.sms.ui.theme.LocalDateDesMessages
 import com.filestech.sms.ui.theme.starColor
+import com.filestech.sms.ui.util.heureDuMessage
 import com.filestech.sms.ui.util.rememberChatFormatters
-import java.util.Date
 
 /**
  * 2026-10-29 (issue #53) — la ligne « heure • statut » sous une bulle, écrite UNE fois pour les
@@ -64,7 +65,10 @@ internal fun MessageStatusLine(
     }
     val formatters = rememberChatFormatters()
     // Audit P-Q7 (v1.2.0) : l'heure formatée est mise en cache, pas recalculée à chaque recomposition.
-    val time = remember(message.date) { formatters.time.format(Date(message.date)) }
+    // 2027-01-02 — les formateurs sont une clé : ils changent avec le fuseau et le réglage 12/24 h, et l'heure
+    // affichée gardait l'ancienne forme.
+    val avecDate = LocalDateDesMessages.current
+    val time = remember(message.date, formatters, avecDate) { formatters.heureDuMessage(message.date, avecDate) }
     Row(
         modifier = Modifier.fillMaxWidth().then(modifier),
         horizontalArrangement = Arrangement.spacedBy(4.dp, if (isOut) Alignment.End else Alignment.Start),

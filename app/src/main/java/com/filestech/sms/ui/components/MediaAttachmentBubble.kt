@@ -40,6 +40,7 @@ import com.filestech.sms.R
 import com.filestech.sms.domain.model.Attachment
 import com.filestech.sms.domain.model.Message
 import com.filestech.sms.ui.theme.bubbleIncomingColor
+import com.filestech.sms.ui.theme.fondDeBulleEnvoyee
 import timber.log.Timber
 import java.io.File
 
@@ -120,12 +121,15 @@ fun MediaAttachmentBubble(
     actionHeure: ActionHeure? = null,
     /** 2026-11-30 — ouvrir dans une autre application, partager, enregistrer ([attachment] et [autres]). */
     actionsPieceJointe: ActionsPieceJointe? = null,
+    /** 2027-01-02 — la couleur choisie pour les bulles envoyées, cf. [fondDeBulleEnvoyee]. */
+    customBubbleColorArgb: Int? = null,
 ) {
     val isOut = message.isOutgoing
     val cs = MaterialTheme.colorScheme
-    // Outgoing : primary (couleur de marque) ; Incoming : slate-blue d'app (cohérent
+    // Outgoing : la couleur choisie, sinon primary ; Incoming : slate-blue d'app (cohérent
     // avec MessageBubble / AudioMessageBubble).
-    val bgColor = if (isOut) cs.primary else bubbleIncomingColor(cs)
+    val bgColor = if (isOut) fondDeBulleEnvoyee(customBubbleColorArgb) else bubbleIncomingColor(cs)
+    val textColor = if (isOut) androidx.compose.ui.graphics.Color.White else cs.onSurface
     val shape = RoundedCornerShape(18.dp)
 
     // X-04 — une seule fonction d'ouverture, paramétrée par la pièce jointe touchée. 2026-11-06 (issue #76) —
@@ -181,13 +185,13 @@ fun MediaAttachmentBubble(
                 isOutgoing = isOut,
                 onRemoveReaction = onRemoveReaction.takeIf { message.myReaction != null },
             ) {
-                MediaPreview(attachment, shape, bgColor, isOut) { ouvrir(attachment) }
+                MediaPreview(attachment, shape, bgColor, textColor) { ouvrir(attachment) }
             }
             // X-04 — les pièces jointes suivantes, empilées sous la première, chacune avec son
             // propre tap-to-view. La réaction et la légende restent celles du message.
             autres.forEach { autre ->
                 Spacer(Modifier.size(4.dp))
-                MediaPreview(autre, shape, bgColor, isOut) { ouvrir(autre) }
+                MediaPreview(autre, shape, bgColor, textColor) { ouvrir(autre) }
             }
             // v1.3.10 — caption text affiché EN DESSOUS de l'image / icône quand
             // l'utilisateur a saisi du texte avant d'envoyer un MMS image / vidéo /
@@ -204,7 +208,7 @@ fun MediaAttachmentBubble(
                 MessageTextWithLinks(
                     text = message.body,
                     style = MaterialTheme.typography.bodyLarge,
-                    color = if (isOut) cs.onPrimary else cs.onSurface,
+                    color = textColor,
                     onPhoneClick = onPhoneClick,
                     onAddressClick = onAddressClick,
                     onUrlClick = onUrlClick,
@@ -250,7 +254,7 @@ private fun MediaPreview(
     attachment: Attachment,
     shape: androidx.compose.ui.graphics.Shape,
     bgColor: androidx.compose.ui.graphics.Color,
-    isOutgoing: Boolean,
+    textColor: androidx.compose.ui.graphics.Color,
     onClick: () -> Unit,
 ) {
     when {
@@ -267,7 +271,7 @@ private fun MediaPreview(
                 iconLabelRes = R.string.attachment_video_label,
                 shape = shape,
                 bgColor = bgColor,
-                isOutgoing = isOutgoing,
+                textColor = textColor,
                 onClick = onClick,
             )
         else -> IconAttachment(
@@ -276,7 +280,7 @@ private fun MediaPreview(
             iconLabelRes = R.string.attachment_file_label,
             shape = shape,
             bgColor = bgColor,
-            isOutgoing = isOutgoing,
+            textColor = textColor,
             onClick = onClick,
         )
     }
@@ -425,11 +429,9 @@ private fun IconAttachment(
     iconLabelRes: Int,
     shape: androidx.compose.ui.graphics.Shape,
     bgColor: androidx.compose.ui.graphics.Color,
-    isOutgoing: Boolean,
+    textColor: androidx.compose.ui.graphics.Color,
     onClick: () -> Unit,
 ) {
-    val cs = MaterialTheme.colorScheme
-    val textColor = if (isOutgoing) cs.onPrimary else cs.onSurface
     // v1.3.10 — fill the bubble for BOTH directions. Before, outgoing got only a 1.5 dp
     // border around a transparent interior; that pattern relied on the body placeholder text
     // ("📎 filename.pdf") underneath to fill the visual space. With the v1.3.10 body /

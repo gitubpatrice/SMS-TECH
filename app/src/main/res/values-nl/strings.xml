@@ -355,6 +355,7 @@
     <string name="channel_conversation_desc">Gemaakt vanuit het menu van een gesprek. Voor je privacy wordt het contact hier niet genoemd.</string>
     <string name="appearance_dialog_title">Uiterlijk van het gesprek</string>
     <string name="appearance_section_bubble_color">Kleur van uitgaande ballonnen</string>
+    <string name="appearance_reset_color">Standaardkleur gebruiken</string>
     <string name="appearance_section_avatar">Avatar van het contact</string>
     <string name="appearance_pick_avatar">Kiezen uit galerij</string>
     <string name="appearance_reset_avatar">Standaardavatar gebruiken</string>
@@ -372,7 +373,7 @@
     <string name="smishing_reason_typosquatting">Nagemaakte domeinnaam (bijv. “paypa1.com” in plaats van “paypal.com”). De bewaakte sites zijn de officiële sites van Nederland, Frankrijk, Duitsland, Italië, Spanje, Brazilië, Polen, het Verenigd Koninkrijk en Ierland. Typ officiële adressen altijd zelf in.</string>
     <string name="smishing_dialog_dismiss">OK</string>
     <!-- v1.11.0 — Noms de couleurs de la palette d'apparence (a11y TalkBack) -->
-    <string name="appearance_color_brand_blue">Merkblauw (standaard)</string>
+    <string name="appearance_color_brand_blue">Merkblauw</string>
     <string name="appearance_color_navy">Marineblauw</string>
     <string name="appearance_color_sky_blue">Hemelsblauw</string>
     <string name="appearance_color_deep_indigo">Diep indigo</string>
@@ -451,6 +452,10 @@
     <string name="settings_amoled">AMOLED puur zwart</string>
     <string name="settings_text_scale">Tekstgrootte van berichten</string>
     <string name="settings_text_scale_desc">%1$s · berichten, invoerveld en gesprekkenlijst. Komt bovenop de lettergrootte van Android.</string>
+    <string name="settings_bubble_color">Standaardkleur van ballonnen</string>
+    <string name="settings_bubble_color_hint">Voor de berichten die je verstuurt. Een gesprek met een eigen kleur houdt die.</string>
+    <string name="settings_message_date">Datum naast de tijd</string>
+    <string name="settings_message_date_desc">Onder een bericht de datum en de tijd in plaats van alleen de tijd.</string>
     <string name="settings_text_scale_hint">Maakt de tekst van uw gesprekken groter of kleiner: de berichten, het veld waarin u typt, de gesprekkenlijst en de zoekresultaten. Dit komt bovenop de lettergrootte die in de Android-instellingen is gekozen.</string>
     <string name="text_scale_xs">Extra klein</string>
     <string name="text_scale_s">Klein</string>
@@ -856,7 +861,7 @@
          names themselves stay untranslated: they are the Android identifiers, verbatim. -->
     <string name="about_perm_sms">Vereist voor elke sms-app.</string>
     <string name="about_perm_mms">Inkomende MMS-berichten ontvangen.</string>
-    <string name="about_perm_contacts">Contactnamen tonen in plaats van alleen nummers, en een onbekend nummer van een contact onderscheiden.</string>
+    <string name="about_perm_contacts">Namen en foto\'s van contacten tonen in plaats van alleen nummers, en een onbekend nummer van een contact onderscheiden.</string>
     <string name="about_perm_phone_state">Ondersteuning voor meerdere simkaarten (verzenden vanaf de juiste SIM).</string>
     <string name="about_perm_notifications">Meldingen voor nieuwe berichten tonen.</string>
     <string name="about_perm_biometric">Optionele ontgrendeling met biometrie.</string>

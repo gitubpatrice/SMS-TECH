@@ -358,6 +358,7 @@
     <string name="channel_conversation_desc">Creato dal menu di una conversazione. Per la sua privacy, qui il contatto non è indicato.</string>
     <string name="appearance_dialog_title">Aspetto della conversazione</string>
     <string name="appearance_section_bubble_color">Colore del fumetto inviato</string>
+    <string name="appearance_reset_color">Usa il colore predefinito</string>
     <string name="appearance_section_avatar">Immagine del contatto</string>
     <string name="appearance_pick_avatar">Scegli dalla galleria</string>
     <string name="appearance_reset_avatar">Usa l\'immagine predefinita</string>
@@ -375,7 +376,7 @@
     <string name="smishing_reason_typosquatting">Dominio che imita uno vero (es. «agenziaentrata.gov.it» invece di «agenziaentrate.gov.it»). I siti sorvegliati sono quelli ufficiali di Francia, Germania, Italia, Spagna, Paesi Bassi, Brasile, Polonia, Regno Unito e Irlanda. Digiti sempre a mano gli indirizzi ufficiali.</string>
     <string name="smishing_dialog_dismiss">OK</string>
     <!-- v1.11.0 — Noms de couleurs de la palette d'apparence (a11y TalkBack) -->
-    <string name="appearance_color_brand_blue">Blu del marchio (predefinito)</string>
+    <string name="appearance_color_brand_blue">Blu del marchio</string>
     <string name="appearance_color_navy">Blu navy</string>
     <string name="appearance_color_sky_blue">Azzurro cielo</string>
     <string name="appearance_color_deep_indigo">Indaco intenso</string>
@@ -454,6 +455,10 @@
     <string name="settings_amoled">Nero assoluto AMOLED</string>
     <string name="settings_text_scale">Dimensione del testo dei messaggi</string>
     <string name="settings_text_scale_desc">%1$s · messaggi, campo di scrittura ed elenco delle conversazioni. Si aggiunge alla dimensione dei caratteri di Android.</string>
+    <string name="settings_bubble_color">Colore predefinito dei fumetti</string>
+    <string name="settings_bubble_color_hint">Per i messaggi che invia. Una conversazione con un proprio colore lo mantiene.</string>
+    <string name="settings_message_date">Data accanto all\'ora</string>
+    <string name="settings_message_date_desc">Sotto un messaggio, la data e l\'ora invece della sola ora.</string>
     <string name="settings_text_scale_hint">Ingrandisce o riduce il testo delle sue conversazioni: i messaggi, il campo di scrittura, l\'elenco delle conversazioni e i risultati della ricerca. Questa impostazione si aggiunge alla dimensione dei caratteri scelta nelle impostazioni di Android.</string>
     <string name="text_scale_xs">Molto piccola</string>
     <string name="text_scale_s">Piccola</string>
@@ -867,7 +872,7 @@
          names themselves stay untranslated: they are the Android identifiers, verbatim. -->
     <string name="about_perm_sms">Necessaria per qualsiasi app SMS.</string>
     <string name="about_perm_mms">Ricevere gli MMS in arrivo.</string>
-    <string name="about_perm_contacts">Mostrare i nomi dei contatti invece dei soli numeri, e distinguere un numero sconosciuto da un contatto.</string>
+    <string name="about_perm_contacts">Mostrare i nomi e le foto dei contatti invece dei soli numeri, e distinguere un numero sconosciuto da un contatto.</string>
     <string name="about_perm_phone_state">Supporto multi-SIM (invio dalla SIM giusta).</string>
     <string name="about_perm_notifications">Mostrare le notifiche dei nuovi messaggi.</string>
     <string name="about_perm_biometric">Sblocco biometrico facoltativo.</string>

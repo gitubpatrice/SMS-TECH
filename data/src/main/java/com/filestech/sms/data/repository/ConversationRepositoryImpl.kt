@@ -566,7 +566,9 @@ class ConversationRepositoryImpl @Inject constructor(
                 val scheme = uri.toUri().scheme?.lowercase()
                 scheme == "content"
             }
+            val ancien = conversationDao.findById(id)?.avatarUri
             conversationDao.setAppearance(id, bubbleColorArgb, safeAvatarUri)
+            ancien?.takeIf { conversationDao.countByAvatar(it) == 0 }
         }
     override suspend fun markRead(id: Long, retirerNotifications: Boolean) = withContext(io) {
         // v1.26.1 (audit B3) — les deux écritures Room sont ATOMIQUES. Une mort du processus

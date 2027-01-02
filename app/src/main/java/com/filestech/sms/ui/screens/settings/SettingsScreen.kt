@@ -139,6 +139,7 @@ fun SettingsScreen(
     // v1.26.1 (audit F4) — sélecteur du délai de verrouillage automatique.
     var autoLockDelayPickerOpen by remember { mutableStateOf(false) }
     var textScalePickerOpen by remember { mutableStateOf(false) }
+    var bubbleColorPickerOpen by remember { mutableStateOf(false) }
 
     /** v1.25.3 (audit M23) — confirmation avant de supprimer le verrou de l'app. */
     var lockClearConfirmOpen by remember { mutableStateOf(false) }
@@ -387,6 +388,21 @@ fun SettingsScreen(
                         textScaleLabel(state.appearance.textScale),
                     ),
                     onClick = { textScalePickerOpen = true },
+                )
+                // 2027-01-02 (demande d'un utilisateur) — la couleur des bulles, cf. [CouleurDesBullesDialog].
+                NavigationRow(
+                    title = stringResource(R.string.settings_bubble_color),
+                    description = nomDeLaCouleur(state.appearance.defaultBubbleColorArgb),
+                    onClick = { bubbleColorPickerOpen = true },
+                )
+                // 2027-01-02 (demande d'un utilisateur) — la date à côté de l'heure, sous les messages.
+                ToggleRow(
+                    title = stringResource(R.string.settings_message_date),
+                    description = stringResource(R.string.settings_message_date_desc),
+                    value = state.appearance.showMessageDate,
+                    onChange = { v ->
+                        viewModel.update { it.copy(appearance = it.appearance.copy(showMessageDate = v)) }
+                    },
                 )
             }
 
@@ -1030,6 +1046,17 @@ fun SettingsScreen(
                 viewModel.update { it.copy(appearance = it.appearance.copy(textScale = scale)) }
             },
             onDismiss = { textScalePickerOpen = false },
+        )
+    }
+
+    if (bubbleColorPickerOpen) {
+        CouleurDesBullesDialog(
+            current = state.appearance.defaultBubbleColorArgb,
+            onPick = { argb ->
+                bubbleColorPickerOpen = false
+                viewModel.update { it.copy(appearance = it.appearance.copy(defaultBubbleColorArgb = argb)) }
+            },
+            onDismiss = { bubbleColorPickerOpen = false },
         )
     }
 

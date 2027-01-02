@@ -369,6 +369,7 @@
     <string name="channel_conversation_desc">Utworzono z menu rozmowy. Ze względu na prywatność kontakt nie jest tu wymieniony.</string>
     <string name="appearance_dialog_title">Wygląd rozmowy</string>
     <string name="appearance_section_bubble_color">Kolor wysyłanych dymków</string>
+    <string name="appearance_reset_color">Użyj domyślnego koloru</string>
     <string name="appearance_section_avatar">Awatar kontaktu</string>
     <string name="appearance_pick_avatar">Wybierz z galerii</string>
     <string name="appearance_reset_avatar">Użyj domyślnego awatara</string>
@@ -386,7 +387,7 @@
     <string name="smishing_reason_typosquatting">Podrobiona domena (np. „inp0st.pl” zamiast „inpost.pl”). Sprawdzane są oficjalne witryny z Polski, Francji, Niemiec, Włoch, Hiszpanii, Holandii, Brazylii, Wielkiej Brytanii i Irlandii. Zawsze wpisuj oficjalne adresy ręcznie.</string>
     <string name="smishing_dialog_dismiss">OK</string>
     <!-- v1.11.0 — Noms de couleurs de la palette d'apparence (a11y TalkBack) -->
-    <string name="appearance_color_brand_blue">Niebieski marki (domyślny)</string>
+    <string name="appearance_color_brand_blue">Niebieski marki</string>
     <string name="appearance_color_navy">Granatowy</string>
     <string name="appearance_color_sky_blue">Błękitny</string>
     <string name="appearance_color_deep_indigo">Ciemne indygo</string>
@@ -465,6 +466,10 @@
     <string name="settings_amoled">Czysta czerń AMOLED</string>
     <string name="settings_text_scale">Rozmiar tekstu wiadomości</string>
     <string name="settings_text_scale_desc">%1$s · wiadomości, pole wpisywania i lista rozmów. Dodaje się do rozmiaru czcionki Androida.</string>
+    <string name="settings_bubble_color">Domyślny kolor dymków</string>
+    <string name="settings_bubble_color_hint">Dla wysyłanych wiadomości. Rozmowa z własnym kolorem go zachowuje.</string>
+    <string name="settings_message_date">Data obok godziny</string>
+    <string name="settings_message_date_desc">Pod wiadomością data i godzina zamiast samej godziny.</string>
     <string name="settings_text_scale_hint">Powiększa lub zmniejsza tekst rozmów: wiadomości, pole, w którym piszesz, listę rozmów i wyniki wyszukiwania. Dodaje się do rozmiaru czcionki wybranego w ustawieniach Androida.</string>
     <string name="text_scale_xs">Bardzo mały</string>
     <string name="text_scale_s">Mały</string>
@@ -894,7 +899,7 @@
          names themselves stay untranslated: they are the Android identifiers, verbatim. -->
     <string name="about_perm_sms">Wymagane przez każdą aplikację do SMS-ów.</string>
     <string name="about_perm_mms">Odbieranie przychodzących MMS-ów.</string>
-    <string name="about_perm_contacts">Wyświetlanie nazw kontaktów zamiast samych numerów i odróżnianie nieznanego numeru od kontaktu.</string>
+    <string name="about_perm_contacts">Wyświetlanie nazw i zdjęć kontaktów zamiast samych numerów i odróżnianie nieznanego numeru od kontaktu.</string>
     <string name="about_perm_phone_state">Obsługa wielu kart SIM (wysyłanie z właściwej karty SIM).</string>
     <string name="about_perm_notifications">Wyświetlanie powiadomień o nowych wiadomościach.</string>
     <string name="about_perm_biometric">Opcjonalne odblokowywanie biometryczne.</string>

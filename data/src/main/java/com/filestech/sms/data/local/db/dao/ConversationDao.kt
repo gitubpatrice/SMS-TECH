@@ -265,6 +265,10 @@ interface ConversationDao {
     @Query("UPDATE conversations SET bubble_color_argb = :bubbleColorArgb, avatar_uri = :avatarUri WHERE id = :id")
     suspend fun setAppearance(id: Long, bubbleColorArgb: Int?, avatarUri: String?)
 
+    /** 2027-01-02 — combien de conversations montrent cette image : son accès durable est commun à toutes. */
+    @Query("SELECT COUNT(*) FROM conversations WHERE avatar_uri = :avatarUri")
+    suspend fun countByAvatar(avatarUri: String): Int
+
     /** v1.28.3 — nom choisi d'un groupe ; `null` retire le nom. */
     @Query("UPDATE conversations SET custom_name = :name WHERE id = :id")
     suspend fun setCustomName(id: Long, name: String?)

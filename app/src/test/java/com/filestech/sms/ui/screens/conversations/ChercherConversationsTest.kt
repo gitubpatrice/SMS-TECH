@@ -35,6 +35,18 @@ class ChercherConversationsTest {
     )
 
     @Test
+    fun `un groupe se trouve par le nom qu'on lui a donne et par ses membres`() {
+        val rows = listOf(
+            conv(1, "Alice, Bruno", at = 100).copy(customName = "Randonnée"),
+            conv(2, "Zoé", at = 200),
+        )
+
+        for (requete in listOf("randonnee", "bruno")) {
+            assertThat(chercherConversations(rows, requete, SortMode.DATE).map { it.id }).containsExactly(1L)
+        }
+    }
+
+    @Test
     fun `une conversation proche et recente reste derriere la bonne`() {
         // Relecture du 19-12 : le tri par date, appliqué au tout, mettait « Jovana Petrovic » (proche, d'aujourd'hui)
         // devant « Jovanna » (exacte, de la semaine dernière).

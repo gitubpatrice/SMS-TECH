@@ -250,6 +250,7 @@ fun ThreadScreen(
     val resources = LocalResources.current
     val listState = rememberLazyListState()
     val formatters = rememberChatFormatters()
+    val couleurDesReglages = com.filestech.sms.ui.theme.LocalCouleurDesBulles.current
     val haptic = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
     // v1.3.11 (F1) — retract the soft keyboard + drop IME focus after every send so the
@@ -1011,7 +1012,10 @@ fun ThreadScreen(
                     } else {
                         state.conversation?.displayName
                     },
-                    bubbleColorArgb = state.conversation?.bubbleColorArgb,
+                    // 2027-01-02 — la couleur de la conversation, sinon celle des réglages.
+                    bubbleColorArgb = state.conversation?.bubbleColorArgb
+                        ?.let(com.filestech.sms.ui.theme.BubbleColorPalette::actuelle)
+                        ?: couleurDesReglages,
                     smishingReasons = state.smishingVerdicts[msg.id] ?: emptyList(),
                     playbackProvider = { playbackState },
                     repliedToPreview = previewFor(msg),
@@ -1361,10 +1365,11 @@ fun ThreadScreen(
         )
     }
     // v1.11.0 — Sujet 5 apparence : dialog couleur bulle + avatar.
-    if (appearanceOpen) {
+    val conversationAPersonnaliser = state.conversation
+    if (appearanceOpen && conversationAPersonnaliser != null) {
         com.filestech.sms.ui.components.AppearanceDialog(
-            currentBubbleColorArgb = state.conversation?.bubbleColorArgb,
-            currentAvatarUri = state.conversation?.avatarUri,
+            conversation = conversationAPersonnaliser,
+            defaultBubbleColorArgb = couleurDesReglages,
             onDismiss = { appearanceOpen = false },
             onConfirm = { color, avatar ->
                 viewModel.setAppearance(color, avatar)
@@ -2690,6 +2695,7 @@ private fun ThreadMessageItem(
                     senderLabel = senderLabel,
                     actionHeure = actionPiece,
                     actionsPieceJointe = actionsPieceJointe,
+                    customBubbleColorArgb = bubbleColorArgb,
                 )
             }
             mediaAttachment != null -> {
@@ -2721,6 +2727,7 @@ private fun ThreadMessageItem(
                     senderLabel = senderLabel,
                     actionHeure = actionPiece,
                     actionsPieceJointe = actionsPieceJointe,
+                    customBubbleColorArgb = bubbleColorArgb,
                 )
             }
             else -> {

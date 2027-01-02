@@ -5,23 +5,16 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -32,6 +25,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -42,15 +36,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
-import coil.compose.AsyncImage
 import com.filestech.sms.R
+import com.filestech.sms.domain.model.Conversation
 import com.filestech.sms.ui.theme.BrandBlue
 import com.filestech.sms.ui.theme.BubbleColorPalette
 import timber.log.Timber
@@ -77,23 +66,40 @@ import timber.log.Timber
  *  - Pas de crop. L'image est rendue dans un cercle `CircleShape` avec
  *    `ContentScale.Crop` automatique par Coil.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun AppearanceDialog(
-    currentBubbleColorArgb: Int?,
-    currentAvatarUri: String?,
+    conversation: Conversation,
+    /** 2027-01-02 — la couleur des réglages, montrée tant que la conversation n'a pas la sienne. `null` = le bleu. */
+    defaultBubbleColorArgb: Int?,
     onDismiss: () -> Unit,
     onConfirm: (bubbleColorArgb: Int?, avatarUri: String?) -> Unit,
 ) {
     val ctx = LocalContext.current
-    val palette = BubbleColorPalette.OPTIONS
-    // BRAND_BLUE en première position = sélection équivalente à reset (null
-    // → bleu marque). On normalise le state local au défaut si current=null.
-    var pickedColor by remember(currentBubbleColorArgb) {
-        mutableStateOf(currentBubbleColorArgb?.let { Color(it) } ?: BubbleColorPalette.BRAND_BLUE)
-    }
+    // 2027-01-02 — `null` = aucune couleur à elle : la conversation suit les réglages. Le bleu de l'application était
+    // enregistré comme `null` ; avec une autre couleur dans les réglages, on n'aurait plus pu le choisir ici.
+    val currentBubbleColorArgb = conversation.bubbleColorArgb?.let(BubbleColorPalette::actuelle)
+    val currentAvatarUri = conversation.avatarUri
+    var pickedColorArgb by remember(currentBubbleColorArgb) { mutableStateOf(currentBubbleColorArgb) }
     var pickedAvatarUri by remember(currentAvatarUri) {
         mutableStateOf(currentAvatarUri)
+    }
+    // v1.11.0 audit S6 — les accès durables pris ici et devenus inutiles sont rendus. 2027-01-02 — à la FERMETURE
+    // seulement : rendu dès le choix, celui de l'avatar en place était perdu même après « Annuler », et l'image avec lui
+    // au redémarrage. Celui de l'avatar remplacé est rendu après l'enregistrement : `ThreadViewModel.setAppearance`.
+    val accesPrisIci = remember { mutableSetOf<String>() }
+    val fermer: (avatarGarde: String?) -> Unit = { avatarGarde ->
+        accesPrisIci.filter { it != avatarGarde }.forEach { uri ->
+            runCatching {
+                ctx.contentResolver.releasePersistableUriPermission(
+                    uri.toUri(),
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION,
+                )
+            }
+        }
+    }
+    val annuler = {
+        fermer(currentAvatarUri)
+        onDismiss()
     }
 
     // Picker avatar : retourne Uri? (null si l'user annule).
@@ -109,6 +115,8 @@ fun AppearanceDialog(
             // Coil échoue silencieusement, l'user croit avoir un avatar
             // configuré mais ne voit que le fallback. Mieux vaut signaler
             // l'échec en gardant l'ancien (ou null) que polluer la DB.
+            // Un accès déjà détenu sert à une autre conversation : annuler ici ne doit pas le rendre.
+            val dejaDetenu = ctx.contentResolver.persistedUriPermissions.any { it.uri == uri && it.isReadPermission }
             val takeResult = runCatching {
                 ctx.contentResolver.takePersistableUriPermission(
                     uri,
@@ -123,54 +131,30 @@ fun AppearanceDialog(
                 )
                 return@rememberLauncherForActivityResult
             }
-            // v1.11.0 audit S6 — release l'ANCIENNE URI persisted APRÈS la
-            // prise réussie de la nouvelle (anti-accumulation grants). Ordre
-            // important : si le take réussit mais le release échoue, on a
-            // un grant en plus mais l'avatar fonctionne. L'inverse (release
-            // d'abord) laisserait potentiellement l'user sans avatar si le
-            // take échouait après.
-            pickedAvatarUri?.let { oldStr ->
-                if (oldStr != newUriStr) {
-                    runCatching {
-                        ctx.contentResolver.releasePersistableUriPermission(
-                            oldStr.toUri(),
-                            Intent.FLAG_GRANT_READ_URI_PERMISSION,
-                        )
-                    }
-                }
-            }
+            if (!dejaDetenu) accesPrisIci += newUriStr
             pickedAvatarUri = newUriStr
         }
     }
 
     AlertDialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = annuler,
         title = { Text(stringResource(R.string.appearance_dialog_title)) },
         text = {
-            Column(modifier = Modifier.fillMaxWidth()) {
+            // 2027-01-02 — défilable : sur un petit écran ou en grande police, les boutons de l'avatar étaient coupés.
+            Column(modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
                 // ─── Section couleur bulle ───
                 Text(
                     text = stringResource(R.string.appearance_section_bubble_color),
                     style = MaterialTheme.typography.titleSmall,
                 )
                 Spacer(Modifier.height(8.dp))
-                // v1.11.0 audit U3 — FlowRow pour s'adapter aux petits écrans
-                // (320dp Galaxy A03s, Redmi 9A) où 8 × 36dp chips dépassaient
-                // la largeur disponible dans un AlertDialog (margins 48dp).
-                val pickedArgb = pickedColor.toArgb()
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    palette.forEach { option ->
-                        val name = stringResource(option.nameRes)
-                        val isSelected = option.color.toArgb() == pickedArgb
-                        ColorChip(
-                            color = option.color,
-                            selected = isSelected,
-                            contentName = name,
-                            onClick = { pickedColor = option.color },
-                        )
+                GrilleDeCouleurs(
+                    selection = pickedColorArgb ?: defaultBubbleColorArgb ?: BubbleColorPalette.BRAND_BLUE.toArgb(),
+                    onPick = { pickedColorArgb = it },
+                )
+                if (pickedColorArgb != null) {
+                    TextButton(onClick = { pickedColorArgb = null }) {
+                        Text(stringResource(R.string.appearance_reset_color))
                     }
                 }
                 Spacer(Modifier.height(20.dp))
@@ -182,7 +166,17 @@ fun AppearanceDialog(
                 )
                 Spacer(Modifier.height(8.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    AvatarPreview(uri = pickedAvatarUri)
+                    // 2027-01-02 — le même avatar que dans la liste : photo du contact, icône de groupe ou initiales.
+                    // L'image que l'on choisit se voit même avec les avatars masqués.
+                    CompositionLocalProvider(LocalPhotosDesAvatars provides true) {
+                        Avatar(
+                            label = conversation.title,
+                            sizeDp = 56,
+                            customUri = pickedAvatarUri,
+                            isGroup = conversation.isGroup,
+                            numero = conversation.numeroDuContact,
+                        )
+                    }
                     Spacer(Modifier.size(16.dp))
                     Column(modifier = Modifier.fillMaxWidth()) {
                         OutlinedButton(
@@ -201,21 +195,7 @@ fun AppearanceDialog(
                         }
                         if (pickedAvatarUri != null) {
                             Spacer(Modifier.height(4.dp))
-                            TextButton(
-                                onClick = {
-                                    // Release la persistable permission pour ne pas
-                                    // accumuler les permissions inutiles côté provider.
-                                    pickedAvatarUri?.let { uriStr ->
-                                        runCatching {
-                                            ctx.contentResolver.releasePersistableUriPermission(
-                                                uriStr.toUri(),
-                                                Intent.FLAG_GRANT_READ_URI_PERMISSION,
-                                            )
-                                        }
-                                    }
-                                    pickedAvatarUri = null
-                                },
-                            ) {
+                            TextButton(onClick = { pickedAvatarUri = null }) {
                                 Text(stringResource(R.string.appearance_reset_avatar))
                             }
                         }
@@ -226,13 +206,8 @@ fun AppearanceDialog(
         confirmButton = {
             Button(
                 onClick = {
-                    // Sélection BRAND_BLUE = équivalent à reset couleur côté persistance.
-                    val argbToSave = if (pickedColor.toArgb() == BubbleColorPalette.BRAND_BLUE.toArgb()) {
-                        null
-                    } else {
-                        pickedColor.toArgb()
-                    }
-                    onConfirm(argbToSave, pickedAvatarUri)
+                    fermer(pickedAvatarUri)
+                    onConfirm(pickedColorArgb, pickedAvatarUri)
                 },
                 colors = ButtonDefaults.buttonColors(
                     containerColor = BrandBlue,
@@ -243,84 +218,10 @@ fun AppearanceDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            TextButton(onClick = annuler) {
                 Text(stringResource(R.string.action_cancel))
             }
         },
     )
-}
-
-@Composable
-private fun ColorChip(
-    color: Color,
-    selected: Boolean,
-    contentName: String,
-    onClick: () -> Unit,
-) {
-    val borderColor = MaterialTheme.colorScheme.onSurface
-    // v1.11.0 audit U1 — a11y TalkBack : un Box cliquable sans nom n'est pas
-    // accessible aux malvoyants. On pose un contentDescription explicite +
-    // role + selected pour que TalkBack annonce "Bleu marque, sélectionnée"
-    // au lieu de "non étiqueté".
-    val selectedSuffix = if (selected) {
-        " " + stringResource(com.filestech.sms.R.string.appearance_color_selected)
-    } else {
-        ""
-    }
-    Box(
-        modifier = Modifier
-            .size(36.dp)
-            .semantics {
-                contentDescription = contentName + selectedSuffix
-                this.selected = selected
-                role = Role.RadioButton
-            }
-            .background(color, CircleShape)
-            .then(
-                if (selected) Modifier.border(
-                    width = 2.dp,
-                    color = borderColor,
-                    shape = CircleShape,
-                ) else Modifier,
-            )
-            .clickable(onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) {
-        if (selected) {
-            Icon(
-                imageVector = Icons.Outlined.Check,
-                contentDescription = null,
-                tint = Color.White,
-                modifier = Modifier.size(20.dp),
-            )
-        }
-    }
-}
-
-@Composable
-private fun AvatarPreview(uri: String?) {
-    val cs = MaterialTheme.colorScheme
-    Box(
-        modifier = Modifier
-            .size(56.dp)
-            .background(cs.surfaceVariant, CircleShape),
-        contentAlignment = Alignment.Center,
-    ) {
-        if (uri != null) {
-            AsyncImage(
-                model = uri,
-                contentDescription = null,
-                modifier = Modifier
-                    .size(56.dp)
-                    .background(cs.surfaceVariant, CircleShape),
-            )
-        } else {
-            Icon(
-                imageVector = Icons.Outlined.Image,
-                contentDescription = null,
-                tint = cs.onSurfaceVariant,
-            )
-        }
-    }
 }
 

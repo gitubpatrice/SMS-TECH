@@ -1,13 +1,14 @@
 package com.filestech.sms.ui.theme
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 
 /**
  * v1.11.0 — Sujet 5 apparence : palette WCAG-safe pour la couleur de la
  * bulle SORTANTE personnalisée par conversation.
  *
  * **Contrat de contraste** : chaque couleur de la palette donne un ratio
- * de contraste ≥ 4.5:1 avec le texte blanc (WCAG AA pour texte normal).
+ * de contraste ≥ 4.5:1 avec le texte blanc (WCAG AA pour texte normal) — tenu par `BubbleColorPaletteTest`.
  * Le user choisit dans cette grille fermée — pas de color picker libre —
  * pour garantir la lisibilité du texte des bulles dans tous les thèmes
  * (clair, sombre, AMOLED, Dark Tech).
@@ -19,7 +20,8 @@ import androidx.compose.ui.graphics.Color
  * `Color(argb)`.
  *
  * **Note d'UX** : la première entrée [BRAND_BLUE] est la valeur par défaut
- * Sélectionner cette valeur équivaut à un reset (`bubbleColorArgb = null`).
+ * de l'application. 2027-01-02 — choisie pour UNE conversation, elle est enregistrée
+ * comme telle : `null` veut dire « la couleur des réglages », qui peut être une autre.
  * Le rendu d'une bulle `null` utilise désormais [BrandBlue] **fixe** (et non
  * `cs.primary`) : sous Material You / One UI, `cs.primary` suit le fond d'écran
  * et dérivait vers un bleu clair — la bulle par défaut doit rester le bleu de
@@ -27,8 +29,19 @@ import androidx.compose.ui.graphics.Color
  */
 internal object BubbleColorPalette {
 
-    /** Bleu marque par défaut — sélection = reset à `null` dans la persistance. */
+    /** Le bleu de l'application, couleur des bulles tant que les réglages n'en donnent pas une autre. */
     val BRAND_BLUE: Color = Color(0xFF2460AB)
+
+    private val ORANGE: Color = Color(0xFFBF360C)
+
+    /** L'orange jusqu'à la 1.36.0 : 3,79:1 seulement contre le texte blanc, sous le contrat ci-dessus. */
+    private val ANCIEN_ORANGE: Int = Color(0xFFE65100).toArgb()
+
+    /**
+     * 2027-01-02 — la couleur à montrer pour [argb] enregistrée : l'ancien orange devient le nouveau, aussi bien dans
+     * les bulles que dans la grille, où il ne serait plus coché. Toute autre valeur est rendue telle quelle.
+     */
+    fun actuelle(argb: Int): Int = if (argb == ANCIEN_ORANGE) ORANGE.toArgb() else argb
 
     /**
      * Couleurs alternatives, choisies pour rester sobres et lisibles
@@ -61,7 +74,7 @@ internal object BubbleColorPalette {
         Option(Color(0xFFC2185B), com.filestech.sms.R.string.appearance_color_framboise),
         // Rouge / orange
         Option(Color(0xFFC62828), com.filestech.sms.R.string.appearance_color_brand_red),
-        Option(Color(0xFFE65100), com.filestech.sms.R.string.appearance_color_burnt_orange),
+        Option(ORANGE, com.filestech.sms.R.string.appearance_color_burnt_orange),
         // Gris bleu
         Option(Color(0xFF455A64), com.filestech.sms.R.string.appearance_color_slate_blue_grey),
     )

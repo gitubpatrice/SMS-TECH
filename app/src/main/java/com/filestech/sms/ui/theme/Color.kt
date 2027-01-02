@@ -335,7 +335,7 @@ internal fun onBrandContainer(background: Color): Color =
     }
 
 /** Ratio de contraste WCAG 2.1 entre deux couleurs opaques. Symétrique. */
-private fun contrastRatioAgainst(a: Color, b: Color): Double {
+internal fun contrastRatioAgainst(a: Color, b: Color): Double {
     val la = relativeLuminance(a)
     val lb = relativeLuminance(b)
     return (maxOf(la, lb) + 0.05) / (minOf(la, lb) + 0.05)

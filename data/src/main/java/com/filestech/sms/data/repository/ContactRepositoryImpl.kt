@@ -5,6 +5,7 @@ import com.filestech.sms.di.IoDispatcher
 import com.filestech.sms.domain.model.Contact
 import com.filestech.sms.domain.repository.ContactRepository
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -28,4 +29,8 @@ class ContactRepositoryImpl @Inject constructor(
     override suspend fun toutOublier() = reader.invalidate()
 
     override suspend fun etatDesContacts(): Long? = withContext(io) { reader.derniereModification() }
+
+    override val revision: StateFlow<Int> get() = reader.revision
+
+    override fun photoConnue(rawPhone: String): String? = reader.photoConnue(rawPhone)
 }
