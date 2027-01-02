@@ -358,6 +358,7 @@
     <string name="channel_conversation_desc">Creado desde el menú de una conversación. Por su privacidad, aquí no se nombra al contacto.</string>
     <string name="appearance_dialog_title">Apariencia de la conversación</string>
     <string name="appearance_section_bubble_color">Color del globo enviado</string>
+    <string name="appearance_reset_color">Usar el color predeterminado</string>
     <string name="appearance_section_avatar">Imagen del contacto</string>
     <string name="appearance_pick_avatar">Elegir de la galería</string>
     <string name="appearance_reset_avatar">Usar la imagen predeterminada</string>
@@ -375,7 +376,7 @@
     <string name="smishing_reason_typosquatting">Dominio que imita a uno verdadero (p. ej. «correros.es» en lugar de «correos.es»). Los sitios vigilados son los oficiales de Francia, Alemania, Italia, España, los Países Bajos, Brasil, Polonia, el Reino Unido e Irlanda. Escriba siempre a mano las direcciones oficiales.</string>
     <string name="smishing_dialog_dismiss">OK</string>
     <!-- v1.11.0 — Noms de couleurs de la palette d'apparence (a11y TalkBack) -->
-    <string name="appearance_color_brand_blue">Azul de la marca (predeterminado)</string>
+    <string name="appearance_color_brand_blue">Azul de la marca</string>
     <string name="appearance_color_navy">Azul marino</string>
     <string name="appearance_color_sky_blue">Azul cielo</string>
     <string name="appearance_color_deep_indigo">Índigo intenso</string>
@@ -454,6 +455,8 @@
     <string name="settings_amoled">Negro absoluto AMOLED</string>
     <string name="settings_text_scale">Tamaño del texto de los mensajes</string>
     <string name="settings_text_scale_desc">%1$s · mensajes, campo de escritura y lista de conversaciones. Se suma al tamaño de fuente de Android.</string>
+    <string name="settings_bubble_color">Color predeterminado de los globos</string>
+    <string name="settings_bubble_color_hint">Para los mensajes que envía. Una conversación con su propio color lo conserva.</string>
     <string name="settings_message_date">Fecha junto a la hora</string>
     <string name="settings_message_date_desc">Debajo de un mensaje, la fecha y la hora en lugar de solo la hora.</string>
     <string name="settings_text_scale_hint">Agranda o reduce el texto de sus conversaciones: los mensajes, el campo de escritura, la lista de conversaciones y los resultados de búsqueda. Este ajuste se suma al tamaño de fuente elegido en los ajustes de Android.</string>

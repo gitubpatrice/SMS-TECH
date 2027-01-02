@@ -66,6 +66,7 @@ fun SmsTechTheme(
     CompositionLocalProvider(
         LocalMessageTextFactor provides appearance.textScale.factor(),
         LocalDateDesMessages provides appearance.showMessageDate,
+        LocalCouleurDesBulles provides appearance.defaultBubbleColorArgb,
     ) {
         MaterialTheme(colorScheme = scheme, typography = AppTypography, shapes = AppShapes, content = content)
     }

@@ -11,6 +11,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
   a contact has in the phone's address book, instead of initials. A picture chosen for a conversation still comes
   first, groups keep their icon, and "Show avatars" still hides them all. Photos are read on the phone from the
   contacts, with the permission that already shows their names; no permission is added.
+- **A default bubble color.** Settings → Appearance now sets the color of the messages you send, for every conversation
+  that does not have its own. In the appearance of a conversation, "Use default color" goes back to it, and the app's
+  blue can be chosen for one conversation even when the default is another color.
 - **The date next to the time of a message.** A new setting in Settings → Appearance, off by default: under a message,
   "Jan 1, 7:42 PM" instead of "7:42 PM", with the year for an earlier year, in the order of your language and the
   12 or 24-hour format of the phone.
@@ -24,6 +27,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ### Changed
 
+- **The bubble color applies to photos, files and voice messages too.** The color chosen for a conversation only
+  colored text messages; the caption of a photo, a file and the outline of a voice message now follow it. Without a
+  chosen color they take the same blue as text messages, where they used the color of the theme. In a dark theme,
+  the outline of a voice message is lightened when the color would be hard to see.
+- **A darker orange for the bubbles.** White text on the old orange was hard to read. A conversation that uses it
+  takes the new one by itself.
 - **A smaller search field in "New message".** The same compact field as the conversation list replaces the "To:" line
   and its large field, which leaves more room for the contacts.
 - **"Delete from notification" says what it deletes.** Its description in Settings now states that only the message
@@ -44,6 +53,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
   closed and reopened.
 - **"SMS Tech" stays on one line** at the top of the conversation list. With the blocked conversations icon next to it,
   the title wrapped onto two lines on some phones; it now shrinks to fit.
+- **The name you gave to a group is now searched**, in the conversation list and in "Forward", which also shows it, with
+  the group icon; accents no longer matter there.
+- **A sender like "SFR 123" no longer takes the name of the contact whose number is 123.**
+- **Canceling in "Conversation appearance" no longer loses the picture of a conversation.** After choosing another picture,
+  then "Cancel", the first one disappeared at the next start of the app. Replacing a picture also no longer removes it
+  from another conversation that uses the same one. That window now scrolls on small screens.
 
 ## [1.36.0] — 2026-12-29
 

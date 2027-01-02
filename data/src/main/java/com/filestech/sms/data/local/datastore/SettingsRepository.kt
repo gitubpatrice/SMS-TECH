@@ -266,6 +266,7 @@ class SettingsRepository(
                 density = enumOr(p, K.density, ListDensity.STANDARD, ListDensity::valueOf),
                 amoledTrueBlack = p[K.amoled] ?: false,
                 showMessageDate = p[K.showMessageDate] ?: false,
+                defaultBubbleColorArgb = p[K.defaultBubbleColor],
             ),
             conversations = ConversationSettings(
                 sortMode = enumOr(p, K.sortMode, SortMode.DATE, SortMode::valueOf),
@@ -443,6 +444,7 @@ class SettingsRepository(
         this[K.density] = s.appearance.density.name
         this[K.amoled] = s.appearance.amoledTrueBlack
         this[K.showMessageDate] = s.appearance.showMessageDate
+        s.appearance.defaultBubbleColorArgb?.let { this[K.defaultBubbleColor] = it } ?: remove(K.defaultBubbleColor)
 
         // v1.28.12 — `locale.languageTag` et `locale.firstDayOfWeek` retirés : persistés,
         // relus, jamais consultés. Un `.smsbk` ne les a jamais portées.
@@ -583,6 +585,7 @@ class SettingsRepository(
         val density = stringPreferencesKey("appearance.density")
         val amoled = booleanPreferencesKey("appearance.amoled")
         val showMessageDate = booleanPreferencesKey("appearance.messageDate")
+        val defaultBubbleColor = intPreferencesKey("appearance.bubbleColor")
 
         /**
          * v1.28.12 (audit S9) — les clés d'une version PRÉCÉDENTE, effacées à chaque écriture.

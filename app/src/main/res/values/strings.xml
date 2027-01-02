@@ -356,6 +356,7 @@
     <string name="channel_conversation_desc">Created from the menu of a conversation. For your privacy, the contact is not named here.</string>
     <string name="appearance_dialog_title">Conversation appearance</string>
     <string name="appearance_section_bubble_color">Outgoing bubble color</string>
+    <string name="appearance_reset_color">Use default color</string>
     <string name="appearance_section_avatar">Contact avatar</string>
     <string name="appearance_pick_avatar">Choose from gallery</string>
     <string name="appearance_reset_avatar">Use default avatar</string>
@@ -373,7 +374,7 @@
     <string name="smishing_reason_typosquatting">Look-alike domain (e.g. “paypa1.com” instead of “paypal.com”). The watched sites are the official ones of France, Germany, Italy, Spain, the Netherlands, Brazil, Poland, the United Kingdom and Ireland. Always type official addresses by hand.</string>
     <string name="smishing_dialog_dismiss">OK</string>
     <!-- v1.11.0 — Noms de couleurs de la palette d'apparence (a11y TalkBack) -->
-    <string name="appearance_color_brand_blue">Brand blue (default)</string>
+    <string name="appearance_color_brand_blue">Brand blue</string>
     <string name="appearance_color_navy">Navy blue</string>
     <string name="appearance_color_sky_blue">Sky blue</string>
     <string name="appearance_color_deep_indigo">Deep indigo</string>
@@ -452,6 +453,8 @@
     <string name="settings_amoled">AMOLED true black</string>
     <string name="settings_text_scale">Message text size</string>
     <string name="settings_text_scale_desc">%1$s · messages, typing field and conversation list. Comes on top of Android\'s font size.</string>
+    <string name="settings_bubble_color">Default bubble color</string>
+    <string name="settings_bubble_color_hint">For the messages you send. A conversation with its own color keeps it.</string>
     <string name="settings_message_date">Date next to the time</string>
     <string name="settings_message_date_desc">Under a message, the date and the time instead of the time only.</string>
     <string name="settings_text_scale_hint">Makes the text of your conversations larger or smaller: the messages, the field where you type, the conversation list and the search results. It comes on top of the font size chosen in Android\'s settings.</string>

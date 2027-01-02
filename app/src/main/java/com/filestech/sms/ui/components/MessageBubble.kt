@@ -26,7 +26,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.filestech.sms.R
 import com.filestech.sms.domain.model.Message
-import com.filestech.sms.ui.theme.BrandBlue
+import com.filestech.sms.ui.theme.fondDeBulleEnvoyee
 
 /**
  * Position of a message inside a burst (consecutive messages from the same sender, < 60 s apart).
@@ -127,12 +127,11 @@ fun MessageBubble(
     // bubble depth without committing to a hard shadow or a custom drawable. Incoming bubbles
     // stay flat surfaceContainerHigh so reading them remains restful.
     // v1.11.0 — Sujet 5 apparence : couleur de bulle sortante personnalisée par
-    // conversation. v1.19.0 — le défaut (`null`) rend désormais [BrandBlue] FIXE
+    // conversation. v1.19.0 — le défaut (`null`) rend désormais le bleu de marque FIXE
     // au lieu de `cs.primary` : sous Material You / One UI, `cs.primary` suit le
     // fond d'écran et virait au bleu clair. La bulle de marque doit rester le
     // bleu foncé stable (cohérent avec la bulle entrante, elle aussi fixe).
-    val outgoingBaseColor = customBubbleColorArgb?.let { androidx.compose.ui.graphics.Color(it) }
-        ?: BrandBlue
+    val outgoingBaseColor = fondDeBulleEnvoyee(customBubbleColorArgb)
     val outgoingBrush = Brush.linearGradient(
         colors = listOf(outgoingBaseColor, outgoingBaseColor.copy(alpha = 0.88f)),
         start = Offset(0f, 0f),

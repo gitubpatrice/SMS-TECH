@@ -361,6 +361,7 @@
     <string name="channel_conversation_desc">Criado pelo menu de uma conversa. Para sua privacidade, o contato não é identificado aqui.</string>
     <string name="appearance_dialog_title">Aparência da conversa</string>
     <string name="appearance_section_bubble_color">Cor do balão enviado</string>
+    <string name="appearance_reset_color">Usar a cor padrão</string>
     <string name="appearance_section_avatar">Avatar do contato</string>
     <string name="appearance_pick_avatar">Escolher da galeria</string>
     <string name="appearance_reset_avatar">Usar o avatar padrão</string>
@@ -378,7 +379,7 @@
     <string name="smishing_reason_typosquatting">Domínio parecido com um oficial (ex.: “c0rreios.com.br” em vez de “correios.com.br”). Os sites monitorados são os oficiais do Brasil, França, Alemanha, Itália, Espanha, Países Baixos, Polônia, Reino Unido e Irlanda. Sempre digite os endereços oficiais à mão.</string>
     <string name="smishing_dialog_dismiss">OK</string>
     <!-- v1.11.0 — Noms de couleurs de la palette d'apparence (a11y TalkBack) -->
-    <string name="appearance_color_brand_blue">Azul da marca (padrão)</string>
+    <string name="appearance_color_brand_blue">Azul da marca</string>
     <string name="appearance_color_navy">Azul-marinho</string>
     <string name="appearance_color_sky_blue">Azul-celeste</string>
     <string name="appearance_color_deep_indigo">Índigo profundo</string>
@@ -457,6 +458,8 @@
     <string name="settings_amoled">Preto puro AMOLED</string>
     <string name="settings_text_scale">Tamanho do texto das mensagens</string>
     <string name="settings_text_scale_desc">%1$s · mensagens, campo de digitação e lista de conversas. Soma-se ao tamanho da fonte do Android.</string>
+    <string name="settings_bubble_color">Cor padrão dos balões</string>
+    <string name="settings_bubble_color_hint">Para as mensagens que você envia. Uma conversa com cor própria a mantém.</string>
     <string name="settings_message_date">Data ao lado da hora</string>
     <string name="settings_message_date_desc">Abaixo de uma mensagem, a data e a hora em vez de só a hora.</string>
     <string name="settings_text_scale_hint">Aumenta ou diminui o texto das suas conversas: as mensagens, o campo onde você digita, a lista de conversas e os resultados da busca. Soma-se ao tamanho da fonte escolhido nas Configurações do Android.</string>

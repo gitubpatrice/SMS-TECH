@@ -35,6 +35,11 @@ data class Appearance(
     val amoledTrueBlack: Boolean = false,
     /** 2027-01-02 — sous un message, la date avec l'heure (« 1 janv., 19:42 ») et non l'heure seule. */
     val showMessageDate: Boolean = false,
+    /**
+     * 2027-01-02 — la couleur des bulles envoyées, pour toute conversation qui n'a pas la sienne
+     * (`Conversation.bubbleColorArgb`). `null` = le bleu de l'application.
+     */
+    val defaultBubbleColorArgb: Int? = null,
 )
 
 enum class ThemeMode { SYSTEM, LIGHT, DARK, DARK_TECH }

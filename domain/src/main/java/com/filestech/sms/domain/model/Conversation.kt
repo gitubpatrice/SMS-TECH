@@ -21,7 +21,7 @@ data class Conversation(
     val muted: Boolean,
     val inVault: Boolean,
     val draft: String?,
-    /** v1.11.0 — couleur ARGB de la bulle sortante. `null` = bleu marque par défaut. */
+    /** v1.11.0 — couleur ARGB de la bulle sortante. `null` = celle des réglages (`Appearance.defaultBubbleColorArgb`). */
     val bubbleColorArgb: Int? = null,
     /** v1.11.0 — URI `content://` d'un avatar custom choisi par l'user. `null` = la photo du contact, sinon ses initiales. */
     val avatarUri: String? = null,

@@ -39,6 +39,9 @@ import com.filestech.sms.R
 import com.filestech.sms.data.voice.VoicePlaybackController
 import com.filestech.sms.domain.model.Attachment
 import com.filestech.sms.domain.model.Message
+import com.filestech.sms.ui.theme.bubbleIncomingColor
+import com.filestech.sms.ui.theme.contourLisible
+import com.filestech.sms.ui.theme.fondDeBulleEnvoyee
 
 /**
  * Audio bubble for an MMS voice message. Renders a compact mini-player (play/pause + slider +
@@ -93,13 +96,15 @@ fun AudioMessageBubble(
     actionHeure: ActionHeure? = null,
     /** 2026-11-30 — ouvrir le message vocal dans une autre application, le partager, l'enregistrer. */
     actionsPieceJointe: ActionsPieceJointe? = null,
+    /** 2027-01-02 — la couleur choisie pour les bulles envoyées, cf. [fondDeBulleEnvoyee]. */
+    customBubbleColorArgb: Int? = null,
 ) {
     val isOut = message.isOutgoing
     val cs = MaterialTheme.colorScheme
     // v1.2.6 design : la bulle vocale de l'expéditeur (outgoing) est désormais sans fond,
-    // juste un contour `cs.primary` pour garder la silhouette. La bulle entrante reste
+    // juste un contour de la couleur de bulle pour garder la silhouette. La bulle entrante reste
     // inchangée (fill slate-blue + contrôles primary).
-    val bgColor = if (isOut) cs.primary else com.filestech.sms.ui.theme.bubbleIncomingColor(cs)
+    val bgColor = if (isOut) fondDeBulleEnvoyee(customBubbleColorArgb) else bubbleIncomingColor(cs)
     // Sans fond plein côté outgoing, on ne peut plus utiliser `onPrimary` (blanc) pour les
     // contrôles : ils deviendraient invisibles sur la surface du thème. Bascule en `primary`
     // pour les deux directions (l'incoming, sur fond slate-blue, reste lisible aussi).
@@ -190,7 +195,7 @@ fun AudioMessageBubble(
                         // bubbles which already carry a rim).
                         .then(
                             if (isOut) {
-                                Modifier.border(width = 1.5.dp, color = bgColor, shape = shape)
+                                Modifier.border(1.5.dp, contourLisible(bgColor, cs.surface), shape)
                             } else {
                                 Modifier
                                     .background(bgColor)
@@ -223,11 +228,11 @@ fun AudioMessageBubble(
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         // v1.2.6 : disque Play différencié par direction.
-                        //  - outgoing : rond rempli avec **exactement la même couleur** que le contour
-                        //    de la bulle (`bgColor`), pour cohérence visuelle. Icône blanche pleine.
+                        //  - outgoing : rond rempli de la couleur des bulles (`bgColor`), celle du contour sauf
+                        //    quand il a fallu l'éclaircir. Icône blanche pleine.
                         //  - incoming : disque primary 15 % + icône primary (inchangé).
                         val playBg = if (isOut) bgColor else controlColor.copy(alpha = 0.15f)
-                        val playTint = if (isOut) cs.onPrimary else controlColor
+                        val playTint = if (isOut) Color.White else controlColor
                         // Note : `Icons.Outlined.PlayArrow` / `Icons.Outlined.Pause` sont rendues
                         // pleines visuellement par Material (forme triangle/bâtonnets sans contour
                         // creux), donc une flèche `onPrimary` (blanche) sur fond bleu apparaît bien
