@@ -32,13 +32,19 @@ class ComposeRelectureDuCarnetTest {
         val noms = noms.toMutableList()
         var etat: Long? = 1L
         var lectures = 0
+        val gestes = mutableListOf<String>()
         var enPanne = false
         var attente: CompletableDeferred<Unit>? = null
 
         override suspend fun lookupByPhone(rawPhone: String): Contact? = null
         override suspend fun etatDesContacts(): Long? = etat
+        override suspend fun toutOublier() {
+            gestes += "oublier"
+        }
+
         override suspend fun listAll(): List<Contact> {
             lectures++
+            gestes += "lire"
             if (enPanne) error("fournisseur indisponible")
             attente?.await()
             return noms.mapIndexed { i, nom ->
@@ -92,6 +98,20 @@ class ComposeRelectureDuCarnetTest {
         vm.relireSiLeCarnetAChange()
         vm.relireSiLeCarnetAChange()
         assertThat(carnet.lectures).isEqualTo(2)
+    }
+
+    /** Une petite photo garde son adresse en changeant : sans oubli, l'ancienne image resterait à l'écran. */
+    @Test
+    fun `un carnet change est oublie avant d'etre relu, et seulement alors`() = runTest(dispatcher) {
+        val carnet = Carnet("Alice")
+        val vm = composeur(carnet)
+        vm.relireSiLeCarnetAChange()
+        assertThat(carnet.gestes).containsExactly("lire")
+
+        carnet.etat = 2L
+        vm.relireSiLeCarnetAChange()
+
+        assertThat(carnet.gestes).containsExactly("lire", "oublier", "lire").inOrder()
     }
 
     @Test
