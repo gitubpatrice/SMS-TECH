@@ -311,6 +311,12 @@ fun ThreadScreen(
     // multiply dialog instances across hundreds of bubbles in a busy thread.
     var pickingPhoneNumber by remember { mutableStateOf<String?>(null) }
     val onPhoneClick: (String) -> Unit = { pickingPhoneNumber = it }
+    // 2027-01-02 — une adresse postale touchée dans une bulle : l'application de cartes du téléphone.
+    val onAddressClick: (String) -> Unit = { adresse ->
+        if (!com.filestech.sms.ui.components.ouvrirLaCarte(context, adresse)) {
+            scope.launch { snackbarHost.showError(resources.getString(R.string.address_no_map_app)) }
+        }
+    }
     // 2026-12-01 — garde-fou au toucher d'un lien (`LienTouche`) : le lien qui attend une confirmation, et si son
     // message est signalé. `remember`, comme `pdfPret` plus bas : la rotation ne recrée pas l'activité
     // (`configChanges`), et après la mort du processus la fenêtre ne doit pas revenir seule — avant l'écran de
@@ -937,6 +943,7 @@ fun ThreadScreen(
                 // v1.26.1 (audit F2) — bascule sur l'état courant du message.
                 onToggleStar = { msg -> viewModel.toggleMessageStarred(msg.id, !msg.starred) },
                 onPhoneClick = onPhoneClick,
+                onAddressClick = onAddressClick,
                 onUrlClick = onUrlClick,
                 onShowRecipients = { msg -> viewModel.ouvrirDestinataires(msg) },
                 onSignaler33700 = { msg -> signalement33700Cible = msg },
@@ -2537,6 +2544,8 @@ private class ThreadMessageItemActions(
     /** v1.26.1 (audit F2) — bascule « favori » ; le drapeau protège déjà de la purge auto. */
     val onToggleStar: (Message) -> Unit,
     val onPhoneClick: (String) -> Unit,
+    /** 2027-01-02 — montrer une adresse postale du message sur la carte. */
+    val onAddressClick: (String) -> Unit,
     /**
      * 2026-12-01 — le toucher d'un lien dans un message REÇU, et si ce message porte le bandeau d'arnaque : ouvrir
      * aussitôt, ou demander d'abord (garde-fou `LienTouche`).
@@ -2700,6 +2709,7 @@ private fun ThreadMessageItem(
                     // v1.26.1 (audit F2) — « Favori » sur les trois types de bulle.
                     onToggleStar = { actions.onToggleStar(msg) },
                     onPhoneClick = actions.onPhoneClick,
+                    onAddressClick = actions.onAddressClick,
                     // 2026-12-01 — garde-fou au toucher d'un lien, pour un message reçu seulement.
                     onUrlClick = if (msg.isIncoming) {
                         { url -> actions.onUrlClick(url, smishingReasons.isNotEmpty()) }
@@ -2732,6 +2742,7 @@ private fun ThreadMessageItem(
                     // v1.26.1 (audit F2) — « Favori » sur les trois types de bulle.
                     onToggleStar = { actions.onToggleStar(msg) },
                     onPhoneClick = actions.onPhoneClick,
+                    onAddressClick = actions.onAddressClick,
                     // 2026-12-01 — garde-fou au toucher d'un lien, pour un message reçu seulement.
                     onUrlClick = if (msg.isIncoming) {
                         { url -> actions.onUrlClick(url, smishingReasons.isNotEmpty()) }

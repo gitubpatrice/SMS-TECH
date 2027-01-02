@@ -16,6 +16,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withLink
+import com.filestech.sms.domain.adresse.AdressesPostales
 
 /**
  * v1.3.2 — affiche le corps d'un message en détectant les URLs (http/https + domaines
@@ -55,18 +56,26 @@ fun MessageTextWithLinks(
      * lien, `LienTouche`). `null` : le lien s'ouvre aussitôt dans le navigateur, comme avant.
      */
     onUrlClick: ((String) -> Unit)? = null,
+    /**
+     * 2027-01-02 — le toucher d'une adresse postale reconnue dans [text] (`AdressesPostales`), écrite sur une seule
+     * ligne. `null` : les adresses restent du texte.
+     */
+    onAddressClick: ((String) -> Unit)? = null,
 ) {
     // v1.3.11 (F4) — keep the closure inside the AnnotatedString stable so the regex
     // pass below only re-runs when [text] changes, while the actual phone callback the
     // listener forwards to always points to the latest [onPhoneClick].
     val phoneClickState = rememberUpdatedState(onPhoneClick)
     val urlClickState = rememberUpdatedState(onUrlClick)
+    val addressClickState = rememberUpdatedState(onAddressClick)
     val liensDecides = onUrlClick != null
-    val annotated = remember(text, liensDecides) {
+    val adressesCliquables = onAddressClick != null
+    val annotated = remember(text, liensDecides, adressesCliquables) {
         buildLinkifiedText(
             text = text,
             onPhoneClick = { number -> phoneClickState.value(number) },
             onUrlClick = if (liensDecides) { url -> urlClickState.value?.invoke(url) } else null,
+            onAddressClick = if (adressesCliquables) { lieu -> addressClickState.value?.invoke(lieu) } else null,
         )
     }
     // Note : le SpanStyle des liens (dans buildLinkifiedText) ne fixe PAS de `color`,
@@ -116,8 +125,10 @@ private val URL_TRAILING_PUNCTUATION = charArrayOf('.', ',', ';', ':', '!', '?',
 private const val PHONE_MIN_DIGITS = 7
 private const val PHONE_MAX_DIGITS = 15
 
-private enum class HitKind { Url, Phone }
-private data class LinkHit(val start: Int, val end: Int, val kind: HitKind)
+private enum class HitKind { Url, Address, Phone }
+
+/** @property recherche pour une adresse, le texte à donner à la carte ; vide pour les autres. */
+private data class LinkHit(val start: Int, val end: Int, val kind: HitKind, val recherche: String = "")
 
 /**
  * v1.3.2 (URL) + v1.3.11 F4 (phone) — construit l'AnnotatedString avec les URLs ET les
@@ -147,7 +158,8 @@ private data class LinkHit(val start: Int, val end: Int, val kind: HitKind)
  *
  * Chevauchements URL ↔ téléphone : URL gagne (priorité 0 vs 1 dans le tri). Évite
  * qu'une URL contenant des chiffres soit fragmentée en un lien URL + un sous-lien
- * téléphone décalé.
+ * téléphone décalé. Une adresse postale (2027-01-02) passe après une URL et avant un téléphone : « 12 10115 Berlin »
+ * ressemble à un numéro de sept chiffres.
  */
 internal fun buildLinkifiedText(
     text: String,
@@ -156,6 +168,8 @@ internal fun buildLinkifiedText(
      * AVANT [onPhoneClick] : une lambda de fin (`buildLinkifiedText(texte) { numero -> … }`) reste celle du numéro.
      */
     onUrlClick: ((String) -> Unit)? = null,
+    /** 2027-01-02 — non nul : les adresses postales deviennent des liens. */
+    onAddressClick: ((String) -> Unit)? = null,
     onPhoneClick: (String) -> Unit = {},
 ): AnnotatedString = buildAnnotatedString {
     if (text.isEmpty()) return@buildAnnotatedString
@@ -164,7 +178,7 @@ internal fun buildLinkifiedText(
         return@buildAnnotatedString
     }
 
-    val hits = collectLinkHits(text)
+    val hits = collectLinkHits(text, avecAdresses = onAddressClick != null)
     if (hits.isEmpty()) {
         append(text)
         return@buildAnnotatedString
@@ -199,6 +213,18 @@ internal fun buildLinkifiedText(
                     append(raw.substring(stripped.length))
                 }
             }
+            HitKind.Address -> {
+                val recherche = hit.recherche
+                withLink(
+                    LinkAnnotation.Clickable(
+                        tag = recherche,
+                        styles = LINK_STYLE,
+                        linkInteractionListener = { onAddressClick?.invoke(recherche) },
+                    ),
+                ) {
+                    append(raw)
+                }
+            }
             HitKind.Phone -> {
                 // Bind the raw match into a local so the listener closes over a stable
                 // String — not over a loop variable that could mutate between matches.
@@ -228,7 +254,7 @@ internal fun buildLinkifiedText(
  */
 internal fun ciblesDesLiens(text: String): List<String> {
     if (text.isEmpty() || text.length > LINKIFY_INPUT_CAP) return emptyList()
-    return collectLinkHits(text)
+    return collectLinkHits(text, avecAdresses = false)
         .filter { it.kind == HitKind.Url }
         .mapNotNull { text.substring(it.start, it.end).trimEnd(*URL_TRAILING_PUNCTUATION).toSafeHttpsTargetOrNull() }
 }
@@ -237,14 +263,25 @@ internal fun ciblesDesLiens(text: String): List<String> {
  * v1.3.11 (F4) — runs the URL and PHONE regexes once each, then merges + dedupes
  * overlapping ranges. URL wins on conflict (priority 0 vs 1) to keep things like
  * `https://example.com/+33612345678` rendered as a single URL link.
+ *
+ * 2027-01-02 — [avecAdresses] : les adresses postales aussi, hors des URL. Les numéros se cherchent alors dans le texte
+ * où elles sont masquées : « (512) 555-1234, 123 Main St… » garde son téléphone ET son adresse.
  */
-private fun collectLinkHits(text: String): List<LinkHit> {
+private fun collectLinkHits(text: String, avecAdresses: Boolean): List<LinkHit> {
     val all = ArrayList<LinkHit>(8)
     val webMatcher = Patterns.WEB_URL.matcher(text)
     while (webMatcher.find()) {
         all += LinkHit(webMatcher.start(), webMatcher.end(), HitKind.Url)
     }
-    val phoneMatcher = Patterns.PHONE.matcher(text)
+    val adresses = if (avecAdresses) {
+        AdressesPostales.trouver(text)
+            .filter { adresse -> all.none { it.start < adresse.fin && adresse.debut < it.end } }
+            .map { LinkHit(it.debut, it.fin, HitKind.Address, it.recherche) }
+    } else {
+        emptyList()
+    }
+    all += adresses
+    val phoneMatcher = Patterns.PHONE.matcher(text.masquer(adresses))
     while (phoneMatcher.find()) {
         val start = phoneMatcher.start()
         val end = phoneMatcher.end()
@@ -255,7 +292,7 @@ private fun collectLinkHits(text: String): List<LinkHit> {
     }
     if (all.isEmpty()) return emptyList()
     // Sort by start (asc) then URL-first on equal starts.
-    all.sortWith(compareBy({ it.start }, { if (it.kind == HitKind.Url) 0 else 1 }))
+    all.sortWith(compareBy({ it.start }, { it.kind }))
     // Drop any hit whose range overlaps the previous accepted one.
     val accepted = ArrayList<LinkHit>(all.size)
     var lastEnd = 0
@@ -266,6 +303,14 @@ private fun collectLinkHits(text: String): List<LinkHit> {
         }
     }
     return accepted
+}
+
+/** Le même texte, à la même longueur, où chaque passage de [hits] n'est plus que des lettres. */
+private fun String.masquer(hits: List<LinkHit>): String {
+    if (hits.isEmpty()) return this
+    val masque = StringBuilder(this)
+    for (hit in hits) for (i in hit.start until hit.end) masque[i] = 'x'
+    return masque.toString()
 }
 
 /**

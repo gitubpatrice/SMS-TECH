@@ -43,6 +43,7 @@
     <string name="phone_action_add_contact">Adicionar aos contatos</string>
     <string name="phone_action_no_dialer">Nenhum app de telefone disponível neste dispositivo.</string>
     <string name="phone_action_no_contacts">Nenhum app de Contatos disponível neste dispositivo.</string>
+    <string name="address_no_map_app">Nenhum app de mapas disponível neste dispositivo.</string>
     <!-- v1.3.11 (F5) — forward sheet -->
     <string name="forward_sheet_title">Encaminhar para…</string>
     <string name="forward_search_placeholder">Pesquisar uma conversa</string>

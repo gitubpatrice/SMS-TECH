@@ -1,0 +1,619 @@
+# adresse(s) attendue(s)§message. <NL> = saut de ligne.
+123 main st austin tx§123 main st austin tx
+123 main st, austin, tx§123 main st, austin, tx
+4521 oak creek dr plano tx§i live at 4521 oak creek dr plano tx
+123 Main st Austin Tx§123 Main st Austin Tx
+4521 Oak Creek Dr, Plano, TX§4521 Oak Creek Dr, Plano, TX
+4521 Oak Creek Dr Plano Tx 75024§4521 Oak Creek Dr Plano Tx 75024
+4521 oak creek dr plano texas 75024§4521 oak creek dr plano texas 75024
+4521 oak creek dr plano texas§4521 oak creek dr plano texas
+350 5th Ave NYC§350 5th Ave NYC
+350 5th Ave, NYC§350 5th Ave, NYC
+123 W 34th St, NY 10001§123 W 34th St, NY 10001
+123 W 34th St NY NY 10001§123 W 34th St NY NY 10001
+123 W 34th St, New York 10001§123 W 34th St, New York 10001
+6801 Hollywood Blvd, Hollywood, CA 90028§6801 Hollywood Blvd, Hollywood, CA 90028
+1234 El Camino Real, Palo Alto, CA 94301§1234 El Camino Real, Palo Alto, CA 94301
+3000 El Camino Real, Palo Alto, CA 94306, USA§3000 El Camino Real, Palo Alto, CA 94306, USA
+5500 Hwy 290 W, Austin, TX 78735§5500 Hwy 290 W, Austin, TX 78735
+5500 US-290, Austin, TX 78735§5500 US-290, Austin, TX 78735
+5500 US-290 W, Austin, TX 78735, USA§5500 US-290 W, Austin, TX 78735, USA
+13000 S Interstate 35, Austin, TX 78748§13000 S Interstate 35, Austin, TX 78748
+13000 N I-35, Austin, TX 78753§13000 N I-35, Austin, TX 78753
+13000 N IH 35, Austin, TX 78753§13000 N IH 35, Austin, TX 78753
+1234 FM 1960 Rd W, Houston, TX 77090§1234 FM 1960 Rd W, Houston, TX 77090
+1234 FM 1960, Houston, TX 77090§1234 FM 1960, Houston, TX 77090
+1234 County Road 120, Georgetown, TX 78626§1234 County Road 120, Georgetown, TX 78626
+1234 Co Rd 120, Georgetown, TX 78626§1234 Co Rd 120, Georgetown, TX 78626
+1234 State Route 7, Albany, NY 12205§1234 State Route 7, Albany, NY 12205
+1234 NY-7, Albany, NY 12205§1234 NY-7, Albany, NY 12205
+1234 CA-1, Malibu, CA 90265§1234 CA-1, Malibu, CA 90265
+21150 Pacific Coast Hwy, Malibu, CA 90265§21150 Pacific Coast Hwy, Malibu, CA 90265
+1234 State Hwy 121, Plano, TX 75024§1234 State Hwy 121, Plano, TX 75024
+123 Meadow Bend, Austin, TX 78745§123 Meadow Bend, Austin, TX 78745
+123 Shady Hollow, Austin, TX 78745§123 Shady Hollow, Austin, TX 78745
+123 Willow Trace, Atlanta, GA 30339§123 Willow Trace, Atlanta, GA 30339
+123 Willow Trce, Marietta, GA 30060§123 Willow Trce, Marietta, GA 30060
+123 Eagle Landing, Orlando, FL 32801§123 Eagle Landing, Orlando, FL 32801
+123 Mountain View, Denver, CO 80202§123 Mountain View, Denver, CO 80202
+123 Fox Hill, Boston, MA 02115§123 Fox Hill, Boston, MA 02115
+123 Peachtree Center, Atlanta, GA 30303§123 Peachtree Center, Atlanta, GA 30303
+123 Oak Hills, Dallas, TX 75201§123 Oak Hills, Dallas, TX 75201
+123 Forest Glen, Dallas, TX 75201§123 Forest Glen, Dallas, TX 75201
+123 Creek Bnd, Dallas, TX 75201§123 Creek Bnd, Dallas, TX 75201
+123 Main St - Austin, TX 78701§123 Main St - Austin, TX 78701
+123 Main St, Austin, TX, 78701§123 Main St, Austin, TX, 78701
+123 Main St, Austin, TX§123 Main St, Austin, TX. 78701
+123 Main St Austin§123 Main St Austin, TX78701
+123 Main St,Austin,TX 78701§123 Main St,Austin,TX 78701
+123 Main St, Apt. 4B, Austin, TX 78701§123 Main St, Apt. 4B, Austin, TX 78701
+123 Main St, Apt #4B, Austin, TX 78701§123 Main St, Apt #4B, Austin, TX 78701
+123 Main St Apt. #4B Austin TX 78701§123 Main St Apt. #4B Austin TX 78701
+123 Main St #4B, Austin TX 78701§123 Main St #4B, Austin TX 78701
+123 Main St. # 4B, Austin TX 78701§123 Main St. # 4B, Austin TX 78701
+123 Main St, 4B, Austin TX 78701§123 Main St, 4B, Austin TX 78701
+123 Main St, Unit B-12, Austin TX 78701§123 Main St, Unit B-12, Austin TX 78701
+123 Main St, Space 12, Austin TX 78701§123 Main St, Space 12, Austin TX 78701
+123 Main St, Trailer 12, Austin TX 78701§123 Main St, Trailer 12, Austin TX 78701
+123 Main St, Penthouse 2, Austin TX 78701§123 Main St, Penthouse 2, Austin TX 78701
+123 Main St, PH 2, Miami, FL 33131§123 Main St, PH 2, Miami, FL 33131
+123 Main St, Bldg. 5, Apt. 12, Austin, TX 78701§123 Main St, Bldg. 5, Apt. 12, Austin, TX 78701
+123 Main St., Ste. 200, Austin, TX 78701§123 Main St., Ste. 200, Austin, TX 78701
+123 Main St Suite 200-B, Austin, TX 78701§123 Main St Suite 200-B, Austin, TX 78701
+123 Main St 2nd Floor, Austin TX 78701§123 Main St 2nd Floor, Austin TX 78701
+123 Main St, Mt. Pleasant, SC 29464§123 Main St, Mt. Pleasant, SC 29464
+123 Main St, St. Petersburg, FL 33701§123 Main St, St. Petersburg, FL 33701
+123 Main St, Ft. Worth, TX 76102§123 Main St, Ft. Worth, TX 76102
+123 Main St, Winston-Salem, NC 27101§123 Main St, Winston-Salem, NC 27101
+123 Main St, O'Fallon, MO 63366§123 Main St, O'Fallon, MO 63366
+123 Main St, Coeur d'Alene, ID 83814§123 Main St, Coeur d'Alene, ID 83814
+123 Main St in Austin§123 Main St in Austin
+123 Main St in Austin, TX§123 Main St in Austin, TX
+123 Main St in Austin TX 78701§123 Main St in Austin TX 78701
+123 Main Street in Plano TX§123 Main Street in Plano TX
+45-12 Bell Blvd, Queens, NY 11361§45-12 Bell Blvd, Queens, NY 11361
+45-12 Bell Blvd, Bayside, NY§45-12 Bell Blvd, Bayside, NY
+1234 1/2 N Main St, Los Angeles, CA 90012§1234 1/2 N Main St, Los Angeles, CA 90012
+1 Apple Park Way, Cupertino, CA 95014§1 Apple Park Way, Cupertino, CA 95014
+1 Infinite Loop, Cupertino, CA 95014§1 Infinite Loop, Cupertino, CA 95014
+30 Rockefeller Plaza, New York, NY 10112§30 Rockefeller Plaza, New York, NY 10112
+4 Penn Plaza, New York, NY 10001§4 Penn Plaza, New York, NY 10001
+2 Embarcadero Center, San Francisco, CA 94111§2 Embarcadero Center, San Francisco, CA 94111
+1 World Trade Center, New York, NY 10007§1 World Trade Center, New York, NY 10007
+123 N. Main St., Austin, TX§123 N. Main St., Austin, TX
+123 S.E. 5th St., Miami, FL§123 S.E. 5th St., Miami, FL
+123 SE 5th St Miami FL 33131§123 SE 5th St Miami FL 33131
+123 NW 1st Ave, Miami, FL 33128§123 NW 1st Ave, Miami, FL 33128
+123 Dr. Martin Luther King Jr. Blvd, Austin, TX 78701§123 Dr. Martin Luther King Jr. Blvd, Austin, TX 78701
+1100 S Lamar Blvd, Austin, TX 78704, United States§1100 S Lamar Blvd, Austin, TX 78704, United States
+1100 S Lamar Blvd Austin, Texas 78704§1100 S Lamar Blvd Austin, Texas 78704
+1100 South Lamar Boulevard, Austin§1100 South Lamar Boulevard, Austin
+100 Broadway, New York, NY 10005§100 Broadway, New York, NY 10005
+100 Broadway New York§100 Broadway New York
+100 Broadway NYC§100 Broadway NYC
+123 E Broadway Ave, Bismarck, ND§123 E Broadway Ave, Bismarck, ND
+123 Avenue of the Americas, New York§123 Avenue of the Americas, New York
+123 Calle Ocho, Miami, FL 33135§123 Calle Ocho, Miami, FL 33135
+1234 Ave. U, Brooklyn, NY 11229§1234 Ave. U, Brooklyn, NY 11229
+1234 Avenue U, Brooklyn, NY§1234 Avenue U, Brooklyn, NY
+123 Main St, Brooklyn NY 11201§123 Main St, Brooklyn NY 11201
+123 Main St, Bronx NY§123 Main St, Bronx NY
+123 Main St, Honolulu, HI 96813§123 Main St, Honolulu, HI 96813
+94-123 Kahului St, Waipahu, HI 96797§94-123 Kahului St, Waipahu, HI 96797
+123 Main St, Indianapolis, IN 46204§123 Main St, Indianapolis, IN 46204
+123 Main St Indianapolis IN§123 Main St Indianapolis IN
+123 Main St, Portland OR 97201§123 Main St, Portland OR 97201
+123 Main St Portland OR§123 Main St Portland OR
+123 MAIN ST PORTLAND OR 97201§123 MAIN ST PORTLAND OR 97201
+123 MAIN ST PORTLAND OR§123 MAIN ST PORTLAND OR
+123 MAIN ST, DENVER CO§123 MAIN ST, DENVER CO
+123 MAIN ST, AURORA CO§123 MAIN ST, AURORA CO
+123 MAIN ST AURORA CO 80010§123 MAIN ST AURORA CO 80010
+123 Main St Bangor ME 04401§123 Main St Bangor ME 04401
+123 3rd St N, St Petersburg, FL 33701§123 3rd St N, St Petersburg, FL 33701
+123 Main St, Salt Lake City, UT, United States§123 Main St, Salt Lake City, UT, United States
+123 Main Street Austin Texas§123 Main Street Austin Texas
+123 Main Street, Austin, Texas§123 Main Street, Austin, Texas
+123 Main Street, Springfield, Illinois§123 Main Street, Springfield, Illinois
+600 Congress Ave, Austin, TX 78701§Starbucks, 600 Congress Ave, Austin, TX 78701
+600 Congress Ave, Austin§Meet me @ 600 Congress Ave, Austin
+600 Congress Ave, Austin§Meet me @600 Congress Ave, Austin
+600 Congress Ave, Austin, TX§Address: 600 Congress Ave, Austin, TX
+600 congress ave austin 78701§Addy is 600 congress ave austin 78701
+600 congress ave austin 78701§600 congress ave austin 78701
+600 Congress Ave Austin 78701§600 Congress Ave Austin 78701
+600 Congress Ave 78701§600 Congress Ave 78701
+600 Congress Ave, 78701§600 Congress Ave, 78701
+600 Congress Ave Austin§600 Congress Ave Austin
+600 Congress Ave, Austin§600 Congress Ave, Austin!
+600 Congress Ave, Austin TX§600 Congress Ave, Austin TX!!
+600 Congress Ave, Austin, TX 78701§600 Congress Ave, Austin, TX 78701🎉
+600 Congress Ave, Austin, TX 78701§🏠600 Congress Ave, Austin, TX 78701
+10 Notting Hill Gate, London W11 3JE§10 Notting Hill Gate, London W11 3JE
+45 Primrose Hill, London NW1 8AA§45 Primrose Hill, London NW1 8AA
+5 The Green, Richmond TW9 1LX§5 The Green, Richmond TW9 1LX
+12 Station Parade, London SW12 9AZ§12 Station Parade, London SW12 9AZ
+12 Mill Rise, Brighton BN1 5GD§12 Mill Rise, Brighton BN1 5GD
+12 Oak Park, Leeds LS6 2AA§12 Oak Park, Leeds LS6 2AA
+12 Canada Square, London E14 5AB§12 Canada Square, London E14 5AB
+12 Rose Hill, Oxford OX4 4HF§12 Rose Hill, Oxford OX4 4HF
+12 Oak Road, London, SW2 1AA§Flat 2, 12 Oak Road, London, SW2 1AA
+12 Oak Rd SW2 1AA§Flat 2, 12 Oak Rd SW2 1AA
+12 Oak Rd, SW2 1AA§12 Oak Rd, SW2 1AA
+12 oak rd sw2 1aa§12 oak rd sw2 1aa
+12 Oak Rd, Ealing, London§12 Oak Rd, Ealing, London
+12 Oak Rd Slough SL1 1AA§12 Oak Rd Slough SL1 1AA
+12 The Broadway, Wimbledon SW19 1RH§12 The Broadway, Wimbledon SW19 1RH
+123 Queen St W, Toronto, ON M5H 2M9§123 Queen St W, Toronto, ON M5H 2M9
+123 Queen St W, Toronto§123 Queen St W, Toronto
+123 Queen St W Toronto Ontario§123 Queen St W Toronto Ontario
+123 Main St, Vancouver, BC§123 Main St, Vancouver, BC
+123 Main St, Vancouver, British Columbia§123 Main St, Vancouver, British Columbia
+123 Main St, Mississauga, Ontario§123 Main St, Mississauga, Ontario
+123 Main St, Mississauga, ON§123 Main St, Mississauga, ON
+1234 Rue Saint-Denis, Montréal, QC H2X 3K8§1234 Rue Saint-Denis, Montréal, QC H2X 3K8
+1234 Boul. Saint-Laurent, Montréal, QC H2X 2S6§1234 Boul. Saint-Laurent, Montréal, QC H2X 2S6
+12 rue des lilas, paris§12 rue des lilas, paris
+12 rue des lilas à paris§12 rue des lilas à paris
+12 rue des lilas 38190§12 rue des lilas 38190 crolles
+12 rue des Lilas 38190 Crolles§12 rue des Lilas 38190 Crolles
+12 rue des lilas, 92100§12 rue des lilas, 92100 boulogne
+12 rue des Lilas, Paris§12 rue des Lilas, Paris 11e
+12 rue des Lilas, Paris 75011§12 rue des Lilas, Paris 75011
+12 rue des Lilas - 75011 Paris§12 rue des Lilas - 75011 Paris
+12 rue des Lilas – 75011 Paris§12 rue des Lilas – 75011 Paris
+12, Rue des Lilas 75011 PARIS§12, Rue des Lilas 75011 PARIS
+12 rue des Lilas Bât B 75011 Paris§12 rue des Lilas Bât B 75011 Paris
+12 rue des Lilas, 3ème étage, 75011 Paris§12 rue des Lilas, 3ème étage, 75011 Paris
+12 Rue du Faubourg Saint-Antoine, 75012 Paris, France§12 Rue du Faubourg Saint-Antoine, 75012 Paris, France
+12 Bd de la Liberté, 59800 Lille§12 Bd de la Liberté, 59800 Lille
+12 Av. Jean Jaurès, 69007 Lyon§12 Av. Jean Jaurès, 69007 Lyon
+12 Pl. Bellecour, 69002 Lyon§12 Pl. Bellecour, 69002 Lyon
+12 All. des Roses, 38000 Grenoble§12 All. des Roses, 38000 Grenoble
+12 Chem. du Lac, 38000 Grenoble§12 Chem. du Lac, 38000 Grenoble
+12 Rte de Lyon, 38000 Grenoble§12 Rte de Lyon, 38000 Grenoble
+12 Imp. des Roses, 31000 Toulouse§12 Imp. des Roses, 31000 Toulouse
+12 Sq. Foch, 31000 Toulouse§12 Sq. Foch, 31000 Toulouse
+12 Crs Gambetta, 69003 Lyon§12 Crs Gambetta, 69003 Lyon
+12 Grande Rue, 25000 Besançon§12 Grande Rue, 25000 Besançon
+12 Grand Rue, 67000 Strasbourg§12 Grand Rue, 67000 Strasbourg
+12 Grand'Rue, 67000 Strasbourg§12 Grand'Rue, 67000 Strasbourg
+12 montée des Chênes, 69005 Lyon§12 montée des Chênes, 69005 Lyon
+12 rue de l'Église, 1000 Lausanne§12 rue de l'Église, 1000 Lausanne
+Rue de Bourg 12, 1003 Lausanne§Rue de Bourg 12, 1003 Lausanne
+12 rue des Lilas, Montreuil§12 rue des Lilas, Montreuil
+12 ter rue des Lilas, 75011 Paris§12 ter rue des Lilas, 75011 Paris
+Hauptstr.5, 10115 Berlin§Hauptstr.5, 10115 Berlin
+Hauptstraße 5 in Potsdam§Hauptstraße 5 in Potsdam
+Hauptstraße 5, 14467 Potsdam§Hauptstraße 5, 14467 Potsdam
+Hauptstraße 5 14467 potsdam§Hauptstraße 5 14467 potsdam
+Kurfürstendamm 12, 10719 Berlin§Kurfürstendamm 12, 10719 Berlin
+Kölner Str. 12, 50668 Köln§Kölner Str. 12, 50668 Köln
+Kölnerstr. 12, 50668 Köln§Kölnerstr. 12, 50668 Köln
+Karl-Marx-Str. 12, 12043 Berlin§Karl-Marx-Str. 12, 12043 Berlin
+Friedrichstraße 43-45, 10117 Berlin§Friedrichstraße 43-45, 10117 Berlin
+Friedrichstraße 43 - 45, 10117 Berlin§Friedrichstraße 43 - 45, 10117 Berlin
+Bahnhofstrasse 12, 8001 Zürich§Bahnhofstrasse 12, 8001 Zürich
+Kärntner Str. 12, 1010 Wien§Kärntner Str. 12, 1010 Wien
+Via Roma 12/b, 20121 Milano§Via Roma 12/b, 20121 Milano
+Via Roma 12 20121 Milano§Via Roma 12 20121 Milano MI, Italia
+Via Roma, 12, 20121 Milano§Via Roma, 12, 20121 Milano MI, Italia
+Via Roma 12 Milano§Via Roma 12 Milano
+Via Roma 12, Monza§Via Roma 12, Monza
+Via Roma 12, Monza§Via Roma 12, Monza (MB)
+Via Roma 12 - 20121 Milano§Via Roma 12 - 20121 Milano
+Via Roma 12 – Milano§Via Roma 12 – Milano
+C.so Buenos Aires 12, 20124 Milano§C.so Buenos Aires 12, 20124 Milano
+P.za del Duomo 1, 20121 Milano§P.za del Duomo 1, 20121 Milano
+P.zza Duomo 1, Milano§P.zza Duomo 1, Milano
+Viale Monza 12 int. 5, 20127 Milano§Viale Monza 12 int. 5, 20127 Milano
+Via Roma n.12, Milano§Via Roma n.12, Milano
+Via Roma n° 12, Milano§Via Roma n° 12, Milano
+Calle Mayor 5, 3ºB, 28013 Madrid§Calle Mayor 5, 3ºB, 28013 Madrid
+Calle Mayor 5, 3º B, Madrid§Calle Mayor 5, 3º B, Madrid
+C/Mayor 5, Madrid§C/Mayor 5, Madrid
+C. de Alcalá, 42, Centro, 28014 Madrid, España§C. de Alcalá, 42, Centro, 28014 Madrid, España
+Calle Mayor 5 bajo, 28013 Madrid§Calle Mayor 5 bajo, 28013 Madrid
+Calle Mayor 5, Getafe§Calle Mayor 5, Getafe
+Calle Mayor 5, 28901 Getafe§Calle Mayor 5, 28901 Getafe
+Calle Mayor, 5, 28901 Getafe§Calle Mayor, 5, 28901 Getafe, Madrid
+Gran Vía 12, 28013 Madrid§Gran Vía 12, 28013 Madrid
+C/ Gran Vía 12, Madrid§C/ Gran Vía 12, Madrid
+Av. Diagonal 123, 08018 Barcelona§Av. Diagonal 123, 08018 Barcelona
+Carrer de Mallorca, 401, L'Eixample, 08013 Barcelona§Carrer de Mallorca, 401, L'Eixample, 08013 Barcelona
+Pl. de Catalunya, 5, 08002 Barcelona§Pl. de Catalunya, 5, 08002 Barcelona
+Pg. de Gràcia, 43, 08007 Barcelona§Pg. de Gràcia, 43, 08007 Barcelona
+Rda. de Atocha, 12, 28012 Madrid§Rda. de Atocha, 12, 28012 Madrid
+R. Augusta, 1234 - Consolação, São Paulo - SP, 01304-001, Brasil§R. Augusta, 1234 - Consolação, São Paulo - SP, 01304-001, Brasil
+Rua Augusta, 1234 - São Paulo§Rua Augusta, 1234 - São Paulo
+Rua Augusta nº 1234, Consolação, SP§Rua Augusta nº 1234, Consolação, SP
+Av. Paulista, 1000 apto 12 - Bela Vista, São Paulo - SP§Av. Paulista, 1000 apto 12 - Bela Vista, São Paulo - SP
+Rua Augusta 1234, CEP 01304-001§Rua Augusta 1234, CEP 01304-001
+Av. da Liberdade 12, 1250-096 Lisboa§Av. da Liberdade 12, 1250-096 Lisboa
+R. Garrett 12, 1200-204 Lisboa, Portugal§R. Garrett 12, 1200-204 Lisboa, Portugal
+Kerkstraat 12, 1017GC Amsterdam§Kerkstraat 12, 1017GC Amsterdam
+Kerkstraat 12 in Zeist§Kerkstraat 12 in Zeist
+Kerkstraat 12, Zeist§Kerkstraat 12, Zeist
+Kerkstraat 12, 3701 AB Zeist§Kerkstraat 12, 3701 AB Zeist
+Ceintuurbaan 12, 1072 GC Amsterdam§Ceintuurbaan 12, 1072 GC Amsterdam
+Coolsingel 40, 3011 AD Rotterdam§Coolsingel 40, 3011 AD Rotterdam
+Oudezijds Voorburgwal 12, 1012 GE Amsterdam§Oudezijds Voorburgwal 12, 1012 GE Amsterdam
+ul. Długa 5/7, Warszawa§ul. Długa 5/7, Warszawa
+ul Długa 5 m 7, 00-238 Warszawa§ul Długa 5 m 7, 00-238 Warszawa
+ul.Długa 5, 00-238 Warszawa§ul.Długa 5, 00-238 Warszawa
+Aleje Jerozolimskie 12, 00-801 Warszawa§Aleje Jerozolimskie 12, 00-801 Warszawa
+Al. Jerozolimskie 12, Warszawa§Al. Jerozolimskie 12, Warszawa
+Plac Zamkowy 4, 00-277 Warszawa§Plac Zamkowy 4, 00-277 Warszawa
+pl. Zamkowy 4, Warszawa§pl. Zamkowy 4, Warszawa
+ul. Kwiatowa 5, 05-800 Pruszków§ul. Kwiatowa 5, 05-800 Pruszków
+ul. 3 Maja 12, 40-096 Katowice§ul. 3 Maja 12, 40-096 Katowice
+1 place de la Mairie, 38190 Crolles§1 place de la Mairie, 38190 Crolles
+1 place du Marché 69003 Lyon§1 place du Marché 69003 Lyon
+1 cours de la Liberté, 69003 Lyon§1 cours de la Liberté, 69003 Lyon
+123 Fox Run, Plano, TX 75024§123 Fox Run, Plano, TX 75024
+12 Savile Row, London W1S 3PR§12 Savile Row, London W1S 3PR
+500 River Walk, San Antonio, TX 78205§500 River Walk, San Antonio, TX 78205
+Alexanderplatz 3, 10178 Berlin§Alexanderplatz 3, 10178 Berlin
+Marienplatz 8, 80331 München§Marienplatz 8, 80331 München
+Hohenzollernring 12, 50672 Köln§Hohenzollernring 12, 50672 Köln
+Holzweg 5, 22111 Hamburg§Holzweg 5, 22111 Hamburg
+Potsdamer Platz 1, 10785 Berlin§Potsdamer Platz 1, 10785 Berlin
+Rembrandtplein 12, Amsterdam§Rembrandtplein 12, Amsterdam
+via Roma 12, Milano§Sono in via Roma 12, Milano
+via Torino 5, 20123 Milano§Sono in via Torino 5, 20123 Milano
+via Garibaldi 8 Torino§Sono in via Garibaldi 8 Torino
+Corso Vittorio Emanuele 12, 20122 Milano§Corso Vittorio Emanuele 12, 20122 Milano
+Plaza España 3, 28013 Madrid§Plaza España 3, 28013 Madrid
+C. Mayor 5, 28013 Madrid§C. Mayor 5, 28013 Madrid
+R. Augusta 120, São Paulo - SP, 01304-001§R. Augusta 120, São Paulo - SP, 01304-001
+Tv. do Carmo 5, Lisboa§Tv. do Carmo 5, Lisboa
+Bd Anspach 12, 1000 Bruxelles§Bd Anspach 12, 1000 Bruxelles
+Bahnhofstrasse 5, 3920 Zermatt§Bahnhofstrasse 5, 3920 Zermatt
+Rue du Centre 5, 1800 Vevey§Rue du Centre 5, 1800 Vevey
+Kerkstraat 5, 9300 Aalst§Kerkstraat 5, 9300 Aalst
+123 Main St, Salem, MA§123 Main St, Salem, MA
+123 Main St, Bethesda, MD§123 Main St, Bethesda, MD
+123 Main St, Silver Spring MD§123 Main St, Silver Spring MD
+123 Main St, Norman, OK§123 Main St, Norman, OK
+123 Main St, Hartford, CT§123 Main St, Hartford, CT
+12 rue des Lilas, Paris§On arrive samedi, 12 rue des Lilas, Paris
+123 Main St, Austin, TX§On Sunday come to 123 Main St, Austin, TX
+1200 Main St, Austin, TX§Sat Jan 9, 1200 Main St, Austin, TX
+1200 Main St, Austin, TX§Party Jan 9 1200 Main St, Austin, TX
+5 avenue Foch, Nice§5 avenue Foch, Nice
+5 avenue Foch, 06000 Nice§5 avenue Foch, 06000 Nice
+12 Oak Street, Austin, TX§Jan 9 at 12 Oak Street, Austin, TX
+12 rue victor hugo 75011 paris§12 rue victor hugo 75011 paris
+12 rue Victor Hugo, Paris§12 rue Victor Hugo, Paris
+12 Route des Vins, Strasbourg§12 Route des Vins, Strasbourg
+5 route de Lyon, Grenoble§5 route de Lyon, Grenoble
+200 Hospital Dr, Austin, TX 78701§200 Hospital Dr, Austin, TX 78701, Jane Smith MD
+123 Main St, Austin, TX§Jan 12 123 Main St, Austin, TX
+123 Main St, Austin, TX 78701§1/12 123 Main St, Austin, TX 78701
+123 Main St, Austin TX§Jan 5 2027 123 Main St, Austin TX
+123 Main St, Austin, TX§Sat 5pm 123 Main St, Austin, TX
+500 Main St, Austin TX§Tel 512 555 1234, 500 Main St, Austin TX
+123 Main St, Austin TX§Apt 5, 123 Main St, Austin TX
+123 Main St, Austin TX§Apt 5 123 Main St, Austin TX
+12 Oak Road, London§Flat 3, 12 Oak Road, London
+12 Oak Road, London SW1A 1AA§Flat 3 Rose Court, 12 Oak Road, London SW1A 1AA
+3 Rose Court, Oak Road, London SW1A 1AA§Flat 3 Rose Court, Oak Road, London SW1A 1AA
+7 Park Way, Basildon SS14 3AB§Unit 7 Park Way, Basildon SS14 3AB
+456 Oak Ave, Austin, TX§Pickup 123 Main St, drop off 456 Oak Ave, Austin, TX
+456 Oak Ave, Austin, TX§123 Main St and 456 Oak Ave, Austin, TX
+456 Oak Ave, Dallas, TX§123 Main St then 456 Oak Ave, Dallas, TX
+123 Main St Austin TX§123 Main St Austin TX near the park
+123 Main St, Austin TX§123 Main St, Austin TX next to Park Ave
+123 Main St Austin TX 78701§123 Main St Austin TX 78701 bring 2 chairs
+123 Main St, Austin TX + 12 Oak Ave, Dallas TX§123 Main St, Austin TX, 12 Oak Ave, Dallas TX
+123 Main St, Austin, TX 78701 + 12 Oak Ave, Dallas, TX 75201§123 Main St, Austin, TX 78701 - 12 Oak Ave, Dallas, TX 75201
+123 Main St Austin§123 Main St Austin, Dallas TX
+123 Main St. Dallas TX§I'm at 123 Main St. Dallas TX is next
+123 Main St, Washington, PA 15301§123 Main St, Washington, PA 15301
+123 Main St, Paris, TX 75460§123 Main St, Paris, TX 75460
+123 Main St, Paris, TX§123 Main St, Paris, TX
+123 Main St, London, KY§123 Main St, London, KY
+123 Main St, Cleveland, TN 37311§123 Main St, Cleveland, TN 37311
+123 Main St, Portland, ME§123 Main St, Portland, ME
+123 Main St, Columbus, GA§123 Main St, Columbus, GA
+123 Main St, Kansas City, KS§123 Main St, Kansas City, KS
+123 Main St, Oxford, MS§123 Main St, Oxford, MS
+123 Main St, Cambridge, MA§123 Main St, Cambridge, MA
+123 Main St, Manchester, NH 03101§123 Main St, Manchester, NH 03101
+123 Main St, Birmingham, AL§123 Main St, Birmingham, AL
+123 Main St, Dublin, OH§123 Main St, Dublin, OH
+123 Main St, Portland, Maine§123 Main St, Portland, Maine
+123 Main St, Oxford, Ohio§123 Main St, Oxford, Ohio
+123 Main St, Dublin, CA§123 Main St, Dublin, CA
+123 Main St, Austin, Tx§123 Main St, Austin, Tx
+123 Main St, Plano, Tx§123 Main St, Plano, Tx
+123 Main St, New York NY§123 Main St, New York NY
+123 Main St, New York City§123 Main St, New York City
+12 High Street, Oxford Road, Manchester§12 High Street, Oxford Road, Manchester
+12 High St, Cambridge, Gloucester GL2 7AB§12 High St, Cambridge, Gloucester GL2 7AB
+123 Main St, San Jose§123 Main St, San Jose, Costa Rica
+123 Main St, Vancouver, WA§123 Main St, Vancouver, WA
+123 Main St, Vancouver, WA 98660§123 Main St, Vancouver, WA 98660
+45 Rue Main, Montréal QC§45 Rue Main, Montréal QC
+123 Main St, Lancaster PA 17601§123 Main St, Lancaster PA 17601
+123 Main St, Salem, OR§123 Main St, Salem, OR
+123 Main St, Salem, OR 97301§123 Main St, Salem, OR 97301
+123 Main St, Columbus, IN§123 Main St, Columbus, IN
+123 Main St, Columbus, IN§123 Main St, Columbus, IN, 7pm
+123 Main St, Biloxi, MS 39530§123 Main St, Biloxi, MS 39530 text me
+500 5th Ave Ste 300 New York NY 10110§500 5th Ave Ste 300 New York NY 10110
+1234 N Main St Bldg 3 Ste 200 Floor 2, Austin, TX 78701§1234 N Main St Bldg 3 Ste 200 Floor 2, Austin, TX 78701
+45 W 45th St, 7th Fl, New York§45 W 45th St, 7th Fl, New York
+123 Main St E, Saint Paul, MN 55101§123 Main St E, Saint Paul, MN 55101
+123 Main St, Saint Paul, MN§123 Main St, Saint Paul, MN
+123 St Charles Ave, New Orleans, LA 70130§123 St Charles Ave, New Orleans, LA 70130
+123 St. Charles Ave., New Orleans, LA 70130§123 St. Charles Ave., New Orleans, LA 70130
+5 avenue Foch, 75016 Paris§12 rue des Lilas au 5 avenue Foch, 75016 Paris
+8 rue de Lyon, 75012 Paris§Course du 12 rue des Lilas au 8 rue de Lyon, 75012 Paris
+5 avenue Foch, 75016 Paris§12 rue des Lilas et 5 avenue Foch, 75016 Paris
+5 avenue Foch, Paris§12 rue des Lilas puis 5 avenue Foch, Paris
+12 rue des Lilas, 75011§12 rue des Lilas, 75011<NL>Digicode 1234
+12 rue des Lilas, 92100 Boulogne Billancourt§12 rue des Lilas, 92100 Boulogne Billancourt
+12 rue des Lilas, 95000 Cergy§12 rue des Lilas, 95000 Cergy Pontoise
+12 rue des Lilas 94700 Maisons Alfort§12 rue des Lilas 94700 Maisons Alfort
+12 rue des Lilas, 13100 Aix en Provence§12 rue des Lilas, 13100 Aix en Provence
+12 rue des Lilas, 78400 Chatou§12 rue des Lilas, 78400 Chatou Merci
+12 rue des Lilas, 38190 Crolles§12 rue des Lilas, 38190 Crolles À demain
+12 rue des Lilas, 93400 Saint Ouen sur Seine§12 rue des Lilas, 93400 Saint Ouen sur Seine
+12 rue des Lilas, 77700 Bailly§12 rue des Lilas, 77700 Bailly Romainvilliers
+12 rue des Lilas, 78180 Montigny§12 rue des Lilas, 78180 Montigny le Bretonneux
+12 rue de Paris, Lille§12 rue de Paris, Lille
+12 rue de Paris 59000 Lille§12 rue de Paris 59000 Lille
+12 rue des Lilas, 75011 Paris§Bât 4, 12 rue des Lilas, 75011 Paris
+12 rue des Lilas 75011 Paris§Appt 12 rue des Lilas 75011 Paris
+12 rue des Lilas 75011 Paris§RDV 14h30 12 rue des Lilas 75011 Paris
+12 rue des Lilas 75011 Paris§RDV le 5 à 14h au 12 rue des Lilas 75011 Paris
+12 rue des Lilas 75011 Paris§Votre RDV du 12/01 14:30 12 rue des Lilas 75011 Paris
+12 rue des Lilas, Montreuil§12 rue des Lilas, Montreuil, Paris
+5 place de l'Église, Saint-Denis, 75011 Paris§5 place de l'Église, Saint-Denis, 75011 Paris
+12 rue des Lilas, Orléans§12 rue des Lilas, Orléans
+5 rue Foch à Lyon§12 rue Paul Nizan ou 5 rue Foch à Lyon
+Rosa Luxemburg Straße 12, Berlin§Rosa Luxemburg Straße 12, Berlin
+Karl Marx Allee 5, 10243 Berlin§Karl Marx Allee 5, 10243 Berlin
+Willy Brandt Platz 3, 60311 Frankfurt§Willy Brandt Platz 3, 60311 Frankfurt
+Theodor Heuss Ring 12, 50668 Köln§Theodor Heuss Ring 12, 50668 Köln
+Alten Weg 5, 50668 Köln§Am Alten Weg 5, 50668 Köln
+An der Alten Straße 5, Köln§An der Alten Straße 5, Köln
+Zum Weißen Ring 5, 50668 Köln§Zum Weißen Ring 5, 50668 Köln
+Alte Kölner Straße 5, 50668 Köln§Wir treffen uns Alte Kölner Straße 5, 50668 Köln
+Hauptstraße 5, Klingel Müller, 10115 Berlin§Hauptstraße 5, Klingel Müller, 10115 Berlin
+Hauptstraße 5, Hinterhaus, 10115 Berlin§Hauptstraße 5, Hinterhaus, 10115 Berlin
+Hauptstr. 5, 10115 Berlin§Hauptstr. 5, 10115 Berlin, 2. Stock
+Hauptstraße 12 - 14, 10115 Berlin§Hauptstraße 12 - 14, 10115 Berlin
+Prins Hendrikkade 33, Amsterdam§Prins Hendrikkade 33, Amsterdam
+Burgemeester Röellstraat 12, Amsterdam§Burgemeester Röellstraat 12, Amsterdam
+Eerste Constantijn Huygensstraat 20, Amsterdam§Eerste Constantijn Huygensstraat 20, Amsterdam
+Tweede Constantijn Huygensstraat 20, Amsterdam§Tweede Constantijn Huygensstraat 20, Amsterdam
+Jan Pieter Heijestraat 12, 1053 GK Amsterdam§Jan Pieter Heijestraat 12, 1053 GK Amsterdam
+Eerste van der Helststraat 12, 1072 NV Amsterdam§Eerste van der Helststraat 12, 1072 NV Amsterdam
+Albert Cuypstraat 12, 1072 CT Amsterdam§Albert Cuypstraat 12, 1072 CT Amsterdam
+Johan Huizingalaan 763, Amsterdam§Johan Huizingalaan 763, Amsterdam
+Kerkstraat 12 hs, 1017 GC Amsterdam§Kerkstraat 12 hs, 1017 GC Amsterdam
+Kerkstraat 12 II, 1017 GC Amsterdam§Kerkstraat 12 II, 1017 GC Amsterdam
+Via Roma 12/A, 20121 Milano§Via Roma 12/A, 20121 Milano
+Via Roma 12A, 20121 Milano§Via Roma 12A, 20121 Milano
+Via Roma 12, 20090 Cesano§Via Roma 12, 20090 Cesano Boscone
+Via Milano 12, Torino§Via Roma e Via Milano 12, Torino
+Calle Mayor 5, 2ºA, 28013 Madrid§Calle Mayor 5, 2ºA, 28013 Madrid
+Calle Mayor 5 2A, 28013 Madrid§Calle Mayor 5 2A, 28013 Madrid
+Calle Mayor 5, Alcorcon, Madrid§Calle Mayor 5, Alcorcon, Madrid
+Carrer de Mallorca 401, 08013 Barcelona§Carrer de Mallorca 401, 08013 Barcelona
+Rua das Flores 12, Santos§Rua das Flores 12, Santos
+Rua das Flores 12, bloco 3 apto 45, Santos§Rua das Flores 12, bloco 3 apto 45, Santos
+Rua das Flores 12 - Jardim América - Goiânia - GO§Rua das Flores 12 - Jardim América - Goiânia - GO
+ul. Jana Pawła 12/5 Kraków§ul. Jana Pawła 12/5 Kraków
+123 Main St, Austin, TX§Party Sat 123 Main St, Austin, TX
+4521 Oak Creek Dr, Plano, TX§See you Sunday 4521 Oak Creek Dr, Plano, TX
+45 rue des Lilas, Paris§Samedi 45 rue des Lilas, Paris
+12 rue des Lilas, 75011 Paris§On mange samedi 12 rue des Lilas, 75011 Paris
+2208 Willowbrook Ln, Cedar Park, TX 78613§Hey we moved! New place is 2208 Willowbrook Ln, Cedar Park, TX 78613
+918 Magnolia Ave Apt 3, Burbank, CA 91506§Party at 918 Magnolia Ave Apt 3, Burbank, CA 91506 bring swimsuits
+77 sycamore rd, white plains ny 10605§drop it at 77 sycamore rd, white plains ny 10605
+6415 N Lincoln Ave, Chicago§6415 N Lincoln Ave, Chicago
+3340 Peachtree Rd NE, Atlanta, GA§Can you pick me up? 3340 Peachtree Rd NE, Atlanta, GA
+1509 w main st mesa az 85201§the vet is 1509 w main st mesa az 85201
+200 Crescent Ct Suite 950, Dallas, TX 75201§Closing is at 200 Crescent Ct Suite 950, Dallas, TX 75201 at 10am
+3601 S Las Vegas Blvd, Las Vegas, NV 89109§3601 S Las Vegas Blvd, Las Vegas, NV 89109
+1420 Juniper St, San Diego, CA 92101§Ship to: Maria Lopez<NL>1420 Juniper St<NL>San Diego, CA 92101
+88 Pine Hollow Rd Unit 2, Oyster Bay, NY 11771§Ship to:<NL>Kevin Brooks<NL>88 Pine Hollow Rd Unit 2<NL>Oyster Bay, NY 11771
+455 Golden Gate Avenue, San Francisco, CA 94102§I'm at 455 Golden Gate Avenue, San Francisco, CA 94102, room 1455
+1027 Briarwood Cir, Lancaster, PA 17603§Showing at 5 pm: 1027 Briarwood Cir, Lancaster, PA 17603
+1027 Briarwood Cir, Lancaster, PA 17603§Showing at 5 1027 Briarwood Cir, Lancaster, PA 17603
+12345 SW 88th St, Miami, FL 33186§Address is 12345 SW 88th St, Miami, FL 33186
+614 Hawthorne Dr, Norman OK 73069§Come over, 614 Hawthorne Dr, Norman OK 73069
+614 Hawthorne Dr, Norman, OK§614 Hawthorne Dr, Norman, OK
+2210 Birchwood Trl, Round Rock, TX§Garage sale 8am Sat at 2210 Birchwood Trl, Round Rock, TX
+101 E Commerce St, San Antonio§The church is 101 E Commerce St, San Antonio
+1535 Broadway, New York, NY 10036§Uber to 1535 Broadway, New York, NY 10036
+1535 Broadway New York NY§1535 Broadway New York NY
+29 Prospect Park W #3R, Brooklyn, NY 11215§Her address: 29 Prospect Park W #3R, Brooklyn, NY 11215
+148 W 24th St Fl 9 New York, NY 10011§148 W 24th St Fl 9 New York, NY 10011
+148 W 24th St, 9th Floor, New York, NY 10011§148 W 24th St, 9th Floor, New York, NY 10011
+1201 5th Avenue, Seattle WA§Meet at 1201 5th Avenue, Seattle WA
+2211 N 1st St in San Jose§We're at 2211 N 1st St in San Jose
+2211 N 1st St, San Jose, CA 95131, USA§2211 N 1st St, San Jose, CA 95131, USA
+16205 N Scottsdale Rd Scottsdale AZ 85254§16205 N Scottsdale Rd Scottsdale AZ 85254
+730 Industrial Pkwy, Ogden, UT 84404§Job site: 730 Industrial Pkwy, Ogden, UT 84404. Gate code 5512
+730 Industrial Parkway Ogden Utah§Job site 730 Industrial Parkway Ogden Utah
+8 Liberty Ct, Annapolis, MD 21401§8 Liberty Ct, Annapolis, MD 21401
+8 Liberty Ct, Annapolis, MD§8 Liberty Ct, Annapolis, MD
+3100 Wyman Park Dr, Baltimore, MD 21211§Dr. Shah, 3100 Wyman Park Dr, Baltimore, MD 21211
+5323 Harry Hines Blvd, Dallas, TX 75390§Appt confirmed 3/8 2:30 PM at 5323 Harry Hines Blvd, Dallas, TX 75390
+5323 Harry Hines Blvd Dallas TX 75390§Appt 3/8 @ 2:30 5323 Harry Hines Blvd Dallas TX 75390
+417 Fern Hollow Trce, Murfreesboro, TN 37128§417 Fern Hollow Trce, Murfreesboro, TN 37128
+903 Autumn Ridge, San Marcos, TX 78666§903 Autumn Ridge, San Marcos, TX 78666
+15 Harbor View, Gloucester, MA 01930§15 Harbor View, Gloucester, MA 01930
+12 Village Green, Roswell, GA 30075§12 Village Green, Roswell, GA 30075
+4400 Sharon Rd, Charlotte, NC 28211§4400 Sharon Rd, Charlotte, NC 28211
+1 Dell Way, Round Rock, TX 78682§1 Dell Way, Round Rock, TX 78682
+1800 Ocean Front Walk, Venice, CA 90291§1800 Ocean Front Walk, Venice, CA 90291
+600 E Grand Ave, Chicago, Illinois 60611§600 E Grand Ave, Chicago, Illinois 60611
+2701 Ming Avenue, Bakersfield, California§2701 Ming Avenue, Bakersfield, California
+7020 US-19, New Port Richey, FL 34652§7020 US-19, New Port Richey, FL 34652
+10250 I-10 E, Converse, TX 78109§10250 I-10 E, Converse, TX 78109
+2450 State Hwy 71 W, Bastrop, TX 78602§2450 State Hwy 71 W, Bastrop, TX 78602
+9800 FM 2222 Rd, Austin, TX 78730§9800 FM 2222 Rd, Austin, TX 78730
+5801 Old Hwy 5, Woodstock, GA 30188§5801 Old Hwy 5, Woodstock, GA 30188
+3120 County Rd 220, Middleburg, FL 32068§3120 County Rd 220, Middleburg, FL 32068
+215-10 Jamaica Ave, Queens Village, NY 11428§215-10 Jamaica Ave, Queens Village, NY 11428
+47 Mt Vernon St, Boston, MA 02108§47 Mt Vernon St, Boston, MA 02108
+3800 Dr Martin Luther King Jr Dr, St Louis, MO 63113§3800 Dr Martin Luther King Jr Dr, St Louis, MO 63113
+10 Park Pl, Apt 12F, New York, NY 10007§10 Park Pl, Apt 12F, New York, NY 10007
+6 Ave C, Bayonne, NJ 07002§6 Ave C, Bayonne, NJ 07002
+1040 Avenue D, Brooklyn NY§1040 Avenue D, Brooklyn NY
+5 Times Sq, New York, NY 10036§5 Times Sq, New York, NY 10036
+2000 Mallory Ln Ste 130-B, Franklin, TN 37067§2000 Mallory Ln Ste 130-B, Franklin, TN 37067
+1300 Morris Park Ave, Bronx, NY 10461§Bldg 7, 1300 Morris Park Ave, Bronx, NY 10461
+1300 Morris Park Ave, Bldg 7 Rm 102, Bronx NY 10461§1300 Morris Park Ave<NL>Bldg 7 Rm 102<NL>Bronx NY 10461
+2719 e 7th st, austin tx§2719 e 7th st, austin tx
+2719 E 7th St Austin TX§2719 E 7th St Austin TX come get me
+1190 INDUSTRIAL BLVD, LAREDO TX 78045§TOW TO 1190 INDUSTRIAL BLVD, LAREDO TX 78045
+1190 INDUSTRIAL BLVD, LAREDO TX§TOW TO 1190 INDUSTRIAL BLVD, LAREDO TX
+340 WALNUT ST, SCRANTON PA 18503§CREWS AT 340 WALNUT ST, SCRANTON PA 18503
+75 Chestnut Hill Ave, Brighton, MA 02135§Reception to follow, 75 Chestnut Hill Ave, Brighton, MA 02135
+6 Cranberry Ln, Concord, New Hampshire 03301§Sunday 1pm, 6 Cranberry Ln, Concord, New Hampshire 03301
+6 Cranberry Ln, Concord, NH 03301§Sunday 6 Cranberry Ln, Concord, NH 03301
+2900 Bedford Ave, Brooklyn§See you May 14 at 2900 Bedford Ave, Brooklyn
+2900 Bedford Ave, Brooklyn, NY§May 14 2900 Bedford Ave, Brooklyn, NY
+21 Elm Street, Keene, New Hampshire§We live at 21 Elm Street, Keene, New Hampshire
+21 Elm Street Keene NH§21 Elm Street Keene NH
+305 Harbour Pl, Tampa, FL 33602§305 Harbour Pl, Tampa, FL 33602
+9200 Bolsa Ave #126, Westminster, CA 92683§Pho place: 9200 Bolsa Ave #126, Westminster, CA 92683 (714) 555-0110
+88 E Broad St, Columbus, OH 43215§Call 614-555-0177. 88 E Broad St, Columbus, OH 43215
+88 E Broad St, Columbus, OH 43215§88 E Broad St, Columbus, OH 43215 614-555-0177
+1111 Lincoln Rd, Miami Beach, FL 33139§1111 Lincoln Rd, Miami Beach, FL 33139
+300 Alamo Plaza, San Antonio, TX 78205§300 Alamo Plaza, San Antonio, TX 78205
+11 W 53rd St, NYC§11 W 53rd St, NYC
+11 W 53rd St, New York City§11 W 53rd St, New York City
+52 Orchard Road, Kansas City, Missouri 64111§52 Orchard Road, Kansas City, Missouri 64111
+52 Orchard Road, Portland, Maine§52 Orchard Road, Portland, Maine
+18 Lakeview Terrace, Burlington, Vermont§18 Lakeview Terrace, Burlington, Vermont
+2 Lincoln Memorial Cir NW, Washington, DC 20037§2 Lincoln Memorial Cir NW, Washington, DC 20037
+7 Bay Street, Staten Island, NY 10301§7 Bay Street, Staten Island, NY 10301 by the ferry
+1350 Vía Dolorosa Ct, El Paso, TX 79936§1350 Vía Dolorosa Ct, El Paso, TX 79936
+808 Calle Real, Santa Barbara, CA 93101§808 Calle Real, Santa Barbara, CA 93101
+84 Camden Road, London NW1 9DR§Flat 9, 84 Camden Road, London NW1 9DR
+84 Camden Road, London§84 Camden Road, London
+17 Orchard Close, Banbury OX16 9LX§17 Orchard Close, Banbury OX16 9LX
+3 Mill Lane, Cheadle, SK8 2NT§3 Mill Lane, Cheadle, SK8 2NT
+61 victoria road, leeds ls6 1dr§we're at 61 victoria road, leeds ls6 1dr
+2 Church Lane, Burford, Oxfordshire OX18 4RY§Rose Cottage, 2 Church Lane, Burford, Oxfordshire OX18 4RY
+22 Harley Street, Marylebone, London W1G 9PL§22 Harley Street, Marylebone, London W1G 9PL
+9 St Mary's Terrace, Cardiff§9 St Mary's Terrace, Cardiff
+655 Burrard St, Vancouver, BC V6C 2R7§655 Burrard St, Vancouver, BC V6C 2R7
+4025 Yonge Street Suite 200, North York, ON M2P 2E3§4025 Yonge Street Suite 200, North York, ON M2P 2E3
+5151 Côte-des-Neiges Rd, Montreal, QC H3T 1Y1§5151 Côte-des-Neiges Rd, Montreal, QC H3T 1Y1
+27 rue Paradis, 13006 Marseille§Rdv au 27 rue Paradis, 13006 Marseille à 10h
+8 allée des Tilleuls, 35510 Cesson Sévigné§J'habite 8 allée des Tilleuls, 35510 Cesson Sévigné
+141 route de Vienne 69008 Lyon§le garage c'est 141 route de Vienne 69008 Lyon
+4 bis quai Lamartine, 71000 Mâcon§4 bis quai Lamartine, 71000 Mâcon, code B419
+56 cours Mirabeau, 13100 Aix-en-Provence§56 cours Mirabeau, 13100 Aix-en-Provence
+19 impasse du Moulin, 44800 Saint-Herblain§Sonia Petit<NL>19 impasse du Moulin<NL>44800 Saint-Herblain
+73 boulevard Voltaire, Paris§73 boulevard Voltaire, Paris 11e, interphone Roux
+1 place du Capitole, 31000 Toulouse§1 place du Capitole, 31000 Toulouse
+15 rue de la République à Lyon§15 rue de la République à Lyon
+22 chemin des Vignes, Le Clos Fleuri, 84000 Avignon§22 chemin des Vignes, Le Clos Fleuri, 84000 Avignon
+9 avenue de l'Europe 92400 Courbevoie§9 avenue de l'Europe 92400 Courbevoie métro Bécon
+33 rue Oberkampf 75011 Paris§Samedi 20h, 33 rue Oberkampf 75011 Paris
+33 rue Oberkampf 75011 Paris§Samedi 33 rue Oberkampf 75011 Paris
+6 square Carpeaux 75018 Paris§Livraison : 6 square Carpeaux 75018 Paris, code 2580A, 5e gauche
+Avenue Louise 231, 1050 Bruxelles§Avenue Louise 231, 1050 Bruxelles
+Rue de Lausanne 45, 1201 Genève§Rue de Lausanne 45, 1201 Genève
+Rue du Simplon 8, 1800 Vevey§Rue du Simplon 8, 1800 Vevey
+Gartenweg 14, 85521 Ottobrunn§Lieferung an Gartenweg 14, 85521 Ottobrunn
+Schillerstraße 27, 70173 Stuttgart§Wir wohnen jetzt Schillerstraße 27, 70173 Stuttgart
+Goethestr. 3b 04109 Leipzig§Goethestr. 3b 04109 Leipzig
+Ludwig-Erhard-Allee 10, 76131 Karlsruhe§Neue Adresse: Ludwig-Erhard-Allee 10, 76131 Karlsruhe
+Breite Straße 62, 50667 Köln§Breite Straße 62, 50667 Köln, 3. Etage links
+Frankfurter Allee 111, Berlin§Frankfurter Allee 111, Berlin
+Ahornweg 5, 24106 Kiel§Lena Vogt<NL>Ahornweg 5<NL>24106 Kiel
+Marktplatz 1, 73728 Esslingen am Neckar§Marktplatz 1, 73728 Esslingen am Neckar
+Mühlgasse 4, 65183 Wiesbaden§Mühlgasse 4, 65183 Wiesbaden um 19 Uhr
+Hauptstraße 50, 1030 Wien§Landstraßer Hauptstraße 50, 1030 Wien
+Seestrasse 88, 8002 Zürich§Seestrasse 88, 8002 Zürich
+Viale Certosa 218, 20156 Milano§Ci vediamo in Viale Certosa 218, 20156 Milano
+Corso Magenta 10, 20123 Milano§Studio: Corso Magenta 10, 20123 Milano
+via Nazionale 51, 00184 Roma§via Nazionale 51, 00184 Roma
+Via Mazzini 7, Bologna§Abito in Via Mazzini 7, Bologna
+Via dei Mille 16/B, 80121 Napoli§Via dei Mille 16/B, 80121 Napoli, citofono Esposito
+Via Verdi 9, 24121 Bergamo§Via Verdi 9, 24121 Bergamo
+Via Verdi 9, 20099 Sesto San Giovanni§Via Verdi 9, 20099 Sesto San Giovanni
+P.zza Garibaldi 3, 43121 Parma§P.zza Garibaldi 3, 43121 Parma
+Largo Augusto 8, 20122 Milano§Largo Augusto 8, 20122 Milano
+Calle Serrano 61, 28006 Madrid§Calle Serrano 61, 28006 Madrid
+C/ Colón 14, 2ºB, 46004 Valencia§Vivo en C/ Colón 14, 2ºB, 46004 Valencia
+Avenida de la Constitución 20, Sevilla§Avenida de la Constitución 20, Sevilla
+Plaza del Pilar 7, 50003 Zaragoza§Plaza del Pilar 7, 50003 Zaragoza
+Paseo de la Castellana 259, 28046 Madrid, España§Paseo de la Castellana 259, 28046 Madrid, España
+calle larios 5, 29015 málaga§calle larios 5, 29015 málaga
+Calle Real 33, 11100 San Fernando§Calle Real 33, 11100 San Fernando a las 9
+Rua Oscar Freire, 909 - Jardins, São Paulo - SP, 01426-003§Rua Oscar Freire, 909 - Jardins, São Paulo - SP, 01426-003
+Av. Atlântica 1702, Copacabana, Rio de Janeiro§Av. Atlântica 1702, Copacabana, Rio de Janeiro
+Rua XV de Novembro, 621, Curitiba§Rua XV de Novembro, 621, Curitiba
+Rua Halfeld 414, Juiz de Fora - MG§Rua Halfeld 414, Juiz de Fora - MG
+Av. Boa Viagem, 97, apto 1201, Recife - PE§Av. Boa Viagem, 97, apto 1201, Recife - PE
+Praça da Liberdade, 10, Belo Horizonte - MG, 30140-010§Praça da Liberdade, 10, Belo Horizonte - MG, 30140-010
+Estrada do Coco 2200, Lauro de Freitas - BA, 42700-000§Estrada do Coco 2200, Lauro de Freitas - BA, 42700-000
+Rua de Santa Catarina 312, 4000-443 Porto§Rua de Santa Catarina 312, 4000-443 Porto
+Prinsengracht 263, 1016 GV Amsterdam§Ik woon op Prinsengracht 263, 1016 GV Amsterdam
+Beukenlaan 40, 5651 CD Eindhoven§Beukenlaan 40, 5651 CD Eindhoven
+Oudegracht 112, Utrecht§Oudegracht 112, Utrecht
+Molenweg 6, 7701 AZ Dedemsvaart§Molenweg 6, 7701 AZ Dedemsvaart
+Stationsplein 1, 3013 AJ Rotterdam§Stationsplein 1, 3013 AJ Rotterdam
+Dorpsstraat 18b, 2712AL Zoetermeer§Dorpsstraat 18b, 2712AL Zoetermeer
+Van Woustraat 77, 1074 AD Amsterdam§Feest bij Anouk, Van Woustraat 77, 1074 AD Amsterdam
+ul. Mickiewicza 21/3, 60-834 Poznań§ul. Mickiewicza 21/3, 60-834 Poznań
+ul. Piotrkowska 104, Łódź§ul. Piotrkowska 104, Łódź
+ul. Wąskiej 7, 20-112 Lublin§Mieszkam na ul. Wąskiej 7, 20-112 Lublin
+al. Grunwaldzka 82, 80-244 Gdańsk§al. Grunwaldzka 82, 80-244 Gdańsk, 3 piętro
+plac Wolności 9, 50-071 Wrocław§plac Wolności 9, 50-071 Wrocław
+os. Tysiąclecia 14, 31-606 Kraków§os. Tysiąclecia 14, 31-606 Kraków
+ul. Szeroka 2 m. 11, 87-100 Toruń§ul. Szeroka 2 m. 11, 87-100 Toruń
+# Des memes messages pieges : de vraies adresses, et les derniers liens de trop, admis (la rue existe souvent).
+6 Spring Street, New York§Take the 6 Spring Street, New York
+12 Oak Street, Austin§I'm at 12 Oak Street, Austin
+2-4 Oak Street, Dallas TX§Open house Sat 2-4 Oak Street, Dallas TX
+6 Park Avenue, New York§Reservation for 6 Park Avenue, New York at 8pm
+1 Main St, Boston§Lunch at 1 Main St, Boston?
+14 Cours Saint-Émilion, 75012 Paris§Ligne 14 Cours Saint-Émilion, 75012 Paris
+12 route de Lyon, 69003 Lyon§Bus 12 route de Lyon, 69003 Lyon
+12 place Bellecour, 69002 Lyon§Samedi 12 place Bellecour, 69002 Lyon
+12 place de la Comédie, 34000 Montpellier§RDV samedi 12 place de la Comédie, 34000 Montpellier
+1 passage du technicien prévu 69003 Lyon§1 passage du technicien prévu 69003 Lyon
+BD Gaston 5, 1000 Bruxelles§Lot BD Gaston 5, 1000 Bruxelles
+18, rue de Rivoli, Paris§RDV à 18, rue de Rivoli, Paris
+15 avenue de la Liberté, 59000 Lille§Promo jusqu'au 15 avenue de la Liberté, 59000 Lille
+4521 rue des Lilas, 75011 Paris§Code 4521 rue des Lilas, 75011 Paris
+12 rue dé lila a paris§slt jsui o 12 rue dé lila a paris
+12 RUE DES LILAS A PARIS§ON SE VOIT A 12 RUE DES LILAS A PARIS
+3 route de Bourg, 01000 Bourg-en-Bresse§Étape 3 route de Bourg, 01000 Bourg-en-Bresse
+12 Route des Vins, 68000 Colmar§Étape 12 Route des Vins, 68000 Colmar
+12 place du marché 69003 Lyon§Pizza 4 fromages 12 place du marché 69003 Lyon
+Nächste Straße 5, Köln§Nächste Straße 5, Köln
+Corso Sicurezza 8, 20121 Milano§Corso Sicurezza 8, 20121 Milano
+Praça Lotada 12, Recife§Praça Lotada 12, Recife
+Parkeerplein 5, Utrecht§Parkeerplein 5, Utrecht
+500 Main St, Houston, TX 77002§Give blood! Jan 16 Blood Drive, 500 Main St, Houston, TX 77002
+12 Oak St, Austin§I'm at 12 Oak St<NL>Austin
+12 rue des Lilas, Nice§Rdv 12 rue des Lilas, Nice
+18 avenue Foch, Paris§Je finis à 18 avenue Foch, Paris
+12 rue des Lilas, Tours§On habite 12 rue des Lilas, Tours
+5 avenue Foch, Paris§Trajet : 12 rue des Lilas vers 5 avenue Foch, Paris
+5 avenue Foch, 75016 Paris§Uber: 12 rue des Lilas > 5 avenue Foch, 75016 Paris
+12 rue des Lilas RDC 75011 Paris§12 rue des Lilas RDC 75011 Paris
+1200 FM 1960 Rd, Houston, TX 77090§1200 FM 1960 Rd, Houston, TX 77090
+14520 FM 1960 W, Houston, TX 77090§14520 FM 1960 W, Houston, TX 77090
+15201 FM 1825 Rd, Pflugerville, TX 78660§15201 FM 1825 Rd, Pflugerville, TX 78660
+22 RR 620 Rd, Austin, TX§22 RR 620 Rd, Austin, TX
+3600 RM 620 Rd S, Austin, TX 78738§3600 RM 620 Rd S, Austin, TX 78738
+3 Bed House Maple Lane, Plano, TX§Zillow: 3 Bed House Maple Lane, Plano, TX $410,000
+6 rue de la Soif, Rennes§On est 6 rue de la Soif, Rennes, vous venez ?
+Paseo en Barco 12, Barcelona§Ofertas: Paseo en Barco 12, Barcelona. Reserva ya
+Travessa de Camarão 2, Lisboa§Restaurante: Travessa de Camarão 2, Lisboa
+Rodovia Anhanguera 98, Campinas§CCR: lentidão Rodovia Anhanguera 98, Campinas
+Plac Zabaw 3, Kraków§Spotkanie: Plac Zabaw 3, Kraków o 16

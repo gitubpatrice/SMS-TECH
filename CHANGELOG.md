@@ -7,6 +7,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ### Added
 
+- **Tap an address in a message to see it on a map.** A complete postal address ("123 Main St, Austin, TX 78701") is
+  now underlined like a link, and opens in the maps app of your phone. It is recognized on the phone, by the app's own
+  rules, for the countries of its eight languages. The rules are strict on purpose: a house number, a kind of street,
+  and a postal code, a US state or a large city. Some addresses will be missed rather than ordinary text underlined.
+  Nothing leaves the app until you tap the address, and no permission is added.
 - **Favorite contacts first in "New message".** The contacts starred in the phone's address book come first, with a
   small star, then everyone else.
 

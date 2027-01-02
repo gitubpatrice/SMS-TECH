@@ -73,6 +73,8 @@ fun MessageBubble(
      * surfaces a [PhoneActionsDialog] in response.
      */
     onPhoneClick: (String) -> Unit = {},
+    /** 2027-01-02 — le toucher d'une adresse postale, cf. `MessageTextWithLinks` ; `null` : elle reste du texte. */
+    onAddressClick: ((String) -> Unit)? = null,
     /**
      * 2026-12-01 — le toucher d'un lien du corps, cf. `MessageTextWithLinks` ; `null` : il s'ouvre aussitôt. Sans
      * valeur par défaut : chaque appelant décide (garde-fou au toucher d'un lien).
@@ -275,6 +277,7 @@ fun MessageBubble(
                                 style = MaterialTheme.typography.bodyLarge,
                                 color = textColor,
                                 onPhoneClick = onPhoneClick,
+                                onAddressClick = onAddressClick,
                                 onUrlClick = onUrlClick,
                             )
                         }
